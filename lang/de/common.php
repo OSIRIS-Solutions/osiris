@@ -7,6 +7,7 @@ return [
     'lang_es' => 'Spanisch',
     'lang_fr' => 'Französisch',
     'lang_pt' => 'Portugiesisch',
+    'lang_uk' => 'Ukrainisch',
     'lang_nl' => 'Niederländisch',
     'lang_pl' => 'Polnisch',
     'lang_sv' => 'Schwedisch',

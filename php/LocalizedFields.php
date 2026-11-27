@@ -236,6 +236,7 @@ function localizedLanguageFlag(string $language): ?string
     $flag = match ($language) {
         'en' => 'gb',
         'ja' => 'jp',
+        'uk' => 'ua',
         default => $language,
     };
     $file = BASEPATH . '/img/flags/' . $flag . '.svg';

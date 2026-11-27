@@ -911,7 +911,7 @@ Route::get('/admin/osirisinfo', function () {
 }, 'login');
 
 
-Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl)', function ($lang) {
+Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
         abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
@@ -928,7 +928,7 @@ Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl)', function ($lang
     include BASEPATH . "/footer.php";
 }, 'login');
 
-Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl)', function ($lang) {
+Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
         abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));

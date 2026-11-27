@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'visualize_topic_network' => 'Visualizar a rede de tópicos',
+    'add_new_topic' => 'Adicionar novo tópico',
+    'view_details' => 'Ver detalhes',
+    'upload_image' => 'Carregar imagem',
+    'groups' => 'Grupos',
+    'id_cannot_be_changed' => 'O ID não pode ser alterado.',
+    'mark_as_inactive' => 'Marcar como inativo',
+    'you_do_not_have_permission_to_create_a_new_topics' => 'Não tem permissão para criar novos tópicos.',
+    'go_back_to_topics' => 'Voltar aos tópicos',
+    'you_do_not_have_permission_to_edit_topics' => 'Não tem permissão para editar tópicos.',
+    'go_back_to_topic' => 'Voltar ao tópico',
+    'with_this_id_already_exists' => 'com este ID já existe.',
+    'has_been_created_successfully' => 'foi criado com sucesso.',
+    'has_been_updated_successfully' => 'foi atualizado com sucesso.',
+    'you_do_not_have_permission_to_delete_topics' => 'Não tem permissão para eliminar tópicos.',
+    'research_topic_has_been_deleted_successfully' => 'O tópico de investigação foi eliminado com sucesso.',
+    'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Não foi atribuído nenhum Espectro de Investigação a este {{topicLabel}}.',
+    'new_topiclabel' => 'Novo {{topicLabel}}',
+    'edit_topiclabel' => 'Editar {{topicLabel}}',
+    'do_you_really_want_to_delete_this_topiclabel_if_you_delete_it_will_be_remov' => 'Quer mesmo eliminar esta {{topicLabel}}? Se a eliminar, será removida de todas as pessoas, atividades e projetos associados.',
+    'number_of_projects' => 'Número de projetos',
+];

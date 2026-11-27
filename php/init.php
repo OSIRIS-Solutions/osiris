@@ -107,6 +107,8 @@ $LANGUAGES = [
     'fr' => 'Français',
     'pl' => 'Polski',
     'nl' => 'Nederlands',
+    'pt' => 'Português (Portugal)',
+    'uk' => 'Українська',
 ];
 
 // Get organizational units (Groups)

@@ -6,6 +6,7 @@ return [
     'lang_es' => 'Spanish',
     'lang_fr' => 'French',
     'lang_pt' => 'Portuguese',
+    'lang_uk' => 'Ukrainian',
     'lang_nl' => 'Dutch',
     'lang_pl' => 'Polish',
     'lang_sv' => 'Swedish',
