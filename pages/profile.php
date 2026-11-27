@@ -101,6 +101,14 @@ if ($Q < 1) {
 $lastquarter = $Y . "Q" . $Q;
 
 $currentuser = $user == $_SESSION['username'];
+if (isset($_GET['preview']) && $_GET['preview']) {
+    $currentuser = false;
+?>
+    <div class="text-center font-weight-bold d-block">
+        <a class="btn danger" href="<?= ROOTPATH ?>/profile/<?= (string) $scientist['_id'] ?>"><i class="ph ph-eye-slash"></i> <?= t('people.end-preview') ?></a>
+    </div>
+<?php
+}
 
 // Check for new achievements
 
@@ -406,11 +414,6 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                 <i class="ph-duotone ph-calendar ph-fw"></i>
             </a>
 
-            <?php if ($Settings->featureEnabled('portal')) { ?>
-                <a class="btn primary outline" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= t('common.preview') ?>">
-                    <i class="ph-duotone ph-eye ph-fw"></i>
-                </a>
-            <?php } ?>
         </div>
         <div class="btn-group btn-group-lg">
             <?php if ($show_achievements) { ?>
@@ -469,6 +472,26 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                 <?php } ?>
             </div>
         <?php } ?>
+
+
+        <div class="dropdown with-arrow">
+            <button class="btn large square text-primary border-primary" data-toggle="dropdown" type="button" id="user-options" aria-haspopup="true" aria-expanded="false" title="<?= t('people.more_options') ?>">
+                <i class="ph ph-dots-three-vertical ph-fw text-primary" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-center" aria-labelledby="user-options">
+                <a class="item" href="<?= ROOTPATH ?>/profile/<?= (string) $scientist['_id'] ?>?preview=1">
+                    <i class="ph ph-eye ph-fw"></i>
+                    <?= t('people.preview-other-user') ?>
+                </a>
+                
+            <?php if ($Settings->featureEnabled('portal')) { ?>
+                <a class="item" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>">
+                    <i class="ph ph-globe ph-fw"></i>
+                    <?= t('people.preview-portfolio') ?>
+                </a>
+            <?php } ?>
+            </div>
+        </div>
     </div>
 
 
@@ -491,7 +514,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
 <?php } else { ?>
     <div class="btn-toolbar">
-        
+
         <!-- Contact button -->
         <?php
         $contactMethods = $Settings->featureEnabled('contact-button') && ($scientist['contact-button'] ?? true)
@@ -826,30 +849,32 @@ if (isset($_GET['verbose'])) {
                 </div>
                 <?php foreach ($affiliationUnits as $state => $entries): if (!$entries) continue; ?>
                     <?php if ($state === 'past'): ?><details class="collapse-panel affiliation-history">
-                            <summary class="collapse-header"><?= t('people.affiliations_past') ?> <span class="badge"><?= count($entries) ?></span></summary><div class="collapse-content"><?php else: ?><h4 class="affiliation-subheading"><?= t('people.affiliations_' . $state) ?></h4><?php endif; ?>
-                        <div class="affiliation-grid">
-                            <?php foreach ($entries as $entry): ?>
-                                <article class="box affiliation-card affiliation-unit-card <?= $state === 'past' ? 'affiliation-card-past' : '' ?>" style="--affiliation-accent: <?= e($entry['color']) ?>">
-                                    <div class="content">
-                                        <?php if ($entry['parents']): ?><div class="affiliation-parent"><?= e(implode(' / ', $entry['parents'])) ?></div><?php endif; ?>
-                                        <h4><a href="<?= ROOTPATH ?>/groups/view/<?= e($entry['id']) ?>"><?= e($entry['name']) ?></a></h4>
-                                        <div class="affiliation-period">
-                                            <?php if ($entry['implicit']): ?>
-                                                <i class="ph ph-tree-structure" aria-hidden="true"></i> <?= t('people.affiliation_implicit') ?>
-                                            <?php else: ?>
-                                                <i class="ph ph-calendar-blank" aria-hidden="true"></i> <?= $entry['start'] || $entry['end'] ? ($entry['start'] ? format_date($entry['start']) : t('common.unknown')) . ' – ' . ($entry['end'] ? format_date($entry['end']) : t('common.open_end')) : t('people.affiliation_dates_unknown') ?>
-                                            <?php endif; ?>
+                            <summary class="collapse-header"><?= t('people.affiliations_past') ?> <span class="badge"><?= count($entries) ?></span></summary>
+                            <div class="collapse-content"><?php else: ?><h4 class="affiliation-subheading"><?= t('people.affiliations_' . $state) ?></h4><?php endif; ?>
+                            <div class="affiliation-grid">
+                                <?php foreach ($entries as $entry): ?>
+                                    <article class="box affiliation-card affiliation-unit-card <?= $state === 'past' ? 'affiliation-card-past' : '' ?>" style="--affiliation-accent: <?= e($entry['color']) ?>">
+                                        <div class="content">
+                                            <?php if ($entry['parents']): ?><div class="affiliation-parent"><?= e(implode(' / ', $entry['parents'])) ?></div><?php endif; ?>
+                                            <h4><a href="<?= ROOTPATH ?>/groups/view/<?= e($entry['id']) ?>"><?= e($entry['name']) ?></a></h4>
+                                            <div class="affiliation-period">
+                                                <?php if ($entry['implicit']): ?>
+                                                    <i class="ph ph-tree-structure" aria-hidden="true"></i> <?= t('people.affiliation_implicit') ?>
+                                                <?php else: ?>
+                                                    <i class="ph ph-calendar-blank" aria-hidden="true"></i> <?= $entry['start'] || $entry['end'] ? ($entry['start'] ? format_date($entry['start']) : t('common.unknown')) . ' – ' . ($entry['end'] ? format_date($entry['end']) : t('common.open_end')) : t('people.affiliation_dates_unknown') ?>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="affiliation-badges">
+                                                <?php if ($entry['lead']): ?><span class="badge primary"><i class="ph ph-flag-banner" aria-hidden="true"></i> <?= t('people.affiliation_unit_lead') ?></span><?php endif; ?>
+                                                <?php if ($entry['scientific']): ?><span class="badge"><?= t('common.scientific') ?></span><?php endif; ?>
+                                            </div>
                                         </div>
-                                        <div class="affiliation-badges">
-                                            <?php if ($entry['lead']): ?><span class="badge primary"><i class="ph ph-flag-banner" aria-hidden="true"></i> <?= t('people.affiliation_unit_lead') ?></span><?php endif; ?>
-                                            <?php if ($entry['scientific']): ?><span class="badge"><?= t('common.scientific') ?></span><?php endif; ?>
-                                        </div>
-                                    </div>
-                                </article>
-                            <?php endforeach; ?>
-                        </div>
-                        <?php if ($state === 'past'): ?>
-                        </div></details><?php endif; ?>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php if ($state === 'past'): ?>
+                            </div>
+                        </details><?php endif; ?>
                 <?php endforeach; ?>
 
                 <?php if ($affiliationTimeline && count($affiliationDates) > 1):
@@ -893,21 +918,23 @@ if (isset($_GET['verbose'])) {
                 </div>
                 <?php foreach ($affiliationInitiatives as $state => $entries): if (!$entries) continue; ?>
                     <?php if ($state === 'past'): ?><details class="collapse-panel affiliation-history">
-                            <summary class="collapse-header"><?= t('people.affiliations_past') ?> <span class="badge"><?= count($entries) ?></span></summary><div class="collapse-content"><?php else: ?><h4 class="affiliation-subheading"><?= t('people.affiliations_' . $state) ?></h4><?php endif; ?>
-                        <div class="affiliation-grid">
-                            <?php foreach ($entries as $initiative): ?>
-                                <article class="box affiliation-card <?= $state === 'past' ? 'affiliation-card-past' : '' ?>">
-                                    <div class="content">
-                                        <h4><a href="<?= ROOTPATH ?>/initiatives/view/<?= e($initiative['_id']) ?>"><?= e(Initiatives::text($initiative['name'] ?? '')) ?></a></h4>
-                                        <?php if ($initiative['affiliation_title'] !== ''): ?><p class="affiliation-parent"><?= e($initiative['affiliation_title']) ?></p><?php endif; ?>
-                                        <div class="affiliation-period"><i class="ph ph-calendar-blank" aria-hidden="true"></i> <?= e(Initiatives::period($initiative)) ?></div>
-                                        <div class="affiliation-badges"><?php foreach ($initiative['affiliation_roles'] as $role): ?><span class="badge primary"><?= e($role) ?></span><?php endforeach; ?><?php if (!empty($initiative['inactive'])): ?><span class="badge muted"><?= t('initiatives.archived') ?></span><?php endif; ?></div>
-                                    </div>
-                                </article>
-                            <?php endforeach; ?>
-                        </div>
-                        <?php if ($state === 'past'): ?>
-                        </div></details><?php endif; ?>
+                            <summary class="collapse-header"><?= t('people.affiliations_past') ?> <span class="badge"><?= count($entries) ?></span></summary>
+                            <div class="collapse-content"><?php else: ?><h4 class="affiliation-subheading"><?= t('people.affiliations_' . $state) ?></h4><?php endif; ?>
+                            <div class="affiliation-grid">
+                                <?php foreach ($entries as $initiative): ?>
+                                    <article class="box affiliation-card <?= $state === 'past' ? 'affiliation-card-past' : '' ?>">
+                                        <div class="content">
+                                            <h4><a href="<?= ROOTPATH ?>/initiatives/view/<?= e($initiative['_id']) ?>"><?= e(Initiatives::text($initiative['name'] ?? '')) ?></a></h4>
+                                            <?php if ($initiative['affiliation_title'] !== ''): ?><p class="affiliation-parent"><?= e($initiative['affiliation_title']) ?></p><?php endif; ?>
+                                            <div class="affiliation-period"><i class="ph ph-calendar-blank" aria-hidden="true"></i> <?= e(Initiatives::period($initiative)) ?></div>
+                                            <div class="affiliation-badges"><?php foreach ($initiative['affiliation_roles'] as $role): ?><span class="badge primary"><?= e($role) ?></span><?php endforeach; ?><?php if (!empty($initiative['inactive'])): ?><span class="badge muted"><?= t('initiatives.archived') ?></span><?php endif; ?></div>
+                                        </div>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php if ($state === 'past'): ?>
+                            </div>
+                        </details><?php endif; ?>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>

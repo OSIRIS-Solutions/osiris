@@ -383,4 +383,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => 'Individual membership dates (toggle to use project dates)',
     'individual_membership_dates' => 'Individual membership dates',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'Membership covers the project duration. Use the clock to specify a different period.',
+    'preview-other-user' => 'How your profile looks to others',
+    'end-preview' => 'End Preview',
+    'preview-portfolio' => 'How your Portfolio profile looks like'
 ];
