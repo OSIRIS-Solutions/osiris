@@ -384,4 +384,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => 'Einzelne Mitgliedschaftsdaten (umschalten, um Projektdaten zu verwenden)',
     'individual_membership_dates' => 'Einzelne Mitgliedschaftsdaten',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'Die Mitgliedschaft gilt für die Projektlaufzeit. Nutze die Uhr, um einen anderen Zeitraum anzugeben.',
+    'preview-other-user' => 'So sehen andere dein Profil',
+    'end-preview' => 'Vorschau beenden',
+    'preview-portfolio' => 'So sieht dein Portfolio-Profil aus',
 ];

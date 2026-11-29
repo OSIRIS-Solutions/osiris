@@ -384,6 +384,6 @@ return [
     'individual_membership_dates' => 'Individual membership dates',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'Membership covers the project duration. Use the clock to specify a different period.',
     'preview-other-user' => 'How your profile looks to others',
-    'end-preview' => 'End Preview',
-    'preview-portfolio' => 'How your Portfolio profile looks like'
+    'end-preview' => 'End preview',
+    'preview-portfolio' => 'How your Portfolio profile looks'
 ];

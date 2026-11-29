@@ -100,9 +100,11 @@ if ($Q < 1) {
 }
 $lastquarter = $Y . "Q" . $Q;
 
-$currentuser = $user == $_SESSION['username'];
-if (isset($_GET['preview']) && $_GET['preview']) {
-    $currentuser = false;
+$isOwnProfile = $user == $_SESSION['username'];
+$isPreview = !empty($_GET['preview']);
+// Hide the owner view in preview; keep the signed-in user's permissions.
+$currentuser = $isOwnProfile && !$isPreview;
+if ($isPreview) {
 ?>
     <div class="text-center font-weight-bold d-block">
         <a class="btn danger" href="<?= ROOTPATH ?>/profile/<?= (string) $scientist['_id'] ?>"><i class="ph ph-eye-slash"></i> <?= t('people.end-preview') ?></a>
@@ -138,13 +140,13 @@ if (!$Settings->featureEnabled('coins')) {
 }
 
 if ($showcoins) {
-    if (!isset($_SESSION['coins']) || empty($_SESSION['coins'])) {
+    if (!isset($_SESSION['profile_coins'][$user])) {
         include_once BASEPATH . "/php/Coins.php";
         $Coins = new Coins();
         $coins = $Coins->getCoins($user);
-        $_SESSION['coins'] = $coins;
+        $_SESSION['profile_coins'][$user] = $coins;
     } else {
-        $coins = $_SESSION['coins'];
+        $coins = $_SESSION['profile_coins'][$user];
     }
 }
 
@@ -1076,7 +1078,7 @@ if (isset($_GET['verbose'])) {
                                 <td>
                                     <span class="key">ORCID</span>
 
-                                    <a href="http://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
+                                    <a href="https://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
                                         <img src="<?= ROOTPATH ?>/img/orcid.svg" alt="ORCID iD" width="16" height="16" />
                                         <?= $scientist['orcid'] ?>
                                     </a>
@@ -1087,12 +1089,13 @@ if (isset($_GET['verbose'])) {
                                 <td>
                                     <span class="key">ORCID</span>
 
-                                    <a href="http://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
-                                        <img src="/img/orcid_unauth.svg" alt="ORCID iD" width="16" height="16" />
+                                    <a href="https://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
+                                        <img src="<?= ROOTPATH ?>/img/orcid_unauth.svg" alt="ORCID iD" width="16" height="16" />
                                         <?= $scientist['orcid'] ?>
-                                        <?php if ($Settings->featureEnabled('orcid')) { ?>
-                                    </a><?= t('people.unauthenticated') ?>
-                                <?php } ?>
+                                    </a>
+                                    <?php if ($Settings->featureEnabled('orcid')) { ?>
+                                        <?= t('people.unauthenticated') ?>
+                                    <?php } ?>
                                 </td>
                             </tr>
                         <?php } ?>
@@ -1761,16 +1764,20 @@ if (isset($_GET['verbose'])) {
             ['$sort' => ['weight' => -1]],
             ['$limit' => 25]
         ])->toArray();
+        // Keep preview and other query parameters when switching the spectrum period.
+        $recentSpectrumQuery = $_GET;
+        unset($recentSpectrumQuery['fullspectrum']);
+        $fullSpectrumQuery = array_replace($recentSpectrumQuery, ['fullspectrum' => 1]);
         if (!empty($spectrum)) :
         ?>
             <?php if ($show_link) { ?>
                 <p class="text-muted mb-0">
                     <?php if (!$full_spectrum && $count_spectrum > 10) { ?>
                         <?= t('common.based_on_publications_within_the_past_5_years') ?>
-                        <a href="?fullspectrum=1#section-spectrum"><?= t('people.view_full_spectrum') ?></a>
+                        <a href="?<?= e(http_build_query($fullSpectrumQuery)) ?>#section-spectrum"><?= t('people.view_full_spectrum') ?></a>
                     <?php } elseif ($full_spectrum) { ?>
                         <?= t('people.based_on_all_publications_in_osiris') ?>
-                        <a href="?#section-spectrum"><?= t('people.view_recent_spectrum') ?></a>
+                        <a href="?<?= e(http_build_query($recentSpectrumQuery)) ?>#section-spectrum"><?= t('people.view_recent_spectrum') ?></a>
                     <?php } ?>
                 </p>
             <?php } ?>
