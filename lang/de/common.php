@@ -817,4 +817,7 @@ return [
     'this_phase_is_being_prepared_and_is_not_yet_available' => 'Diese Phase wird vorbereitet und ist noch nicht verfügbar.',
     'invalid_deadline_type' => 'Ungültiger Fristtyp.',
     'the_selected_svg_file_is_invalid_or_does_not_match_its_file_extens' => 'Die ausgewählte SVG-Datei ist ungültig oder stimmt nicht mit ihrer Dateiendung überein.',
+    'trademark_rights' => 'Markenrechte',
+    'osiris_trademark_notice' => 'OSIRIS ist eine eingetragene Marke der OSIRIS Solutions GmbH. Die MIT-Lizenz der Software gewährt keine eigenständige Lizenz an der Marke OSIRIS. Gesetzlich zulässige Verwendungen der Marke bleiben unberührt.',
+    'trademark_register_entry' => 'Eintrag im Markenregister',
 ];
