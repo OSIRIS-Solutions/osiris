@@ -311,7 +311,9 @@ class Portfolio extends Settings
             $base = $this->getBasePath();
 
         $id = $data['id'] ?? '';
-        $name = lang($data['name'] ?? $id, $data['name_de'] ?? null);
+        $name = is_array($data['name'] ?? null) || ($data['name'] ?? null) instanceof Traversable
+            ? localized($data['name'], $usecase === 'portfolio' ? $this->lang : null)
+            : lang($data['name'] ?? $id, $data['name_de'] ?? null);
 
         // Home
         if ($usecase === 'portfolio') {

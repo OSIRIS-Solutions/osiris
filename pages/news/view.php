@@ -54,7 +54,7 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
             if ($entity) {
                 $featuredCard['type_label'] = t('news.research_activity');
                 $featuredCard['icon'] = 'ph-article';
-                $featuredCard['title'] = strip_tags($entity['rendered']['plain'] ?? $entity['title'] ?? '');
+                $featuredCard['title'] = strip_tags($entity['rendered']['plain'] ?? localized($entity['title'] ?? ''));
                 $featuredCard['url'] = ROOTPATH . '/activities/view/' . $featuredId;
             }
             break;

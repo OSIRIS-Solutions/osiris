@@ -2097,6 +2097,9 @@ class Document extends Settings
         ];
         $ids = [];
         $doc = $this->doc;
+        foreach (['title', 'abstract'] as $field) {
+            if (isset($doc[$field])) $doc[$field] = localized($doc[$field], $this->lang);
+        }
         // generate a unique ID 
         $id = $doc['authors'][0]['last'] ?? $doc['supervisors'][0]['last'] ?? 'unknown';
         $id .= $doc['year'];
@@ -2157,6 +2160,9 @@ class Document extends Settings
     {
         $ris = '';
         $doc = $this->doc;
+        foreach (['title', 'abstract'] as $field) {
+            if (isset($doc[$field])) $doc[$field] = localized($doc[$field], $this->lang);
+        }
         $types = [
             'article' => 'JOUR',
             'book' => 'BOOK',

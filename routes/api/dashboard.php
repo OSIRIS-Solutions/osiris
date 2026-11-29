@@ -818,10 +818,10 @@ Route::get('/api/dashboard/wordcloud', function () {
     $text = "";
     foreach ($result as $a) {
 
-        if (isset($a['title']) && is_string($a['title']))
-            $text .= " " . $a['title'];
-        if (isset($a['abstract']) && is_string($a['abstract']))
-            $text .= " " . $a['abstract'];
+        if (isset($a['title']))
+            $text .= " " . localized($a['title']);
+        if (isset($a['abstract']))
+            $text .= " " . localized($a['abstract']);
     }
     $text = strip_tags($text);
     $pattern = "~\b\w+\b~u";

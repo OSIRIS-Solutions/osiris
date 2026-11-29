@@ -1726,7 +1726,7 @@ Route::get('/api/levenshtein', function () {
             $result = [
                 'similarity' => 100,
                 'id' => strval($test['_id']),
-                'title' => $test['title']
+                'title' => localized($test['title'] ?? '')
             ];
         }
     }
@@ -1737,7 +1737,7 @@ Route::get('/api/levenshtein', function () {
             $result = [
                 'similarity' => 100,
                 'id' => strval($test['_id']),
-                'title' => $test['title']
+                'title' => localized($test['title'] ?? '')
             ];
         }
     }

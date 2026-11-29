@@ -208,7 +208,7 @@ Route::post('/crud/activities/add-activity', function () {
     $form = unserialize($form);
     $copy = true;
 
-    $name = $form['title'] ?? $id;
+    $name = localized($form['title'] ?? $id ?? '');
     if (strlen($name) > 20)
         $name = mb_substr(strip_tags($name), 0, 20) . "&hellip;";
     $name = ucfirst($form['type']) . ": " . $name;
@@ -480,7 +480,7 @@ Route::get('/activities/edit/([a-zA-Z0-9]*)', function ($id) {
         abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
-    $name = $form['title'] ?? $id;
+    $name = localized($form['title'] ?? $id ?? '');
     if (strlen($name) > 20)
         $name = mb_substr(strip_tags($name), 0, 20) . "&hellip;";
     $name = ucfirst($form['type']) . ": " . $name;
@@ -619,7 +619,7 @@ Route::get('/activities/edit/([a-zA-Z0-9]*)/(authors|editors|supervisors|persons
         abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
-    $name = $form['title'] ?? $id;
+    $name = localized($form['title'] ?? $id ?? '');
     $breadcrumb = [
         ['name' => t('common.activities'), 'path' => "/activities"],
         ['name' => $name, 'path' => "/activities/view/$id"]

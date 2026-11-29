@@ -527,7 +527,7 @@ Route::post('/download', function () {
 
 
             if (isset($doc['title']) and ($doc['title'] != '')) {
-                echo '  Title = {' . strip_tags($doc['title']) . '},' . PHP_EOL;
+                echo '  Title = {' . strip_tags(localized($doc['title'])) . '},' . PHP_EOL;
             }
             if (isset($doc['authors']) and ($doc['authors'] != '')) {
                 $authors = [];
@@ -557,7 +557,7 @@ Route::post('/download', function () {
             if (isset($doc['publisher']) and ($doc['publisher'] != '')) echo '  Publisher = {' . $doc['publisher'] . '},' . PHP_EOL;
             if (isset($doc['book']) and ($doc['book'] != '')) echo '  Booktitle = {' . $doc['book'] . '},' . PHP_EOL;
             // if (isset($doc['chapter']) and ($doc['chapter'] != '')) echo '  Chapter = {' . $doc['chapter'] . '},' . PHP_EOL;
-            if (isset($doc['abstract']) and ($doc['abstract'] != '')) echo '  Abstract = {' . $doc['abstract'] . '},' . PHP_EOL;
+            if (isset($doc['abstract']) and ($doc['abstract'] != '')) echo '  Abstract = {' . localized($doc['abstract']) . '},' . PHP_EOL;
             if (isset($doc['keywords']) and ($doc['keywords'] != '')) {
                 echo '  Keywords = {';
                 foreach ($doc['keywords'] as $keyword) echo $keyword . PHP_EOL;
@@ -1128,7 +1128,7 @@ Route::post('/reports/old', function () {
                     if (!empty($journal))
                         $departmentwise[$dept][$type][$journal][] = $DB->getTitleLastname($doc['authors'][0]['user'] ?? '');
                 } else {
-                    $title = $doc['title'];
+                    $title = localized($doc['title']);
                     $departmentwise[$dept][$type][$title][] = $DB->getTitleLastname($doc['authors'][0]['user'] ?? '');
                 }
             } else {
