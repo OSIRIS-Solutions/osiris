@@ -89,7 +89,7 @@ $issues = $DB->getUserIssues($user);
 </div>
 
 
-<a target="_blank" href="https://wiki.osiris-app.de/users/issues/" class="btn tour float-right" id="">
+<a target="_blank" href="<?= e(wikiUrl('users/issues/')) ?>" class="btn tour float-right" id="" rel="noopener noreferrer">
     <i class="ph ph-lg ph-question mr-5"></i>
     <?= t('common.read_the_docs') ?>
 </a>
@@ -118,7 +118,7 @@ if (array_sum($a) === 0) { ?>
         <?= t('error.please_review_the_following_activities_that_were_rejected_in_the_quality_wo') ?>
     </h4>
     <p class="mt-0">
-        <a href="<?= ROOTPATH ?>/docs/warnings#Überprüfung-abgelehnter-Aktivitäten"><?= t('error.what_does_it_mean') ?></a>
+        <a href="<?= e(wikiUrl('users/issues/')) ?>" target="_blank" rel="noopener noreferrer"><?= t('error.what_does_it_mean') ?></a>
     </p>
 
     <?php
@@ -179,7 +179,7 @@ if (array_sum($a) === 0) { ?>
             <?= t('error.please_review_the_following_authorships') ?>
         </h4>
         <p class="mt-0">
-            <a href="<?= ROOTPATH ?>/docs/warnings#Überprüfung-der-autorenschaft-nötig"><?= t('error.what_does_it_mean') ?></a>
+            <a href="<?= e(wikiUrl('users/issues/')) ?>" target="_blank" rel="noopener noreferrer"><?= t('error.what_does_it_mean') ?></a>
         </p>
 
         <div class="dropdown">
@@ -346,7 +346,7 @@ if (array_sum($a) === 0) { ?>
             <?= t('error.please_review_the_following_online_ahead_of_print_articles') ?>
         </h4>
         <p class="mt-0">
-            <a href="<?= ROOTPATH ?>/docs/warnings#online-ahead-of-print"><?= t('error.what_does_it_mean') ?></a>
+            <a href="<?= e(wikiUrl('users/issues/')) ?>" target="_blank" rel="noopener noreferrer"><?= t('error.what_does_it_mean') ?></a>
         </p>
 
         <table class="table">
@@ -389,7 +389,7 @@ if (array_sum($a) === 0) { ?>
             <?= t('error.please_review_the_status_of_the_following_activities') ?>
         </h4>
         <p class="mt-0">
-            <a href="<?= ROOTPATH ?>/docs/warnings#why-status"><?= t('error.what_does_it_mean') ?></a>
+            <a href="<?= e(wikiUrl('users/issues/')) ?>" target="_blank" rel="noopener noreferrer"><?= t('error.what_does_it_mean') ?></a>
         </p>
 
         <table class="table">
@@ -457,7 +457,7 @@ if (array_sum($a) === 0) { ?>
             <?= t('error.do_you_still_work_on_the_following_activities') ?>
         </h4>
         <p class="mt-0">
-            <a href="<?= ROOTPATH ?>/docs/warnings#open-end"><?= t('error.what_does_it_mean') ?></a>
+            <a href="<?= e(wikiUrl('users/issues/')) ?>" target="_blank" rel="noopener noreferrer"><?= t('error.what_does_it_mean') ?></a>
         </p>
 
         <table class="table">

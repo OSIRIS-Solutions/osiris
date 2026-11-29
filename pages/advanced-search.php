@@ -524,7 +524,7 @@ function printRules($rules)
 
 
 <div class="">
-    <a href="https://wiki.osiris-app.de/users/advanced-search/" class="btn tour float-sm-right" target="_blank"><i class="ph ph-question"></i> <?= t('search.manual') ?></a>
+    <a href="<?= e(wikiUrl('users/advanced-search/')) ?>" class="btn tour float-sm-right" target="_blank" rel="noopener noreferrer"><i class="ph ph-question"></i> <?= t('search.manual') ?></a>
     <h1>
         <i class="ph-duotone ph-magnifying-glass-plus"></i>
         <?= t('navigation.advanced_search') ?>

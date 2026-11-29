@@ -364,7 +364,7 @@ foreach ($templates as $template => $template_fields) {
                 <?= t('admin.template_builder') ?>
             </a>
 
-            <a href="https://wiki.osiris-app.de/admins/content/templates/" target="_blank" rel="noopener noreferrer" class="ml-10 link">
+            <a href="<?= e(wikiUrl('admins/content/templates/')) ?>" target="_blank" rel="noopener noreferrer" class="ml-10 link">
                 <?= t('common.documentation') ?>
             </a>
             <style>

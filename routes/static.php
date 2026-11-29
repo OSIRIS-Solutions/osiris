@@ -15,6 +15,14 @@
  */
 
 
+// Compatibility for bookmarks to the retired built-in documentation.
+// Use a temporary redirect because the destination depends on the user's language.
+Route::get('/docs(?:/.*)?', function () {
+    include_once BASEPATH . "/php/init.php";
+    header('Location: ' . wikiUrl(), true, 302);
+    exit;
+});
+
 Route::get('/impress', function () {
     include_once BASEPATH . "/php/init.php";
     include BASEPATH . "/header.php";

@@ -230,7 +230,7 @@ function val($index, $default = '')
                 </p>
             <?php } ?>
 
-            <a href="https://wiki.osiris-app.de/users/content/create_content/" class="btn tour" target="_blank"><?= t('activities.read_more') ?></a>
+            <a href="<?= e(wikiUrl('users/content/create_content/')) ?>" class="btn tour" target="_blank" rel="noopener noreferrer"><?= t('activities.read_more') ?></a>
 
         </div>
     </div>
@@ -386,7 +386,7 @@ function val($index, $default = '')
 <?php } ?>
 
 
-<a target="_blank" href="https://wiki.osiris-app.de/users/content/create_content/" class="btn tour float-right ml-5" id="docs-btn">
+<a target="_blank" href="<?= e(wikiUrl('users/content/create_content/')) ?>" class="btn tour float-right ml-5" id="docs-btn" rel="noopener noreferrer">
     <i class="ph ph-question mr-5"></i>
     <?= t('common.read_the_docs') ?>
 </a>

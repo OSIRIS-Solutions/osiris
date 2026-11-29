@@ -3825,7 +3825,7 @@ class Modules
             case "journal":
             ?>
                 <div class="data-module col-sm-<?= $width ?>" data-module="journal">
-                    <a href="<?= ROOTPATH ?>/docs/add-activities#das-journal-bearbeiten" target="_blank" class="<?= $labelClass ?> float-right">
+                    <a href="<?= e(wikiUrl('users/content/create_content/')) ?>" target="_blank" rel="noopener noreferrer" class="<?= $labelClass ?> float-right">
                         <i class="ph ph-question"></i> <?= t('reports.help') ?>
                     </a>
                     <label for="journal" class="floating-title <?= $labelClass ?>"><?= $label ?></label>

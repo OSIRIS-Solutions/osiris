@@ -34,6 +34,13 @@ function e($value): string
     );
 }
 
+/** User documentation by default; languages other than German use English. */
+function wikiUrl(string $path = 'users/'): string
+{
+    $languagePrefix = currentLanguage() === 'de' ? '' : 'en/';
+    return 'https://wiki.osiris-app.de/' . $languagePrefix . ltrim($path, '/');
+}
+
 // helper functions for all CRUD methods
 function validateValues($values, $DB, ?string $entity = null)
 {

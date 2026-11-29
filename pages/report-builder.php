@@ -289,7 +289,7 @@ if ($Settings->featureEnabled('projects')) {
 <?php if (!empty($report) && isset($report_id)) { ?>
     <div class="btn-toolbox  float-right">
         <!-- Help -->
-        <a href="https://wiki.osiris-app.de/users/reporting/" class="btn tour" target="_blank">
+        <a href="<?= e(wikiUrl('users/reporting/')) ?>" class="btn tour" target="_blank" rel="noopener noreferrer">
             <i class="ph ph-question"></i>
             <?= t('reports.help') ?>
         </a>

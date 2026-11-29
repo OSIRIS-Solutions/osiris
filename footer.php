@@ -41,13 +41,14 @@
                     <?= t('common.news') ?>
                 </a>
 
-                <a href="<?= ROOTPATH ?>/docs" class="">
-                    <?= t('common.documentation') ?>
-                </a>
-
                 <!-- accessibility -->
                 <a href="<?= ROOTPATH ?>/accessibility" class="">
                     <?= t('common.accessibility') ?>
+                </a>
+
+                <a href="<?= e(wikiUrl()) ?>" target="_blank" rel="noopener noreferrer" class="">
+                    <?= t('common.documentation') ?>
+                    <i class="ph ph-arrow-square-out"></i>
                 </a>
 
                 <a href="https://github.com/OSIRIS-Solutions/osiris/issues" target="_blank" class="">
