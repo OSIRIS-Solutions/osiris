@@ -184,6 +184,8 @@ final class ProjectForms
                 'type' => 'field', 'id' => $id,
                 'label' => $modules->get_name($id),
                 'value' => $format->getProjectField($project, $id),
+                'richtext' => in_array($id, ['abstract', 'abstract_de', 'abstract-loc', 'description', 'description-loc'], true)
+                    || ($format->custom_fields[$id]['format'] ?? '') === 'text-format',
             ];
         }
         return $details;

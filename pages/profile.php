@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * Page to see scientists profile
@@ -1035,7 +1036,8 @@ if (isset($_GET['verbose'])) {
                             <tr>
                                 <td>
                                     <span class="key"><?= $CustomFields->name($field['id']) ?></span>
-                                    <?= $CustomFields->value($field['id'], '-') ?>
+                                    <?php $value = $CustomFields->value($field['id'], '-'); ?>
+                                    <?= ($field['format'] ?? '') === 'text-format' ? RichText::render((string) $value, shorten: true) : $value ?>
                                 </td>
                             </tr>
                         <?php } ?>
@@ -1180,7 +1182,7 @@ if (isset($_GET['verbose'])) {
                             <h6 class="title">
                                 <?= t('people.research_profile') ?>
                             </h6>
-                            <?= localized($scientist['research_profile']); ?>
+                            <?= RichText::render(localized($scientist['research_profile']), shorten: true) ?>
                         <?php } ?>
 
                     </div>
@@ -1254,7 +1256,7 @@ if (isset($_GET['verbose'])) {
                             <h6 class="title">
                                 <?= t('common.biography') ?>
                             </h6>
-                            <div class="biography"><?= localized($scientist['biography']); ?></div>
+                            <div class="biography"><?= RichText::render(localized($scientist['biography']), shorten: true) ?></div>
                         <?php } ?>
                     <?php } ?>
 
@@ -1263,7 +1265,7 @@ if (isset($_GET['verbose'])) {
                             <h6 class="title">
                                 <?= t('common.education_profile') ?>
                             </h6>
-                            <div class="biography"><?= localized($scientist['education']); ?></div>
+                            <div class="biography"><?= RichText::render(localized($scientist['education']), shorten: true) ?></div>
                         <?php } ?>
                     <?php } ?>
 

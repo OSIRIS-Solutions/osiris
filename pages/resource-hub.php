@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * Resource Hub page
@@ -129,8 +130,8 @@ $hubIcon = $Settings->resourceHubIcon();
     .resource-hub-card-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 4.5rem; width: 4.5rem; height: 4.5rem; color: var(--primary-color); background: var(--primary-color-20); border-radius: 50%; font-size: 2.4rem; }
     .resource-hub-card-title { margin: 0; overflow-wrap: anywhere; }
     .resource-hub-card-content { flex-grow: 1; color: var(--text-color); }
-    .resource-hub-card-content > :first-child, .resource-hub-popover-content > :first-child { margin-top: 0; }
-    .resource-hub-card-content > :last-child, .resource-hub-popover-content > :last-child { margin-bottom: 0; }
+    .resource-hub-card-content .rich-text-content > :first-child, .resource-hub-popover-content .rich-text-content > :first-child { margin-top: 0; }
+    .resource-hub-card-content .rich-text-content > :last-child, .resource-hub-popover-content .rich-text-content > :last-child { margin-bottom: 0; }
     .resource-hub-card-links, .resource-hub-popover-links { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding-top: 1.5rem; margin-top: 1.5rem; border-top: var(--border-width) solid var(--border-color); }
     .resource-hub-card-links .btn, .resource-hub-popover-links .btn { width: 100%; white-space: normal; text-align: left; height: auto; line-height: 20px; padding: .25rem 1rem; }
     .resource-hub-card-links .btn i, .resource-hub-popover-links .btn i { margin-right: .5rem; color: var(--primary-color); }
@@ -238,7 +239,7 @@ $hubIcon = $Settings->resourceHubIcon();
                         <?php if ($card['title'] !== '') { ?><h2 class="resource-hub-card-title"><?= e($card['title']) ?></h2><?php } ?>
                     </header>
 
-                    <?php if (trim(strip_tags($card['content'])) !== '') { ?><div class="resource-hub-card-content"><?= $card['content'] ?></div><?php } ?>
+                    <div class="resource-hub-card-content"><?= RichText::render($card['content'], shorten: true) ?></div>
 
                     <?php if (!empty($card['links'])) { ?>
                         <footer class="resource-hub-card-links">
@@ -298,7 +299,7 @@ $hubIcon = $Settings->resourceHubIcon();
                             <span class="resource-hub-popover-title"><i class="ph ph-<?= e($markerIcon) ?>" aria-hidden="true"></i><span><?= e($card['title']) ?></span></span>
                         </div>
                         <div class="resource-hub-popover-body">
-                            <?php if (trim(strip_tags($card['content'])) !== '') { ?><div class="resource-hub-popover-content"><?= $card['content'] ?></div><?php } ?>
+                            <div class="resource-hub-popover-content"><?= RichText::render($card['content']) ?></div>
                             <?php if (!empty($card['links'])) { ?>
                                 <div class="resource-hub-popover-links">
                                     <?php foreach ($card['links'] as $link) { ?>

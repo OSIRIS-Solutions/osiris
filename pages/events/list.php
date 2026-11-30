@@ -273,7 +273,7 @@ $conferences = $osiris->conferences->find(
 
     function renderTopic(data) {
         let topics = '';
-        if (topicsEnabled && data && data.length > 0) {
+        if (topicsEnabled && Array.isArray(data) && data.length > 0) {
             topics = '<span class="topic-icons d-inline-flex">'
             data.forEach(function(topic) {
                 topics += `<a href="<?= ROOTPATH ?>/topics/view/${topic}" class="topic-icon topic-${topic}"></a> `
@@ -356,7 +356,7 @@ $conferences = $osiris->conferences->find(
                     visible: false,
                     defaultContent: '',
                     render: function(data, type, row) {
-                        if (data === undefined || data.length === 0) return '';
+                        if (!Array.isArray(data) || data.length === 0) return '';
                         return data.join(' ');
                     }
                 },
@@ -368,7 +368,7 @@ $conferences = $osiris->conferences->find(
                     defaultContent: '',
                     header: '<?= $Settings->tagLabel() ?>',
                     render: function(data, type, row) {
-                        if (data === undefined || data.length === 0) return '';
+                        if (!Array.isArray(data) || data.length === 0) return '';
                         return data.join(' ');
                     }
                 },
@@ -438,7 +438,7 @@ $conferences = $osiris->conferences->find(
                         let type = $(el).data('type')
                         const count = dataTable.column(key).data().filter(function(d) {
                             if (key == 5 || key == 6) {
-                                return d.includes(type)
+                                return Array.isArray(d) && d.includes(type)
                             }
                             return d == type
                         }).length

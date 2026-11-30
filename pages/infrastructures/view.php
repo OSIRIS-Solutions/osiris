@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * The detail view of an infrastructure
@@ -246,7 +247,8 @@ if ($edit_perm) { ?>
                         <?php elseif ($field_type === 'hr'): ?><hr>
                         <?php else: ?>
                             <span class="key"><?= e($modules->get_name($field_id)) ?></span>
-                            <?= $document->getInfrastructureField(DB::doc2Arr($infrastructure), $field_id) ?: '-' ?>
+                            <?php $value = $document->getInfrastructureField(DB::doc2Arr($infrastructure), $field_id); ?>
+                            <?= ($document->custom_fields[$field_id]['format'] ?? '') === 'text-format' ? (RichText::render((string) $value, shorten: true) ?: '-') : ($value ?: '-') ?>
                         <?php endif; ?>
                     </td></tr>
                 <?php endforeach; ?>
@@ -257,30 +259,15 @@ if ($edit_perm) { ?>
         </div>
         <?php if (in_array('description', $data_fields, true)): ?>
         <div class="col-md-6">
-            <div class="box padded mt-0" id="description" style="height: 100%;max-height: 400px;overflow-y: auto;">
+            <div class="box padded mt-0" id="description">
                 <h3 class="title">
                     <?= t('infrastructures.about') ?>
                 </h3>
-                <?= localized($infrastructure['description'] ?? '-') ?>
+                <?= RichText::render(localized($infrastructure['description'] ?? ''), shorten: true) ?>
             </div>
         </div>
         <?php endif; ?>
     </div>
-
-    <script>
-        // adjust height of description box to match the height of the left column
-        function adjustDescriptionHeight() {
-            var leftCol = document.getElementById('infrastructure-details');
-            var rightCol = document.getElementById('description');
-            if (leftCol && rightCol) {
-                var leftHeight = leftCol.offsetHeight;
-                rightCol.style.maxHeight = leftHeight + 'px';
-            }
-        }
-        window.addEventListener('resize', adjustDescriptionHeight);
-        window.addEventListener('load', adjustDescriptionHeight);
-    </script>
-
 
     <h2>
         <i class="ph ph-users text-primary"></i>

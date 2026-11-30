@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * The detail view of a topic
@@ -301,9 +302,7 @@ if ($Settings->featureEnabled('spectrum')) {
 
 
 <section id="general" style="display: none;">
-    <p>
-        <?= lang($topic['description'], $topic['description_de'] ?? null) ?>
-    </p>
+    <?= RichText::render(lang($topic['description'] ?? '', $topic['description_de'] ?? null), shorten: true) ?>
 
     <?php
     if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {

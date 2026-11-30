@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 // say good morning or good afternoon or good evening depending on the time of day
 $hour = date('H');
 if ($hour < 10) {
@@ -451,11 +452,11 @@ $lastquarter = $Y . "Q" . $Q;
                         $en = trim($announcement['en'] ?? null);
                         $de = trim($announcement['de'] ?? null);
                         if (!empty(strip_tags($en)) && !empty(strip_tags($de))) {
-                            echo  lang($en, $de);
+                            echo RichText::render(lang($en, $de));
                         } elseif (!empty(strip_tags($en))) {
-                            echo $en;
+                            echo RichText::render($en);
                         } elseif (!empty(strip_tags($de))) {
-                            echo $de;
+                            echo RichText::render($de);
                         }
                         ?>
                         <button class="btn primary small" onclick="dismissAnnouncement()">

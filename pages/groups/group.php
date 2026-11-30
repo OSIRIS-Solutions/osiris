@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * Page to view a selected group
@@ -419,17 +420,11 @@ if ($Settings->featureEnabled('wordcloud')) {
                 <?php } ?>
 
                 <?php if (!empty(localized($group['description'] ?? []))) { ?>
-                    <style>
-                        #description img {
-                            width: 100%;
-                            max-width: 80rem;
-                        }
-                    </style>
                     <h5>
                         <?= t('groups.about') ?>
                     </h5>
                     <div id="description">
-                        <?= localized($group['description'] ?? '-') ?>
+                        <?= RichText::render(localized($group['description'] ?? ''), shorten: true) ?>
                     </div>
                 <?php } ?>
 
@@ -461,7 +456,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                                     <?= e(localized($r['title'] ?? '')) ?>
                                 </h5>
                                 <h6 class="subtitle font-size-16"><?= e(localized($r['subtitle'] ?? '')) ?></h6>
-                                <?= localized($r['info'] ?? '') ?>
+                                <?= RichText::render(localized($r['info'] ?? ''), shorten: true) ?>
                             </div>
                             <?php if (!empty($r['projects'] ?? null)) {
                                 echo '<hr>';

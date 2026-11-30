@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * News view page
@@ -111,6 +112,11 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
     .news-content {
         margin-bottom: 1.5rem;
         font-size: 1.6rem;
+    }
+
+    /* Preserve text wrapping around the featured entity beside the article. */
+    .news-content .rich-text-content {
+        display: block;
     }
 
     .news-teaser {
@@ -371,7 +377,7 @@ if (NewsEditorial::canEdit($news, $Settings)) { ?>
 
 
     <div class="news-content">
-        <?= lang($news['content'] ?? '', $news['content_de'] ?? null) ?>
+        <?= RichText::render(lang($news['content'] ?? '', $news['content_de'] ?? null)) ?>
     </div>
 
 

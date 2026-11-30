@@ -1,12 +1,5 @@
-    <style>
-        .abstract-section img {
-            max-width: 100%;
-            height: auto;
-            max-height: 400px;
-        }
-    </style>
-
     <?php
+    require_once BASEPATH . '/php/RichText.php';
     $tags = $doc['tags'] ?? [];
 
     $departments = [];
@@ -523,18 +516,15 @@
                                         echo "<h3 class='section-title'>$field_name</h3>";
                                         $value = $Format->get_field($field_id, '');
                                         if ($value !== '' && $value !== null && $value !== '-') {
-                                            echo '<div class="text-justify">' . $value . '</div>';
+                                            $isRichText = in_array($field_id, ['abstract', 'description', 'abstract-loc', 'description-loc'], true)
+                                                || ($Format->custom_fields[$field_id]['format'] ?? '') === 'text-format';
+                                            echo '<div class="text-justify">' . ($isRichText ? RichText::render((string) $value, shorten: true) : nl2br(e($value))) . '</div>';
                                         } else {
                                             echo '<p>' . t('activities.no_field_name_available', replace: ['field_name' => strtolower($field_name)]) . '</p>';
                                         }
                                     } ?>
 
-                                    <script>
-                                        $('#show-more-abstract').click(function() {
-                                            $('#short-abstract').hide();
-                                            $('#full-abstract').show();
-                                        });
-                                    </script>
+
                                 </div>
                             <?php endif; ?>
 

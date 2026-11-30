@@ -3,6 +3,7 @@
 ob_start(); require __DIR__ . '/initiatives.php'; $baselineOutput = ob_get_clean();
 ob_start(); $baselineChecks = $checks;
 loadIsolated('php/DeadlineForms.php');
+require_once BASEPATH . '/php/RichText.php';
 $osiris->deadlines = new MemoryCollection();
 $fields = DeadlineForms::fields($osiris);
 check(array_column($fields, 'id') === ['deadline-title', 'deadline-date', 'deadline-type', 'deadline-description', 'url'], 'The default keeps the previous deadline fields and order.');
@@ -45,4 +46,8 @@ aborts(fn() => $save((string) $deadline['_id']), 403);
 $view = preg_replace('/^\s*(?:include|require)(?:_once)? .*;\R/m', '', file_get_contents(BASEPATH . '/pages/deadlines/view.php'));
 ob_start(); eval('?>' . $view); $html = ob_get_clean();
 check(str_contains($html, 'A deadline') && str_contains($html, '/deadline/ics/'), 'The detail view renders configured fields and retains calendar export.');
+$deadline['description'] = '<p onclick="attack()"><strong>Deadline details</strong><script>attack()</script></p>';
+ob_start(); eval('?>' . $view); $html = ob_get_clean();
+check(str_contains($html, '<strong>Deadline details</strong>') && str_contains($html, 'data-rich-text-preview') && !str_contains($html, 'attack()'), 'The actual deadline view sanitizes descriptions and offers an optional preview.');
+check($format->getDeadlineField($deadline, 'deadline-description') === $deadline['description'], 'Shared deadline formatters still return HTML without web controls for other consumers.');
 ob_end_clean(); echo $baselineOutput; echo 'Deadline form checks passed (' . ($checks - $baselineChecks) . " checks).\n";

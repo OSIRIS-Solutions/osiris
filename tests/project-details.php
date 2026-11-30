@@ -55,4 +55,12 @@ check(array_column($rejected, 'id') === ['rejection_date'], 'Rejected details us
 $Project = $project; $edit_perm = false;
 ob_start(); include BASEPATH . '/components/project-details.php'; $html = ob_get_clean();
 check(str_contains($html, 'Our details') && str_contains($html, '&lt;b&gt;Note&lt;/b&gt;') && !str_contains($html, 'Restricted'), 'The shared table component renders layout text safely.');
+check(str_contains($html, 'data-rich-text-preview') && str_contains($html, '<p>Rich summary</p>'), 'Project abstracts use the shared preview in the web component.');
+$unsafe = '<p onclick="attack()"><strong>Project details</strong><script>attack()</script></p>';
+$project->project['abstract'] = ['en' => $unsafe];
+$details = ProjectForms::details($project, 'project', ['scientist']);
+$rows = array_column(array_filter($details, fn($row) => $row['type'] === 'field'), null, 'id');
+check($rows['abstract-loc']['value'] === $unsafe && $rows['abstract-loc']['richtext'], 'Shared project data remains unchanged and only marks rich text for the web view.');
+ob_start(); include BASEPATH . '/components/project-details.php'; $html = ob_get_clean();
+check(str_contains($html, '<strong>Project details</strong>') && !str_contains($html, 'attack()'), 'Project detail rendering removes executable content while preserving formatting.');
 ob_end_clean(); echo $baselineOutput; echo 'Project detail checks passed (' . ($checks - $baselineChecks) . " checks).\n";

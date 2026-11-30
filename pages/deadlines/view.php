@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 $today = date('Y-m-d') == $deadline['date'];
 $in_past = !$today && strtotime($deadline['date']) < time();
 
@@ -66,7 +67,11 @@ $document = new Document(false, 'list');
                     <?php elseif ($fieldType === 'hr'): ?><hr>
                     <?php else: ?>
                         <span class="key"><?= e($modules->get_name($id)) ?></span>
-                        <?= $document->getDeadlineField(DB::doc2Arr($deadline), $id) ?: '-' ?>
+                        <?php
+                        $value = $document->getDeadlineField(DB::doc2Arr($deadline), $id);
+                        $isRichText = $id === 'deadline-description' || ($document->custom_fields[$id]['format'] ?? '') === 'text-format';
+                        echo $isRichText ? (RichText::render((string) $value, shorten: true) ?: '-') : ($value ?: '-');
+                        ?>
                         <?php if ($id === 'deadline-date'): ?>
                             <b class="badge <?= $in_past ? 'muted' : 'danger' ?> ml-10"><?= e($in_past ? t('deadlines.already_over') : $days) ?></b>
                         <?php endif; ?>
