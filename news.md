@@ -237,12 +237,23 @@ Der Button verwendet die bereits im Profil hinterlegte E-Mail-Adresse und die Li
 
 Bei aktivierter Funktion ist der Button standardmäßig eingeschaltet. Nutzer:innen können in ihren Profileinstellungen einen bevorzugten Kontaktweg wählen oder den Button deaktivieren. Der Hauptbutton öffnet den bevorzugten Kontaktweg; über den Pfeil daneben lassen sich weitere verfügbare Kontaktmöglichkeiten auswählen. Ist kein freigegebener Kontaktweg hinterlegt, wird kein Button angezeigt.
 
+### Profilvorschau
+
+Über „Weitere Optionen“ im eigenen Personenprofil lässt sich eine Vorschau ohne die Funktionen der Eigenansicht öffnen. Persönliche Aktionen und nur für die eigene Ansicht bestimmte Inhalte werden dabei ausgeblendet. Die Berechtigungen des angemeldeten Accounts bleiben erhalten; eine andere Rolle wird nicht simuliert. Über „Vorschau beenden“ gelangst du zurück zur Eigenansicht. Bei aktiviertem Portfolio ist dessen Profilvorschau ebenfalls über dieses Menü erreichbar.
+
+### Dokumentation im Wiki
+
+Der Dokumentationslink im Footer führt jetzt direkt zur User-Dokumentation im [OSIRIS Wiki](https://wiki.osiris-app.de/). Bei deutscher Oberflächensprache wird die deutsche Dokumentation geöffnet, bei allen anderen Sprachen die englische. Auch die Hilfelinks in Erfassungsformularen, Warnungen, Suche und Berichten berücksichtigen diese Sprachauswahl.
+
+Die veralteten internen Dokumentationsseiten einschließlich FAQ, Portfolio-FAQ und API-Dokumentationen wurden entfernt. Bestehende Links und Lesezeichen auf `/docs` und dessen Unterseiten leiten zur User-Dokumentation im Wiki weiter.
+
 ### Weitere Entwicklungen
 
 - Beim Öffnen der OSIRIS-Info im Admin-Bereich werden die hinterlegten Datenbankindizes angelegt beziehungsweise bestätigt. Die Prüfung ist außerdem über die Index-Migration erreichbar; die Indexdefinitionen werden für das neue Sprachdatenmodell noch überprüft.
 - Aktive Filter der zentralen Dokumentenbibliothek werden in der URL gespeichert. Gefilterte Ansichten, beispielsweise für eine bestimmte Kategorie oder ein Schlagwort, können dadurch als stabiler Link geteilt und später erneut geöffnet werden.
 - Der Hintergrundjob zum Abruf von OpenAlex-Daten unterstützt einen optionalen API-Key als Bearer-Token aus der Job-Konfiguration. Fehlgeschlagene Abrufe werden nicht länger dauerhaft als abgeschlossen behandelt, sondern bei einem späteren Durchlauf erneut versucht.
 - Die Sophie-Illustrationen wurden in einem einheitlichen Stil überarbeitet. Auch die Darstellungen der Fehlerseiten wurden entsprechend aktualisiert und übersichtlicher angeordnet.
+- OSIRIS wird im Footer als eingetragene Marke gekennzeichnet. Lizenzseite und README enthalten einen separaten Hinweis auf die Markenrechte der OSIRIS Solutions GmbH mit Verweis auf den Registereintrag. Die MIT-Lizenz der Software bleibt unverändert.
 
 ### Hinweise zum Upgrade und Beta-Test
 
@@ -256,6 +267,9 @@ Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuor
 
 ### Bugfixes
 
+- Coins werden in Personenprofilen pro Person zwischengespeichert, sodass beim Wechsel zwischen Profilen kein fremder Punktestand angezeigt wird. Auch ein Stand von 0 wird korrekt zwischengespeichert.
+- Die Profilvorschau bleibt beim Wechsel zwischen aktuellem und vollständigem Forschungsspektrum erhalten.
+- Links zu nicht validierten ORCID iDs werden auch bei deaktivierter ORCID-Integration korrekt geschlossen; das zugehörige Symbol wird auch bei Installationen in Unterverzeichnissen geladen.
 - Die Eventübersicht und ihre Filterzählungen behandeln fehlende Forschungsbereiche und Schlagwörter korrekt, sodass einzelne unvollständige Events die Tabellenanzeige nicht mehr unterbrechen.
 - Die Portfolio-API für Aktivitäten löst Typ- und Subtypbezeichnungen in der angeforderten Sprache auf. Bei der gemeinsamen Detailausgabe bleiben auch verknüpfte Projektnamen und -titel mehrsprachig.
 - HTML- und Word-Berichte exportieren auch einzelne Listeneinträge. Fehlerhafte Bausteine werden mit Hinweisen behandelt, ohne nachfolgende Inhalte vollständig zu überspringen; Warnungen und temporäre Dateien werden gesondert behandelt.
