@@ -71,6 +71,10 @@ Die Konfiguration wird sowohl im regulären Event-Editor als auch beim Anlegen e
 
 Beim Anlegen kann man sich mit „Ich nehme teil“ direkt als teilnehmende Person eintragen lassen. Dieser Shortcut steht ausschließlich für neue Events zur Verfügung. Die weitere Verwaltung der eigenen Teilnahme erfolgt über die Event-Detailseite.
 
+Mit dem neuen Recht **Personen zu Events einladen** (`conferences.invite`) können Nutzende auf der Event-Detailseite andere Personen gezielt auf eine Veranstaltung aufmerksam machen. **Personen einladen** öffnet einen Dialog mit durchsuchbarer Mehrfachauswahl und optionaler persönlicher Nachricht. Pro Versand lassen sich bis zu 100 aktive Personen auswählen; die gemeinsame Nachricht darf bis zu 2000 Zeichen enthalten.
+
+Die Empfänger:innen erhalten eine Nachricht in ihrer OSIRIS-Inbox mit dem Namen der einladenden Person, dem Eventtitel und gegebenenfalls der Nachricht als Zitat. **Event ansehen** führt direkt zur Veranstaltung. Die Einladung trägt niemanden automatisch als teilnehmend oder interessiert ein; darüber entscheiden die Empfänger:innen selbst auf der Eventseite. Einladungen können wie andere Inbox-Nachrichten als gelesen markiert oder gelöscht werden. Das Einladungsrecht wird unabhängig von den Bearbeitungs- und Löschrechten vergeben.
+
 Beim Upgrade wird der bisherige Formularaufbau als Standardkonfiguration übernommen. Bereits angepasste Formulardefinitionen behalten ihre Einstellungen; die bisherigen Eventdaten und Speicherfelder bleiben erhalten. Für eintägige Events kann das Enddatum leer bleiben und wird beim Speichern auf das Startdatum gesetzt.
 
 ### Deadlines
@@ -84,6 +88,12 @@ Editor und Detailansicht übernehmen die Formularkonfiguration. Die Zielgruppen-
 Die Stammdatenformulare für Infrastrukturen verwenden jetzt ebenfalls den Form-Builder. Die bisherige Feldauswahl einschließlich eigener Datenfelder wird übernommen. Name, ID und Laufzeit bleiben als positionierbare Systemfelder erhalten. Personenverwaltung und Statistik-Einstellungen bleiben separate Bereiche; die Partner- und Koordinatorauswahl für Verbundinfrastrukturen bleibt erhalten. Neue Instanzen erhalten ein Standardformular.
 
 Namen, Untertitel und Beschreibungen werden als Sprachfelder gespeichert. Bisherige Texte werden nach Englisch übernommen, deutsche Angaben bleiben als optionale Übersetzungen erhalten. Das neue Modul `subtitle-loc` ermöglicht mehrsprachige Untertitel auch in anderen dafür freigegebenen Formularen. Die KDSF-Zuordnungen bleiben als technisches Mapping erhalten; die Kennzeichnungen in der Infrastruktur-Oberfläche entfallen.
+
+### Formatierte Beschreibungstexte
+
+Längere Beschreibungen und Abstracts verwenden eine gemeinsame Darstellung mit optionaler Vorschau. **Mehr anzeigen** mit einem Chevron öffnet den vollständigen Text; **Weniger anzeigen** klappt ihn wieder ein. Der Umschalter erscheint nur, wenn Inhalte gekürzt oder Bilder ausgeblendet werden. Die Vorschau wird bei Personenprofilen, Organisationseinheiten, Forschungsbereichen, Infrastrukturen, Projekten und Anträgen, Aktivitäten, Events, Deadlines und Karten im Ressourcen-Hub verwendet. Bei Infrastrukturen ersetzt sie die bisherige Scrollbox. News-Artikel, Ankündigungen und Ressourcen-Hub-Popover bleiben vollständig sichtbar.
+
+Formatierte Texte werden bei der Anzeige auf unterstützte HTML-Elemente und Attribute begrenzt. Ausführbare Inhalte, Eventhandler und unsichere Links werden entfernt. Bilder passen sich der verfügbaren Breite an und werden auf 80 Prozent der Bildschirmhöhe begrenzt. Die gespeicherten Inhalte bleiben unverändert; Exporte und API-Ausgaben erhalten keine zusätzlichen Vorschau-Elemente.
 
 ### Zugehörigkeiten in Personenprofilen
 
@@ -246,6 +256,7 @@ Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuor
 
 ### Bugfixes
 
+- Die Eventübersicht und ihre Filterzählungen behandeln fehlende Forschungsbereiche und Schlagwörter korrekt, sodass einzelne unvollständige Events die Tabellenanzeige nicht mehr unterbrechen.
 - Die Portfolio-API für Aktivitäten löst Typ- und Subtypbezeichnungen in der angeforderten Sprache auf. Bei der gemeinsamen Detailausgabe bleiben auch verknüpfte Projektnamen und -titel mehrsprachig.
 - HTML- und Word-Berichte exportieren auch einzelne Listeneinträge. Fehlerhafte Bausteine werden mit Hinweisen behandelt, ohne nachfolgende Inhalte vollständig zu überspringen; Warnungen und temporäre Dateien werden gesondert behandelt.
 - Lehrveranstaltungen werden in Personenprofilen wieder korrekt sortiert.
