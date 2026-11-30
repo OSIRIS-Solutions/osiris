@@ -9,7 +9,11 @@ OSIRIS 3.0 erweitert die Mehrsprachigkeit und vereinheitlicht die konfigurierbar
 
 Technische Konten und gemeinsam genutzte Gruppenaccounts können im Personenprofil unter „Bearbeiten → Account“ als Funktionsaccount gekennzeichnet werden. Die Einstellung erfordert das Recht zur Vergabe von Adminrechten und erläutert die Folgen direkt am Schalter.
 
-Funktionsaccounts werden standardmäßig aus der Personenübersicht ausgeblendet und lassen sich dort über „Funktionsaccounts anzeigen“ einblenden. Das normale Personenprofil bleibt mit einem deutlichen Badge erhalten, sodass bestehende Zuordnungen weiterhin eingesehen werden können. Funktionsaccounts werden bei fachlichen Personenvorschlägen, Personenzahlen, personenbezogenen Auswertungen und Portfolio-Abfragen ausgeschlossen. Die persönliche Quartalsfreigabe entfällt; Anmeldung, Rechte, administrative Benachrichtigungen und Änderungshistorien bleiben erhalten. Bestehende Inhalte und Zuordnungen werden nicht automatisch gelöscht.
+Funktionsaccounts werden standardmäßig aus der Personenübersicht ausgeblendet und lassen sich über „Funktionsaccounts anzeigen“ einblenden. Im normalen Personenprofil und in der Übersicht kennzeichnet sie ein deutliches Badge. Vorhandene Inhalte und Zuordnungen bleiben gespeichert und im Profil einsehbar.
+
+Bei fachlichen Personenvorschlägen, Personenzahlen und personenbezogenen Auswertungen werden Funktionsaccounts ausgeschlossen. Auch die automatische Autorenzuordnung bei Publikationsimporten berücksichtigt sie nicht. Im Portfolio erscheinen sie weder in Personenlisten und Teams noch mit einer eigenen Profilseite. Die persönliche Aufforderung zur Quartalsfreigabe entfällt.
+
+Anmeldung, Berechtigungen, administrative Benachrichtigungen und Änderungshistorien bleiben erhalten. Funktionsaccounts können weiterhin Inhalte für andere pflegen und zur gemeinsamen Bearbeitung von Entwürfen eingeladen werden. Die Kennzeichnung bleibt auch beim Deaktivieren erhalten und wird nicht durch die LDAP-Synchronisierung überschrieben.
 
 ### Mehrsprachigkeit
 
