@@ -15,18 +15,24 @@
  */
 
 
-function migrationCard(string $title, string $text, $count = null, ?string $label = null)
+function migrationCard(string $title, string $text, $count = null, ?string $label = null, array $additionalStats = [])
 {
     echo '<div class="migration-card">';
     echo '<h3 class="migration-ok">✓ ' . e($title) . '</h3>';
     echo '<p>' . e($text) . '</p>';
 
+    $stats = $additionalStats;
     if ($count !== null) {
+        array_unshift($stats, ['count' => $count, 'label' => $label ?? t('admin.documents_updated')]);
+    }
+    if ($stats) {
         echo '<div class="migration-summary">';
-        echo '<div class="migration-stat">';
-        echo '<strong>' . intval($count) . '</strong>';
-        echo '<span>' . e($label ?? t('admin.documents_updated')) . '</span>';
-        echo '</div>';
+        foreach ($stats as $stat) {
+            echo '<div class="migration-stat">';
+            echo '<strong>' . intval($stat['count']) . '</strong>';
+            echo '<span>' . e($stat['label']) . '</span>';
+            echo '</div>';
+        }
         echo '</div>';
     }
 
@@ -230,7 +236,7 @@ Route::get('/migrate/(.*)', function ($v) {
     set_time_limit(6000);
     include BASEPATH . "/header.php";
 
-    echo '<div class="migration-report">';
+    echo '<div class="migration-report" id="migration-report">';
 
     echo "<h1>" . t('admin.migrating_osiris_to_version_osiris_version', replace: ['osiris_version' => OSIRIS_VERSION]) . "</h1>";
     flush();
@@ -243,6 +249,7 @@ Route::get('/migrate/(.*)', function ($v) {
         include_once BASEPATH . "/routes/migration/v$v.php";
     }
     echo '</div>';
+    include BASEPATH . '/components/migration-report-download.php';
     include BASEPATH . "/footer.php";
 });
 
@@ -432,7 +439,7 @@ Route::get('/migrate', function () {
         die;
     }
 
-    echo '<div class="migration-report">';
+    echo '<div class="migration-report" id="migration-report">';
 
     echo "<h1>" . t('admin.migrating_osiris_to_version_osiris_version', replace: ['osiris_version' => OSIRIS_VERSION]) . "</h1>";
     flush();
@@ -451,6 +458,7 @@ Route::get('/migrate', function () {
             </div>
         </div>
         </div>';
+        include BASEPATH . '/components/migration-report-download.php';
         include BASEPATH . "/footer.php";
         die;
     }
@@ -471,6 +479,12 @@ Route::get('/migrate', function () {
     } else {
         $DBversion = $DBversion['value'];
     }
+
+    echo '<p class="migration-muted">' . e(t('admin.migration_report_metadata', replace: [
+        'from' => $DBversion,
+        'to' => OSIRIS_VERSION,
+        'date' => date('c'),
+    ])) . '</p>';
 
     $rerender = false;
 
@@ -623,7 +637,6 @@ Route::get('/migrate', function () {
     }
 
 
-    echo "<p>" . t('admin.migration_completed_successfully') . "</p>";
     $osiris->system->updateOne(
         ['key' => 'version'],
         ['$set' => ['value' => OSIRIS_VERSION]],
@@ -636,7 +649,9 @@ Route::get('/migrate', function () {
         ['upsert' => true]
     );
 
+    migrationCard(t('admin.migration_completed_successfully'), t('admin.migration_version_saved'));
     echo "</div>";
+    include BASEPATH . '/components/migration-report-download.php';
     include BASEPATH . "/footer.php";
 });
 

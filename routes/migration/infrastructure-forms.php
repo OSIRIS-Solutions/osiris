@@ -27,4 +27,8 @@ foreach ($osiris->infrastructures->find() as $original) {
     $osiris->infrastructures->updateOne(['_id' => $original['_id']], $update);
     $updated++;
 }
-echo '<p>' . e(t('admin.infrastructure_forms_prepared_and_content_localized')) . ': ' . $updated . '</p>';
+migrationCard(
+    t('admin.infrastructure_forms_prepared_and_content_localized'),
+    t('admin.infrastructure_forms_migration_description'),
+    $updated
+);

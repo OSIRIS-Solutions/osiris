@@ -2,4 +2,7 @@
 /** Give new initiative configurations a small starting form. */
 require_once BASEPATH . '/setup/defaults.php';
 setupDefaults($osiris, ['initiatives']);
-echo '<p>' . e(t('admin.initiative_form_configuration_prepared_existing_settings_and_data')) . '</p>';
+migrationCard(
+    t('admin.initiative_forms_prepared'),
+    t('admin.initiative_form_configuration_prepared_existing_settings_and_data')
+);

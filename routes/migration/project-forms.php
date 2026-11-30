@@ -42,9 +42,9 @@ migrationCard(
     t('admin.project_phase_forms_prepared'),
     t('admin.the_new_fields_configuration_preserves_sections_field_order_and_re'),
     $created,
-    t('admin.phase_forms_created')
+    t('admin.phase_forms_created'),
+    [['count' => $existing, 'label' => t('admin.existing_phase_forms_preserved')]]
 );
-echo '<p>' . e(t('admin.existing_phase_forms_preserved')) . ': ' . $existing . '</p>';
 
 $activitiesUpdated = 0;
 foreach ($osiris->adminTypes->find() as $activityType) {
@@ -62,7 +62,12 @@ foreach ($osiris->adminTypes->find() as $activityType) {
     $osiris->adminTypes->updateOne(['_id' => $activityType['_id']], ['$set' => ['modules' => $modules, 'fields' => $fields]]);
     $activitiesUpdated++;
 }
-echo '<p>' . e(t('admin.activity_university_fields_migrated')) . ': ' . $activitiesUpdated . '</p>';
+migrationCard(
+    t('admin.activity_university_fields_migrated'),
+    t('admin.activity_university_fields_migration_description'),
+    $activitiesUpdated,
+    t('admin.activity_types_updated')
+);
 
 // Migrate document content alongside the form configuration.
 $contentUpdated = 0;

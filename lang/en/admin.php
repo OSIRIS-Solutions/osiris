@@ -1013,4 +1013,13 @@ return [
     'openalex_identifiers_were_moved_to_the_new_openalex_id_field_to_ma' => 'OpenAlex identifiers were moved to the new openalex_id field to make them consistent with the new data model.',
     'current_units_updated' => 'Current Units updated',
     'current_units_of_users_were_updated' => 'Current units of users were updated.',
+    'download_migration_report' => 'Download report (HTML)',
+    'migration_report_metadata' => 'Migration from {{from}} to {{to}} · {{date}}',
+    'migration_version_saved' => 'The database version and update date have been saved.',
+    'event_forms_prepared' => 'Event form prepared',
+    'deadline_forms_prepared' => 'Deadline form prepared',
+    'initiative_forms_prepared' => 'Initiative form prepared',
+    'activity_university_fields_migration_description' => 'University fields in activity form configurations now use the publisher field. Field settings are preserved.',
+    'activity_types_updated' => 'Activity types updated',
+    'infrastructure_forms_migration_description' => 'The form configuration is prepared. Names, subtitles and descriptions now use language maps. Existing settings and translations are preserved.',
 ];

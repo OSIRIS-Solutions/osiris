@@ -11,4 +11,7 @@ $osiris->adminGeneral->updateOne(
     ['$set' => ['fields' => $fields]],
     ['upsert' => true]
 );
-echo '<p>' . e(t('admin.event_form_configuration_prepared_existing_field_settings_and_even')) . '</p>';
+migrationCard(
+    t('admin.event_forms_prepared'),
+    t('admin.event_form_configuration_prepared_existing_field_settings_and_even')
+);

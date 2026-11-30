@@ -1015,4 +1015,13 @@ return [
     'openalex_identifiers_were_moved_to_the_new_openalex_id_field_to_ma' => 'OpenAlex-Identifikatoren wurden in das neue Feld „openalex_id“ verschoben, um sie an das neue Datenmodell anzupassen.',
     'current_units_updated' => 'Aktuelle Einheiten aktualisiert',
     'current_units_of_users_were_updated' => 'Die aktuellen Nutzerzahlen wurden aktualisiert.',
+    'download_migration_report' => 'Bericht herunterladen (HTML)',
+    'migration_report_metadata' => 'Migration von {{from}} auf {{to}} · {{date}}',
+    'migration_version_saved' => 'Die Datenbankversion und das Aktualisierungsdatum wurden gespeichert.',
+    'event_forms_prepared' => 'Veranstaltungsformular vorbereitet',
+    'deadline_forms_prepared' => 'Deadline-Formular vorbereitet',
+    'initiative_forms_prepared' => 'Initiativenformular vorbereitet',
+    'activity_university_fields_migration_description' => 'Universitätsfelder in den Aktivitätsformularen verwenden jetzt das Feld „Verlag“. Die Feldeinstellungen bleiben erhalten.',
+    'activity_types_updated' => 'Aktivitätstypen aktualisiert',
+    'infrastructure_forms_migration_description' => 'Die Formularkonfiguration ist vorbereitet. Namen, Untertitel und Beschreibungen nutzen nun Sprachzuordnungen. Vorhandene Einstellungen und Übersetzungen bleiben erhalten.',
 ];
