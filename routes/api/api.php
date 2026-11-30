@@ -556,14 +556,6 @@ Route::get('/api/all-activities', function () {
             $filter['$and'][] = $perm_filter;
         }
     }
-    // stream output
-    header("Content-Type: application/json; charset=utf-8");
-    header("Pragma: no-cache");
-    header("Expires: 0");
-    echo '{"status":200,"data":[';
-    $i = 0;
-    $first = true;
-
     $display = $USER['display_activities'] ?? 'web';
     $activityField = $display === 'web'
         ? '$rendered.web'
@@ -598,6 +590,32 @@ Route::get('/api/all-activities', function () {
         'workflow' => ['$ifNull' => ['$workflow.status', 'verif']],
         'tags' => '$tags'
     ]];
+
+    // Opt-in only: the central All Activities table requests paged results.
+    // Missing render data has already been repaired above, before either response mode.
+    if (($_GET['server_side'] ?? '') === '1' && $page === 'activities') {
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        require_once BASEPATH . '/php/activity_table.php';
+        try {
+            $response = activityTableResponse($osiris->activities, $filter, $pipeline[count($pipeline) - 1]['$project'], $_GET);
+        } catch (InvalidArgumentException $exception) {
+            http_response_code(400);
+            $response = ['draw' => max(0, (int) ($_GET['draw'] ?? 0)), 'recordsTotal' => 0,
+                'recordsFiltered' => 0, 'data' => [], 'error' => $exception->getMessage()];
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        return;
+    }
+
+    // stream output
+    header("Content-Type: application/json; charset=utf-8");
+    header("Pragma: no-cache");
+    header("Expires: 0");
+    echo '{"status":200,"data":[';
+    $i = 0;
+    $first = true;
 
     $cursor = $osiris->activities->aggregate($pipeline);
 

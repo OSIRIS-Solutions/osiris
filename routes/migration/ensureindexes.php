@@ -30,6 +30,9 @@
     echo '<table class="table">';
     ensureIndex($osiris->activities, ['rendered.plain' => 'text']);
     ensureIndex($osiris->activities, ['journal_id' => 1]);
+    // Default order and the most common sidebar filter of the paged activities table.
+    ensureIndex($osiris->activities, ['start_date' => -1, '_id' => 1]);
+    ensureIndex($osiris->activities, ['type' => 1, 'start_date' => -1, '_id' => 1]);
 
     /* persons */
     ensureIndex($osiris->persons, ['search_text' => 1]);

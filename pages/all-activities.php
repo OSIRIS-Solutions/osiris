@@ -24,6 +24,7 @@ $keywords = DB::doc2Arr($Settings->get('tags', []));
 $tagsEnabled = $Settings->featureEnabled('tags') && count($keywords) > 0;
 
 $cart = readCart();
+$serverActivityTable = $page === 'activities' && !isset($_GET['user']);
 ?>
 
 
@@ -359,8 +360,12 @@ $cart = readCart();
 </div>
 <!-- </div> -->
 
+<?php if ($serverActivityTable) { ?>
+<script src="<?= ROOTPATH ?>/js/all-activities-table.js?v=<?= OSIRIS_BUILD ?>"></script>
+<?php } ?>
 <script>
     var dataTable;
+    const serverActivityTable = <?= $serverActivityTable ? 'true' : 'false' ?>;
     var topicsEnabled = <?= $topicsEnabled ? 'true' : 'false' ?>;
     var workflowsEnabled = <?= $workflowsEnabled ? 'true' : 'false' ?>;
 
@@ -454,7 +459,7 @@ $cart = readCart();
     }
 
     $(document).ready(function() {
-        dataTable = $('#result-table').DataTable({
+        const tableOptions = {
             "ajax": {
                 "url": ROOTPATH + '/api/all-activities',
                 "data": {
@@ -529,25 +534,7 @@ $cart = readCart();
                     text: '<i class="ph ph-file-csv"></i> <?= t('activities.csv') ?>',
                     title: null,
                 },
-                // {
-                //     extend: 'pdfHtml5',
-                //     exportOptions: {
-                //         columns: [4]
-                //     },
-                //     className: 'btn small pdf-btn',
-                //     title: <?= json_encode(t('activities.osiris_all_activities'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                //     text: '<i class="ph ph-file-pdf"></i> PDF',
-                //     customize: function(doc) {
-                //         // doc.defaultStyle = doc.defaultStyle || {};
-                //         // doc.defaultStyle.fontSize = 8; // PDF body font size
-                //         // doc.styles = doc.styles || {};
-                //         // doc.styles.tableHeader = doc.styles.tableHeader || {};
-                //         // doc.styles.tableHeader.fontSize = 9; // header font size
-                //     }
-                // }
             ],
-            // dom: 'fBrtip',
-            // dom: '<"dtsp-dataTable"frtip>',
             columnDefs: [{
                     targets: 0,
                     data: "quarter",
@@ -570,19 +557,15 @@ $cart = readCart();
                 {
                     targets: 1,
                     data: 'icon',
-                    // className: 'w-50',
                     defaultContent: '',
                     sortable: false,
-                    // render: function(data, type, row) {
-                    //     var text = data + '<small class="d-block">' + row.subtype + '</small>';
-                    //     return text;
-                    // },
                 },
                 {
                     targets: 2,
                     data: 'activity',
                     defaultContent: 'Please contact admin or rerender to correctly see this activity.',
                     render: function(data, type, row) {
+                        if (serverActivityTable && type !== 'display') return row['search-text'] || '';
                         var text = data;
                         if (topicsEnabled && row.topics && row.topics.length > 0) {
                             text = '<span class="topic-icons">'
@@ -657,22 +640,12 @@ $cart = readCart();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    // searchPanes: {
-                    //     name: 'units',
-                    //     header: <?= json_encode(t('activities.organizational_units'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                    //     orthogonal: 'sp'
-                    // }
                 },
                 {
                     targets: 8,
                     data: 'epub',
                     visible: false,
                     defaultContent: false,
-                    // searchPanes: {
-                    //     name: 'epub',
-                    //     header: 'Online ahead of print',
-                    //     initCollapsed: true
-                    // }
                 },
                 {
                     targets: 9,
@@ -703,11 +676,6 @@ $cart = readCart();
                     data: 'year',
                     searchable: true,
                     visible: false,
-                    // searchPanes: {
-                    //     show: true,
-                    //     name: 'year',
-                    //     header: lang('common.year')
-                    // },
                 },
                 {
                     targets: 14,
@@ -718,7 +686,6 @@ $cart = readCart();
                     render: function(data, type, row) {
                         if (data.length == 0 || !topicsEnabled) return ''
                         return data.join(', ')
-                        // return `<a href="<?= ROOTPATH ?>/topics/view/${row.topics}">${data}</a>`
                     }
                 },
                 {
@@ -753,12 +720,22 @@ $cart = readCart();
                 [5, 'desc'],
                 [1, 'asc']
             ],
-            <?php if (isset($_GET['q'])) { ?> "oSearch": {
+            <?php if (isset($_GET['q']) && !$serverActivityTable) { ?> "oSearch": {
                     "sSearch": "<?= $_GET['q'] ?>"
                 }
             <?php } ?>
 
-        });
+        };
+        const controller = serverActivityTable ? setupAllActivitiesTable(tableOptions, {
+            account: <?= json_encode($_SESSION['username'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            type: <?= json_encode($_GET['type'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            search: <?= json_encode($_GET['q'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            resetLabel: <?= json_encode(lang('Reset filters', 'Filter zurücksetzen')) ?>,
+            removeLabel: <?= json_encode(t('action.delete')) ?>,
+            exportError: <?= json_encode(lang('The export could not be loaded.', 'Der Export konnte nicht geladen werden.')) ?>
+        }) : null;
+        dataTable = $('#result-table').DataTable(tableOptions);
+        if (controller) { controller.bind(dataTable); return; }
 
         function parseLocalYMD(ymd) {
             const [year, month, day] = ymd.split('-').map(Number);
@@ -985,6 +962,7 @@ $cart = readCart();
 
     // Changes to the inputs will trigger a redraw to update the table
     minEl.addEventListener('input', function() {
+        if (serverActivityTable) return;
         dataTable.draw();
         writeHash({
             start: minEl.value
@@ -1005,6 +983,7 @@ $cart = readCart();
         }
     });
     maxEl.addEventListener('input', function() {
+        if (serverActivityTable) return;
         dataTable.draw();
         writeHash({
             end: maxEl.value
