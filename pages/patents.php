@@ -54,6 +54,15 @@ foreach ($patents as $patent) {
 }
 ksort($years);
 
+$expiering_next = [];
+foreach ($patents as $patent) {
+    $expiry = $patent['end_date'] ?? null;
+    if ($expiry && strtotime($expiry) >= time()) {
+        $expiering_next[$expiry][] = $patent;
+    }
+}
+ksort($expiering_next);
+
 ?>
 
 <div class="container">
@@ -79,7 +88,7 @@ ksort($years);
             <thead>
                 <th><?= lang('Year', 'Jahr') ?></th>
                 <? foreach ($statuses as $status => $label): ?>
-                    <th><a href='<?= ROOTPATH ?>/activities/search?expert#?query={"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"}]}'><?= $label ?></a></th>
+                    <th><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"}]}'><?= $label ?></a></th>
                 <? endforeach; ?>
                 <th><?= lang('Total', 'Gesamt') ?></th>
             </thead>
@@ -88,9 +97,9 @@ ksort($years);
                 <tr>
                     <td><?= $year ?></td>
                     <?php foreach ($statuses as $status => $label): ?>
-                        <td><a href='<?= ROOTPATH ?>/activities/search?expert#?query={"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"},{"year":"<?= $year ?>"}]}'><?= $patent_count_table[$year][$status] ?? 0 ?></a></td>
+                        <td><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"},{"year":<?= $year ?>}]}'><?= $patent_count_table[$year][$status] ?? 0 ?></a></td>
                     <?php endforeach; ?>
-                    <td><a href='<?= ROOTPATH ?>/activities/search?expert#?query={"$and":[{"subtype":"patents"},{"year":"<?= $year ?>"}]}'><?= array_sum($patent_count_table[$year] ?? []) ?></a></td>
+                    <td><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"},{"year":<?= $year ?>}]}'><?= array_sum($patent_count_table[$year] ?? []) ?></a></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -98,11 +107,25 @@ ksort($years);
                 <tr>
                     <td> <?= lang('Total', 'Gesamt') ?></td>
                     <?php foreach ($statuses as $status => $label): ?>
-                        <td><a href='<?= ROOTPATH ?>/activities/search?expert#?query={"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"}]}'><?= array_sum(array_column($patent_count_table, $status)) ?></a></td>
+                        <td><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"}]}'><?= array_sum(array_column($patent_count_table, $status)) ?></a></td>
                     <?php endforeach; ?>
-                    <td><a href='<?= ROOTPATH ?>/activities/search?expert#?query={"$and":[{"subtype":"patents"}]}'><?= $all ?></a></td>
+                    <td><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"}]}'><?= $all ?></a></td>
                 </tr>
             </tfoot>
         </table>
+    </div>
+    <div id="patents-deadlines">
+        <h2><?= lang('Deadlines', 'Fristen') ?></h2>
+        <?php if (empty($expiering_next)): ?>
+            <p><?= lang('No deadlines available.', 'Keine Fristen verfügbar.') ?></p>
+        <?php else: ?>
+            <ul>
+                <?php foreach ($expiering_next as $expiry => $expiering_patents): ?>
+                    <?php foreach ($expiering_patents as $patent): ?>
+                        <li><?= $expiry ?>: <a href='<?= ROOTPATH ?>/activities/view/<?= $patent['_id'] ?>'><?= $patent['title'] ?? 'Untitled' ?></a></li>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
     </div>
 </div>

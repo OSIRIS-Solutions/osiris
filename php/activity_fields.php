@@ -1072,6 +1072,41 @@ class ActivityFields extends Fields
                 ],
                 'label' => lang('Project-ID', 'Projekt-ID'),
                 'type' => 'string'
+            ],
+            [
+                'id' => 'patent-status',
+                'module_of' => ['patents'],
+                'usage' => [
+                    'aggregate',
+                    'filter',
+                    'columns'
+                ],
+                'label' => lang('Patent status', 'Patentsstatus'),
+                'type' => 'string',
+                'values' => ['preparation', 'filed', 'granted', 'expired'],
+            ],
+            [
+                'id' => 'patent-ipc',
+                'module_of' => ['patents'],
+                'usage' => [
+                    'aggregate',
+                    'filter',
+                    'columns'
+                ],
+                'label' => lang('Patent IPC', 'Patent-IPC'),
+                'type' => 'string'
+            ],
+            [
+                'id' => 'patent-published',
+                'module_of' => ['patents'],
+                'usage' => [
+                    'filter',
+                    'columns'
+                ],
+                'label' => lang('Publication date', 'Veröffentlichungsdatum'),
+                'type' => 'datetime',
+                'input' => 'date',
+
             ]
         ];
 

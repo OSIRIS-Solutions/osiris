@@ -1,3 +1,9 @@
+NEWS for the Patent Branch:
+- Now links with search can be send to expert mode of advanced search and the search query from the url will be executed and shown directly
+- Switching between the advanced search modes 'sandbox' and 'expert' will keep the already build query
+
+
+
 <time datetime="2026-11-12">12.11.2026</time>
 <a class="anchor" href="#version-2.1.5" id="version-2.1.5"></a>
 

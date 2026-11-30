@@ -540,6 +540,19 @@ function printRules($rules)
             <?php if ($expert) { ?>
                 <textarea name="expert" id="expert" cols="30" rows="5" class="form-control"><?= $expertQuery ?></textarea>
             <?php } ?>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const fragment = window.location.hash.substring(1);
+
+                    if (fragment) {
+                        const expert = document.getElementById('expert');
+
+                        if (expert) {
+                            expert.textContent = decodeURIComponent(fragment);
+                        }
+                    }
+                });
+            </script>
 
         </div>
 
@@ -610,15 +623,35 @@ function printRules($rules)
         <div class="footer">
 
             <div class="btn-toolbar">
+                <button class="btn secondary" onclick="getResult()"><i class="ph ph-magnifying-glass"></i> <?= lang('Apply', 'Anwenden') ?></button>
+
                 <?php if ($expert) { ?>
-                    <button class="btn secondary" onclick="getResult()"><i class="ph ph-magnifying-glass"></i> <?= lang('Apply', 'Anwenden') ?></button>
-
-                    <a class="btn osiris" href="?"><i class="ph ph-lego"></i> <?= lang('Sandbox mode', 'Baukasten-Modus') ?></a>
-
+                    <a class="btn osiris expert-toggle" href="?">
+                        <i class="ph ph-lego"></i> <?= lang('Sandbox mode', 'Baukasten-Modus') ?>
+                    </a>
                 <?php } else { ?>
-                    <button class="btn secondary" onclick="getResult()"><i class="ph ph-magnifying-glass"></i> <?= lang('Apply', 'Anwenden') ?></button>
-                    <a class="btn osiris" href="?expert"><i class="ph ph-magnifying-glass-plus"></i> <?= lang('Expert mode', 'Experten-Modus') ?></a>
+                    <a class="btn osiris expert-toggle" href="?expert">
+                        <i class="ph ph-magnifying-glass-plus"></i> <?= lang('Expert mode', 'Experten-Modus') ?>
+                    </a>
                 <?php } ?>
+
+                <script>
+                document.querySelectorAll('.expert-toggle').forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+
+                        const url = new URL(window.location.href);
+
+                        if (url.searchParams.has('expert')) {
+                            url.searchParams.delete('expert');
+                        } else {
+                            url.searchParams.set('expert', '');
+                        }
+
+                        window.location.href = url.pathname + url.search + url.hash;
+                    });
+                });
+                </script>
 
                 <a href="#saved-queries-modal" class="btn" role="button">
                     <i class="ph ph-floppy-disk"></i> <?= lang('Saved queries', 'Gespeicherte Abfragen') ?>
