@@ -82,6 +82,7 @@ $pageactive = function ($p) use ($page) {
     <link href="<?= ROOTPATH ?>/css/fontello/css/osiris.css?v=<?= OSIRIS_BUILD ?>" rel="stylesheet" />
 
     <link rel="stylesheet" href="<?= ROOTPATH ?>/css/main.css?v=<?= OSIRIS_BUILD ?>">
+    <link rel="stylesheet" href="<?= ROOTPATH ?>/css/rich-text.css?v=<?= OSIRIS_BUILD ?>">
     <?= $Settings->renderAdditionalStylesheetLinks() ?>
     <link rel="stylesheet" href="<?= ROOTPATH ?>/custom_style.css?v=<?= uniqid() ?>" no-cache>
 
@@ -151,6 +152,7 @@ $pageactive = function ($p) use ($page) {
         });
     </script>
     <script src="<?= ROOTPATH ?>/js/osiris.js?v=<?= OSIRIS_BUILD ?>"></script>
+    <script src="<?= ROOTPATH ?>/js/rich-text.js?v=<?= OSIRIS_BUILD ?>" defer></script>
 
     <?php if (isset($additionalHead)) {
         echo $additionalHead;

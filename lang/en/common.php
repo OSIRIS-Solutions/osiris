@@ -819,4 +819,6 @@ return [
     'trademark_rights' => 'Trademark rights',
     'osiris_trademark_notice' => 'OSIRIS is a registered trademark of OSIRIS Solutions GmbH. The MIT license for the software does not grant a separate license to the OSIRIS trademark. Uses of the trademark permitted by law remain unaffected.',
     'trademark_register_entry' => 'Trademark register entry',
+    'show_more' => 'Show more',
+    'show_less' => 'Show less',
 ];
