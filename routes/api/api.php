@@ -752,6 +752,20 @@ Route::get('/api/users', function () {
         die;
     }
 
+    // Only the person browser opts into thumbnails. Fetch image versions once,
+    // without loading the image binaries or querying once per person.
+    $listImages = filter_var($_GET['list_images'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    $imageVersions = [];
+    $dbPictures = $listImages && $Settings->featureEnabled('db_pictures');
+    if ($dbPictures && !empty($result)) {
+        foreach ($osiris->userImages->find(
+            ['user' => ['$in' => array_column($result, 'username')]],
+            ['projection' => ['user' => 1, '_id' => 1]]
+        ) as $image) {
+            $imageVersions[$image['user']] = (string) $image['_id'];
+        }
+    }
+
     $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count() > 0;
     $table = [];
     foreach ($result as $user) {
@@ -814,10 +828,23 @@ Route::get('/api/users', function () {
             }
             $table[] = $entry;
         } else {
+            if ($listImages) {
+                $username = (string) $user['username'];
+                $version = $imageVersions[$username] ?? null;
+                if (!$dbPictures && basename($username) === $username && !str_contains($username, '\\')) {
+                    $imageFile = BASEPATH . '/img/users/' . $username . '.jpg';
+                    if (is_file($imageFile)) $version = filemtime($imageFile) . '-' . filesize($imageFile);
+                }
+                $imageUrl = $version === null ? ROOTPATH . '/img/no-photo.png'
+                    : ROOTPATH . '/image/person-list/' . rawurlencode($username) . '?v=' . rawurlencode($version);
+                $profileImage = '<img src="' . e($imageUrl) . '" alt="" class="profile-img" width="40" height="60" loading="lazy" decoding="async">';
+            } else {
+                $profileImage = $Settings->printProfilePicture($user['username'], 'profile-img');
+            }
             $table[] = [
                 'id' => strval($user['_id']),
                 'username' => $user['username'],
-                'img' => $Settings->printProfilePicture($user['username'], 'profile-img'),
+                'img' => $profileImage,
                 'html' =>  "<div class='w-full'>
                     <div style='display: none;'>" . $user['first'] . " " . $user['last'] . "</div>$guest
                     $topics

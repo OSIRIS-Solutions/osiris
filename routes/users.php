@@ -1100,16 +1100,22 @@ Route::post('/crud/users/profile-picture/(.*)', function ($user) {
             if ($Settings->featureEnabled('db_pictures')) {
                 $file = file_get_contents($_FILES["file"]["tmp_name"]);
                 $type = pathinfo($_FILES["file"]["name"], PATHINFO_EXTENSION);
-                // encode image
-                $file = base64_encode($file);
-                $img = new MongoDB\BSON\Binary($file, MongoDB\BSON\Binary::TYPE_GENERIC);
-                // first: delete old image, then: insert new one
-                $osiris->userImages->deleteOne(['user' => $user]);
-                $updateResult = $osiris->userImages->insertOne([
+                $thumbnail = createPersonThumbnail($file);
+                $image = [
                     'user' => $user,
-                    'img' => $img,
+                    'img' => new MongoDB\BSON\Binary(base64_encode($file), MongoDB\BSON\Binary::TYPE_GENERIC),
                     'ext' => $type
-                ]);
+                ];
+                if ($thumbnail !== null) {
+                    $image['thumbnail'] = [
+                        'version' => 1,
+                        'img' => new MongoDB\BSON\Binary($thumbnail['bytes'], MongoDB\BSON\Binary::TYPE_GENERIC),
+                        'mime' => $thumbnail['mime']
+                    ];
+                }
+                // A replacement gets a new document ID, which also versions its thumbnail URL.
+                $osiris->userImages->deleteOne(['user' => $user]);
+                $updateResult = $osiris->userImages->insertOne($image);
             } else {
                 $target_dir = BASEPATH . "/img/users";
                 if (!is_writable($target_dir)) {

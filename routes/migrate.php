@@ -388,6 +388,13 @@ Route::get('/install', function () {
     require_once BASEPATH . "/setup/defaults.php";
     setupDefaults($osiris);
 
+    // New installations store profile pictures in MongoDB; preserve explicit choices.
+    $osiris->adminFeatures->updateOne(
+        ['feature' => 'db_pictures'],
+        ['$setOnInsert' => ['enabled' => true]],
+        ['upsert' => true]
+    );
+
     // last step: write Version number to database
     $osiris->system->deleteMany(['key' => 'version']);
     $osiris->system->insertOne(

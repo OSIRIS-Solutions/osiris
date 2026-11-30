@@ -40,6 +40,14 @@ if ($active('keywords')) {
     $keyword_name = $Settings->get('staff-keyword-name', 'Keywords');
 }
 
+$permissionRoles = [];
+if (is_string($_GET['permission'] ?? null)) {
+    $permissionRoles = array_column($osiris->adminRights->find(
+        ['right' => $_GET['permission'], 'value' => true],
+        ['projection' => ['role' => 1, '_id' => 0]]
+    )->toArray(), 'role');
+}
+
 ?>
 
 <link rel="stylesheet" href="<?= ROOTPATH ?>/css/usertable.css?v=<?= OSIRIS_BUILD ?>">
@@ -55,6 +63,19 @@ if ($active('keywords')) {
     <i class="ph-duotone ph-student"></i>
     <?= t('common.users') ?>
 </h1>
+
+<div class="btn-toolbar">
+    <?php if ($active('expertise')) { ?>
+        <a class="btn small primary" href="<?= ROOTPATH ?>/expertise">
+            <i class="ph ph-barbell"></i> <?= t('common.expertise') ?>
+        </a>
+    <?php } ?>
+    <?php if ($active('keywords')) { ?>
+        <a class="btn small primary" href="<?= ROOTPATH ?>/keywords">
+            <i class="ph ph-tag"></i> <?= $keyword_name ?>
+        </a>
+    <?php } ?>
+</div>
 
 <div class="row row-eq-spacing">
     <div class="col-lg-9">
@@ -83,7 +104,6 @@ if ($active('keywords')) {
         </table>
 
     </div>
-    </style>
 
     <div class="col-lg-3 d-none d-lg-block">
 
@@ -118,6 +138,7 @@ if ($active('keywords')) {
             <div class="filter">
                 <table id="filter-role" class="table simple">
                     <?php foreach ($Settings->getRoles() as $role) {
+                        if ($role == 'user') continue;
                     ?>
                         <tr>
                             <td>
@@ -133,7 +154,7 @@ if ($active('keywords')) {
 
             <?php if ($topicsEnabled) { ?>
                 <h6><?= $Settings->topicLabel() ?>
-                    <a class="float-right" onclick="filterUsers('#filter-unit .active', null, 5)"><i class="ph ph-x"></i></a>
+                    <a class="float-right" onclick="filterUsers('#filter-type .active', null, 5)"><i class="ph ph-x"></i></a>
                 </h6>
 
                 <div class="filter">
@@ -157,9 +178,9 @@ if ($active('keywords')) {
 
             <?php if ($active('keywords')) {
                 $keywords = $Settings->get('staff-keywords', []);
-                if (!empty($keywords)) { ?>
+                if (!empty($keywords) && count($keywords) > 0) { ?>
                     <h6><?= $keyword_name ?>
-                        <a class="float-right" onclick="filterUsers('#filter-keywords .active', null, 6)"><i class="ph ph-x"></i></a>
+                        <a class="float-right" onclick="filterUsers('#filter-keywords .active', null, 14)"><i class="ph ph-x"></i></a>
                     </h6>
 
                     <div class="filter">
@@ -262,22 +283,129 @@ if ($active('keywords')) {
     ]
 
     var dataTable;
-    const activeFilters = $('#active-filters')
+    const activeFilters = $('#active-filters');
+    const personFilterKeys = {
+        2: 'unit',
+        5: 'topics',
+        14: 'keywords',
+        15: 'roles'
+    };
+    const personFilterTables = {
+        2: '#filter-unit',
+        5: '#filter-type',
+        14: '#filter-keywords',
+        15: '#filter-role'
+    };
+    const personStateKey = 'osiris:persons:v1:' + <?= json_encode($_SESSION['username'] ?? '') ?> +
+        ':' + ROOTPATH + ':' + location.pathname + location.search;
+    let personFilters = {};
+    let personViewHash = location.hash;
+
+    function personSearch(value) {
+        return (Array.isArray(value) ? value : [value]).map(item => $.fn.dataTable.util.escapeRegex(String(item))).join('|');
+    }
+
+    // Replace the current filter URL without adding a history entry for every click.
+    function writePersonHash() {
+        const hash = new URLSearchParams(location.hash.slice(1));
+        ['unit', 'dept', 'topics', 'keywords', 'roles', 'active', 'functional', 'search', 'page'].forEach(key => hash.delete(key));
+        Object.entries(personFilterKeys).forEach(([column, key]) => {
+            if (personFilters[column]) hash.set(key, [].concat(personFilters[column]).join('|'));
+        });
+        if ($('#active-switch').prop('checked')) hash.set('active', 'yes');
+        if ($('#functional-switch').prop('checked')) hash.set('functional', 'yes');
+        history.replaceState(history.state, '', location.pathname + location.search + (hash.size ? '#' + hash.toString() : ''));
+        personViewHash = location.hash;
+    }
+
+    function renderPersonFilters() {
+        activeFilters.empty();
+        Object.entries(personFilterTables).forEach(([column, selector]) => {
+            const values = [].concat(personFilters[column] || []);
+            $(selector).find('tr').removeClass('active');
+            $(selector).find('[data-type]').each(function() {
+                $(this).closest('tr').toggleClass('active', values.includes($(this).attr('data-type')));
+            });
+            if (!values.length) return;
+            const badge = $('<span class="badge">');
+            badge.append($('<b>').text(headers[column].title + ': '), $('<span>').text(values.join(', ')));
+            $('<a type="button" class="small text-danger" aria-label="<?= t('action.delete') ?>">').html('<i class="ph ph-x"></i>')
+                .on('click', () => filterUsers(null, null, Number(column))).appendTo(badge);
+            activeFilters.append(badge);
+        });
+    }
+
     $(document).ready(function() {
+        const urlState = new URLSearchParams(location.hash.slice(1));
+        const explicitFilter = ['unit', 'dept', 'topics', 'keywords', 'roles', 'active', 'functional', 'search', 'page']
+            .some(key => urlState.has(key));
+        let savedState = null;
+        try {
+            savedState = JSON.parse(sessionStorage.getItem(personStateKey));
+            if (!savedState || savedState.columns?.length !== headers.length ||
+                (explicitFilter && savedState.personHash !== location.hash)) savedState = null;
+        } catch (error) {
+            /* Storage may be disabled; the table still works. */
+        }
+
+        if (savedState) {
+            personFilters = savedState.personFilters || {};
+            $('#active-switch').prop('checked', !!savedState.personActive);
+            $('#functional-switch').prop('checked', !!savedState.personFunctional);
+        } else {
+            Object.entries(personFilterKeys).forEach(([column, key]) => {
+                const value = urlState.get(key) || (key === 'unit' ? urlState.get('dept') : null);
+                if (value) personFilters[column] = key === 'roles' ? value.split('|') : value;
+            });
+            if (!personFilters[15] && <?= json_encode($permissionRoles) ?>.length) personFilters[15] = <?= json_encode($permissionRoles) ?>;
+            $('#active-switch').prop('checked', urlState.get('active') === 'yes');
+            $('#functional-switch').prop('checked', urlState.get('functional') === 'yes');
+        }
         $.fn.dataTable.ext.search.push(function(settings, data, index, row) {
             if (settings.nTable.id !== 'user-table') return true;
             return $('#functional-switch').prop('checked') || !row.is_functional;
         });
-        $('#functional-switch').prop('checked', readHash().functional === 'yes');
         dataTable = $('#user-table').DataTable({
             "ajax": {
                 "url": ROOTPATH + '/api/users',
                 "data": {
                     table: true,
                     subtitle: 'position',
-                    include_functional: true
+                    include_functional: true,
+                    list_images: true
                 },
                 dataSrc: 'data'
+            },
+            stateSave: true,
+            stateDuration: -1,
+            columns: headers.map(field => ({
+                name: field.key
+            })),
+            searchCols: headers.map((field, column) => ({
+                search: column === 3 ? ($('#active-switch').prop('checked') ? '' : 'yes') : (personFilters[column] ? personSearch(personFilters[column]) : ''),
+                regex: true,
+                smart: false
+            })),
+            search: {
+                search: urlState.get('search') || ''
+            },
+            displayStart: Math.max(0, (parseInt(urlState.get('page'), 10) || 1) - 1) * 18,
+            stateLoadCallback: () => savedState,
+            stateSaveCallback: function(settings, data) {
+                data.personFilters = personFilters;
+                data.personActive = $('#active-switch').prop('checked');
+                data.personFunctional = $('#functional-switch').prop('checked');
+                data.personHash = personViewHash;
+                data.personScroll = window.scrollY;
+                try {
+                    sessionStorage.setItem(personStateKey, JSON.stringify(data));
+                } catch (error) {}
+            },
+            initComplete: function() {
+                renderPersonFilters();
+                if (savedState?.personScroll) {
+                    requestAnimationFrame(() => window.scrollTo(0, savedState.personScroll));
+                }
             },
             deferRender: true,
             responsive: true,
@@ -285,23 +413,12 @@ if ($active('keywords')) {
             autoWidth: true,
             pageLength: 18,
             lengthMenu: [9, 18, 36, 72, 144],
-            buttons: [
-                <?php if ($active('expertise')) { ?> {
-                        text: '<i class="ph ph-barbell"></i> <?= t('common.expertise') ?>',
-                        className: 'btn small text-primary',
-                        action: function(e, dt, node, config) {
-                            window.location.href = '<?= ROOTPATH ?>/expertise';
-                        }
-                    },
-                <?php } ?>
-                <?php if ($active('keywords')) { ?> {
-                        text: '<i class="ph ph-tag"></i> <?= $keyword_name ?>',
-                        className: 'btn small text-primary',
-                        action: function(e, dt, node, config) {
-                            window.location.href = '<?= ROOTPATH ?>/keywords';
-                        }
-                    },
-                <?php } ?> {
+            buttons: [{
+                    text: "<i class='ph ph-funnel-simple-x'></i> <?= t('documents.reset_filters') ?>",
+                    className: 'btn small',
+                    action: () => resetPersonFilters()
+                },
+                {
                     extend: 'excelHtml5',
                     exportOptions: {
                         columns: [6, 7, 8, 9, 10, 11, 12, 2, 3, 4, 13],
@@ -448,111 +565,40 @@ if ($active('keywords')) {
             ],
         });
 
-        var hash = readHash();
-
-        $('#active-switch').prop('checked', hash.active === 'yes')
-        filterActive()
-
-        if (hash === undefined)
-            return;
-
-        if (hash.unit !== undefined) {
-            filterUsers(document.getElementById(hash.unit + '-btn'), hash.unit, 2)
-        }
-        if (hash.topics !== undefined) {
-            filterUsers(document.getElementById(hash.topics + '-btn'), hash.topics, 5)
-        }
+        // Capture the scroll position immediately before leaving the list.
+        $('#user-table').on('click', 'a[href]', () => dataTable.state.save());
+        $(window).on('pagehide.persons', () => dataTable.state.save());
+        $(window).on('pageshow.persons', event => {
+            if (event.originalEvent.persisted) dataTable.ajax.reload(null, false);
+        });
+        $(window).on('hashchange.persons', () => location.reload());
     });
 
-
     function filterUsers(btn, attr = null, column = 2) {
-        var tr = $(btn).closest('tr')
-        var table = tr.closest('table')
-        $('#filter-' + column).remove()
-        const field = headers[column]
-        const hash = {}
-        hash[field.key] = attr
-        // escape parentheses
-        if (tr.hasClass('active') || attr === null) {
-            hash[field.key] = null
-            table.find('.active').removeClass('active')
-            dataTable.columns(column).search("", true, false, true).draw();
-
-        } else {
-            attr = attr.replace(/[\(\)]/g, '\\$&')
-
-            table.find('.active').removeClass('active')
-            tr.addClass('active')
-            dataTable.columns(column).search(attr, true, false, true).draw();
-            // indicator
-            const filterBtn = $('<span class="badge" id="filter-' + column + '">')
-            filterBtn.html(`<b>${field.title}:</b> <span>${attr}</span>`)
-            const a = $('<a>')
-            a.html('&times;')
-            a.on('click', function() {
-                filterUsers(btn, null, column);
-            })
-            filterBtn.append(a)
-            activeFilters.append(filterBtn)
-        }
-        writeHash(hash)
-
+        const current = [].concat(personFilters[column] || []);
+        if (attr === null || current.includes(attr)) delete personFilters[column];
+        else personFilters[column] = attr;
+        writePersonHash();
+        renderPersonFilters();
+        dataTable.column(column).search(personFilters[column] ? personSearch(personFilters[column]) : '', true, false).draw();
     }
 
     function filterFunctional() {
-        writeHash({functional: $('#functional-switch').prop('checked') ? 'yes' : null});
+        writePersonHash();
         dataTable.draw();
     }
 
     function filterActive() {
-        if ($('#active-switch').prop('checked')) {
-            dataTable.columns(3).search("", true, false, true).draw();
-        } else {
-            dataTable.columns(3).search("yes", true, false, true).draw();
-        }
+        writePersonHash();
+        dataTable.column(3).search($('#active-switch').prop('checked') ? '' : 'yes', false, false).draw();
+    }
 
-        // write hash
-        const hash = {
-            active: $('#active-switch').prop('checked') ? 'yes' : null
-        }
-        writeHash(hash)
+    function resetPersonFilters() {
+        personFilters = {};
+        $('#active-switch, #functional-switch').prop('checked', false);
+        writePersonHash();
+        renderPersonFilters();
+        dataTable.search('').columns().search('');
+        dataTable.column(3).search('yes', false, false).draw();
     }
 </script>
-
-<?php
-if (isset($_GET['permission'])) {
-    // filter users by permission
-    $permission = $_GET['permission'];
-    $roles = $osiris->adminRights->find(['right' => $permission, 'value' => true], ['projection' => ['role' => 1, '_id' => 0]])->toArray();
-    if (count($roles) > 0) {
-        $roles = array_column($roles, 'role');
-
-        $rolesstr = implode("|", $roles);
-?>
-
-        <script>
-            $(document).ready(function() {
-                // search with or
-                dataTable.columns(15).search('<?= $rolesstr ?>', true, false, true).draw();
-                let filterBtn, a = null;
-                <?php
-                foreach ($roles as $role) { ?>
-                    $('#filter-role').find(`[data-type='<?= $role ?>']`).closest('tr').addClass('active');
-                    filterBtn = $('<span class="badge" id="filter-15">')
-                    filterBtn.html(`<b>Role:</b> <span><?= $role ?></span>`)
-                    a = $('<a>')
-                    a.html('&times;')
-                    a.on('click', function() {
-                        filterUsers(null, null, 15);
-                    })
-                    filterBtn.append(a)
-                    activeFilters.append(filterBtn)
-                <?php
-                }
-                ?>
-            });
-        </script>
-<?php
-    }
-}
-?>

@@ -1285,3 +1285,34 @@ function badgeBeta()
     </span>
 <?php
 }
+
+/** Create a person-list preview; null leaves unsupported originals unchanged. */
+function createPersonThumbnail(string $bytes): ?array
+{
+    if (!function_exists('imagecreatefromstring')) return null;
+    $dimensions = @getimagesizefromstring($bytes);
+    if (!$dimensions || $dimensions[0] * $dimensions[1] > 20000000) return null;
+    $source = @imagecreatefromstring($bytes);
+    if ($source === false) return null;
+
+    $scale = min(160 / imagesx($source), 240 / imagesy($source), 1);
+    $width = max(1, (int) round(imagesx($source) * $scale));
+    $height = max(1, (int) round(imagesy($source) * $scale));
+    $preview = imagecreatetruecolor($width, $height);
+    imagealphablending($preview, false);
+    imagesavealpha($preview, true);
+    imagefill($preview, 0, 0, imagecolorallocatealpha($preview, 0, 0, 0, 127));
+    imagecopyresampled($preview, $source, 0, 0, 0, 0, $width, $height, imagesx($source), imagesy($source));
+    ob_start();
+    if (function_exists('imagewebp')) {
+        $success = imagewebp($preview, null, 80);
+        $mime = 'image/webp';
+    } else {
+        $success = imagepng($preview);
+        $mime = 'image/png';
+    }
+    $thumbnail = ob_get_clean();
+    imagedestroy($preview);
+    imagedestroy($source);
+    return $success && $thumbnail !== '' ? ['bytes' => $thumbnail, 'mime' => $mime] : null;
+}

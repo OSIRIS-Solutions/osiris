@@ -15,6 +15,12 @@ Bei fachlichen Personenvorschlägen, Personenzahlen und personenbezogenen Auswer
 
 Anmeldung, Berechtigungen, administrative Benachrichtigungen und Änderungshistorien bleiben erhalten. Funktionsaccounts können weiterhin Inhalte für andere pflegen und zur gemeinsamen Bearbeitung von Entwürfen eingeladen werden. Die Kennzeichnung bleibt auch beim Deaktivieren erhalten und wird nicht durch die LDAP-Synchronisierung überschrieben.
 
+### Personenübersicht: Ansichten merken und Bilder schneller laden
+
+Die Personenübersicht merkt sich Suche, Filter, Sortierung, Seitengröße und die aktuelle Tabellenseite innerhalb des Browser-Tabs. Beim Zurückkehren aus einem Profil oder nach einem Neuladen wird die Ansicht einschließlich der Filtermarkierungen wiederhergestellt. Explizite Filterlinks haben Vorrang vor einem abweichenden gespeicherten Zustand; die Filter lassen sich gemeinsam zurücksetzen.
+
+Profilbilder werden in der Personenübersicht als kleine, bei Bedarf geladene Vorschaubilder angezeigt und im Browser zwischengespeichert. Bei Datenbankbildern wird das Thumbnail zusammen mit dem Original gespeichert: bei neuen Uploads sofort, bei bestehenden Bildern beim ersten Abruf. Neue Uploads erhalten eine neue Bildversion, sodass aktualisierte Bilder trotz Zwischenspeicherung erscheinen.
+
 ### Mehrsprachigkeit
 
 Die Oberfläche bietet neben Englisch und Deutsch auch Italienisch, Japanisch, Spanisch, Französisch, Polnisch und Niederländisch. Welche Sprachen zur Auswahl stehen, legt die Einrichtung unter „Administration → Sprachen“ fest. Fehlende Übersetzungen von Sprach-Keys fallen auf die Ausgangssprache zurück; einzelne neue Bereiche verwenden weiterhin englische und deutsche Texte.
