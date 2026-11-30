@@ -24,6 +24,12 @@ return [
     'news_not_enabled' => 'Nieuwsberichten zijn niet ingeschakeld.',
     'infrastructure_no_edit_permission' => 'Je hebt geen toestemming om deze infrastructuur te bewerken.',
     'why_do_i_have_to_confirm_my_authorships' => 'Waarom moet ik mijn auteurschap bevestigen?',
+    'but_i_have_already_confirmed_this_activity_once_that_might_be_because_as_so' => '
+                    <q><b>
+                    Maar ik heb deze activiteit al een keer bevestigd.</b></q>
+                    <br>
+                    Dat zou kunnen. Want zodra een activiteit wordt bewerkt, zelfs al is het alleen maar het deponeren van een document of het corrigeren van een spelfout in de titel, wordt de bevestiging van alle auteurs gereset. Dit is om te voorkomen dat reeds bevestigde activiteiten zonder uw medeweten worden bewerkt.
+                    ',
     'why_do_i_have_to_review_online_ahead_of_print_articles' => 'Waarom moet ik <q>online-artikelen (voor publicatie) </q> beoordelen?',
     'online_ahead_of_print_means_that_the_publication_is_already_available_onlin' => '
                     [Online ahead of print] betekent dat de publicatie al online beschikbaar is, maar dat de daadwerkelijke publicatie in een nummer nog op zich laat wachten. Een voorbeeld hiervan is het NAR-databasenummer, waarbij publicaties al in september of oktober online beschikbaar zijn, hoewel het nummer pas in januari van het volgende jaar wordt gepubliceerd.

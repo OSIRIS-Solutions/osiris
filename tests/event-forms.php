@@ -3,6 +3,7 @@
 ob_start(); require __DIR__ . '/initiatives.php'; $baselineOutput = ob_get_clean();
 ob_start(); $baselineChecks = $checks;
 loadIsolated('php/EventForms.php');
+require_once BASEPATH . '/php/RichText.php';
 $osiris->conferences = new MemoryCollection();
 $fields = EventForms::fields($osiris);
 check(array_column($fields, 'id') === ['event-title', 'title_full', 'event-type', 'event-description', 'date-range', 'location', 'country', 'url', 'topics', 'tags', 'event-public'], 'The default preserves the existing event field order.');

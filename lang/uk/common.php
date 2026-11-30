@@ -816,4 +816,7 @@ return [
     'this_phase_is_being_prepared_and_is_not_yet_available' => 'Цей етап перебуває на стадії підготовки і поки що недоступний.',
     'invalid_deadline_type' => 'Неправильний тип терміну виконання.',
     'the_selected_svg_file_is_invalid_or_does_not_match_its_file_extens' => 'Вибраний файл SVG є недійсним або не відповідає своєму розширенню.',
+    'trademark_rights' => 'Права на торговельні марки',
+    'osiris_trademark_notice' => 'OSIRIS є зареєстрованою торговою маркою компанії OSIRIS Solutions GmbH. Ліцензія MIT на програмне забезпечення не надає окремої ліцензії на торгову марку OSIRIS. Використання торгової марки, дозволене законом, залишається незмінним.',
+    'trademark_register_entry' => 'Запис у реєстрі торговельних марок',
 ];

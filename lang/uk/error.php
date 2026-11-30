@@ -24,6 +24,14 @@ return [
     'news_not_enabled' => 'Новини не активовані.',
     'infrastructure_no_edit_permission' => 'Ви не маєте дозволу на редагування цієї інфраструктури.',
     'why_do_i_have_to_confirm_my_authorships' => 'Чому я повинен підтверджувати своє авторство?',
+    'but_i_have_already_confirmed_this_activity_once_that_might_be_because_as_so' => '
+                    <q><b>
+                    Але я вже підтверджував цю дію один раз.</b></q>
+                    <br>
+                    Можливо.
+                    Адже щойно дія редагується — навіть якщо це лише додавання документа або виправлення орфографічної помилки в назві — підтвердження всіх авторів скидається.
+                    Це зроблено для того, щоб уникнути редагування вже підтверджених дій без вашого відома.
+                    ',
     'why_do_i_have_to_review_online_ahead_of_print_articles' => 'Чому я повинен перевіряти статті <q>«Online ahead of print»</q>?',
     'online_ahead_of_print_means_that_the_publication_is_already_available_onlin' => '
                     [Online ahead of print] означає, що публікація вже доступна в Інтернеті, але її фактичне опублікування у випуску ще не відбулося.

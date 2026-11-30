@@ -384,4 +384,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => 'Fechas de afiliación individuales (cambia a «fechas del proyecto» para utilizarlas)',
     'individual_membership_dates' => 'Fechas de afiliación individual',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'La afiliación abarca la duración del proyecto. Utiliza el reloj para especificar un periodo diferente.',
+    'preview-other-user' => 'Cómo ven los demás tu perfil',
+    'end-preview' => 'Fin de la vista previa',
+    'preview-portfolio' => 'Aspecto de tu perfil en Portfolio',
 ];

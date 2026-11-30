@@ -64,6 +64,13 @@
                 "en": "Add and edit events"
             },
             {
+                "id": "conferences.invite",
+                "de": "Personen zu Events einladen",
+                "en": "Invite people to events",
+                "comment_de": "Versendet eine Inbox-Nachricht, ohne die Personen als Teilnehmende hinzuzufügen.",
+                "comment_en": "Sends an inbox message without adding people as participants."
+            },
+            {
                 "id": "conferences.delete",
                 "de": "Events löschen",
                 "en": "Delete events",

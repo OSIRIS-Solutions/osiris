@@ -384,4 +384,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => 'Date di iscrizione individuali (attivare l’opzione per utilizzare le date del progetto)',
     'individual_membership_dates' => 'Date di iscrizione individuale',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'L’iscrizione è valida per tutta la durata del progetto. Utilizza l’orologio per specificare un periodo diverso.',
+    'preview-other-user' => 'Come appare il tuo profilo agli altri',
+    'end-preview' => 'Fine anteprima',
+    'preview-portfolio' => 'Come appare il tuo profilo Portfolio',
 ];

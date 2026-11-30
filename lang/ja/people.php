@@ -384,4 +384,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => '個人の会員期間（プロジェクト期間を使用する場合は切り替えてください）',
     'individual_membership_dates' => '個人会員の在籍期間',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'メンバーシップの有効期間はプロジェクト期間に相当します。異なる期間を指定するには、時計を使用してください。',
+    'preview-other-user' => '他者から見たあなたのプロフィール',
+    'end-preview' => 'プレビュー終了',
+    'preview-portfolio' => 'ポートフォリオのプロフィール表示例',
 ];

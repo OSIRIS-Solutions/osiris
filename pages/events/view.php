@@ -44,6 +44,9 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
         padding: 0.5rem 1rem;
         background: white;
         border: var(--border-width) solid var(--border-color);
+        min-width: 18rem;
+        margin-bottom: .5rem;
+        margin-right: .5rem;
     }
 
     .badge.person:hover {
@@ -64,77 +67,109 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
 <?php endif; ?>
 
 
-<?php if ($conference['created_by'] == $_SESSION['username'] || $Settings->hasPermission('conferences.edit')) { ?>
-    <div class="btn-toolbar">
-        <a href="<?= ROOTPATH ?>/conferences/edit/<?= $conference['_id'] ?>" class="btn text-primary">
-            <i class="ph ph-edit"></i>
-            <?= t('events.edit_event') ?>
-        </a>
+<?php
+require_once BASEPATH . '/php/RichText.php';
+echo RichText::render($conference['description'] ?? '', shorten: true);
+?>
 
-        <div class="dropdown">
-            <button class="btn text-danger" data-toggle="dropdown" type="button" id="dropdown-1" aria-haspopup="true" aria-expanded="false">
-                <i class="ph ph-trash"></i> Delete <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
-            </button>
-            <div class="dropdown-menu" aria-labelledby="dropdown-1">
-                <form action="<?= ROOTPATH ?>/crud/conferences/delete/<?= $conference['_id'] ?>" method="post" class="content">
-                    <?= t('events.do_you_want_to_delete_this_event') ?>
-                    <?= t('common.please_note_this_cannot_be_undone') ?>
-                    <button class="btn danger" type="submit"><?= t('action.delete') ?></button>
-                </form>
-            </div>
-        </div>
-    </div>
-<?php } ?>
 
 
 <div class="row row-eq-spacing">
 
-    <div class="col">
+    <div class="col-md-6">
+        <h2>
+            <?= t('common.details') ?>
+        </h2>
+
+        <?php if ($conference['created_by'] == $_SESSION['username'] || $Settings->hasPermission('conferences.edit')) { ?>
+            <div class="btn-toolbar">
+                <a href="<?= ROOTPATH ?>/conferences/edit/<?= $conference['_id'] ?>" class="btn text-primary">
+                    <i class="ph ph-edit"></i>
+                    <?= t('events.edit_event') ?>
+                </a>
+
+                <div class="dropdown">
+                    <button class="btn text-danger" data-toggle="dropdown" type="button" id="dropdown-1" aria-haspopup="true" aria-expanded="false">
+                        <i class="ph ph-trash"></i> Delete <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="dropdown-1">
+                        <form action="<?= ROOTPATH ?>/crud/conferences/delete/<?= $conference['_id'] ?>" method="post" class="content">
+                            <?= t('events.do_you_want_to_delete_this_event') ?>
+                            <?= t('common.please_note_this_cannot_be_undone') ?>
+                            <button class="btn danger" type="submit"><?= t('action.delete') ?></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        <?php } ?>
 
         <table class="table">
             <?php foreach ($eventFields as $field):
                 $fieldType = $field['type'] ?? 'field';
                 $id = $field['id'] ?? '';
                 $props = $field['props'] ?? [];
-                if (in_array($id, ['event-title', 'title_full'], true)) continue;
+                if (in_array($id, ['event-title', 'title_full', 'event-description'], true)) continue;
             ?>
-                <tr><td colspan="2">
-                    <?php if ($fieldType === 'heading'): ?>
-                        <strong><?= e(lang($props['text'] ?? '', $props['text_de'] ?? null)) ?></strong>
-                    <?php elseif ($fieldType === 'paragraph'): ?>
-                        <?= nl2br(e(lang($props['text'] ?? '', $props['text_de'] ?? null))) ?>
-                    <?php elseif ($fieldType === 'hr'): ?><hr>
-                    <?php else: ?>
-                        <span class="key"><?= e($eventModules->get_name($id)) ?></span>
-                        <?= $eventFormat->getEventField(DB::doc2Arr($conference), $id) ?: '-' ?>
-                    <?php endif; ?>
-                </td></tr>
+                <tr>
+                    <td colspan="2">
+                        <?php if ($fieldType === 'heading'): ?>
+                            <strong><?= e(lang($props['text'] ?? '', $props['text_de'] ?? null)) ?></strong>
+                        <?php elseif ($fieldType === 'paragraph'): ?>
+                            <?= nl2br(e(lang($props['text'] ?? '', $props['text_de'] ?? null))) ?>
+                        <?php elseif ($fieldType === 'hr'): ?>
+                            <hr>
+                        <?php else: ?>
+                            <span class="key"><?= e($eventModules->get_name($id)) ?></span>
+                            <?= $eventFormat->getEventField(DB::doc2Arr($conference), $id) ?: '-' ?>
+                        <?php endif; ?>
+                    </td>
+                </tr>
             <?php endforeach; ?>
             <?php if (isset($conference['internal_id']) && !in_array('internal_id', array_column(EventForms::fields($osiris), 'id'), true)): ?>
-                <tr><td><span class="key"><?= t('common.internal_id') ?></span><?= e($conference['internal_id']) ?></td></tr>
+                <tr>
+                    <td><span class="key"><?= t('common.internal_id') ?></span><?= e($conference['internal_id']) ?></td>
+                </tr>
             <?php endif; ?>
-            <tr><td><b class="badge <?= $in_past ? 'danger' : 'success' ?>"><?= e($days) ?></b></td></tr>
+            <tr>
+                <td><b class="badge <?= $in_past ? 'danger' : 'success' ?>"><?= e($days) ?></b></td>
+            </tr>
             <?php if (!$in_past): ?>
-                <tr><td><a class="btn small" href="<?= ROOTPATH ?>/conference/ics/<?= e($conference['_id']) ?>"><i class="ph ph-calendar-plus"></i> <?= t('common.add_to_calendar') ?></a></td></tr>
+                <tr>
+                    <td><a class="btn small" href="<?= ROOTPATH ?>/conference/ics/<?= e($conference['_id']) ?>"><i class="ph ph-calendar-plus"></i> <?= t('common.add_to_calendar') ?></a></td>
+                </tr>
             <?php endif; ?>
         </table>
     </div>
-</div>
+
+    <div class="col-12 col-md-6">
+        <h2><?= t('events.participating_persons') ?></h2>
+        <div class="btn-toolbar">
+            <div class="btn-group">
+                <?php if ($participate) { ?>
+                    <a class="btn active success" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'participants')">
+                        <i class="ph ph-user-circle-minus"></i> <?= t('events.participation') ?>
+                    </a>
+                <?php } else { ?>
+                    <a class="btn" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'participants')">
+                        <i class="ph ph-user-circle-plus"></i> <?= t('events.participation') ?>
+                    </a>
+                <?php } ?>
+                <?php if ($interest) { ?>
+                    <a class="btn active success" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'interests')">
+                        <i class="ph ph-user-circle-minus"></i> <?= t('events.interest') ?>
+                    </a>
+                <?php } else { ?>
+                    <a class="btn" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'interests')">
+                        <i class="ph ph-user-circle-plus"></i> <?= t('events.interest') ?>
+                    </a>
+                <?php } ?>
+            </div>
 
 
-<div class="row row-eq-spacing">
-    <div class="col">
-        <div class="header d-flex align-items-center justify-content-between">
-            <h5 class="mt-0"><?= t('events.participating_persons') ?>:</h5>
-            <?php if ($participate) { ?>
-                <a class="btn small active primary" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'participants')">
-                    <i class="ph ph-user-circle-minus"></i> <?= t('events.withdraw_participation') ?>
-                </a>
-            <?php } else { ?>
-                <a class="btn small" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'participants')">
-                    <i class="ph ph-user-circle-plus"></i> <?= t('events.participate') ?>
-                </a>
-            <?php } ?>
+            <?php if ($Settings->featureEnabled('conferences', true) && $Settings->hasPermission('conferences.invite')) {
+                include BASEPATH . '/header-editor.php';
+                include BASEPATH . '/components/event-invitation.php';
+            } ?>
         </div>
 
         <?php if (empty($conference['participants'])) : ?>
@@ -157,18 +192,7 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
         <?php endif; ?>
 
 
-        <div class="header d-flex align-items-center justify-content-between">
-            <h5><?= t('events.interested_persons') ?>:</h5>
-            <?php if ($interest) { ?>
-                <a class="btn small active primary" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'interests')">
-                    <i class="ph ph-user-circle-minus"></i> <?= t('events.withdraw_interest') ?>
-                </a>
-            <?php } else { ?>
-                <a class="btn small" onclick="conferenceToggle(this, '<?= $conference['_id'] ?>', 'interests')">
-                    <i class="ph ph-user-circle-plus"></i> <?= t('events.show_interest') ?>
-                </a>
-            <?php } ?>
-        </div>
+        <h3><?= t('events.interested_persons') ?>:</h3>
 
         <?php if (empty($conference['interests'])) : ?>
             <div class="box padded">

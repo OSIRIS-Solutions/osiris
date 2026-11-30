@@ -336,6 +336,58 @@ Route::post('/crud/conferences/delete/(.*)', function ($id) {
 }, 'login');
 
 
+// Invitations only notify recipients; participation is managed by the recipients themselves.
+Route::post('/crud/conferences/invite/([a-f0-9]{24})', function ($id) {
+    include_once BASEPATH . "/php/init.php";
+    require_once BASEPATH . '/php/csrf.php';
+
+    if (!$Settings->featureEnabled('conferences', true)) {
+        return abortwith(403, t('events.events_are_not_enabled'));
+    }
+    if (!$Settings->hasPermission('conferences.invite')) {
+        return abortwith(403, t('events.invitation_permission_required'));
+    }
+    if (!valid_csrf_token($_POST['csrf_token'] ?? null, 'event-invitations')) {
+        return abortwith(403, t('events.invitation_form_expired'));
+    }
+    $conference = $osiris->conferences->findOne(['_id' => DB::to_ObjectID($id)]);
+    if (!$conference) return abortwith(404, t('common.event'));
+
+    $recipients = $_POST['recipients'] ?? [];
+    $note = $_POST['message'] ?? '';
+    if (!is_array($recipients) || !$recipients || count($recipients) > 100 ||
+        !is_string($note) || mb_strlen($note) > 2000) {
+        return abortwith(400, t('events.invalid_invitation'));
+    }
+    // Resolve all recipients before sending, so invalid input cannot send partial invitations.
+    $users = [];
+    foreach ($recipients as $username) {
+        if (!is_string($username) || $username === '' || $username === $_SESSION['username']) {
+            return abortwith(400, t('events.invalid_invitation'));
+        }
+        $person = $osiris->persons->findOne(['username' => $username, 'is_active' => ['$ne' => false]]);
+        if (!$person) return abortwith(400, t('events.invalid_invitation'));
+        $users[$username] = $username;
+    }
+
+    $sender = e($DB->getNameFromId($_SESSION['username']));
+    $title = '<b>' . e($conference['title']) . '</b>';
+    $quote = trim($note) === '' ? '' : '<blockquote>“' . nl2br(e(trim($note))) . '”</blockquote>';
+    foreach ($users as $username) {
+        $DB->addMessage(
+            $username,
+            $sender . ' invited you to the event ' . $title . '.' . $quote,
+            $sender . ' hat dich zum Event ' . $title . ' eingeladen.' . $quote,
+            'event-invitation',
+            '/conferences/view/' . $id
+        );
+    }
+    $_SESSION['msg'] = t('events.invitations_sent', replace: ['N' => count($users)]);
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/conferences/view/' . $id);
+}, 'login');
+
+
 Route::post('/ajax/conferences/toggle-interest', function () {
     include_once BASEPATH . "/php/init.php";
     // only ajax requests

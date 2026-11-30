@@ -7,6 +7,7 @@ return [
     'lang_es' => 'Espagnol',
     'lang_fr' => 'Français',
     'lang_pt' => 'Portugais',
+    'lang_uk' => 'Ukrainien',
     'lang_nl' => 'Néerlandais',
     'lang_pl' => 'Polonais',
     'lang_sv' => 'Suédois',
@@ -815,4 +816,7 @@ return [
     'this_phase_is_being_prepared_and_is_not_yet_available' => 'Cette phase est en cours de préparation et n\'est pas encore disponible.',
     'invalid_deadline_type' => 'Type de délai non valide.',
     'the_selected_svg_file_is_invalid_or_does_not_match_its_file_extens' => 'Le fichier SVG sélectionné n\'est pas valide ou ne correspond pas à son extension.',
+    'trademark_rights' => 'Droits de marque',
+    'osiris_trademark_notice' => 'OSIRIS est une marque déposée de OSIRIS Solutions GmbH. La licence MIT du logiciel n\'accorde pas de licence distincte pour la marque OSIRIS. Les utilisations de la marque autorisées par la loi ne sont pas affectées.',
+    'trademark_register_entry' => 'Inscription au registre des marques',
 ];

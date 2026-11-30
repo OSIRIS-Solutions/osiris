@@ -24,6 +24,12 @@ return [
     'news_not_enabled' => 'Funkcja wiadomości nie jest włączona.',
     'infrastructure_no_edit_permission' => 'Nie masz uprawnień do edycji tej infrastruktury.',
     'why_do_i_have_to_confirm_my_authorships' => 'Dlaczego muszę potwierdzić swoje autorstwo?',
+    'but_i_have_already_confirmed_this_activity_once_that_might_be_because_as_so' => '
+                    <q><b>
+                    Ale już raz potwierdziłem tę aktywność.</b></q>
+                    <br>
+                    Być może. Ponieważ po edycji aktywności – nawet jeśli dodano dokument lub poprawiono błąd w tytule – potwierdzenia wszystkich autorów są resetowane. Ma to na celu uniknięcie sytuacji, w której już potwierdzone aktywności są edytowane bez Twojej wiedzy.
+                    ',
     'why_do_i_have_to_review_online_ahead_of_print_articles' => 'Dlaczego muszę recenzować artykuły <q>online przed wydaniem drukowanym</q>?',
     'online_ahead_of_print_means_that_the_publication_is_already_available_onlin' => '
                     [Online ahead of print] oznacza, że publikacja jest już dostępna w Internecie, ale jej faktyczna publikacja w numerze czasopisma jest jeszcze w toku. Przykładem jest numer bazy danych NAR, w którym publikacje są już dostępne online we wrześniu lub październiku, mimo że numer ukaże się dopiero w styczniu następnego roku.

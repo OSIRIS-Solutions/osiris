@@ -384,4 +384,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => 'Individuele lidmaatschapsdata (schakel om naar projectdata)',
     'individual_membership_dates' => 'Data van individuele lidmaatschappen',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'Het lidmaatschap geldt voor de duur van het project. Gebruik de klok om een andere periode in te stellen.',
+    'preview-other-user' => 'Hoe je profiel er voor anderen uitziet',
+    'end-preview' => 'Einde voorbeeld',
+    'preview-portfolio' => 'Hoe je Portfolio-profiel eruitziet',
 ];

@@ -384,4 +384,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => 'Datas de adesão individuais (alterne para utilizar as datas do projeto)',
     'individual_membership_dates' => 'Datas de adesão individuais',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'A adesão abrange a duração do projeto. Utilize o relógio para especificar um período diferente.',
+    'preview-other-user' => 'Como o seu perfil é visto pelos outros',
+    'end-preview' => 'Fim da pré-visualização',
+    'preview-portfolio' => 'Como se apresenta o seu perfil no Portfólio',
 ];

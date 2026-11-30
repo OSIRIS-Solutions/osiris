@@ -24,6 +24,14 @@ return [
     'news_not_enabled' => 'As notícias não estão ativadas.',
     'infrastructure_no_edit_permission' => 'Não tem permissão para editar esta infraestrutura.',
     'why_do_i_have_to_confirm_my_authorships' => 'Por que tenho de confirmar as minhas autoria?',
+    'but_i_have_already_confirmed_this_activity_once_that_might_be_because_as_so' => '
+                    <q><b>
+                    Mas já confirmei esta atividade uma vez.</b></q>
+                    <br>
+                    Pode ser.
+                    Porque assim que uma atividade é editada, mesmo que seja apenas o depósito de um documento ou a correção de um erro ortográfico no título, a confirmação de todos os autores é reiniciada.
+                    Isto serve para evitar que atividades já confirmadas sejam editadas sem o seu conhecimento.
+                    ',
     'why_do_i_have_to_review_online_ahead_of_print_articles' => 'Por que tenho de rever artigos <q>publicados online antes da impressão</q>?',
     'online_ahead_of_print_means_that_the_publication_is_already_available_onlin' => '
                     [Disponível online antes da impressão] significa que a publicação já está disponível online, mas a publicação efetiva numa edição ainda está pendente.

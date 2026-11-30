@@ -56,6 +56,7 @@ return [
     'create_an_osiris_profile' => 'OSIRISプロファイルを作成しますか？',
     'this_single_sign_on_account_is_not_linked_to_an_osiris_profile_yet' => 'このシングルサインオンアカウントは、まだOSIRISのプロフィールに紐付けられていません。',
     'if_you_already_have_an_osiris_account_log_in_to_it_first_and_link' => 'すでにOSIRISアカウントをお持ちの場合は、まずそのアカウントにログインし、アカウント設定でシングルサインオンを連携させてください。これにより、既存の情報や課題が保持されます。',
+    'we_could_not_find_a_matching_osiris_profile_would_you_like_to_crea' => 'OSIRISプロファイルに一致するものが見つかりませんでした。プロファイルを作成しますか？以前にOSIRISを使用していた場合は、2つ目のプロファイルを作成する前に、管理者に連絡して既存のプロファイルを割り当ててもらってください。',
     'link_an_existing_account' => '既存のアカウントを連携する',
     'if_you_do_not_have_an_osiris_account_yet_you_can_create_a_new_prof' => 'OSIRISのアカウントをまだお持ちでない場合は、新しいプロフィールを作成できます。',
     'create_a_new_profile' => '新しいプロファイルを作成する',

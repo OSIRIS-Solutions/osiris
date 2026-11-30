@@ -26,6 +26,11 @@ usort($messages, function ($a, $b) {
 });
 
 $types = [
+    'event-invitation' => [
+        'en' => 'Event invitation',
+        'de' => 'Event-Einladung',
+        'icon' => 'calendar-plus'
+    ],
     'news' => [
         'en' => 'News',
         'de' => 'News',
@@ -117,7 +122,7 @@ $types = [
                         <?php if (isset($message['link'])) { ?>
                             <a href="<?= ROOTPATH . $message['link'] ?>" class="btn primary small">
                                 <i class="ph ph-link"></i>
-                                <?= t('common.view') ?>
+                                <?= ($message['type'] ?? '') === 'event-invitation' ? t('events.view_event') : t('common.view') ?>
                             </a>
                         <?php } ?>
 

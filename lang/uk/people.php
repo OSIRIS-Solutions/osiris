@@ -384,4 +384,7 @@ return [
     'individual_membership_dates_toggle_to_use_project_dates' => 'Дати індивідуального членства (увімкніть перемикач, щоб використовувати дати проєкту)',
     'individual_membership_dates' => 'Дати індивідуального членства',
     'membership_covers_the_project_duration_use_the_clock_to_specify_a' => 'Членство діє протягом усього терміну реалізації проєкту. Скористайтеся годинником, щоб вказати інший період.',
+    'preview-other-user' => 'Як ваш профіль виглядає для інших',
+    'end-preview' => 'Кінець попереднього перегляду',
+    'preview-portfolio' => 'Як виглядає ваш профіль у Портфоліо',
 ];
