@@ -7,7 +7,7 @@ $news_lang = $Settings->get('news-language', 'one');
         <!-- <h2 class="title"><?= t('news.connected_people_and_research') ?></h2 class="title"> -->
 
         <?php
-        $persons = $osiris->persons->find([], ['sort' => ['displayname' => 1], 'projection' => ['_id' => 1, 'displayname' => 1]])->toArray();
+        $persons = $osiris->persons->find(['is_functional' => ['$ne' => true]], ['sort' => ['displayname' => 1], 'projection' => ['_id' => 1, 'displayname' => 1]])->toArray();
         ?>
         <details class="collapse-panel person-panel" <?= !empty($persons) ? 'open' : '' ?>>
             <summary class="collapse-header">

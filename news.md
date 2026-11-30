@@ -5,6 +5,12 @@
 
 OSIRIS 3.0 erweitert die Mehrsprachigkeit und vereinheitlicht die konfigurierbaren Erfassungsformulare. Mit Initiativen und Objectives, dem Ressourcen-Hub und einer zentralen Dokumentenbibliothek kommen neue Möglichkeiten für die Zusammenarbeit im Institut hinzu. Die Version umfasst außerdem einen redaktionellen News-Workflow und die parallele Anmeldung über Single Sign-On.
 
+### Funktionsaccounts
+
+Technische Konten und gemeinsam genutzte Gruppenaccounts können im Personenprofil unter „Bearbeiten → Account“ als Funktionsaccount gekennzeichnet werden. Die Einstellung erfordert das Recht zur Vergabe von Adminrechten und erläutert die Folgen direkt am Schalter.
+
+Funktionsaccounts werden standardmäßig aus der Personenübersicht ausgeblendet und lassen sich dort über „Funktionsaccounts anzeigen“ einblenden. Das normale Personenprofil bleibt mit einem deutlichen Badge erhalten, sodass bestehende Zuordnungen weiterhin eingesehen werden können. Funktionsaccounts werden bei fachlichen Personenvorschlägen, Personenzahlen, personenbezogenen Auswertungen und Portfolio-Abfragen ausgeschlossen. Die persönliche Quartalsfreigabe entfällt; Anmeldung, Rechte, administrative Benachrichtigungen und Änderungshistorien bleiben erhalten. Bestehende Inhalte und Zuordnungen werden nicht automatisch gelöscht.
+
 ### Mehrsprachigkeit
 
 Die Oberfläche bietet neben Englisch und Deutsch auch Italienisch, Japanisch, Spanisch, Französisch, Polnisch und Niederländisch. Welche Sprachen zur Auswahl stehen, legt die Einrichtung unter „Administration → Sprachen“ fest. Fehlende Übersetzungen von Sprach-Keys fallen auf die Ausgangssprache zurück; einzelne neue Bereiche verwenden weiterhin englische und deutsche Texte.

@@ -425,6 +425,7 @@ class LDAPInterface
             $userData = [];
 
             foreach ($ldapMappings as $osirisKey => $ldapKey) {
+                if ($osirisKey === 'is_functional' || str_starts_with($osirisKey, 'is_functional.')) continue;
                 if (empty($ldapKey)) {
                     $userData[$osirisKey] = null;
                 } else {

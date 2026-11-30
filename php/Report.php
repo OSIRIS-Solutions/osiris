@@ -533,6 +533,7 @@ class Report
             if (isset($customPaths[$key])) $expression = '$' . $customPaths[$key];
         }
         unset($expression);
+        if ($collection === 'persons') $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
         $data = $this->DB->db->$collection->find($filter, $options)->toArray();
 
         if ($item['field'] ?? false) {
@@ -740,6 +741,7 @@ class Report
         $group = $customPaths[$group] ?? $group;
         if ($group2) $group2 = $customPaths[$group2] ?? $group2;
 
+        if ($collection === 'persons') $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
         $aggregate = [
             ['$match' => $filter],
         ];

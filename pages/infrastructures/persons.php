@@ -22,7 +22,7 @@ if (empty($persons)) {
         ['user' => '', 'role' => '']
     ];
 }
-$all_users = $osiris->persons->find(['username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
+$all_users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
 
 $start = $form['start_date'] ?? '';
 $end = $form['end_date'] ?? '';

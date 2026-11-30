@@ -422,7 +422,7 @@ if ($level == 'topic') {
                     ]
                 ],
                 ['$unwind' => '$user'],
-                ['$match' => ['user.is_active' => ['$ne' => false]]],
+                ['$match' => ['user.is_active' => ['$ne' => false], 'user.is_functional' => ['$ne' => true]]],
                 ['$limit' => 10],
                 ['$sort' => ['_id' => 1]] // sort alphabetically by name
             ])->toArray();

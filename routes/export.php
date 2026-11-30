@@ -150,7 +150,7 @@ Route::get('/download/user-groups', function () {
 
     require_once BASEPATH . '/php/init.php';
 
-    $users = $osiris->persons->find(['is_active' => ['$ne' => false]], ['projection' => ['username' => 1, 'formalname' => 1, 'units' => 1], 'sort' => ['formalname' => 1]]);
+    $users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'is_active' => ['$ne' => false]], ['projection' => ['username' => 1, 'formalname' => 1, 'units' => 1], 'sort' => ['formalname' => 1]]);
 
     header("Content-Type: text/plain; charset=utf-8");
     header('Content-Disposition: attachment; filename="user-groups.csv"');
@@ -649,7 +649,7 @@ Route::post('/reports/old', function () {
     $Format->full = true;
 
     // prepare user dict with all departments
-    $users_cursor = $osiris->persons->find([], ['projection' => ['username' => 1, 'dept' => 1]]);
+    $users_cursor = $osiris->persons->find(['is_functional' => ['$ne' => true]], ['projection' => ['username' => 1, 'dept' => 1]]);
     $users = array();
     foreach ($users_cursor as $u) {
         $users[$u['username']] = $u['dept'];

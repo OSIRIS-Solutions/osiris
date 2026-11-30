@@ -21,6 +21,7 @@ class PersonFields extends Fields
             'mail',
             'orcid',
             'is_active',
+            'is_functional',
             'created',
             'updated',
             'roles'
@@ -121,6 +122,23 @@ class PersonFields extends Fields
                 'default_value' => true
             ],
             [
+                'id' => 'is_functional',
+                'label' => t('people.is_functional'),
+                'module_of' => $typeModules['is_functional'] ?? [],
+                'usage' => [
+                    'aggregate',
+                    'filter',
+                    'columns'
+                ],
+                'type' => 'boolean',
+                'values' => [
+                    'true' => t('common.yes'),
+                    'false' => t('common.no')
+                ],
+                'input' => 'radio',
+                'default_value' => false
+            ],
+            [
                 'id' => 'created',
                 'label' => t('people.created_at'),
                 'module_of' => $typeModules['created'] ?? [],
@@ -159,6 +177,8 @@ class PersonFields extends Fields
                 "module_of" => $typeModules['gender'] ?? [],
                 'usage' => [
                     'aggregate',
+                    'filter',
+                    'columns'
                 ],
                 "label" => t('common.gender'),
                 "type" => "string",

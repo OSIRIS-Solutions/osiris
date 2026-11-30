@@ -154,12 +154,13 @@ class OrcidParser
     // Copy pasted from OpenAlexParser, could be moved to a helper class
     {
         if ($orcid) {
-            $user = $this->osiris->persons->findOne(['orcid' => $orcid]);
+            $user = $this->osiris->persons->findOne(['is_functional' => ['$ne' => true], 'orcid' => $orcid]);
             if ($user) {
                 return $user->username;
             }
         }
         $user = $this->osiris->persons->findOne([
+            'is_functional' => ['$ne' => true],
             'last' => $name['lname'],
             'first' => ['$regex' => '^' . $name['fname'] . '.*']
         ]);

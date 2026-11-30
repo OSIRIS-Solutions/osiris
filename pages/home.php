@@ -783,8 +783,8 @@ $lastquarter = $Y . "Q" . $Q;
                 <section class="home-widget- stack">
 
                     <?php if (($Settings->featureEnabled('quarterly-reporting', true) && $Settings->hasPermission('report.dashboard'))) {
-                        $n_scientists = $osiris->persons->count(["roles" => 'scientist', "is_active" => true]);
-                        $n_approved = $osiris->persons->count(["roles" => 'scientist', "is_active" => true, "approved" => $lastquarter]);
+                        $n_scientists = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true]);
+                        $n_approved = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true, "approved" => $lastquarter]);
                         $progress = ($n_scientists > 0) ? ($n_approved / $n_scientists) * 100 : 0;
                     ?>
                         <div class="box padded">
@@ -1308,7 +1308,7 @@ $lastquarter = $Y . "Q" . $Q;
                         </div>
                         <?php
                         $new_colleagues = $osiris->persons->find(
-                            ['created' => ['$exists' => true], 'is_active' => ['$ne' => false]],
+                            ['is_functional' => ['$ne' => true], 'created' => ['$exists' => true], 'is_active' => ['$ne' => false]],
                             [
                                 'sort' => ['created' => -1],
                                 'limit' => 3,

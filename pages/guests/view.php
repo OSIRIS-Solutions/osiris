@@ -319,7 +319,7 @@ require_once BASEPATH . "/vendor/autoload.php";
                         <select class="form-control" id="username" name="values[username]" autocomplete="off">
                             <option value=""><?= t('guests.no_user') ?></option>
                             <?php
-                            $persons = $osiris->persons->find(['username' => ['$ne' => null], 'last' => ['$ne' => '']], ['sort' => ['last' => 1]]);
+                            $persons = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null], 'last' => ['$ne' => '']], ['sort' => ['last' => 1]]);
                             foreach ($persons as $j) { ?>
                                 <option value="<?= $j['username'] ?>" <?= $j['username'] == ($form['username'] ?? '') ? 'selected' : '' ?>><?= $j['last'] ?>, <?= $j['first'] ?></option>
                             <?php } ?>

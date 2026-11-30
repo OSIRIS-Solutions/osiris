@@ -1,6 +1,7 @@
 <?php
 require_once BASEPATH . '/php/csrf.php';
 $invitees = $osiris->persons->find([
+    'is_functional' => ['$ne' => true],
     'is_active' => ['$ne' => false],
     'username' => ['$exists' => true, '$nin' => ['', null, $_SESSION['username']]],
 ], ['sort' => ['last' => 1, 'first' => 1], 'projection' => ['username' => 1, 'displayname' => 1, 'first' => 1, 'last' => 1]]);

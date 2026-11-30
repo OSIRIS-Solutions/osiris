@@ -676,7 +676,7 @@ function val($index, $default = '')
 </datalist>
 
 <?php
-$user_list = $osiris->persons->find(['last' => ['$ne' => '']], ['projection' => ['last' => 1, 'first' => 1, 'username' => 1], 'sort' => ['last' => 1]])->toArray();
+$user_list = $osiris->persons->find(['is_functional' => ['$ne' => true], 'last' => ['$ne' => '']], ['projection' => ['last' => 1, 'first' => 1, 'username' => 1], 'sort' => ['last' => 1]])->toArray();
 ?>
 
 <datalist id="scientist-list">

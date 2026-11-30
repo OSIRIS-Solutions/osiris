@@ -184,7 +184,7 @@ class DB
         if (empty($user)) return $issues;
 
         if (!isset($scientist)) {
-            $scientist = $this->db->persons->findOne(['username' => $user], ['projection' => ['lastversion' => 1, 'approved' => 1, 'roles' => 1]]);
+            $scientist = $this->db->persons->findOne(['username' => $user], ['projection' => ['lastversion' => 1, 'approved' => 1, 'roles' => 1, 'is_functional' => 1]]);
         }
         $roles = DB::doc2Arr($scientist['roles'] ?? []);
 
@@ -269,7 +269,7 @@ class DB
             // Prüfe auf Quartalsfreigabe
             $reportingEnabled = $this->db->adminFeatures->findOne(['feature' => 'quarterly-reporting']);
             $reportingEnabled = $reportingEnabled['enabled'] ?? true;
-            if ($reportingEnabled) {
+            if ($reportingEnabled && empty($scientist['is_functional'])) {
                 $approvedQ = DB::doc2Arr($scientist['approved'] ?? []);
                 $lastquarter = $this->getLastQuarter();
                 if (in_array('scientist', $roles) && !in_array($lastquarter, $approvedQ)) {
@@ -498,6 +498,7 @@ class DB
             // dump($abbr);
             // $regex = new Regex('^' . $veryfirst);
             $user = $this->db->persons->findOne([
+                'is_functional' => ['$ne' => true],
                 '$or' => [
                     // if user has not set alternative names yet, 'names'=>['$exist'=>false]
                     ['last' => $last, 'first' => $first, 'names' => ['$exist' => false]],
@@ -508,6 +509,7 @@ class DB
             ], $options);
         } catch (\Throwable $th) {
             $user = $this->db->persons->findOne([
+                'is_functional' => ['$ne' => true],
                 '$or' => [
                     ['last' => $last, 'first' => $first],
                     ['names' => "$last, $first"]

@@ -250,6 +250,13 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <?php } ?>
         </h5>
 
+        <?php if (!empty($scientist['is_functional'])) { ?>
+            <span class="badge signal" data-toggle="tooltip" data-title="<?= e(t('people.functional_account_profile')) ?>">
+                <i class="ph ph-gear" aria-hidden="true"></i>
+                <?= t('people.functional_account') ?>
+            </span>
+        <?php } ?>
+
         <?php if (!($scientist['is_active'] ?? true)) { ?>
             <span class="text-danger badge">
                 <?= t('people.former_employee') ?>

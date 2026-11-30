@@ -908,6 +908,7 @@ Route::get('/api/mcp/persons', function () {
         $filter['current_units'] = $unit;
     }
 
+    $filter['is_functional'] = ['$ne' => true];
     $documents = $osiris->persons->find(
         $filter,
         [
@@ -1096,6 +1097,7 @@ Route::get('/api/mcp/experts', function () {
     if ($unitFilter !== '') {
         $filter['current_units'] = $unitFilter;
     }
+    $filter['is_functional'] = ['$ne' => true];
     $documents = $osiris->persons->find(
         $filter,
         [

@@ -184,6 +184,10 @@ if ($active('keywords')) {
                 <input type="checkbox" id="active-switch" value="" onchange="filterActive(this)">
                 <label for="active-switch"><?= t('people.include_inactive') ?></label>
             </div>
+            <div class="custom-switch mt-10">
+                <input type="checkbox" id="functional-switch" onchange="filterFunctional()">
+                <label for="functional-switch"><?= t('people.include_functional') ?></label>
+            </div>
         </div>
     </div>
 </div>
@@ -260,12 +264,18 @@ if ($active('keywords')) {
     var dataTable;
     const activeFilters = $('#active-filters')
     $(document).ready(function() {
+        $.fn.dataTable.ext.search.push(function(settings, data, index, row) {
+            if (settings.nTable.id !== 'user-table') return true;
+            return $('#functional-switch').prop('checked') || !row.is_functional;
+        });
+        $('#functional-switch').prop('checked', readHash().functional === 'yes');
         dataTable = $('#user-table').DataTable({
             "ajax": {
                 "url": ROOTPATH + '/api/users',
                 "data": {
                     table: true,
-                    subtitle: 'position'
+                    subtitle: 'position',
+                    include_functional: true
                 },
                 dataSrc: 'data'
             },
@@ -487,6 +497,11 @@ if ($active('keywords')) {
         }
         writeHash(hash)
 
+    }
+
+    function filterFunctional() {
+        writeHash({functional: $('#functional-switch').prop('checked') ? 'yes' : null});
+        dataTable.draw();
     }
 
     function filterActive() {

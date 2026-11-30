@@ -5,7 +5,7 @@ $collection = $collection ?? 'projects';
 $persons = $project['persons'] ?? array();
 $start = $project['start_date'] ?? '';
 $end = $project['end_date'] ?? '';
-$all_users = $osiris->persons->find(['username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
+$all_users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
 
 include_once BASEPATH . "/php/Vocabulary.php";
 $Vocabulary = new Vocabulary();

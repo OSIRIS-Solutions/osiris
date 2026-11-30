@@ -422,7 +422,7 @@ Route::get('/api/dashboard/collaborators', function () {
             // only for portal
             $dept = $_GET['dept'];
 
-            $persons = $osiris->persons->find(['current_units' => $dept, 'is_active' => ['$ne' => false]], ['sort' => ['last' => 1]])->toArray();
+            $persons = $osiris->persons->find(['is_functional' => ['$ne' => true], 'current_units' => $dept, 'is_active' => ['$ne' => false]], ['sort' => ['last' => 1]])->toArray();
             $users = array_column($persons, 'username');
             $filter = [
                 'persons.user' => ['$in' => $users],
@@ -1470,7 +1470,7 @@ Route::get('/api/dashboard/spectrum-search', function () {
 
     if (!isset($_GET['spectrum'])) return return_rest([], 0);
     $name = $_GET['spectrum'];
-    $active_users = $osiris->persons->distinct('username', ['is_active' => ['$ne' => false]]);
+    $active_users = $osiris->persons->distinct('username', ['is_functional' => ['$ne' => true], 'is_active' => ['$ne' => false]]);
     $spectrum = $osiris->activities->aggregate(
         [
             ['$match' => ['spectrum.display_name' => $name]],
@@ -2152,7 +2152,7 @@ Route::get('/api/command-palette/search', function () {
         ]
     ];
 
-    $cursor = $osiris->persons->aggregate($pipeline);
+    $cursor = $osiris->persons->aggregate(array_merge([['$match' => ['is_functional' => ['$ne' => true]]]], $pipeline));
     $items = [];
 
     foreach ($cursor as $doc) {

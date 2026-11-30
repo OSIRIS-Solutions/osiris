@@ -62,7 +62,7 @@ class Portfolio extends Settings
             $userId = $user;
         }
         if (empty($userId)) return $default;
-        $user = $this->osiris->persons->findOne(['_id' => DB::to_ObjectID($userId)]);
+        $user = $this->osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => DB::to_ObjectID($userId)]);
         if (empty($user)) return $default;
         if (!($user['public_image'] ?? false)) {
             return $default;

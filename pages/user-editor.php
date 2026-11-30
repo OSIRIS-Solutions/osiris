@@ -837,6 +837,18 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
             </div>
         <?php } ?>
 
+        <?php if ($Settings->hasPermission('admin.give-right')) { ?>
+            <h5><?= t('people.functional_account') ?></h5>
+            <div class="alert warning mb-20">
+                <?= t('people.functional_account_consequences') ?>
+            </div>
+            <input type="hidden" name="values[is_functional]" value="0">
+            <div class="form-group custom-checkbox">
+                <input type="checkbox" id="is_functional" name="values[is_functional]" value="1" <?= !empty($data['is_functional']) ? 'checked' : '' ?>>
+                <label for="is_functional"><?= t('people.mark_functional_account') ?></label>
+            </div>
+        <?php } ?>
+
         <?php if ($Settings->hasPermission('user.roles')) { ?>
 
             <h5><?= t('common.roles') ?></h5>

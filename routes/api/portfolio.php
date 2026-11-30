@@ -417,6 +417,7 @@ Route::get('/portfolio/topic/([^/]*)', function ($id) {
             'hide' => ['$ne' => true]
         ]),
         'persons' => $osiris->persons->count([
+            'is_functional' => ['$ne' => true],
             'topics' => $id,
             'is_active' => ['$ne' => false],
             'hide' => ['$ne' => true]
@@ -563,7 +564,7 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
         $group['heads'] = [];
         foreach ($head as $h) {
             $p = $DB->getPerson($h);
-            if (empty($p) || ($p['hide'] ?? false)) continue;
+            if (empty($p) || !empty($p['is_functional']) || ($p['hide'] ?? false)) continue;
 
             if ($p['public_image'] ?? false) {
                 $img = $Settings->printProfilePicture($p['username'], 'profile-img small');
@@ -631,6 +632,7 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
     }
 
     $numbers['persons'] = $osiris->persons->count([
+        'is_functional' => ['$ne' => true],
         'units' => [
             '$elemMatch' => [
                 'unit' => ['$in' => $child_ids],
@@ -820,6 +822,7 @@ Route::get('/portfolio/unit/([^/]*)/numbers', function ($id) {
     }
 
     $person_filter = [
+        'is_functional' => ['$ne' => true],
         'units' => [
             '$elemMatch' => [
                 'unit' => ['$in' => $child_ids],
@@ -1016,7 +1019,7 @@ Route::get('/portfolio/(unit|person|project|topic)/([^/]*)/(publications|activit
         ];
     } elseif ($context == 'person') {
         $id = DB::to_ObjectID($id);
-        $person = $osiris->persons->findOne(['_id' => $id]);
+        $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
         if (empty($person)) {
             echo rest('Person not found', 0, 404);
             die;
@@ -1094,7 +1097,11 @@ Route::get('/portfolio/(unit|person)/([^/]*)/teaching', function ($context, $id)
         $filter['$and'][] = ['units' => ['$in' => $child_ids]];
     } else {
         $id = DB::to_ObjectID($id);
-        $person = $osiris->persons->findOne(['_id' => $id]);
+        $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
+        if (empty($person)) {
+            echo rest('Person not found', 0, 404);
+            return;
+        }
         $id = $person['username'];
         $filter['$and'][] = ['rendered.users' => $id];
     }
@@ -1154,7 +1161,7 @@ Route::get('/portfolio/(person)/([^/]*)/infrastructures', function ($context, $i
     $Infra = new Infrastructure();
 
     $id = DB::to_ObjectID($id);
-    $person = $osiris->persons->findOne(['_id' => $id]);
+    $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
     if (empty($person)) {
         echo rest('Person not found', 0, 404);
         die;
@@ -1229,7 +1236,11 @@ Route::get('/portfolio/(unit|person|topic)/([^/]*)/projects', function ($context
         $filter['units'] = ['$in' => $child_ids];
     } elseif ($context == 'person') {
         $id = DB::to_ObjectID($id);
-        $person = $osiris->persons->findOne(['_id' => $id]);
+        $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
+        if (empty($person)) {
+            echo rest('Person not found', 0, 404);
+            return;
+        }
         $id = $person['username'];
         $filter['persons.user'] =  $id;
     } elseif ($context == 'topic') {
@@ -1322,6 +1333,7 @@ Route::get('/portfolio/(unit|topic)/([^/]*)/staff', function ($context, $id) {
         die;
     }
 
+    $filter['is_functional'] = ['$ne' => true];
     $persons = $osiris->persons->find(
         $filter,
         ['sort' => ['last' => 1]]
@@ -1384,7 +1396,7 @@ Route::get('/portfolio/topic/([^/]*)/units', function ($id) {
             $unit['heads'] = [];
             foreach ($head as $h) {
                 $p = $DB->getPerson($h);
-                if (empty($p) || ($p['hide'] ?? false)) continue;
+                if (empty($p) || !empty($p['is_functional']) || ($p['hide'] ?? false)) continue;
 
                 if ($p['public_image'] ?? false) {
                     $img = $Settings->printProfilePicture($p['username'], 'profile-img small');
@@ -1446,7 +1458,7 @@ Route::get('/portfolio/project/([^/]*)/staff', function ($id) {
 
     foreach ($persons as $p) {
         $person = $DB->getPerson($p['user']);
-        if (empty($person) || ($person['hide'] ?? false)) continue;
+        if (empty($person) || !empty($person['is_functional']) || ($person['hide'] ?? false)) continue;
         $row = [
             'displayname' => $person['displayname'],
             'academic_title' => $person['academic_title'],
@@ -1541,7 +1553,7 @@ function portfolio_activity_detail($doc, array $portfolio_types): array
     $persons_by_username = [];
     if (!empty($author_usernames)) {
         $persons = $osiris->persons->find(
-            ['username' => ['$in' => $author_usernames]],
+            ['is_functional' => ['$ne' => true], 'username' => ['$in' => $author_usernames]],
             ['projection' => ['_id' => 1, 'username' => 1, 'orcid' => 1, 'hide' => 1]]
         )->toArray();
         foreach ($persons as $person) {
@@ -2001,7 +2013,7 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
 
         foreach ($persons as $row) {
             $person = $DB->getPerson($row['user']);
-            if (empty($person) || ($person['hide'] ?? false)) continue;
+            if (empty($person) || !empty($person['is_functional']) || ($person['hide'] ?? false)) continue;
             unset($row['user']);
             $row['id'] = strval($person['_id']);
             $row['role'] = $Project->personRoleRaw($row['role']);
@@ -2090,7 +2102,7 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
 
     $mongo_id = DB::to_ObjectID($id);
     $person = $osiris->persons->findOne(
-        ['_id' => $mongo_id]
+        ['is_functional' => ['$ne' => true], '_id' => $mongo_id]
     );
     if (empty($person)) {
         echo rest('Person not found', 0, 404);
@@ -2891,7 +2903,7 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
     if (!empty($infrastructure['persons'])) {
         foreach (DB::doc2Arr($infrastructure['persons']) as $p) {
             $person = $DB->getPerson($p['user']);
-            if (empty($person) || ($person['hide'] ?? false)) continue;
+            if (empty($person) || !empty($person['is_functional']) || ($person['hide'] ?? false)) continue;
             // check if end date is in the past
             if (isset($p['end']) && strtotime($p['end']) < time()) {
                 continue;
@@ -3175,6 +3187,7 @@ Route::get('/portfolio/persons', function () {
         'hide' => ['$ne' => true]
     ];
 
+    $filter['is_functional'] = ['$ne' => true];
     $persons = $osiris->persons->find(
         $filter,
         [
@@ -3213,6 +3226,7 @@ Route::get('/portfolio/person-images', function () {
         'public_image' => true
     ];
 
+    $filter['is_functional'] = ['$ne' => true];
     $persons = $osiris->persons->find(
         $filter,
         [
@@ -3259,7 +3273,7 @@ Route::get('/portfolio/person/([^/]*)/spectrum', function ($id) {
         die;
     }
 
-    $person = $osiris->persons->findOne(['_id' => $DB->to_ObjectID($id), 'hide' => ['$ne' => true]]);
+    $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $DB->to_ObjectID($id), 'hide' => ['$ne' => true]]);
     if (empty($person)) {
         echo rest('Person not found', 0, 404);
         die;
@@ -3395,7 +3409,7 @@ Route::get('/portfolio/news/([^/]*)', function ($id) {
     if (!empty($news['persons'])) {
         $persons = [];
         foreach ($news['persons'] as $p) {
-            $doc = $osiris->persons->findOne(['_id' => $DB->to_ObjectID($p), 'hide' => ['$ne' => true]], [
+            $doc = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $DB->to_ObjectID($p), 'hide' => ['$ne' => true]], [
                 'projection' => [
                     'id' => ['$toString' => '$_id'],
                     'displayname' => 1,
@@ -3615,7 +3629,7 @@ Route::get('/portfolio/search-index', function () {
 
     $persons = [];
     $data = $osiris->persons->find(
-        ['hide' => ['$ne' => true], 'is_active' => ['$ne' => false]],
+        ['is_functional' => ['$ne' => true], 'hide' => ['$ne' => true], 'is_active' => ['$ne' => false]],
         [
             'projection' => [
                 '_id' => 0,
@@ -3904,6 +3918,7 @@ Route::get('/portfolio/spectrum', function () {
     $personMeta = [];
     $persons = $osiris->persons->find(
         [
+            'is_functional' => ['$ne' => true],
             'is_active' => ['$ne' => false],
             'hide' => ['$ne' => true]
         ],

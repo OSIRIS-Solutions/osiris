@@ -25,6 +25,7 @@
  }  
 
 $cursor = $osiris->persons->aggregate([
+    ['$match' => ['is_functional' => ['$ne' => true]]],
     [
         '$match' => [
             $collection => ['$exists' => true],

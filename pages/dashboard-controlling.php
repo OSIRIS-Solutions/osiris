@@ -99,8 +99,8 @@
 if ($Settings->featureEnabled('quarterly-reporting', true))
     foreach ($quarters as $q => $d) {
 
-        $n_scientists = $osiris->persons->count(["roles" => 'scientist', "is_active" => true]);
-        $n_approved = $osiris->persons->count(["roles" => 'scientist', "is_active" => true, "approved" => $d['year'] . "Q" . $d['quarter']]);
+        $n_scientists = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true]);
+        $n_approved = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true, "approved" => $d['year'] . "Q" . $d['quarter']]);
     ?>
         <div class="col-md-3">
             <div class="box">

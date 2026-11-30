@@ -735,6 +735,9 @@ Route::get('/api/users', function () {
         unset($filter['units']);
     }
     $filter = CustomFields::filterPaths($filter, $customPaths);
+    if (!filter_var($_GET['include_functional'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+        $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
+    }
     $result = $osiris->persons->find($filter)->toArray();
 
     if (isset($_GET['full'])) {
@@ -770,6 +773,9 @@ Route::get('/api/users', function () {
             $subtitle .= '<a href="' . $path . '/groups/view/' . $d . '">
                     ' . $dept . '
                 </a>';
+        }
+        if (!empty($user['is_functional'])) {
+            $subtitle .= ' <span class="badge signal">' . t('people.functional_account') . '</span>';
         }
         $guest = '';
         if (isset($user['is_guest']) && $user['is_guest']) {
@@ -836,6 +842,7 @@ Route::get('/api/users', function () {
                 'academic_title' => $user['academic_title'],
                 'dept' => $units,
                 'active' => ($user['is_active'] ?? true) ? 'yes' : 'no',
+                'is_functional' => (bool) ($user['is_functional'] ?? false),
                 'public_image' => $user['public_image'] ?? true,
                 'topics' => $user['topics'] ?? array(),
                 'keywords' => $user['keywords'] ?? array(),
@@ -1242,6 +1249,8 @@ Route::get('/api/search/(projects|proposals|activities|conferences|journals|pers
     }
 
     $filter = CustomFields::filterPaths($filter, $customPaths);
+
+    if ($type === 'persons') $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
 
     $unwinds = ['authors', 'editors', 'supervisors', 'persons', 'collaborators', 'topics', 'metrics', 'impact', 'units'];
 

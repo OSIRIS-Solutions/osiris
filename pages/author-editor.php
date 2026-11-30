@@ -255,7 +255,7 @@ $authors = DB::doc2Arr($form[$role] ?? []);
 
         <datalist id="user-list">
             <?php
-            $all_users = $osiris->persons->find(['username' => ['$ne' => null]]);
+            $all_users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null]]);
             foreach ($all_users as $s) { ?>
                 <option value="<?= e($s['username']) ?>"><?= e("$s[last], $s[first] ($s[username])") ?></option>
             <?php } ?>

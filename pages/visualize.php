@@ -16,7 +16,7 @@
  * @license     MIT
  */
 
-$users = $osiris->persons->find(['roles' => 'scientist'], ['sort' => ['is_active' => -1, 'last' => 1]]);
+$users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'roles' => 'scientist'], ['sort' => ['is_active' => -1, 'last' => 1]]);
 
 $scientist = $_GET['scientist'] ?? $_SESSION['username'];
 $selectedUser = $osiris->persons->findone(['user' => $scientist]);

@@ -1,5 +1,10 @@
 <?php
 return [
+    'functional_account' => 'Functional account',
+    'mark_functional_account' => 'Mark as functional account',
+    'include_functional' => 'Show functional accounts',
+    'functional_account_consequences' => 'Functional accounts do not represent a natural person. They are excluded from professional person lists, participant suggestions, person counts, reports and the Portfolio. Login, permissions and administrative tasks remain available. Existing content and assignments are not deleted; review and correct them before changing this setting if necessary.',
+    'functional_account_profile' => 'This account is used for technical tasks or shared data maintenance. It is excluded from person-based reporting.',
     'user_management' => 'User Management',
     'please_find_general_settings_on_user_data_fields_and_ldap_attribute_synchro' => 'Please find general settings on user data fields and LDAP attribute synchronization in the',
     'person_settings' => 'Person Settings',

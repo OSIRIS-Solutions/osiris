@@ -386,6 +386,7 @@ Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
             "created",
             "created_by",
             'uniqueid',
+            'is_functional',
         ];
         foreach ($_POST['inactivate'] as $username) {
             $data = $DB->getPerson($username);
@@ -595,6 +596,17 @@ Route::post('/crud/users/update/(.*)', function ($user) {
 
     // separate personal and account information
     $person = $values;
+    foreach (array_keys($person) as $key) {
+        if (str_starts_with($key, 'is_functional.')) unset($person[$key]);
+    }
+    if (!$Settings->hasPermission('admin.give-right')) {
+        unset($person['is_functional']);
+    } elseif (array_key_exists('is_functional', $person)) {
+        if (!in_array($person['is_functional'], [true, false, 1, 0, '1', '0'], true)) {
+            abortwith(400, 'Invalid functional account flag.');
+        }
+        $person['is_functional'] = (bool) $person['is_functional'];
+    }
     // Authentication identity can only be changed by the dedicated linking flow.
     foreach (array_keys($person) as $key) {
         if ($key === 'sso' || str_starts_with($key, 'sso.')) unset($person[$key]);
@@ -893,6 +905,7 @@ Route::post('/crud/users/inactivate/(.*)', function ($user) {
         "created_by",
         "search_text",
         'uniqueid',
+        'is_functional',
     ];
     $arr = [];
     foreach ($data as $key => $value) {

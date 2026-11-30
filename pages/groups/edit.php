@@ -466,7 +466,7 @@ include_once BASEPATH . '/header-editor.php';
                         <select class="head-input form-control" id="head-select">
                             <option value="" disabled selected><?= t('common.add_head') ?></option>
                             <?php
-                            $userlist = $osiris->persons->find(['username' => ['$ne' => null]], ['sort' => ['is_active' => -1, 'last' => 1]]);
+                            $userlist = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null]], ['sort' => ['is_active' => -1, 'last' => 1]]);
                             foreach ($userlist as $j) {
                                 if (in_array($j['username'], $heads) || empty($j['last'])) continue;
                             ?>
@@ -648,7 +648,7 @@ include_once BASEPATH . '/header-editor.php';
                     <!-- select for distinct user names from DB -->
                     <select name="username" id="person-username" class="form-control" required>
                         <option value="" disabled selected><?= t('groups.select_person') ?></option>
-                        <?php foreach ($osiris->persons->find(['is_active' => ['$ne' => false], 'units.unit' => ['$ne' => $id]], ['sort' => ['last' => 1]]) as $person) { ?>
+                        <?php foreach ($osiris->persons->find(['is_functional' => ['$ne' => true], 'is_active' => ['$ne' => false], 'units.unit' => ['$ne' => $id]], ['sort' => ['last' => 1]]) as $person) { ?>
                             <option value="<?= $person['username'] ?>"><?= $person['last'] . ', ' . $person['first'] ?></option>
                         <?php } ?>
                     </select>

@@ -24,6 +24,7 @@ $group_filter = [
 ];
 $count_groups = $osiris->groups->count($group_filter);
 $person_filter = [
+    'is_functional' => ['$ne' => true],
     'topics' => $topic['id'],
     'is_active' => ['$ne' => false],
 ];
@@ -407,7 +408,7 @@ if ($Settings->featureEnabled('spectrum')) {
                             <div class="text-muted font-size-12">
                                 <?php
                                 ?>
-                                <?= $osiris->persons->count(['current_units' => $group['id'],  'is_active' => ['$ne' => false]]) ?> <?= t('common.coworkers') ?>
+                                <?= $osiris->persons->count(['is_functional' => ['$ne' => true], 'current_units' => $group['id'],  'is_active' => ['$ne' => false]]) ?> <?= t('common.coworkers') ?>
                             </div>
                             <?php if (isset($group['head'])) {
                             ?>

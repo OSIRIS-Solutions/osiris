@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'functional_account' => 'Funktionsaccount',
+    'mark_functional_account' => 'Als Funktionsaccount kennzeichnen',
+    'include_functional' => 'Funktionsaccounts anzeigen',
+    'functional_account_consequences' => 'Funktionsaccounts repräsentieren keine natürliche Person. Sie werden aus fachlichen Personenlisten, Vorschlägen für Beteiligte, Personenzahlen, Berichten und dem Portfolio ausgeschlossen. Anmeldung, Berechtigungen und administrative Aufgaben bleiben erhalten. Bestehende Inhalte und Zuordnungen werden nicht gelöscht; prüfe und korrigiere diese gegebenenfalls vor der Umstellung.',
+    'functional_account_profile' => 'Dieser Account dient technischen Aufgaben oder der gemeinsamen Datenpflege. Er ist von der personenbezogenen Berichterstattung ausgeschlossen.',
     'user_management' => 'Nutzerverwaltung',
     'please_find_general_settings_on_user_data_fields_and_ldap_attribute_synchro' => 'Allgemeine Einstellungen zu Nutzerfeldern und LDAP-Attribut-Synchronisation findest du in den',
     'person_settings' => 'Nutzereinstellungen',

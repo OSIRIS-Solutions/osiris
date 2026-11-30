@@ -665,6 +665,7 @@ class Groups
         }
         if ($date === null && $include_children && !$only_scientific) {
             return $this->DB->db->persons->find([
+                'is_functional' => ['$ne' => true],
                 'current_units' => ['$in' => array_values(array_unique($units))],
                 'is_active' => ['$ne' => false]
             ])->toArray();
@@ -675,6 +676,7 @@ class Groups
         if (empty($date)) $date = date('Y-m-d');
 
         $filter = [
+            'is_functional' => ['$ne' => true],
             'units' => [
                 '$elemMatch' => [
                     'unit' => ['$in' => $units],

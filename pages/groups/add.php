@@ -113,7 +113,7 @@ $title = t('groups.new_group');
                         <select class="head-input form-control">
                             <option value="" disabled selected><?= t('common.add_head') ?></option>
                             <?php
-                            $userlist = $osiris->persons->find(['username' => ['$ne' => null], 'is_active' => ['$ne' => false]], ['sort' => ["last" => 1]]);
+                            $userlist = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null], 'is_active' => ['$ne' => false]], ['sort' => ["last" => 1]]);
                             foreach ($userlist as $j) {
                             ?>
                                 <option value="<?= $j['username'] ?>"><?= $j['last'] ?>, <?= $j['first'] ?></option>
