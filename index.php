@@ -27,8 +27,6 @@ require_once 'php/_config.php';
 session_start();
 
 define('BASEPATH', $_SERVER['DOCUMENT_ROOT'] . ROOTPATH);
-$_SESSION['loggedin'] = true;
-$_SESSION['username'] = 'OSIRIS';
 include_once BASEPATH . "/version.php";
 
 // set time constants
