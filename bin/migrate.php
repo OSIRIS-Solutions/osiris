@@ -56,6 +56,15 @@ try {
     if (!is_file(BASEPATH . '/CONFIG.php')) {
         throw new RuntimeException('CONFIG.php is missing. Configure this OSIRIS installation first.');
     }
+    if (!class_exists('MongoDB\\Driver\\Manager')) {
+        throw new RuntimeException(
+            "The MongoDB PHP extension is not loaded in this CLI PHP.\n"
+            . 'PHP binary: ' . PHP_BINARY . "\n"
+            . 'Loaded php.ini: ' . (php_ini_loaded_file() ?: '(none)') . "\n"
+            . "Enable the mongodb extension for this PHP installation, or use the PHP binary configured for OSIRIS.\n"
+            . 'Check the CLI configuration with php --ini and php --ri mongodb.'
+        );
+    }
     // Older configurations may derive BASE_URL from HTTP_HOST. No HTTP request is made.
     $_SERVER['HTTP_HOST'] = 'localhost';
     $_SERVER['REQUEST_URI'] = '/migrate';

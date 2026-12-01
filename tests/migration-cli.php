@@ -14,9 +14,9 @@ function check($condition, $message) {
     $checks++;
     if (!$condition) throw new RuntimeException($message);
 }
-function command(array $arguments): array {
+function command(array $arguments, bool $withoutIni = false): array {
     global $root;
-    $process = proc_open([PHP_BINARY, $root . '/bin/migrate.php', ...$arguments], [
+    $process = proc_open([PHP_BINARY, ...($withoutIni ? ['-n'] : []), $root . '/bin/migrate.php', ...$arguments], [
         0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w'],
     ], $pipes, sys_get_temp_dir());
     fclose($pipes[0]);
@@ -61,6 +61,8 @@ try {
     check($code === 1 && str_contains($err, 'CONFIG.php is missing'), 'Missing configuration returns a failure.');
 
     file_put_contents($root . '/CONFIG.php', '<?php define("DB_NAME", "isolated-test"); define("ROOTPATH", "/osiris"); define("OSIRIS_BASE_LANGUAGE", "en");');
+    [$code, $out, $err] = command(['--status'], true);
+    check($code === 1 && str_contains($err, 'MongoDB PHP extension is not loaded') && str_contains($err, PHP_BINARY), 'A missing CLI MongoDB extension reports the PHP binary and actionable configuration guidance.');
     $steps = ['languages', 'localization', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms'];
     foreach ($steps as $step) {
         file_put_contents($root . '/routes/migration/' . $step . '.php', '<?php file_put_contents(BASEPATH . "/steps.log", ' . var_export($step . "\n", true) . ', FILE_APPEND); migrationCard("' . $step . '", "Completed", 0);');

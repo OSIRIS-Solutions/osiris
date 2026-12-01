@@ -25,6 +25,8 @@ php /path/to/osiris/bin/migrate.php
 
 The command uses the installation's `CONFIG.php` and works from any directory. It requires local server access with the same PHP extensions and database access as the web application. An OSIRIS admin account and `CRON_SECRET` are not required. The command only runs database migrations; it does not download or deploy application files.
 
+If the CLI reports a missing MongoDB extension, check `php --ini` and `php --ri mongodb`. The web server and shell can use different PHP installations. Enable the `mongodb` extension for the CLI PHP version, or invoke the command with the appropriate PHP binary explicitly. The error message shows the binary and loaded `php.ini`.
+
 Browser and CLI updates use the same migration steps. `--status` checks the database version without changing data; `--lang=de` switches the migration report to German. To save the output:
 
 ```bash
