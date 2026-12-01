@@ -214,7 +214,12 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
             <label for="names" class=""><?= t('people.names_for_author_matching') ?></label>
 
             <div class="box m-0 p-5">
-                <?php foreach ($names as $n) { ?>
+                <?php foreach ($names as $n) { 
+                    // if name is not empty
+                    if (!is_string($n) || empty(trim($n))) {
+                        continue;
+                    }
+                    ?>
                     <div class="input-group d-inline-flex w-auto m-5">
                         <input type="text" name="values[names][]" value="<?= $n ?>" required class="form-control">
                         <div class="input-group-append">
