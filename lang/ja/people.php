@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'functional_account' => '機能の説明',
+    'mark_functional_account' => '機能アカウントとしてマークする',
+    'include_functional' => '機能の説明を表示',
+    'functional_account_consequences' => '機能アカウントは実在の人物を表すものではありません。これらは専門家リスト、参加者候補、人数集計、レポート、ポートフォリオの対象外です。ログイン、権限、管理タスクは利用可能です。既存のコンテンツや課題は削除されません。必要に応じて設定を変更する前に確認・修正してください。',
+    'functional_account_profile' => 'このアカウントは、技術的な作業や共有データのメンテナンスに使用されます。個人ベースのレポート対象からは除外されます。',
     'user_management' => 'ユーザー管理',
     'please_find_general_settings_on_user_data_fields_and_ldap_attribute_synchro' => 'ユーザーデータフィールドおよびLDAP属性の同期に関する一般的な設定については、',
     'person_settings' => 'ユーザー設定',

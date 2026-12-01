@@ -18,4 +18,6 @@ return [
     'update' => 'Bijwerken',
     'upload' => 'Uploaden',
     'view_all' => 'Alles bekijken',
+    'reset' => 'Filters resetten',
+    'export_error' => 'Het exportbestand kon niet worden geladen.',
 ];

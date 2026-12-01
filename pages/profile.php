@@ -457,7 +457,9 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
         <?php
         // Import buttons for ORCID, Google Scholar and OpenAlex
-        $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+        // Temporarily disabled: Google returns a session verification page instead of publication data.
+        // $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+        $googlescholar = false;
         // $openalex = $Settings->featureEnabled('openalex', true);
         $openalex = false; // currently not suppoted here
         $orcid = $Settings->featureEnabled('orcid')  && ($scientist['orcid_validated'] ?? false);

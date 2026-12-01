@@ -1729,33 +1729,39 @@ Route::get('/api/journals', function () {
 
 
 
-Route::get('/api/google', function () {
-    error_reporting(E_ERROR | E_PARSE);
-    include_once BASEPATH . "/php/init.php";
-    if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
-        echo return_permission_denied();
-        die;
-    }
-    header("Content-Type: application/json");
-    header("Pragma: no-cache");
-    header("Expires: 0");
-    if (!isset($_GET["user"]))
-        exit - 1;
+// Route::get('/api/google', function () {
+//     error_reporting(E_ERROR | E_PARSE);
+//     include_once BASEPATH . "/php/init.php";
+//     if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
+//         echo return_permission_denied();
+//         die;
+//     }
+//     header("Content-Type: application/json");
+//     header("Pragma: no-cache");
+//     header("Expires: 0");
+//     if (!isset($_GET["user"]))
+//         exit - 1;
 
-    include(BASEPATH . '/php/GoogleScholar.php');
-    $user = $_GET["user"];
-    $google = new GoogleScholar($user);
-    # create and load the HTML
+//     include(BASEPATH . '/php/GoogleScholar.php');
+//     $user = $_GET["user"];
+//     $google = new GoogleScholar($user);
+//     # create and load the HTML
 
-    if (!isset($_GET['doc'])) {
-        $result = $google->getAllUserEntries();
-    } else {
-        $doc = $_GET["doc"];
-        $result = $google->getDocumentDetails($doc);
-    }
+//     try {
+//         if (!isset($_GET['doc'])) {
+//             $result = $google->getAllUserEntries();
+//         } else {
+//             $doc = $_GET["doc"];
+//             $result = $google->getDocumentDetails($doc);
+//         }
+//     } catch (GoogleScholarException $e) {
+//         http_response_code(502);
+//         echo json_encode($e->toArray(), JSON_INVALID_UTF8_SUBSTITUTE);
+//         return;
+//     }
 
-    echo json_encode($result);
-});
+//     echo json_encode($result);
+// });
 
 
 Route::get('/api/levenshtein', function () {

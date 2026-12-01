@@ -18,4 +18,6 @@ return [
     'update' => 'Actualizar',
     'upload' => 'Subir',
     'view_all' => 'Ver todo',
+    'reset' => 'Restablecer filtros',
+    'export_error' => 'No se ha podido cargar la exportación.',
 ];

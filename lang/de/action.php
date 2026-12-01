@@ -1,6 +1,7 @@
 <?php
+
 return [
-    'add_event' =>'Event hinzufügen',
+    'add_event' => 'Event hinzufügen',
     'add' => 'Hinzufügen',
     'delete' => 'Löschen',
     'cancel' => 'Abbrechen',
@@ -17,4 +18,6 @@ return [
     'update' => 'Aktualisieren',
     'upload' => 'Hochladen',
     'view_all' => 'Zeige alle',
+    'reset' => 'Filter zurücksetzen',
+    'export_error' => 'Der Export konnte nicht geladen werden.',
 ];

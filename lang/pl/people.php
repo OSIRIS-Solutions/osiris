@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'functional_account' => 'Konto funkcjonalne',
+    'mark_functional_account' => 'Oznacz jako konto funkcjonalne',
+    'include_functional' => 'Pokaż konta funkcjonalne',
+    'functional_account_consequences' => 'Konta funkcjonalne nie reprezentują osób fizycznych. Są one wykluczone z list osób zawodowych, sugestii dotyczących uczestników, statystyk liczby osób, raportów oraz Portfolio. Logowanie, uprawnienia i zadania administracyjne pozostają dostępne. Istniejące treści i zadania nie są usuwane; przed zmianą tego ustawienia należy je w razie potrzeby przejrzeć i poprawić.',
+    'functional_account_profile' => 'To konto służy do zadań technicznych lub wspólnej obsługi danych. Nie jest uwzględniane w raportach dotyczących osób.',
     'user_management' => 'Zarządzanie użytkownikami',
     'please_find_general_settings_on_user_data_fields_and_ldap_attribute_synchro' => 'Ogólne ustawienia dotyczące pól danych użytkownika oraz synchronizacji atrybutów LDAP można znaleźć w',
     'person_settings' => 'Ustawienia osoby',

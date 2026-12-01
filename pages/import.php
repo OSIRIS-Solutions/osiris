@@ -18,7 +18,9 @@
  * @license     MIT
  */
 
-$googlescholar = $Settings->featureEnabled('googlescholar', true);
+// Temporarily disabled: Google returns a session verification page instead of publication data.
+// $googlescholar = $Settings->featureEnabled('googlescholar', true);
+$googlescholar = false;
 $openalex = $Settings->featureEnabled('openalex', true);
 $orcid = $Settings->featureEnabled('orcid', false);
 

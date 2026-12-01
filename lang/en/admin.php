@@ -1022,4 +1022,5 @@ return [
     'activity_university_fields_migration_description' => 'University fields in activity form configurations now use the publisher field. Field settings are preserved.',
     'activity_types_updated' => 'Activity types updated',
     'infrastructure_forms_migration_description' => 'The form configuration is prepared. Names, subtitles and descriptions now use language maps. Existing settings and translations are preserved.',
+    'google_scholar_import_is_currently_disabled' => 'Google Scholar import is currently disabled, since automated queries are now actively blocked by Google.',
 ];

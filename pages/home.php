@@ -412,7 +412,9 @@ $lastquarter = $Y . "Q" . $Q;
         </div>
         <?php
             // Import buttons for ORCID, Google Scholar and OpenAlex
-            $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+            // Temporarily disabled: Google returns a session verification page instead of publication data.
+            // $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+            $googlescholar = false;
             // $openalex = $Settings->featureEnabled('openalex', true);
             $openalex = false; // currently not suppoted here
             $orcid = !empty($Settings->get('orcid')) && ($USER['orcid_validated'] ?? false);

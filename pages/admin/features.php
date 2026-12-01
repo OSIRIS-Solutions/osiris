@@ -526,7 +526,7 @@
                             <?= t('admin.allow_user_import_from_google_scholar') ?>
                         </label>
                         <?php
-                        renderCheckbox('googlescholar', true);
+                        // renderCheckbox('googlescholar', true);
                         ?>
                     </div>
 

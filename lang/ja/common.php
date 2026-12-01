@@ -821,4 +821,6 @@ return [
     'trademark_rights' => '商標権',
     'osiris_trademark_notice' => 'OSIRISはOSIRIS Solutions GmbHの登録商標です。本ソフトウェアのMITライセンスはOSIRISの商標に対する個別のライセンスを付与するものではありません。法律で認められている商標の使用についてはこの限りではありません。',
     'trademark_register_entry' => '商標登録簿の記載事項',
+    'show_more' => 'さらに表示',
+    'show_less' => '表示を減らす',
 ];

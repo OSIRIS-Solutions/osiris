@@ -1024,4 +1024,5 @@ return [
     'activity_university_fields_migration_description' => 'Universitätsfelder in den Aktivitätsformularen verwenden jetzt das Feld „Verlag“. Die Feldeinstellungen bleiben erhalten.',
     'activity_types_updated' => 'Aktivitätstypen aktualisiert',
     'infrastructure_forms_migration_description' => 'Die Formularkonfiguration ist vorbereitet. Namen, Untertitel und Beschreibungen nutzen nun Sprachzuordnungen. Vorhandene Einstellungen und Übersetzungen bleiben erhalten.',
+    'google_scholar_import_is_currently_disabled' => 'Der Import aus Google Scholar ist derzeit deaktiviert, da automatisierte Abfragen nun aktiv von Google blockiert werden.',
 ];

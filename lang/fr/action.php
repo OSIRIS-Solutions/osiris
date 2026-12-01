@@ -18,4 +18,6 @@ return [
     'update' => 'Mise à jour',
     'upload' => 'Téléverser',
     'view_all' => 'Tout afficher',
+    'reset' => 'Réinitialiser les filtres',
+    'export_error' => 'L\'exportation n\'a pas pu être chargée.',
 ];

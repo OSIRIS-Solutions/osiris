@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'functional_account' => 'Descrizione funzionale',
+    'mark_functional_account' => 'Contrassegna come account funzionale',
+    'include_functional' => 'Mostra account funzionali',
+    'functional_account_consequences' => 'Gli account funzionali non rappresentano una persona fisica. Sono esclusi dagli elenchi di professionisti, dai suggerimenti sui partecipanti, dal conteggio delle persone, dai report e dal Portfolio. L’accesso, le autorizzazioni e le attività amministrative rimangono disponibili. I contenuti e gli incarichi esistenti non vengono eliminati; se necessario, rivedili e correggili prima di modificare questa impostazione.',
+    'functional_account_profile' => 'Questo account viene utilizzato per attività tecniche o per la manutenzione dei dati condivisi. È escluso dai report relativi alle persone.',
     'user_management' => 'Gestione utenti',
     'please_find_general_settings_on_user_data_fields_and_ldap_attribute_synchro' => 'Le impostazioni generali relative ai campi dei dati utente e alla sincronizzazione degli attributi LDAP sono disponibili nella',
     'person_settings' => 'Impostazioni utente',

@@ -1,11 +1,27 @@
 <?php
+return; // Google Scholar import is disabled
 $Format = new Document();
 include(BASEPATH . '/php/GoogleScholar.php');
 $google = new GoogleScholar($scholar_id);
 
-$result = $google->getAllUserEntries();
+$scholarError = null;
+try {
+    $result = $google->getAllUserEntries();
+} catch (GoogleScholarException $e) {
+    $result = [];
+    $scholarError = $e->toArray();
+}
 
-if (empty($result) || empty($result['publications'])) { ?>
+if ($scholarError !== null) { ?>
+    <div class="alert danger">
+        <p><?= htmlspecialchars($scholarError['error'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+        <details>
+            <summary>Google Scholar: Debug details</summary>
+            <pre class="overflow-auto"><?= htmlspecialchars(json_encode($scholarError['diagnostics'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></pre>
+        </details>
+    </div>
+<?php
+} elseif (empty($result) || empty($result['publications'])) { ?>
     <p class="text-danger">
         <?= t('import.we_could_not_find_any_articles_from_your_google_scholar_account_sorry') ?>
     </p>
@@ -96,6 +112,14 @@ if (empty($result) || empty($result['publications'])) { ?>
 ?>
 
 <script>
+    function showGoogleScholarError(response) {
+        const error = response.responseJSON;
+        const message = error?.error || response.responseText;
+        // Sticky alerts render HTML; keep Google's response text inert.
+        toastError($('<div>').text(message).html());
+        console.error('Google Scholar import failed:', error || response.responseText);
+    }
+
     function googleScholar(user) {
         $('.loader').addClass('show')
         $.ajax({
@@ -132,7 +156,7 @@ if (empty($result) || empty($result['publications'])) { ?>
             },
             error: function(response) {
                 $('.loader').removeClass('show')
-                toastError(response.responseText)
+                showGoogleScholarError(response)
             }
         })
     }
@@ -155,7 +179,7 @@ if (empty($result) || empty($result['publications'])) { ?>
             },
             error: function(response) {
                 $('.loader').removeClass('show')
-                toastError(response.responseText)
+                showGoogleScholarError(response)
             }
         })
     }
@@ -185,8 +209,7 @@ if (empty($result) || empty($result['publications'])) { ?>
             },
             error: function(response) {
                 $('.loader').removeClass('show')
-                toastError(response.responseText)
-                console.log(response.responseText);
+                showGoogleScholarError(response)
             }
         })
     }

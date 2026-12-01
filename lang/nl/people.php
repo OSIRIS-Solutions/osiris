@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'functional_account' => 'Functioneel account',
+    'mark_functional_account' => 'Markeer als functioneel account',
+    'include_functional' => 'Functionele accounts weergeven',
+    'functional_account_consequences' => 'Functionele accounts vertegenwoordigen geen natuurlijke persoon. Ze worden uitgesloten van lijsten met professionele personen, suggesties voor deelnemers, persoonsaantallen, rapporten en het Portfolio. Inloggen, machtigingen en administratieve taken blijven beschikbaar. Bestaande inhoud en opdrachten worden niet verwijderd; controleer en corrigeer deze indien nodig voordat u deze instelling wijzigt.',
+    'functional_account_profile' => 'Dit account wordt gebruikt voor technische taken of het gezamenlijk beheer van gegevens. Het wordt niet meegenomen in rapportages op persoonsbasis.',
     'user_management' => 'Gebruikersbeheer',
     'please_find_general_settings_on_user_data_fields_and_ldap_attribute_synchro' => 'Algemene instellingen voor gebruikersgegevensvelden en LDAP-attribuutsynchronisatie vind je in de',
     'person_settings' => 'Persoonsinstellingen',

@@ -821,4 +821,6 @@ return [
     'trademark_rights' => 'Diritti sui marchi registrati',
     'osiris_trademark_notice' => 'OSIRIS è un marchio registrato di OSIRIS Solutions GmbH. La licenza MIT per il software non concede una licenza separata per il marchio OSIRIS. Restano invariati gli usi del marchio consentiti dalla legge.',
     'trademark_register_entry' => 'Iscrizione nel registro dei marchi',
+    'show_more' => 'Mostra altro',
+    'show_less' => 'Mostra meno',
 ];

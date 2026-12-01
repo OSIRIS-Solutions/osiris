@@ -5,22 +5,6 @@
 
 OSIRIS 3.0 erweitert die Mehrsprachigkeit und vereinheitlicht die konfigurierbaren Erfassungsformulare. Mit Initiativen und Objectives, dem Ressourcen-Hub und einer zentralen Dokumentenbibliothek kommen neue Möglichkeiten für die Zusammenarbeit im Institut hinzu. Die Version umfasst außerdem einen redaktionellen News-Workflow und die parallele Anmeldung über Single Sign-On.
 
-### Funktionsaccounts
-
-Technische Konten und gemeinsam genutzte Gruppenaccounts können im Personenprofil unter „Bearbeiten → Account“ als Funktionsaccount gekennzeichnet werden. Die Einstellung erfordert das Recht zur Vergabe von Adminrechten und erläutert die Folgen direkt am Schalter.
-
-Funktionsaccounts werden standardmäßig aus der Personenübersicht ausgeblendet und lassen sich über „Funktionsaccounts anzeigen“ einblenden. Im normalen Personenprofil und in der Übersicht kennzeichnet sie ein deutliches Badge. Vorhandene Inhalte und Zuordnungen bleiben gespeichert und im Profil einsehbar.
-
-Bei fachlichen Personenvorschlägen, Personenzahlen und personenbezogenen Auswertungen werden Funktionsaccounts ausgeschlossen. Auch die automatische Autorenzuordnung bei Publikationsimporten berücksichtigt sie nicht. Im Portfolio erscheinen sie weder in Personenlisten und Teams noch mit einer eigenen Profilseite. Die persönliche Aufforderung zur Quartalsfreigabe entfällt.
-
-Anmeldung, Berechtigungen, administrative Benachrichtigungen und Änderungshistorien bleiben erhalten. Funktionsaccounts können weiterhin Inhalte für andere pflegen und zur gemeinsamen Bearbeitung von Entwürfen eingeladen werden. Die Kennzeichnung bleibt auch beim Deaktivieren erhalten und wird nicht durch die LDAP-Synchronisierung überschrieben.
-
-### Personenübersicht: Ansichten merken und Bilder schneller laden
-
-Die Personenübersicht merkt sich Suche, Filter, Sortierung, Seitengröße und die aktuelle Tabellenseite innerhalb des Browser-Tabs. Beim Zurückkehren aus einem Profil oder nach einem Neuladen wird die Ansicht einschließlich der Filtermarkierungen wiederhergestellt. Explizite Filterlinks haben Vorrang vor einem abweichenden gespeicherten Zustand; die Filter lassen sich gemeinsam zurücksetzen.
-
-Profilbilder werden in der Personenübersicht als kleine, bei Bedarf geladene Vorschaubilder angezeigt und im Browser zwischengespeichert. Bei Datenbankbildern wird das Thumbnail zusammen mit dem Original gespeichert: bei neuen Uploads sofort, bei bestehenden Bildern beim ersten Abruf. Neue Uploads erhalten eine neue Bildversion, sodass aktualisierte Bilder trotz Zwischenspeicherung erscheinen.
-
 ### Mehrsprachigkeit
 
 Die Oberfläche bietet neben Englisch und Deutsch auch Italienisch, Japanisch, Spanisch, Französisch, Polnisch und Niederländisch. Welche Sprachen zur Auswahl stehen, legt die Einrichtung unter „Administration → Sprachen“ fest. Fehlende Übersetzungen von Sprach-Keys fallen auf die Ausgangssprache zurück; einzelne neue Bereiche verwenden weiterhin englische und deutsche Texte.
@@ -117,6 +101,22 @@ Der neue Profilreiter „Zugehörigkeiten“ bündelt Forschungsbereiche, Organi
 
 Initiativen erscheinen hier, wenn die Person über das Personenfeld der Initiative zugeordnet wurde und die notwendigen Sichtbarkeitsrechte vorliegen. Verknüpfte Publikationen oder Projekte allein begründen keine Mitgliedschaft.
 
+### Funktionsaccounts
+
+Technische Konten und gemeinsam genutzte Gruppenaccounts können im Personenprofil unter „Bearbeiten → Account“ als Funktionsaccount gekennzeichnet werden. Die Einstellung erfordert das Recht zur Vergabe von Adminrechten und erläutert die Folgen direkt am Schalter.
+
+Funktionsaccounts werden standardmäßig aus der Personenübersicht ausgeblendet und lassen sich über „Funktionsaccounts anzeigen“ einblenden. Im normalen Personenprofil und in der Übersicht kennzeichnet sie ein deutliches Badge. Vorhandene Inhalte und Zuordnungen bleiben gespeichert und im Profil einsehbar.
+
+Bei fachlichen Personenvorschlägen, Personenzahlen und personenbezogenen Auswertungen werden Funktionsaccounts ausgeschlossen. Auch die automatische Autorenzuordnung bei Publikationsimporten berücksichtigt sie nicht. Im Portfolio erscheinen sie weder in Personenlisten und Teams noch mit einer eigenen Profilseite. Die persönliche Aufforderung zur Quartalsfreigabe entfällt.
+
+Anmeldung, Berechtigungen, administrative Benachrichtigungen und Änderungshistorien bleiben erhalten. Funktionsaccounts können weiterhin Inhalte für andere pflegen und zur gemeinsamen Bearbeitung von Entwürfen eingeladen werden. Die Kennzeichnung bleibt auch beim Deaktivieren erhalten und wird nicht durch die LDAP-Synchronisierung überschrieben.
+
+### Personenübersicht: Ansichten merken und Bilder schneller laden
+
+Die Personenübersicht merkt sich Suche, Filter, Sortierung, Seitengröße und die aktuelle Tabellenseite innerhalb des Browser-Tabs. Beim Zurückkehren aus einem Profil oder nach einem Neuladen wird die Ansicht einschließlich der Filtermarkierungen wiederhergestellt. Explizite Filterlinks haben Vorrang vor einem abweichenden gespeicherten Zustand; die Filter lassen sich gemeinsam zurücksetzen.
+
+Profilbilder werden in der Personenübersicht als kleine, bei Bedarf geladene Vorschaubilder angezeigt und im Browser zwischengespeichert. Bei Datenbankbildern wird das Thumbnail zusammen mit dem Original gespeichert: bei neuen Uploads sofort, bei bestehenden Bildern beim ersten Abruf. Neue Uploads erhalten eine neue Bildversion, sodass aktualisierte Bilder trotz Zwischenspeicherung erscheinen.
+
 ### Neue Datenfelder
 
 Der Form-Builder bietet zusätzliche Standardmodule für Texte, Personen und Verknüpfungen. Welche Module zur Auswahl stehen, richtet sich nach der Entität und bei Projekten nach der jeweiligen Phase. Die technischen Modulnamen sind hier zur Orientierung im Feldkatalog angegeben; die angezeigten Beschriftungen lassen sich im Form-Builder anpassen.
@@ -175,6 +175,10 @@ Auch die Portfolio-API stellt freigegebene Initiativen und Objectives sowie dere
 Forschungsbereiche werden aus den expliziten Zuordnungen der Initiative übernommen. Das optionale Forschungsspektrum wird dagegen aus den zugehörigen öffentlichen Publikationen abgeleitet.
 
 Lokalisierte API-Felder berücksichtigen die angefragte Sprache; `lang=all` ermöglicht bei den entsprechend umgestellten Ausgaben die vollständigen Sprachwerte. Die Portfolio-API für Aktivitäten liefert auch Typ und Subtyp in der angeforderten Sprache. Aktivitätslisten lassen sich zusätzlich nach Aktivitätskategorie filtern. Über `/portfolio/activities/details` können Aktivitätsdetails gebündelt mit Cursor-Paginierung abgerufen werden; pro Anfrage sind bis zu 500 Einträge möglich.
+
+### Google-Scholar-Import deaktiviert
+
+Der Google-Scholar-Import ist vorerst nicht mehr über die Importseite, das Personenprofil oder die Startseite verfügbar. Google liefert bei automatisierten Abrufen eine vorgeschaltete Sitzungsprüfung statt der Publikationsdaten, sodass der bisherige Import nicht mehr zuverlässig funktioniert. Google weist auch in seiner [Scholar-FAQ](https://scholar.google.com/intl/en/scholar/help.html#export) auf die Beschränkung automatisierter Abfragen hin. Bitte nutzt stattdessen die verfügbaren Importmöglichkeiten über OpenAlex, ORCID oder DOI. Hinterlegte Google-Scholar-IDs und die Verlinkung auf die externen Profile bleiben erhalten.
 
 ### Anmeldung mit Single Sign-On
 
