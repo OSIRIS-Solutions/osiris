@@ -533,6 +533,7 @@ const validators = {
 
 
 function validateUserForm(event) {
+    const form = event.currentTarget;
     let valid = true;
     let firstInvalidElement = null;
     
@@ -565,6 +566,19 @@ function validateUserForm(event) {
         valid = false;
     }
 
+    // Check native constraints before the browser tries to focus a hidden tab.
+    Array.from(form.elements).forEach(element => {
+        if (!element.willValidate) return;
+        const isInvalid = !element.validity.valid;
+        if (isInvalid) {
+            valid = false;
+            element.classList.add('is-invalid');
+            if (!firstInvalidElement) firstInvalidElement = element;
+        } else if (!element.classList.contains('need-validation')) {
+            element.classList.remove('is-invalid');
+        }
+    });
+
     if (!valid) {
         event.preventDefault();
         if (firstInvalidElement) {
@@ -573,6 +587,8 @@ function validateUserForm(event) {
                 navigate(tabName);
             }
             firstInvalidElement.focus();
+            firstInvalidElement.reportValidity();
         }
     }
+    return valid;
 }

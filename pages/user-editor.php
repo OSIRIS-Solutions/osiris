@@ -159,7 +159,7 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
     <?php } ?>
 </nav>
 
-<form action="<?= ROOTPATH ?>/crud/users/update/<?= $data['username'] ?>" method="post">
+<form action="<?= ROOTPATH ?>/crud/users/update/<?= $data['username'] ?>" method="post" novalidate onsubmit="return validateUserForm(event);">
     <input type="hidden" class="hidden" name="redirect" value="<?= $url ?? $_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?>">
 
     <section id="personal">
@@ -1564,7 +1564,7 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
 
 
     <br>
-    <button type="submit" class="btn secondary" onclick="return validateUserForm(event);">
+    <button type="submit" class="btn secondary">
         Update
     </button>
 
