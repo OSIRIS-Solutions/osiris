@@ -528,6 +528,10 @@
                         <?php
                         // renderCheckbox('googlescholar', true);
                         ?>
+                        <p class="text-muted">
+                            <i class="ph ph-warning text-danger"></i>
+                            <?= t('admin.google_scholar_import_is_currently_disabled') ?>
+                        </p>
                     </div>
 
 

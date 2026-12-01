@@ -27,14 +27,13 @@ Route::get('/visualize', function () {
 Route::get('/visualize/(\w*)', function ($page) {
     $names = [
         "coauthors" => t('common.coauthor_network'),
-        "sunburst" => t('common.department_overview'),
         "departments" => t('search.department_network'),
         "openaccess" => t('journals.open_access'),
         "wordcloud" => t('common.word_cloud'),
         "map" => t('common.map'),
     ];
     if (!array_key_exists($page, $names)) {
-        die("404");
+        abortwith(404, lang("Visualisation", "Visualisierung"));
     }
     $breadcrumb = [
         ['name' => t('search.visualisation'), 'path' => "/visualize"],

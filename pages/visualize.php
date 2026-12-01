@@ -38,12 +38,6 @@ $selectedUser = $osiris->persons->findone(['user' => $scientist]);
             </h5>
             <img src="<?= ROOTPATH ?>/img/charts/chord.svg" alt="" class="w-full">
         </a>
-        <a href="<?= ROOTPATH ?>/visualize/sunburst" class="tile">
-            <h5 class="title">
-                <?= t('common.department_overview') ?>
-            </h5>
-            <img src="<?= ROOTPATH ?>/img/charts/sunburst.svg" alt="" class="w-full">
-        </a>
         <a href="<?= ROOTPATH ?>/visualize/departments" class="tile">
             <h5 class="title">
                 <?= t('common.activity_network') ?>

@@ -10,6 +10,7 @@
  *
  * @package OSIRIS
  * @since 1.0 
+ * @deprecated 3.0
  * 
  * @copyright	Copyright (c) 2026 Julia Koblitz, OSIRIS Solutions GmbH
  * @author		Julia Koblitz <julia.koblitz@osiris-solutions.de>
