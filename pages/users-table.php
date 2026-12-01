@@ -301,8 +301,12 @@ if (is_string($_GET['permission'] ?? null)) {
     let personFilters = {};
     let personViewHash = location.hash;
 
-    function personSearch(value) {
-        return (Array.isArray(value) ? value : [value]).map(item => $.fn.dataTable.util.escapeRegex(String(item))).join('|');
+    function personMatchesFilters(row) {
+        return Object.keys(personFilterKeys).every(column => {
+            const selected = [].concat(personFilters[column] || []).map(String);
+            const values = [].concat(row[headers[column].key] || []).map(String);
+            return !selected.length || selected.some(value => values.includes(value));
+        });
     }
 
     // Replace the current filter URL without adding a history entry for every click.
@@ -350,6 +354,11 @@ if (is_string($_GET['permission'] ?? null)) {
 
         if (savedState) {
             personFilters = savedState.personFilters || {};
+            // Old states contain substring searches for these columns. The raw
+            // array membership filter below now owns these selections.
+            Object.keys(personFilterKeys).forEach(column => {
+                savedState.columns[column].search = {search: '', regex: false, smart: false};
+            });
             $('#active-switch').prop('checked', !!savedState.personActive);
             $('#functional-switch').prop('checked', !!savedState.personFunctional);
         } else {
@@ -363,7 +372,7 @@ if (is_string($_GET['permission'] ?? null)) {
         }
         $.fn.dataTable.ext.search.push(function(settings, data, index, row) {
             if (settings.nTable.id !== 'user-table') return true;
-            return $('#functional-switch').prop('checked') || !row.is_functional;
+            return ($('#functional-switch').prop('checked') || !row.is_functional) && personMatchesFilters(row);
         });
         dataTable = $('#user-table').DataTable({
             "ajax": {
@@ -382,7 +391,7 @@ if (is_string($_GET['permission'] ?? null)) {
                 name: field.key
             })),
             searchCols: headers.map((field, column) => ({
-                search: column === 3 ? ($('#active-switch').prop('checked') ? '' : 'yes') : (personFilters[column] ? personSearch(personFilters[column]) : ''),
+                search: column === 3 ? ($('#active-switch').prop('checked') ? '' : 'yes') : '',
                 regex: true,
                 smart: false
             })),
@@ -580,7 +589,7 @@ if (is_string($_GET['permission'] ?? null)) {
         else personFilters[column] = attr;
         writePersonHash();
         renderPersonFilters();
-        dataTable.column(column).search(personFilters[column] ? personSearch(personFilters[column]) : '', true, false).draw();
+        dataTable.draw();
     }
 
     function filterFunctional() {
