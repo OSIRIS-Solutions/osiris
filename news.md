@@ -9,7 +9,7 @@ OSIRIS 3.0 erweitert die **Mehrsprachigkeit** und vereinheitlicht die **konfigur
 
 #### Mehrsprachigkeit
 
-Als **zusätzliche Oberflächensprachen** stehen neben Englisch und Deutsch jetzt Italienisch, Japanisch, Spanisch, Französisch, Polnisch und Niederländisch zur Verfügung. Welche Sprachen zur Auswahl stehen, legt die Einrichtung unter „Administration → Sprachen“ fest. Fehlende Übersetzungen von Sprach-Keys fallen auf die Ausgangssprache zurück; einzelne neue Bereiche verwenden weiterhin englische und deutsche Texte.
+Als **zusätzliche Oberflächensprachen** stehen neben Englisch und Deutsch jetzt Italienisch, Japanisch, Spanisch, Französisch, Polnisch, Niederländisch, Portugiesisch und Ukrainisch zur Verfügung. Welche Sprachen zur Auswahl stehen, legt die Einrichtung unter „Administration → Sprachen“ fest. Fehlende Übersetzungen von Sprach-Keys fallen auf die Ausgangssprache zurück; einzelne neue Bereiche verwenden weiterhin englische und deutsche Texte.
 
 **Einrichtungsspezifische Beschriftungen** lassen sich dort je Sprache suchen und für die eigene Einrichtung überschreiben. So können beispielsweise Initiativen als „Missionen“ oder „Arbeitsgruppen“ bezeichnet werden. Eigene Übersetzungen werden getrennt von den mitgelieferten Sprachdateien gespeichert und können wieder auf den Standard zurückgesetzt werden. Platzhalter in Meldungen bleiben bei der Bearbeitung erhalten.
 
@@ -51,19 +51,19 @@ Initiativen und Objectives sind außerdem über die **OSIRIS-Suche** erreichbar.
 
 ### Redaktioneller Workflow für Neuigkeiten
 
-Neuigkeiten können jetzt für verschiedene **Outlets** aufbereitet werden, beispielsweise für die Webseite, einen Newsletter oder Social Media. Der redaktionelle Workflow lässt sich unter „Administration → Features“ ausdrücklich aktivieren. Ohne Aktivierung bleibt die bisherige Nutzung der Neuigkeiten erhalten.
+Neuigkeiten können jetzt für verschiedene **Kanäle** aufbereitet werden, beispielsweise für die Webseite, einen Newsletter oder Social Media. Der redaktionelle Workflow lässt sich unter „Administration → Features“ ausdrücklich aktivieren. Ohne Aktivierung bleibt die bisherige Nutzung der Neuigkeiten erhalten.
 
-Im Admin-Bereich werden die Outlets mit deutsch- und englischsprachigen Namen und Beschreibungen eingerichtet. Für jedes Outlet lässt sich festlegen, ob Titel, Teaser und Beitrag benötigt werden und ob freigegebene Fassungen in Portfolio erscheinen dürfen. Die Portfolio-Ausgabe des Originalbeitrags wird unabhängig davon konfiguriert.
+Im Admin-Bereich werden die Kanäle mit deutsch- und englischsprachigen Namen und Beschreibungen eingerichtet. Für jeden Kanal lässt sich festlegen, ob Titel, Teaser und Beitrag benötigt werden und ob freigegebene Fassungen in Portfolio erscheinen dürfen. Die Portfolio-Ausgabe des Originalbeitrags wird unabhängig davon konfiguriert.
 
-Autor:innen wählen beim Anlegen einer Neuigkeit die gewünschten Outlets aus. Die Redaktion wird über die OSIRIS-Inbox benachrichtigt und findet offene Vorgänge mit ihrem Status in einer eigenen **Redaktionsübersicht**. Sie kann für jedes Outlet einen eigenen Text erstellen, weitere Outlets ergänzen oder einzelne Anfragen mit Begründung ablehnen. Die Inhalte des Originals lassen sich per Klick übernehmen; Verknüpfungen zu Personen, Aktivitäten und weiteren Informationen gelten gemeinsam für alle Fassungen.
+Autor:innen wählen beim Anlegen einer Neuigkeit die gewünschten Kanäle aus. Die Redaktion wird über die OSIRIS-Inbox benachrichtigt und findet offene Vorgänge mit ihrem Status in einer eigenen **Redaktionsübersicht**. Sie kann für jeden Kanal einen eigenen Text erstellen, weitere Kanäle ergänzen oder einzelne Anfragen mit Begründung ablehnen. Die Inhalte des Originals lassen sich per Klick übernehmen; Verknüpfungen zu Personen, Aktivitäten und weiteren Informationen gelten gemeinsam für alle Fassungen.
 
-Der Originalbeitrag bleibt unabhängig von den redaktionellen Fassungen bearbeitbar. Änderungen daran überschreiben keine Outlet-Texte und heben bestehende Freigaben nicht auf. Englisch steht im Outlet-Editor an erster Stelle; ist nur eine Sprache befüllt, wird diese zunächst vorausgewählt. Die Beiträge unterstützen formatierten Text, Links und eingebettete Bilder.
+Der Originalbeitrag bleibt unabhängig von den redaktionellen Fassungen bearbeitbar. Änderungen daran überschreiben keine Kanaltexte und heben bestehende Freigaben nicht auf. Englisch steht im Kanal-Editor an erster Stelle; ist nur eine Sprache befüllt, wird diese zunächst vorausgewählt. Die Beiträge unterstützen formatierten Text, Links und eingebettete Bilder.
 
 Optional kann die Redaktion alle fertig vorbereiteten Fassungen gemeinsam zur **Autorenprüfung** versenden. Die Autor:innen erhalten eine Benachrichtigung und können zustimmen oder Änderungswünsche zurückmelden. Eine Zustimmung gibt die Fassungen unmittelbar frei. Alternativ kann die Redaktion direkt freigeben oder eine ausstehende Prüfung ausdrücklich beenden und ohne Rückmeldung abschließen.
 
-Portfolio erhält ausschließlich die dafür konfigurierten Originalbeiträge und freigegebenen Outlet-Fassungen. Die Auswahl **„Nur intern“** verhindert jede Portfolio-Ausgabe. Bestehende Neuigkeiten behalten ihre bisherige Freigabe, solange ihre Veröffentlichungsauswahl nicht ausdrücklich geändert wird.
+Portfolio erhält ausschließlich die dafür konfigurierten Originalbeiträge und freigegebenen Kanalfassungen. Die Auswahl **„Nur intern“** verhindert jede Portfolio-Ausgabe. Bestehende Neuigkeiten behalten ihre bisherige Freigabe, solange ihre Veröffentlichungsauswahl nicht ausdrücklich geändert wird.
 
-Für Berichte steht mit eigener Berechtigung ein **Export nach HTML oder Word** zur Verfügung. Die Auswahl lässt sich nach Outlet einschließlich Originalbeitrag, Zeitraum und Sprache filtern. Das gemeinsame Titelbild sowie zusätzliche Bilder und Links im Beitrag werden in den Export übernommen.
+Für Berichte steht mit eigener Berechtigung ein **Export nach HTML oder Word** zur Verfügung. Die Auswahl lässt sich nach Kanal einschließlich Originalbeitrag, Zeitraum und Sprache filtern. Das gemeinsame Titelbild sowie zusätzliche Bilder und Links im Beitrag werden in den Export übernommen.
 
 ### Anmeldung und Single Sign-On
 
@@ -228,7 +228,7 @@ Der **Hintergrundjob zum Abruf von OpenAlex-Daten** unterstützt einen optionale
 
 #### Google-Scholar-Import deaktiviert
 
-Der **Google-Scholar-Import** ist vorerst nicht mehr über die Importseite, das Personenprofil oder die Startseite verfügbar. Google liefert bei automatisierten Abrufen eine vorgeschaltete Sitzungsprüfung statt der Publikationsdaten, sodass der bisherige Import nicht mehr zuverlässig funktioniert. Google weist auch in seiner [Scholar-FAQ](https://scholar.google.com/intl/en/scholar/help.html#export) auf die Beschränkung automatisierter Abfragen hin. Bitte nutzt stattdessen die verfügbaren Importmöglichkeiten über OpenAlex, ORCID oder DOI. Hinterlegte Google-Scholar-IDs und die Verlinkung auf die externen Profile bleiben erhalten.
+Der **Google-Scholar-Import** ist vorerst nicht mehr über die Importseite, das Personenprofil oder die Startseite verfügbar. Auch der API-Endpunkt **`/api/google`** ist deaktiviert. Google liefert bei automatisierten Abrufen eine vorgeschaltete Sitzungsprüfung statt der Publikationsdaten, sodass der bisherige Import nicht mehr zuverlässig funktioniert. Google weist auch in seiner [Scholar-FAQ](https://scholar.google.com/intl/en/scholar/help.html#export) auf die Beschränkung automatisierter Abfragen hin. Bitte nutzt stattdessen die verfügbaren Importmöglichkeiten über OpenAlex, ORCID oder DOI. Hinterlegte Google-Scholar-IDs und die Verlinkung auf die externen Profile bleiben erhalten.
 
 ### Administration und Datenfelder
 

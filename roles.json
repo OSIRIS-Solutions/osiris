@@ -489,7 +489,7 @@
         "fields": [
             {
                 "id": "news.add",
-                "de": "News anlegen und Outlets beantragen",
+                "de": "News anlegen und Kanäle beantragen",
                 "en": "Create news and request outlets"
             },
             {
@@ -499,12 +499,12 @@
             },
             {
                 "id": "news.edit-own",
-                "de": "Eigene News und offene Outlet-Anfragen bearbeiten",
+                "de": "Eigene News und offene Kanalanfragen bearbeiten",
                 "en": "Edit own news and open outlet requests"
             },
             {
                 "id": "news.editorial",
-                "de": "News redaktionell bearbeiten und Outlet-Anfragen in der Inbox erhalten",
+                "de": "News redaktionell bearbeiten und Kanalanfragen in der Inbox erhalten",
                 "en": "Edit editorial news contributions and receive outlet requests in the inbox"
             },
             {
@@ -519,7 +519,7 @@
             },
             {
                 "id": "news.outlets",
-                "de": "News-Outlets und deren Portfolio-Ausgabe verwalten",
+                "de": "Kanäle und deren Portfolio-Ausgabe verwalten",
                 "en": "Manage news outlets and their Portfolio output"
             },
             {
