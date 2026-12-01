@@ -3,22 +3,29 @@
 
 ## Version 3.0.0 (Beta)
 
-OSIRIS 3.0 erweitert die Mehrsprachigkeit und vereinheitlicht die konfigurierbaren Erfassungsformulare. Mit Initiativen und Objectives, dem Ressourcen-Hub und einer zentralen Dokumentenbibliothek kommen neue Möglichkeiten für die Zusammenarbeit im Institut hinzu. Die Version umfasst außerdem einen redaktionellen News-Workflow und die parallele Anmeldung über Single Sign-On.
+OSIRIS 3.0 erweitert die **Mehrsprachigkeit** und vereinheitlicht die **konfigurierbaren Erfassungsformulare**. Mit **Initiativen und Objectives** lassen sich gemeinsame Vorhaben und Ziele abbilden. Ein **redaktioneller News-Workflow**, die **parallele Anmeldung über Single Sign-On**, der **Ressourcen-Hub** und eine **zentrale Dokumentenbibliothek** ergänzen die Zusammenarbeit im Institut.
 
-### Mehrsprachigkeit
+### Mehrsprachigkeit und konfigurierbare Formulare
 
-Die Oberfläche bietet neben Englisch und Deutsch auch Italienisch, Japanisch, Spanisch, Französisch, Polnisch und Niederländisch. Welche Sprachen zur Auswahl stehen, legt die Einrichtung unter „Administration → Sprachen“ fest. Fehlende Übersetzungen von Sprach-Keys fallen auf die Ausgangssprache zurück; einzelne neue Bereiche verwenden weiterhin englische und deutsche Texte.
+#### Mehrsprachigkeit
 
-Beschriftungen lassen sich dort je Sprache suchen und für die eigene Einrichtung überschreiben. So können beispielsweise Initiativen als „Missionen“ oder „Arbeitsgruppen“ bezeichnet werden. Eigene Übersetzungen werden getrennt von den mitgelieferten Sprachdateien gespeichert und können wieder auf den Standard zurückgesetzt werden. Platzhalter in Meldungen bleiben bei der Bearbeitung erhalten.
+Als **zusätzliche Oberflächensprachen** stehen neben Englisch und Deutsch jetzt Italienisch, Japanisch, Spanisch, Französisch, Polnisch und Niederländisch zur Verfügung. Welche Sprachen zur Auswahl stehen, legt die Einrichtung unter „Administration → Sprachen“ fest. Fehlende Übersetzungen von Sprach-Keys fallen auf die Ausgangssprache zurück; einzelne neue Bereiche verwenden weiterhin englische und deutsche Texte.
 
-Mehrsprachige Inhalte erhalten einen gemeinsamen Sprachumschalter, wenn die entsprechenden Felder im Form-Builder direkt aufeinander folgen. Pflichtangaben beziehen sich auf die englische Ausgangssprache; weitere Übersetzungen sind optional. Die Anzeige berücksichtigt die gewählte Sprache und fällt bei fehlenden Übersetzungen auf die Ausgangssprache zurück.
+**Einrichtungsspezifische Beschriftungen** lassen sich dort je Sprache suchen und für die eigene Einrichtung überschreiben. So können beispielsweise Initiativen als „Missionen“ oder „Arbeitsgruppen“ bezeichnet werden. Eigene Übersetzungen werden getrennt von den mitgelieferten Sprachdateien gespeichert und können wieder auf den Standard zurückgesetzt werden. Platzhalter in Meldungen bleiben bei der Bearbeitung erhalten.
 
-Auch Position, Forschungsprofil, Biografie, Ausbildung und Forschungsinteressen in Personenprofilen sowie Namen, Beschreibungen und Forschungsangaben von Organisationseinheiten unterstützen Sprachfelder. Für bestehende englische und deutsche Angaben steht eine Migration bereit.
+**Mehrsprachige Inhalte** erhalten einen gemeinsamen Sprachumschalter, wenn die entsprechenden Felder im Form-Builder direkt aufeinander folgen. Pflichtangaben beziehen sich auf die englische Ausgangssprache; weitere Übersetzungen sind optional. Die Anzeige berücksichtigt die gewählte Sprache und fällt bei fehlenden Übersetzungen auf die Ausgangssprache zurück.
 
-Eigene Datenfelder der Formate „Normaler Text“, „Langer Text“ und „Text mit Formatierung“ können als mehrsprachig konfiguriert werden. Die Eingabe bietet dann einen Sprachumschalter. Neue Felder können direkt mehrsprachig angelegt werden. Bestehende Textfelder werden über eine separate, bewusst zu bestätigende Aktion dauerhaft konvertiert; vorhandene Texte bleiben dabei als englische Ausgangswerte erhalten. Bestehende Filter und gespeicherte Suchen verwenden weiterhin den englischen Wert; zusätzliche Übersetzungen werden bei der Anzeige entsprechend der Oberflächensprache aufgelöst. Die Konvertierung kann nicht rückgängig gemacht werden. Das normale Speichern der Feldkonfiguration löst keine Datenmigration aus.
+Auch **Personenprofile und Organisationseinheiten** unterstützen Sprachfelder: für Position, Forschungsprofil, Biografie, Ausbildung und Forschungsinteressen sowie Namen, Beschreibungen und Forschungsangaben von Einheiten. Für bestehende englische und deutsche Angaben steht eine Migration bereit.
 
+**Eigene mehrsprachige Datenfelder** der Formate „Normaler Text“, „Langer Text“ und „Text mit Formatierung“ können als mehrsprachig konfiguriert werden. Die Eingabe bietet dann einen Sprachumschalter. Neue Felder können direkt mehrsprachig angelegt werden. Bestehende Textfelder werden über eine separate, bewusst zu bestätigende Aktion dauerhaft konvertiert; vorhandene Texte bleiben dabei als englische Ausgangswerte erhalten. Bestehende Filter und gespeicherte Suchen verwenden weiterhin den englischen Wert; zusätzliche Übersetzungen werden bei der Anzeige entsprechend der Oberflächensprache aufgelöst. Die Konvertierung kann nicht rückgängig gemacht werden. Das normale Speichern der Feldkonfiguration löst keine Datenmigration aus.
 
-### Initiativen
+#### Gemeinsamer Formular-Builder
+
+Neben Aktivitäten und Initiativen verwenden jetzt auch Projekte, Anträge, Events, Deadlines und Infrastrukturen den Formular-Builder. Unter „Administration → Weitere Datenmodelle“ werden die gemeinsamen Einstellungen für Initiativen, Events, Deadlines und Infrastrukturen gebündelt; Projektformulare bleiben nach Projekttyp und Phase konfigurierbar.
+
+Systemfelder können innerhalb des Formulars verschoben, aber nicht entfernt oder für einzelne Rollen ausgeblendet werden. Wo das System einen Wert benötigt, bleibt die Pflichtangabe erhalten. Andere Felder lassen sich als Pflicht- oder Kann-Feld konfigurieren. Einsprachige und mehrsprachige Varianten desselben Datenfelds können nicht gleichzeitig verwendet werden.
+
+### Initiativen und Objectives
 
 Mit Initiativen lassen sich gemeinsame Vorhaben wie Missionen, strategische Programme oder bereichsübergreifende Arbeitsgruppen in OSIRIS abbilden. Sie bündeln Personen, Projekte und Aktivitäten rund um ein gemeinsames Anliegen und können durch konkrete Ziele – sogenannte Objectives – untergliedert werden.
 
@@ -26,50 +33,114 @@ Zur Einordnung: **Organisationseinheiten (Units)** bilden die organisatorische H
 
 Die Funktion lässt sich im Admin-Bereich aktivieren. Initiativen erhalten einen eigenen Navigationsbereich mit Übersichts- und Detailansichten. Ihr Erfassungsformular wird über den Form-Builder konfiguriert, einschließlich eigener Datenfelder, Beschriftungen und Pflichtfelder. Mehrsprachige Angaben sowie optionale Personenzuordnungen mit Rollen, etwa Mitglied oder Leitung, werden unterstützt.
 
-Objectives gehören jeweils zu genau einer Initiative. Sie erhalten eine Kennung, einen Titel, eine Beschreibung, einen über das Vokabular konfigurierbaren Typ und eine Laufzeit. Objectives haben eigene Detail- und Bearbeitungsseiten. Von der Initiative aus führen Links direkt zu den zugehörigen Objectives und deren verknüpften Inhalten. Beim Anlegen wird die Laufzeit der Initiative als Vorgabe übernommen. Die Nutzung von Objectives ist optional.
+**Objectives** gehören jeweils zu genau einer Initiative. Sie erhalten eine Kennung, einen Titel, eine Beschreibung, einen über das Vokabular konfigurierbaren Typ und eine Laufzeit. Objectives haben eigene Detail- und Bearbeitungsseiten. Von der Initiative aus führen Links direkt zu den zugehörigen Objectives und deren verknüpften Inhalten. Beim Anlegen wird die Laufzeit der Initiative als Vorgabe übernommen. Die Nutzung von Objectives ist optional.
 
-Über die neuen Formularmodule können Aktivitäten, Projekte, Anträge, Events, Deadlines und Infrastrukturen mehreren Initiativen oder Objectives zugeordnet werden. Bei der Auswahl von Objectives werden die zugehörigen Initiativen automatisch mitgespeichert; zusätzliche direkte Initiativenzuordnungen werden ohne Doppelungen ergänzt. Bei Aktivitäten, Projekten, Anträgen und Events stehen beide Zuordnungen in den erweiterten Suchen als Filter und Tabellenspalten zur Verfügung. Im Report-Builder können sie als zusätzliche Spalten und zur Gruppierung verwendet werden.
+Über die neuen Formularmodule können **Aktivitäten, Projekte, Anträge, Events, Deadlines und Infrastrukturen** mehreren Initiativen oder Objectives zugeordnet werden. Bei der Auswahl von Objectives werden die zugehörigen Initiativen automatisch mitgespeichert; zusätzliche direkte Initiativenzuordnungen werden ohne Doppelungen ergänzt. Bei Aktivitäten, Projekten, Anträgen und Events stehen beide Zuordnungen in den erweiterten Suchen als Filter und Tabellenspalten zur Verfügung. Im Report-Builder können sie als zusätzliche Spalten und zur Gruppierung verwendet werden.
 
-Die Objective-Auswahl bietet ein durchsuchbares Dropdown, das die Einträge nach Initiative gruppiert. Ausgewählte Objectives bleiben als entfernbare Karten sichtbar. Die Suche berücksichtigt Initiative, Kennung, Titel und Beschreibung; Tastaturbedienung und beschriftete Bedienelemente unterstützen die Auswahl auch ohne Maus.
+Die **Objective-Auswahl** bietet ein durchsuchbares Dropdown, das die Einträge nach Initiative gruppiert. Ausgewählte Objectives bleiben als entfernbare Karten sichtbar. Die Suche berücksichtigt Initiative, Kennung, Titel und Beschreibung; Tastaturbedienung und beschriftete Bedienelemente unterstützen die Auswahl auch ohne Maus.
 
-Bei Aktivitäten folgt die reguläre Auswahl dem Aktivitätsdatum und passt sich bei Datumsänderungen unmittelbar an. Auch nachträgliche Zuordnungen zu vergangenen Laufzeiten sind damit möglich. Mit dem zusätzlichen Recht „Initiativen und Objectives außerhalb der Laufzeit zuordnen“ öffnet „Alle anzeigen“ die vollständige Auswahl mit Suchfunktion. Bereits gespeicherte Zuordnungen bleiben bei Datumsänderungen erhalten. Objectives außerhalb des passenden Zeitraums zeigen statt ihrer Beschreibung einen kompakten Hinweis.
+Bei Aktivitäten folgt die **zeitabhängige Auswahl** dem Aktivitätsdatum und passt sich bei Datumsänderungen unmittelbar an. Auch nachträgliche Zuordnungen zu vergangenen Laufzeiten sind damit möglich. Mit dem zusätzlichen Recht „Initiativen und Objectives außerhalb der Laufzeit zuordnen“ öffnet „Alle anzeigen“ die vollständige Auswahl mit Suchfunktion. Bereits gespeicherte Zuordnungen bleiben bei Datumsänderungen erhalten. Objectives außerhalb des passenden Zeitraums zeigen statt ihrer Beschreibung einen kompakten Hinweis.
 
-Initiativen und Objectives können archiviert und wiederhergestellt werden. Abgelaufene Einträge werden gekennzeichnet; vergangene Initiativen bleiben über die Übersicht erreichbar. Vorhandene Verknüpfungen bleiben erhalten. Lese- und Bearbeitungsrechte werden über das bestehende Rollen- und Rechtesystem vergeben.
+Initiativen und Objectives können **archiviert und wiederhergestellt** werden. Abgelaufene Einträge werden gekennzeichnet; vergangene Initiativen bleiben über die Übersicht erreichbar. Vorhandene Verknüpfungen bleiben erhalten. Lese- und Bearbeitungsrechte werden über das bestehende Rollen- und Rechtesystem vergeben.
 
-Die Statistikseite bietet Auswertungen für ein Jahr, einen frei gewählten Zeitraum oder einen Stichtag. Wenn Objectives vorhanden sind, kann zwischen Initiativen und Objectives umgeschaltet werden. Verfügbar sind ein Balkendiagramm nach Inhaltstyp, eine Übersicht der Zuordnungszahlen und eine aufklappbare Liste der gezählten Inhalte. Tabellen lassen sich nach Excel exportieren; für die Weiterverarbeitung steht zusätzlich ein CSV-Download der Zuordnungszahlen bereit.
+Die **Statistikseite** bietet Auswertungen für ein Jahr, einen frei gewählten Zeitraum oder einen Stichtag. Wenn Objectives vorhanden sind, kann zwischen Initiativen und Objectives umgeschaltet werden. Verfügbar sind ein Balkendiagramm nach Inhaltstyp, eine Übersicht der Zuordnungszahlen und eine aufklappbare Liste der gezählten Inhalte. Tabellen lassen sich nach Excel exportieren; für die Weiterverarbeitung steht zusätzlich ein CSV-Download der Zuordnungszahlen bereit.
 
 Gezählt werden Inhalte, deren Datum oder Laufzeit den gewählten Zeitraum überschneidet. Mehrfachzuordnungen werden je Initiative beziehungsweise Objective gezählt; Summen über mehrere Zeilen sind daher keine eindeutigen Gesamtzahlen. Nicht datierbare Inhalte werden mit einem Hinweis ausgelassen. Die Auswertung verwendet die aktuell gespeicherten Daten und Beziehungen und rekonstruiert keine früheren Datenstände.
 
-Initiativen und Objectives sind außerdem über die OSIRIS-Suche erreichbar. Die zugehörigen Inhaltstabellen auf den Detailseiten bieten Excel-Exporte.
+Initiativen und Objectives sind außerdem über die **OSIRIS-Suche** erreichbar. Die zugehörigen Inhaltstabellen auf den Detailseiten bieten Excel-Exporte.
 
-### Gemeinsamer Formular-Builder
+### Redaktioneller Workflow für Neuigkeiten
 
-Neben Aktivitäten und Initiativen verwenden jetzt auch Projekte, Anträge, Events, Deadlines und Infrastrukturen den Formular-Builder. Unter „Administration → Weitere Datenmodelle“ werden die gemeinsamen Einstellungen für Initiativen, Events, Deadlines und Infrastrukturen gebündelt; Projektformulare bleiben nach Projekttyp und Phase konfigurierbar.
+Neuigkeiten können jetzt für verschiedene **Outlets** aufbereitet werden, beispielsweise für die Webseite, einen Newsletter oder Social Media. Der redaktionelle Workflow lässt sich unter „Administration → Features“ ausdrücklich aktivieren. Ohne Aktivierung bleibt die bisherige Nutzung der Neuigkeiten erhalten.
 
-Systemfelder können innerhalb des Formulars verschoben, aber nicht entfernt oder für einzelne Rollen ausgeblendet werden. Wo das System einen Wert benötigt, bleibt die Pflichtangabe erhalten. Andere Felder lassen sich als Pflicht- oder Kann-Feld konfigurieren. Einsprachige und mehrsprachige Varianten desselben Datenfelds können nicht gleichzeitig verwendet werden.
+Im Admin-Bereich werden die Outlets mit deutsch- und englischsprachigen Namen und Beschreibungen eingerichtet. Für jedes Outlet lässt sich festlegen, ob Titel, Teaser und Beitrag benötigt werden und ob freigegebene Fassungen in Portfolio erscheinen dürfen. Die Portfolio-Ausgabe des Originalbeitrags wird unabhängig davon konfiguriert.
 
-### Projekte
+Autor:innen wählen beim Anlegen einer Neuigkeit die gewünschten Outlets aus. Die Redaktion wird über die OSIRIS-Inbox benachrichtigt und findet offene Vorgänge mit ihrem Status in einer eigenen **Redaktionsübersicht**. Sie kann für jedes Outlet einen eigenen Text erstellen, weitere Outlets ergänzen oder einzelne Anfragen mit Begründung ablehnen. Die Inhalte des Originals lassen sich per Klick übernehmen; Verknüpfungen zu Personen, Aktivitäten und weiteren Informationen gelten gemeinsam für alle Fassungen.
 
-Die Erfassungsformulare für Projekte und Projektanträge verwenden jetzt den Form-Builder. Im Admin-Bereich lässt sich für jeden Projekttyp und jede Phase ein eigenes Formular zusammenstellen. Felder können angeordnet, beschriftet und als Pflichtfelder festgelegt werden; Überschriften, Hinweise und Trennlinien helfen bei der Strukturierung. Systemseitig benötigte Felder bleiben erhalten und können innerhalb des Formulars positioniert werden. Die Detailansichten übernehmen ebenfalls die konfigurierte Feldreihenfolge, Beschriftungen und Gliederung.
+Der Originalbeitrag bleibt unabhängig von den redaktionellen Fassungen bearbeitbar. Änderungen daran überschreiben keine Outlet-Texte und heben bestehende Freigaben nicht auf. Englisch steht im Outlet-Editor an erster Stelle; ist nur eine Sprache befüllt, wird diese zunächst vorausgewählt. Die Beiträge unterstützen formatierten Text, Links und eingebettete Bilder.
 
-Bestehende Formularkonfigurationen werden einschließlich Abschnitten und Pflichtfeldern übernommen. Die Feldreihenfolge bleibt erhalten; ein vorhandenes Kommentarfeld wird bei der Migration ans Formularende gesetzt. Anschließend bleibt seine Position im Form-Builder frei anpassbar. Die bisherige Konfiguration bleibt während der Umstellung zusätzlich erhalten.
+Optional kann die Redaktion alle fertig vorbereiteten Fassungen gemeinsam zur **Autorenprüfung** versenden. Die Autor:innen erhalten eine Benachrichtigung und können zustimmen oder Änderungswünsche zurückmelden. Eine Zustimmung gibt die Fassungen unmittelbar frei. Alternativ kann die Redaktion direkt freigeben oder eine ausstehende Prüfung ausdrücklich beenden und ohne Rückmeldung abschließen.
 
-Kurznamen, Titel und Zusammenfassungen können mehrsprachig erfasst werden. Vorhandene Texte werden als englische Ausgangswerte übernommen; bisherige deutsche Texte bleiben als Übersetzungen erhalten. Deutsche Übersetzungen sind künftig optional.
+Portfolio erhält ausschließlich die dafür konfigurierten Originalbeiträge und freigegebenen Outlet-Fassungen. Die Auswahl **„Nur intern“** verhindert jede Portfolio-Ausgabe. Bestehende Neuigkeiten behalten ihre bisherige Freigabe, solange ihre Veröffentlichungsauswahl nicht ausdrücklich geändert wird.
 
-Das Personenfeld bündelt die Zuordnung von Personen, Rollen und Organisationseinheiten. Bei Projekten gilt standardmäßig die gesamte Projektlaufzeit; abweichende Mitgliedschaftszeiträume lassen sich über ein Uhr-Symbol festlegen. Bei Anträgen werden diese Datumsfelder nicht angezeigt. Für die Ablehnungsphase ist keine erneute Personenzuordnung erforderlich.
+Für Berichte steht mit eigener Berechtigung ein **Export nach HTML oder Word** zur Verfügung. Die Auswahl lässt sich nach Outlet einschließlich Originalbeitrag, Zeitraum und Sprache filtern. Das gemeinsame Titelbild sowie zusätzliche Bilder und Links im Beitrag werden in den Export übernommen.
 
-Mit dem zusätzlichen Recht „Frühere Antragsphasen korrigieren“ lassen sich bereits durchlaufene Phasen eines Antrags nachträglich bearbeiten, etwa zur Korrektur importierter Altdaten. Das normale Bearbeitungsrecht für den jeweiligen Antrag bleibt Voraussetzung. Der aktuelle Status und die bewilligte Laufzeit bleiben bei der Korrektur beantragter Angaben erhalten; es wird kein erneuter Statuswechsel ausgelöst. Die bearbeitete Phase wird in der Historie vermerkt. Gemeinsam verwendete Felder wie Titel und Personen bleiben gemeinsame Angaben des Antrags.
+### Anmeldung und Single Sign-On
 
-Eine zusätzliche Entwurfsphase (`draft`) ist für einen späteren institutsinternen Freigabeprozess vorbereitet. Der bisherige Ablauf bleibt erhalten: Neue Anträge starten weiterhin als beantragt. Ein Draft-Genehmigungsprozess ist in dieser Version noch nicht enthalten.
+#### Anmeldung mit Single Sign-On
 
+- **Single Sign-On über OpenID Connect**, beispielsweise mit Life Science Login, kann nun parallel zum OSIRIS Auth-Addon verwendet werden. Die Zugangsdaten werden weiterhin in `CONFIG.php` konfiguriert; bei `USER_MANAGEMENT = 'AUTH'` erscheint eine zusätzlich konfigurierte OAuth-Anmeldung als weitere Option auf der Login-Seite.
+- **Bestehende Profile** können in den eigenen Account-Einstellungen mit einem SSO-Konto verknüpft werden. Profilinformationen und Zuordnungen bleiben erhalten; die E-Mail-Adresse wird aus SSO übernommen. Die Zuordnung erfolgt über eine stabile SSO-Kennung und bleibt dadurch auch bei Änderungen des externen Nutzernamens oder der E-Mail-Adresse bestehen.
+- **Neue SSO-Nutzer:innen** bestätigen die Kontoerstellung ausdrücklich und ergänzen fehlende Profilangaben. Die Einstellungen zur Selbstregistrierung und ein gegebenenfalls erforderliches Registrierungstoken gelten auch für die SSO-Registrierung.
+- Im **Parallelbetrieb** bleibt ein vorhandenes **OSIRIS-Passwort** beim Verknüpfen erhalten. Auch direkt über SSO registrierte Personen können in ihren Account-Einstellungen ein lokales Passwort festlegen. „Passwort vergessen“ und der Passwort-Reset durch berechtigte Admins stehen ebenfalls für SSO-Konten zur Verfügung. Bereits früher entfernte Passwörter müssen neu gesetzt werden.
+- Die Anmeldung unterstützt **gemeinsame Fehlermeldungen** für ungültige Zugangsdaten. Passwort-Reset-Anfragen erhalten bei unbekannten Konten, nach dem Versand und innerhalb der Wartefrist dieselbe neutrale Rückmeldung. Innerhalb der Wartefrist wird keine weitere E-Mail versendet und der vorhandene Rücksetzlink bleibt gültig.
 
-### Events
+#### Überarbeiteter Anmeldebereich
 
-Auch die Erfassungsformulare für Events verwenden jetzt den Form-Builder. Im Admin-Bereich werden die Event-Felder zusammen mit den Initiativen unter den weiteren Datenmodell-Einstellungen verwaltet. Eine gemeinsame Formularkonfiguration gilt für alle Veranstaltungstypen. Felder lassen sich anordnen, beschriften und als Pflichtfelder festlegen; Überschriften, Hinweise und Trennlinien strukturieren das Formular. Kurztitel, Veranstaltungstyp, Zeitraum und Ort bleiben als Systemfelder erhalten und können innerhalb des Formulars positioniert werden.
+Der gesamte Anmeldebereich wurde neu gestaltet. **Anmeldung, Registrierung, Passwort-Reset sowie die Auswahl und Verknüpfung einer SSO-Anmeldung** verwenden nun eine gemeinsame, responsive Oberfläche. Die neue Darstellung verbessert die Orientierung, berücksichtigt Tastaturbedienung, hohe Kontraste und reduzierte Bewegungen und funktioniert auch auf kleinen Bildschirmen zuverlässig.
 
-Die Konfiguration wird sowohl im regulären Event-Editor als auch beim Anlegen eines Events aus einer Aktivität heraus verwendet. Damit stehen an beiden Stellen auch eigene Datenfelder, Personenzuordnungen sowie Verknüpfungen mit Initiativen und Objectives zur Verfügung. Die Event-Detailansicht berücksichtigt die konfigurierte Feldauswahl, Beschriftung und Reihenfolge. Initiativen und Objectives sind außerdem in der erweiterten Event-Suche als Filter und Spalten verfügbar.
+Ist das **öffentliche OSIRIS Portfolio** aktiviert, wird es auf der Anmeldeseite als eigenständiger Einstieg angeboten. Besucher:innen können dadurch direkt zur öffentlichen Forschungsdarstellung wechseln, ohne sich zuvor anmelden zu müssen.
 
-Beim Anlegen kann man sich mit „Ich nehme teil“ direkt als teilnehmende Person eintragen lassen. Dieser Shortcut steht ausschließlich für neue Events zur Verfügung. Die weitere Verwaltung der eigenen Teilnahme erfolgt über die Event-Detailseite.
+### Zentrale Ressourcen und Dokumente
+
+#### Ressourcen-Hub
+
+Mit dem neuen **Ressourcen-Hub** können Einrichtungen interne und externe Angebote an einem zentralen Ort bündeln. Die Bezeichnung und das Icon lassen sich frei konfigurieren – so kann der Hub beispielsweise auch als „Provider Lounge“ oder mit einem anderen einrichtungsspezifischen Namen auftreten. Das Feature kann vollständig aktiviert oder deaktiviert werden.
+
+Die Inhalte werden im Admin-Bereich als frei sortierbare Karten gepflegt. Jede Karte kann ein Icon, deutsch- und englischsprachige Titel und Inhalte sowie mehrere Links enthalten. Für die Darstellung stehen zwei Ansichten zur Verfügung:
+
+- Eine responsive Kartenansicht stellt alle Inhalte übersichtlich und direkt zugänglich dar.
+- Optional kann ein Hintergrundbild als interaktive **Image-Map** verwendet werden. Die Karten werden dafür in einem visuellen Editor auf dem Bild positioniert. Ihre Titel bleiben auf der Image-Map sichtbar; beim Anklicken öffnet sich ein Popover mit dem vollständigen Inhalt und allen Links.
+
+Beide Ansichten greifen auf dieselben Inhalte zurück. Nutzer:innen können zwischen ihnen wechseln; die bevorzugte Darstellung wird im eigenen Profil gespeichert. Der Ressourcen-Hub kann außerdem als persönlicher Startbildschirm ausgewählt werden.
+
+Der Hub ist in die Navigation und die OSIRIS-Suche integriert. Dort können nicht nur die Übersichtsseite, sondern auch einzelne Karten über ihre Titel, Inhalte und Linkbezeichnungen gefunden werden. Ein Suchtreffer führt direkt zur betreffenden Karte: In der Kartenansicht wird sie hervorgehoben, in der Image-Map wird der zugehörige Hotspot mit seinen Informationen geöffnet.
+
+#### Zentrale Dokumentenbibliothek
+
+Mit der neuen **zentralen Dokumentenbibliothek** lassen sich allgemein benötigte Dateien einmalig in OSIRIS hinterlegen und anschließend über einen stabilen internen Link an verschiedenen Stellen verwenden. Geeignet ist sie beispielsweise für Richtlinien, Vorlagen, Handreichungen, Präsentationen oder Informationsmaterialien. Wird eine Datei ersetzt, bleibt ihr Link bestehen.
+
+Die Verwaltung ist bewusst vom allgemeinen Admin-Bereich getrennt. Über das Recht `documents.manage` kann sie auch Personen aus Bereichen wie Kommunikation, Personal oder Verwaltung zugänglich gemacht werden, ohne ihnen Zugriff auf sämtliche OSIRIS-Einstellungen zu geben. Berechtigte Personen können Dokumente hochladen, ihre Metadaten bearbeiten, die zugehörige Datei ersetzen oder den Eintrag vollständig löschen. Neben Titel und Kurzbeschreibung können eine Kategorie und frei wählbare Schlagwörter gepflegt werden; außerdem hält OSIRIS fest, wer eine Datei wann angelegt beziehungsweise zuletzt hochgeladen hat.
+
+Nutzer:innen mit dem Recht `documents.central` finden die zentralen Inhalte in einer eigenen Kartenansicht innerhalb des Dokumentenbereichs. Die Bibliothek bietet:
+
+- eine Suche über Titel, Beschreibung, Kategorie, Schlagwörter und Dateiname,
+- Filter nach Kategorie, Dateityp und Schlagwort,
+- verschiedene Sortierungen,
+- eine Vorschau für unterstützte Bilddateien sowie passende Dateisymbole für andere Formate,
+- Funktionen zum Öffnen, Herunterladen und Kopieren eines stabilen Links.
+
+Zentrale und bereits mit anderen OSIRIS-Inhalten verknüpfte Dokumente bleiben voneinander getrennt und können – abhängig von den persönlichen Rechten – über eigene Reiter aufgerufen werden. Die zentralen Dokumente sind außerdem in die OSIRIS-Suche integriert. Ein Treffer führt direkt zur betreffenden, hervorgehobenen Dokumentkarte in der Bibliothek.
+
+Die zentrale Bibliothek unterstützt auch SVG-Dateien. Sie werden als Download ausgeliefert und nicht direkt als aktive Grafik im Browser geöffnet.
+
+Der Zugriff auf die Dateien erfolgt ausschließlich über geschützte Routen. Dabei werden sowohl die Anmeldung als auch die notwendigen Berechtigungen geprüft; ein direkter öffentlicher Zugriff auf Dateien im Upload-Verzeichnis ist nicht vorgesehen.
+
+Aktive Filter der zentralen Dokumentenbibliothek werden in der URL gespeichert. Gefilterte Ansichten, beispielsweise für eine bestimmte Kategorie oder ein Schlagwort, können dadurch als stabiler Link geteilt und später erneut geöffnet werden.
+
+### Projekte, Events, Deadlines und Infrastrukturen
+
+#### Projekte
+
+Die **Erfassungsformulare für Projekte und Projektanträge** verwenden jetzt den Form-Builder. Im Admin-Bereich lässt sich für jeden Projekttyp und jede Phase ein eigenes Formular zusammenstellen. Felder können angeordnet, beschriftet und als Pflichtfelder festgelegt werden; Überschriften, Hinweise und Trennlinien helfen bei der Strukturierung. Systemseitig benötigte Felder bleiben erhalten und können innerhalb des Formulars positioniert werden. Die Detailansichten übernehmen ebenfalls die konfigurierte Feldreihenfolge, Beschriftungen und Gliederung.
+
+**Bestehende Formularkonfigurationen** werden einschließlich Abschnitten und Pflichtfeldern übernommen. Die Feldreihenfolge bleibt erhalten; ein vorhandenes Kommentarfeld wird bei der Migration ans Formularende gesetzt. Anschließend bleibt seine Position im Form-Builder frei anpassbar. Die bisherige Konfiguration bleibt während der Umstellung zusätzlich erhalten.
+
+**Kurznamen, Titel und Zusammenfassungen** können mehrsprachig erfasst werden. Vorhandene Texte werden als englische Ausgangswerte übernommen; bisherige deutsche Texte bleiben als Übersetzungen erhalten. Deutsche Übersetzungen sind künftig optional.
+
+Das **Personenfeld** bündelt die Zuordnung von Personen, Rollen und Organisationseinheiten. Bei Projekten gilt standardmäßig die gesamte Projektlaufzeit; abweichende Mitgliedschaftszeiträume lassen sich über ein Uhr-Symbol festlegen. Bei Anträgen werden diese Datumsfelder nicht angezeigt. Für die Ablehnungsphase ist keine erneute Personenzuordnung erforderlich.
+
+Mit dem zusätzlichen Recht **„Frühere Antragsphasen korrigieren“** lassen sich bereits durchlaufene Phasen eines Antrags nachträglich bearbeiten, etwa zur Korrektur importierter Altdaten. Das normale Bearbeitungsrecht für den jeweiligen Antrag bleibt Voraussetzung. Der aktuelle Status und die bewilligte Laufzeit bleiben bei der Korrektur beantragter Angaben erhalten; es wird kein erneuter Statuswechsel ausgelöst. Die bearbeitete Phase wird in der Historie vermerkt. Gemeinsam verwendete Felder wie Titel und Personen bleiben gemeinsame Angaben des Antrags.
+
+Eine zusätzliche **Entwurfsphase** (`draft`) ist für einen späteren institutsinternen Freigabeprozess vorbereitet. Der bisherige Ablauf bleibt erhalten: Neue Anträge starten weiterhin als beantragt. Ein Draft-Genehmigungsprozess ist in dieser Version noch nicht enthalten.
+
+#### Events
+
+Auch die **Erfassungsformulare für Events** verwenden jetzt den Form-Builder. Im Admin-Bereich werden die Event-Felder zusammen mit den Initiativen unter den weiteren Datenmodell-Einstellungen verwaltet. Eine gemeinsame Formularkonfiguration gilt für alle Veranstaltungstypen. Felder lassen sich anordnen, beschriften und als Pflichtfelder festlegen; Überschriften, Hinweise und Trennlinien strukturieren das Formular. Kurztitel, Veranstaltungstyp, Zeitraum und Ort bleiben als Systemfelder erhalten und können innerhalb des Formulars positioniert werden.
+
+Die Konfiguration wird sowohl im **regulären Event-Editor** als auch beim **Anlegen eines Events aus einer Aktivität** heraus verwendet. Damit stehen an beiden Stellen auch eigene Datenfelder, Personenzuordnungen sowie Verknüpfungen mit Initiativen und Objectives zur Verfügung. Die Event-Detailansicht berücksichtigt die konfigurierte Feldauswahl, Beschriftung und Reihenfolge. Initiativen und Objectives sind außerdem in der erweiterten Event-Suche als Filter und Spalten verfügbar.
+
+Beim Anlegen kann man sich mit **„Ich nehme teil“** direkt als teilnehmende Person eintragen lassen. Dieser Shortcut steht ausschließlich für neue Events zur Verfügung. Die weitere Verwaltung der eigenen Teilnahme erfolgt über die Event-Detailseite.
 
 Mit dem neuen Recht **Personen zu Events einladen** (`conferences.invite`) können Nutzende auf der Event-Detailseite andere Personen gezielt auf eine Veranstaltung aufmerksam machen. **Personen einladen** öffnet einen Dialog mit durchsuchbarer Mehrfachauswahl und optionaler persönlicher Nachricht. Pro Versand lassen sich bis zu 100 aktive Personen auswählen; die gemeinsame Nachricht darf bis zu 2000 Zeichen enthalten.
 
@@ -77,33 +148,29 @@ Die Empfänger:innen erhalten eine Nachricht in ihrer OSIRIS-Inbox mit dem Namen
 
 Beim Upgrade wird der bisherige Formularaufbau als Standardkonfiguration übernommen. Bereits angepasste Formulardefinitionen behalten ihre Einstellungen; die bisherigen Eventdaten und Speicherfelder bleiben erhalten. Für eintägige Events kann das Enddatum leer bleiben und wird beim Speichern auf das Startdatum gesetzt.
 
-### Deadlines
+#### Deadlines
 
-Auch Deadlines verwenden jetzt den Form-Builder. Unter den weiteren Datenmodell-Einstellungen lassen sich Felder, Beschriftungen und Reihenfolge konfigurieren sowie eigene Datenfelder und Verknüpfungen mit Personen, Initiativen und Objectives ergänzen. Titel, Termin und Typ bleiben als verschiebbare Systemfelder erhalten. Der Typ wird weiterhin über das Vokabular `deadline-type` gepflegt.
+Auch **Deadlines** verwenden jetzt den Form-Builder. Unter den weiteren Datenmodell-Einstellungen lassen sich Felder, Beschriftungen und Reihenfolge konfigurieren sowie eigene Datenfelder und Verknüpfungen mit Personen, Initiativen und Objectives ergänzen. Titel, Termin und Typ bleiben als verschiebbare Systemfelder erhalten. Der Typ wird weiterhin über das Vokabular `deadline-type` gepflegt.
 
 Editor und Detailansicht übernehmen die Formularkonfiguration. Die Zielgruppen-Rollen bleiben als separate Einstellung erhalten; auch Fristanzeige und Kalenderexport stehen weiterhin zur Verfügung. Beim Upgrade wird das bisherige Formular als Standard übernommen, ohne vorhandene Deadlines oder bereits angepasste Formularkonfigurationen zu verändern.
 
-### Infrastrukturen
+#### Infrastrukturen
 
-Die Stammdatenformulare für Infrastrukturen verwenden jetzt ebenfalls den Form-Builder. Die bisherige Feldauswahl einschließlich eigener Datenfelder wird übernommen. Name, ID und Laufzeit bleiben als positionierbare Systemfelder erhalten. Personenverwaltung und Statistik-Einstellungen bleiben separate Bereiche; die Partner- und Koordinatorauswahl für Verbundinfrastrukturen bleibt erhalten. Neue Instanzen erhalten ein Standardformular.
+Die **Stammdatenformulare für Infrastrukturen** verwenden jetzt ebenfalls den Form-Builder. Die bisherige Feldauswahl einschließlich eigener Datenfelder wird übernommen. Name, ID und Laufzeit bleiben als positionierbare Systemfelder erhalten. Personenverwaltung und Statistik-Einstellungen bleiben separate Bereiche; die Partner- und Koordinatorauswahl für Verbundinfrastrukturen bleibt erhalten. Neue Instanzen erhalten ein Standardformular.
 
-Namen, Untertitel und Beschreibungen werden als Sprachfelder gespeichert. Bisherige Texte werden nach Englisch übernommen, deutsche Angaben bleiben als optionale Übersetzungen erhalten. Das neue Modul `subtitle-loc` ermöglicht mehrsprachige Untertitel auch in anderen dafür freigegebenen Formularen. Die KDSF-Zuordnungen bleiben als technisches Mapping erhalten; die Kennzeichnungen in der Infrastruktur-Oberfläche entfallen.
+**Namen, Untertitel und Beschreibungen** werden als Sprachfelder gespeichert. Bisherige Texte werden nach Englisch übernommen, deutsche Angaben bleiben als optionale Übersetzungen erhalten. Das neue Modul `subtitle-loc` ermöglicht mehrsprachige Untertitel auch in anderen dafür freigegebenen Formularen. Die KDSF-Zuordnungen bleiben als technisches Mapping erhalten; die Kennzeichnungen in der Infrastruktur-Oberfläche entfallen.
 
-### Formatierte Beschreibungstexte
+### Personenprofile und Accountverwaltung
 
-Längere Beschreibungen und Abstracts verwenden eine gemeinsame Darstellung mit optionaler Vorschau. **Mehr anzeigen** mit einem Chevron öffnet den vollständigen Text; **Weniger anzeigen** klappt ihn wieder ein. Der Umschalter erscheint nur, wenn Inhalte gekürzt oder Bilder ausgeblendet werden. Die Vorschau wird bei Personenprofilen, Organisationseinheiten, Forschungsbereichen, Infrastrukturen, Projekten und Anträgen, Aktivitäten, Events, Deadlines und Karten im Ressourcen-Hub verwendet. Bei Infrastrukturen ersetzt sie die bisherige Scrollbox. News-Artikel, Ankündigungen und Ressourcen-Hub-Popover bleiben vollständig sichtbar.
+#### Zugehörigkeiten in Personenprofilen
 
-Formatierte Texte werden bei der Anzeige auf unterstützte HTML-Elemente und Attribute begrenzt. Ausführbare Inhalte, Eventhandler und unsichere Links werden entfernt. Bilder passen sich der verfügbaren Breite an und werden auf 80 Prozent der Bildschirmhöhe begrenzt. Die gespeicherten Inhalte bleiben unverändert; Exporte und API-Ausgaben erhalten keine zusätzlichen Vorschau-Elemente.
-
-### Zugehörigkeiten in Personenprofilen
-
-Der neue Profilreiter „Zugehörigkeiten“ bündelt Forschungsbereiche, Organisationseinheiten und direkte Mitgliedschaften in Initiativen. Aktuelle, zukünftige und vergangene Zugehörigkeiten werden getrennt dargestellt. Eine Zeitleiste zeigt auch frühere Einheitenzugehörigkeiten und getrennte Mitgliedschaftszeiträume derselben Einheit. Ist nur ein Enddatum bekannt, erscheint eine Markierung; undatierte und abgeleitete Zugehörigkeiten bleiben ohne erfundenen Zeitraum sichtbar. Verlauf und Historie verwenden die einheitlichen aufklappbaren Akkordeons. Aus untergeordneten Einheiten abgeleitete Zugehörigkeiten sind ausdrücklich als solche gekennzeichnet.
+Der neue Profilreiter **„Zugehörigkeiten“** bündelt Forschungsbereiche, Organisationseinheiten und direkte Mitgliedschaften in Initiativen. Aktuelle, zukünftige und vergangene Zugehörigkeiten werden getrennt dargestellt. Eine **Zeitleiste** zeigt auch frühere Einheitenzugehörigkeiten und getrennte Mitgliedschaftszeiträume derselben Einheit. Ist nur ein Enddatum bekannt, erscheint eine Markierung; undatierte und abgeleitete Zugehörigkeiten bleiben ohne erfundenen Zeitraum sichtbar. Verlauf und Historie verwenden die einheitlichen aufklappbaren Akkordeons. Aus untergeordneten Einheiten abgeleitete Zugehörigkeiten sind ausdrücklich als solche gekennzeichnet.
 
 Initiativen erscheinen hier, wenn die Person über das Personenfeld der Initiative zugeordnet wurde und die notwendigen Sichtbarkeitsrechte vorliegen. Verknüpfte Publikationen oder Projekte allein begründen keine Mitgliedschaft.
 
-### Funktionsaccounts
+#### Funktionsaccounts
 
-Technische Konten und gemeinsam genutzte Gruppenaccounts können im Personenprofil unter „Bearbeiten → Account“ als Funktionsaccount gekennzeichnet werden. Die Einstellung erfordert das Recht zur Vergabe von Adminrechten und erläutert die Folgen direkt am Schalter.
+Technische Konten und gemeinsam genutzte Gruppenaccounts können im Personenprofil unter „Bearbeiten → Account“ als **Funktionsaccount** gekennzeichnet werden. Die Einstellung erfordert das Recht zur Vergabe von Adminrechten und erläutert die Folgen direkt am Schalter.
 
 Funktionsaccounts werden standardmäßig aus der Personenübersicht ausgeblendet und lassen sich über „Funktionsaccounts anzeigen“ einblenden. Im normalen Personenprofil und in der Übersicht kennzeichnet sie ein deutliches Badge. Vorhandene Inhalte und Zuordnungen bleiben gespeichert und im Profil einsehbar.
 
@@ -111,13 +178,65 @@ Bei fachlichen Personenvorschlägen, Personenzahlen und personenbezogenen Auswer
 
 Anmeldung, Berechtigungen, administrative Benachrichtigungen und Änderungshistorien bleiben erhalten. Funktionsaccounts können weiterhin Inhalte für andere pflegen und zur gemeinsamen Bearbeitung von Entwürfen eingeladen werden. Die Kennzeichnung bleibt auch beim Deaktivieren erhalten und wird nicht durch die LDAP-Synchronisierung überschrieben.
 
-### Personenübersicht: Ansichten merken und Bilder schneller laden
+#### Kontakt-Button in Personenprofilen
 
-Die Personenübersicht merkt sich Suche, Filter, Sortierung, Seitengröße und die aktuelle Tabellenseite innerhalb des Browser-Tabs. Beim Zurückkehren aus einem Profil oder nach einem Neuladen wird die Ansicht einschließlich der Filtermarkierungen wiederhergestellt. Explizite Filterlinks haben Vorrang vor einem abweichenden gespeicherten Zustand; die Filter lassen sich gemeinsam zurücksetzen.
+Ein neuer **Kontakt-Button** ermöglicht die direkte Kontaktaufnahme per E-Mail, Slack, Microsoft Teams oder Matrix. Im Admin-Bereich unter „Personen“ lässt sich das Feature aktivieren und festlegen, welche Kontaktwege die Einrichtung anbietet.
 
-Profilbilder werden in der Personenübersicht als kleine, bei Bedarf geladene Vorschaubilder angezeigt und im Browser zwischengespeichert. Bei Datenbankbildern wird das Thumbnail zusammen mit dem Original gespeichert: bei neuen Uploads sofort, bei bestehenden Bildern beim ersten Abruf. Neue Uploads erhalten eine neue Bildversion, sodass aktualisierte Bilder trotz Zwischenspeicherung erscheinen.
+Der Button verwendet die bereits im Profil hinterlegte E-Mail-Adresse und die Links bei den sozialen Medien. Slack und Teams können dort nun ebenfalls ergänzt werden. Zur Auswahl stehen nur Kontaktwege, die von der Einrichtung freigegeben und im jeweiligen Profil hinterlegt sind; eine erneute Eingabe der Kontaktangaben ist nicht nötig.
 
-### Neue Datenfelder
+Bei aktivierter Funktion ist der Button standardmäßig eingeschaltet. Nutzer:innen können in ihren Profileinstellungen einen bevorzugten Kontaktweg wählen oder den Button deaktivieren. Der Hauptbutton öffnet den bevorzugten Kontaktweg; über den Pfeil daneben lassen sich weitere verfügbare Kontaktmöglichkeiten auswählen. Ist kein freigegebener Kontaktweg hinterlegt, wird kein Button angezeigt.
+
+#### Profilvorschau
+
+Über „Weitere Optionen“ im eigenen Personenprofil lässt sich eine **Vorschau ohne die Funktionen der Eigenansicht** öffnen. Persönliche Aktionen und nur für die eigene Ansicht bestimmte Inhalte werden dabei ausgeblendet. Die Berechtigungen des angemeldeten Accounts bleiben erhalten; eine andere Rolle wird nicht simuliert. Über „Vorschau beenden“ gelangst du zurück zur Eigenansicht. Bei aktiviertem Portfolio ist dessen Profilvorschau ebenfalls über dieses Menü erreichbar.
+
+#### Personenübersicht: Ansichten merken und Bilder schneller laden
+
+Die Personenübersicht **merkt sich Suche, Filter, Sortierung, Seitengröße und die aktuelle Tabellenseite** innerhalb des Browser-Tabs. Beim Zurückkehren aus einem Profil oder nach einem Neuladen wird die Ansicht einschließlich der Filtermarkierungen wiederhergestellt. Explizite Filterlinks haben Vorrang vor einem abweichenden gespeicherten Zustand; die Filter lassen sich gemeinsam zurücksetzen.
+
+**Profilbilder** werden in der Personenübersicht als kleine, bei Bedarf geladene **Vorschaubilder** angezeigt und im Browser zwischengespeichert. Bei Datenbankbildern wird das Thumbnail zusammen mit dem Original gespeichert: bei neuen Uploads sofort, bei bestehenden Bildern beim ersten Abruf. Neue Uploads erhalten eine neue Bildversion, sodass aktualisierte Bilder trotz Zwischenspeicherung erscheinen.
+
+### Darstellung und Dokumentation
+
+#### Formatierte Beschreibungstexte
+
+Längere Beschreibungen und Abstracts verwenden eine **gemeinsame Darstellung mit optionaler Vorschau**. **Mehr anzeigen** mit einem Chevron öffnet den vollständigen Text; **Weniger anzeigen** klappt ihn wieder ein. Der Umschalter erscheint nur, wenn Inhalte gekürzt oder Bilder ausgeblendet werden. Die Vorschau wird bei Personenprofilen, Organisationseinheiten, Forschungsbereichen, Infrastrukturen, Projekten und Anträgen, Aktivitäten, Events, Deadlines und Karten im Ressourcen-Hub verwendet. Bei Infrastrukturen ersetzt sie die bisherige Scrollbox. News-Artikel, Ankündigungen und Ressourcen-Hub-Popover bleiben vollständig sichtbar.
+
+**Formatierte Texte** werden bei der Anzeige auf unterstützte HTML-Elemente und Attribute begrenzt. Ausführbare Inhalte, Eventhandler und unsichere Links werden entfernt. Bilder passen sich der verfügbaren Breite an und werden auf 80 Prozent der Bildschirmhöhe begrenzt. Die gespeicherten Inhalte bleiben unverändert; Exporte und API-Ausgaben erhalten keine zusätzlichen Vorschau-Elemente.
+
+#### Dokumentation im Wiki
+
+Der Dokumentationslink im Footer führt jetzt direkt zur **User-Dokumentation** im [OSIRIS Wiki](https://wiki.osiris-app.de/). Bei deutscher Oberflächensprache wird die deutsche Dokumentation geöffnet, bei allen anderen Sprachen die englische. Auch die Hilfelinks in Erfassungsformularen, Warnungen, Suche und Berichten berücksichtigen diese Sprachauswahl.
+
+Die veralteten internen Dokumentationsseiten einschließlich FAQ, Portfolio-FAQ und API-Dokumentationen wurden entfernt. Bestehende Links und Lesezeichen auf `/docs` und dessen Unterseiten leiten zur User-Dokumentation im Wiki weiter.
+
+### Schnittstellen und Publikationsimporte
+
+#### OSIRIS- und Portfolio-API
+
+Die **OSIRIS-API** bietet Listen-, Detail- und Beziehungsendpunkte für **Initiativen und Objectives**. API-Clients benötigen das Leserecht `initiatives.read`; für verknüpfte Inhalte gelten zusätzlich deren eigene Leserechte. Die Endpunkte dienen der Abfrage der Daten. Die neuen Endpunkte sind im API-Bereich des Wikis dokumentiert.
+
+Auch die **Portfolio-API** stellt freigegebene Initiativen und Objectives sowie deren öffentliche Inhalte bereit. Die Detailantwort einer Initiative enthält die freigegebenen Objectives und Anzahlen der verknüpften öffentlichen Inhalte. Sichtbarkeitsregeln der Formularfelder werden berücksichtigt; interne Personenzuordnungen und Bearbeitungsinformationen werden nicht als rohe Metadaten veröffentlicht. Ein Objective wird nur ausgegeben, wenn auch seine Initiative öffentlich freigegeben ist. Öffentliche Portfolio-Seiten selbst sind eine getrennte Erweiterung.
+
+Forschungsbereiche werden aus den expliziten Zuordnungen der Initiative übernommen. Das optionale Forschungsspektrum wird dagegen aus den zugehörigen öffentlichen Publikationen abgeleitet.
+
+**Lokalisierte API-Felder** berücksichtigen die angefragte Sprache; `lang=all` ermöglicht bei den entsprechend umgestellten Ausgaben die vollständigen Sprachwerte. Die Portfolio-API für Aktivitäten liefert auch Typ und Subtyp in der angeforderten Sprache. **Aktivitätslisten** lassen sich zusätzlich nach Aktivitätskategorie filtern. Über **`/portfolio/activities/details`** können Aktivitätsdetails gebündelt mit Cursor-Paginierung abgerufen werden; pro Anfrage sind bis zu 500 Einträge möglich.
+
+#### OpenAlex-Hintergrundjob
+
+Der **Hintergrundjob zum Abruf von OpenAlex-Daten** unterstützt einen optionalen API-Key als Bearer-Token aus der Job-Konfiguration. Fehlgeschlagene Abrufe werden nicht länger dauerhaft als abgeschlossen behandelt, sondern bei einem späteren Durchlauf erneut versucht.
+
+#### Google-Scholar-Import deaktiviert
+
+Der **Google-Scholar-Import** ist vorerst nicht mehr über die Importseite, das Personenprofil oder die Startseite verfügbar. Google liefert bei automatisierten Abrufen eine vorgeschaltete Sitzungsprüfung statt der Publikationsdaten, sodass der bisherige Import nicht mehr zuverlässig funktioniert. Google weist auch in seiner [Scholar-FAQ](https://scholar.google.com/intl/en/scholar/help.html#export) auf die Beschränkung automatisierter Abfragen hin. Bitte nutzt stattdessen die verfügbaren Importmöglichkeiten über OpenAlex, ORCID oder DOI. Hinterlegte Google-Scholar-IDs und die Verlinkung auf die externen Profile bleiben erhalten.
+
+### Administration und Datenfelder
+
+#### Aktivitätstypen kopieren
+
+Bestehende Aktivitätstypen können jetzt im Admin-Bereich kopiert und als Ausgangspunkt für einen neuen Typ verwendet werden. OSIRIS übernimmt dabei die vorhandene Konfiguration einschließlich der Formularfelder und befüllt das neue Formular entsprechend vor. Anschließend müssen nur noch die neue ID, Bezeichnungen und gegebenenfalls abweichende Einstellungen angepasst werden. Das erleichtert insbesondere die Einrichtung mehrerer ähnlich aufgebauter Aktivitätstypen.
+
+#### Neue Datenfelder
 
 Der Form-Builder bietet zusätzliche Standardmodule für Texte, Personen und Verknüpfungen. Welche Module zur Auswahl stehen, richtet sich nach der Entität und bei Projekten nach der jeweiligen Phase. Die technischen Modulnamen sind hier zur Orientierung im Feldkatalog angegeben; die angezeigten Beschriftungen lassen sich im Form-Builder anpassen.
 
@@ -165,127 +284,25 @@ Mit dem Umzug der Projektformulare sind außerdem die bisherigen projektspezifis
 
 Projektpersonen werden außerhalb der Ablehnungsphase als Systemfeld eingebunden. Weitere systemseitig benötigte Felder hängen von der Projektphase ab; ihre Position im Formular bleibt konfigurierbar.
 
-
-### Schnittstellen
-
-Die OSIRIS-API bietet Listen-, Detail- und Beziehungsendpunkte für Initiativen und Objectives. API-Clients benötigen das Leserecht `initiatives.read`; für verknüpfte Inhalte gelten zusätzlich deren eigene Leserechte. Die Endpunkte dienen der Abfrage der Daten. Die neuen Endpunkte sind im API-Bereich des Wikis dokumentiert.
-
-Auch die Portfolio-API stellt freigegebene Initiativen und Objectives sowie deren öffentliche Inhalte bereit. Die Detailantwort einer Initiative enthält die freigegebenen Objectives und Anzahlen der verknüpften öffentlichen Inhalte. Sichtbarkeitsregeln der Formularfelder werden berücksichtigt; interne Personenzuordnungen und Bearbeitungsinformationen werden nicht als rohe Metadaten veröffentlicht. Ein Objective wird nur ausgegeben, wenn auch seine Initiative öffentlich freigegeben ist. Öffentliche Portfolio-Seiten selbst sind eine getrennte Erweiterung.
-
-Forschungsbereiche werden aus den expliziten Zuordnungen der Initiative übernommen. Das optionale Forschungsspektrum wird dagegen aus den zugehörigen öffentlichen Publikationen abgeleitet.
-
-Lokalisierte API-Felder berücksichtigen die angefragte Sprache; `lang=all` ermöglicht bei den entsprechend umgestellten Ausgaben die vollständigen Sprachwerte. Die Portfolio-API für Aktivitäten liefert auch Typ und Subtyp in der angeforderten Sprache. Aktivitätslisten lassen sich zusätzlich nach Aktivitätskategorie filtern. Über `/portfolio/activities/details` können Aktivitätsdetails gebündelt mit Cursor-Paginierung abgerufen werden; pro Anfrage sind bis zu 500 Einträge möglich.
-
-### Google-Scholar-Import deaktiviert
-
-Der Google-Scholar-Import ist vorerst nicht mehr über die Importseite, das Personenprofil oder die Startseite verfügbar. Google liefert bei automatisierten Abrufen eine vorgeschaltete Sitzungsprüfung statt der Publikationsdaten, sodass der bisherige Import nicht mehr zuverlässig funktioniert. Google weist auch in seiner [Scholar-FAQ](https://scholar.google.com/intl/en/scholar/help.html#export) auf die Beschränkung automatisierter Abfragen hin. Bitte nutzt stattdessen die verfügbaren Importmöglichkeiten über OpenAlex, ORCID oder DOI. Hinterlegte Google-Scholar-IDs und die Verlinkung auf die externen Profile bleiben erhalten.
-
-### Anmeldung mit Single Sign-On
-
-- Single Sign-On über OpenID Connect, beispielsweise mit Life Science Login, kann nun parallel zum OSIRIS Auth-Addon verwendet werden. Die Zugangsdaten werden weiterhin in `CONFIG.php` konfiguriert; bei `USER_MANAGEMENT = 'AUTH'` erscheint eine zusätzlich konfigurierte OAuth-Anmeldung als weitere Option auf der Login-Seite.
-- Bestehende Profile können in den eigenen Account-Einstellungen mit einem SSO-Konto verknüpft werden. Profilinformationen und Zuordnungen bleiben erhalten; die E-Mail-Adresse wird aus SSO übernommen. Die Zuordnung erfolgt über eine stabile SSO-Kennung und bleibt dadurch auch bei Änderungen des externen Nutzernamens oder der E-Mail-Adresse bestehen.
-- Neue SSO-Nutzer:innen bestätigen die Kontoerstellung ausdrücklich und ergänzen fehlende Profilangaben. Die Einstellungen zur Selbstregistrierung und ein gegebenenfalls erforderliches Registrierungstoken gelten auch für die SSO-Registrierung.
-- Im Parallelbetrieb bleibt ein vorhandenes OSIRIS-Passwort beim Verknüpfen erhalten. Auch direkt über SSO registrierte Personen können in ihren Account-Einstellungen ein lokales Passwort festlegen. „Passwort vergessen“ und der Passwort-Reset durch berechtigte Admins stehen ebenfalls für SSO-Konten zur Verfügung. Bereits früher entfernte Passwörter müssen neu gesetzt werden.
-- Die Anmeldung unterstützt gemeinsame Fehlermeldungen für ungültige Zugangsdaten. Passwort-Reset-Anfragen erhalten bei unbekannten Konten, nach dem Versand und innerhalb der Wartefrist dieselbe neutrale Rückmeldung. Innerhalb der Wartefrist wird keine weitere E-Mail versendet und der vorhandene Rücksetzlink bleibt gültig.
-
-### Überarbeiteter Anmeldebereich
-
-Der gesamte Anmeldebereich wurde neu gestaltet. Anmeldung, Registrierung, Passwort-Reset sowie die Auswahl und Verknüpfung einer SSO-Anmeldung verwenden nun eine gemeinsame, responsive Oberfläche. Die neue Darstellung verbessert die Orientierung, berücksichtigt Tastaturbedienung, hohe Kontraste und reduzierte Bewegungen und funktioniert auch auf kleinen Bildschirmen zuverlässig.
-
-Ist das öffentliche OSIRIS Portfolio aktiviert, wird es auf der Anmeldeseite als eigenständiger Einstieg angeboten. Besucher:innen können dadurch direkt zur öffentlichen Forschungsdarstellung wechseln, ohne sich zuvor anmelden zu müssen.
-
-### Redaktioneller Workflow für Neuigkeiten
-
-Neuigkeiten können jetzt für verschiedene **Outlets** aufbereitet werden, beispielsweise für die Webseite, einen Newsletter oder Social Media. Der redaktionelle Workflow lässt sich unter „Administration → Features“ ausdrücklich aktivieren. Ohne Aktivierung bleibt die bisherige Nutzung der Neuigkeiten erhalten.
-
-Im Admin-Bereich werden die Outlets mit deutsch- und englischsprachigen Namen und Beschreibungen eingerichtet. Für jedes Outlet lässt sich festlegen, ob Titel, Teaser und Beitrag benötigt werden und ob freigegebene Fassungen in Portfolio erscheinen dürfen. Die Portfolio-Ausgabe des Originalbeitrags wird unabhängig davon konfiguriert.
-
-Autor:innen wählen beim Anlegen einer Neuigkeit die gewünschten Outlets aus. Die Redaktion wird über die OSIRIS-Inbox benachrichtigt und findet offene Vorgänge mit ihrem Status in einer eigenen **Redaktionsübersicht**. Sie kann für jedes Outlet einen eigenen Text erstellen, weitere Outlets ergänzen oder einzelne Anfragen mit Begründung ablehnen. Die Inhalte des Originals lassen sich per Klick übernehmen; Verknüpfungen zu Personen, Aktivitäten und weiteren Informationen gelten gemeinsam für alle Fassungen.
-
-Der Originalbeitrag bleibt unabhängig von den redaktionellen Fassungen bearbeitbar. Änderungen daran überschreiben keine Outlet-Texte und heben bestehende Freigaben nicht auf. Englisch steht im Outlet-Editor an erster Stelle; ist nur eine Sprache befüllt, wird diese zunächst vorausgewählt. Die Beiträge unterstützen formatierten Text, Links und eingebettete Bilder.
-
-Optional kann die Redaktion alle fertig vorbereiteten Fassungen gemeinsam zur **Autorenprüfung** versenden. Die Autor:innen erhalten eine Benachrichtigung und können zustimmen oder Änderungswünsche zurückmelden. Eine Zustimmung gibt die Fassungen unmittelbar frei. Alternativ kann die Redaktion direkt freigeben oder eine ausstehende Prüfung ausdrücklich beenden und ohne Rückmeldung abschließen.
-
-Portfolio erhält ausschließlich die dafür konfigurierten Originalbeiträge und freigegebenen Outlet-Fassungen. Die Auswahl **„Nur intern“** verhindert jede Portfolio-Ausgabe. Bestehende Neuigkeiten behalten ihre bisherige Freigabe, solange ihre Veröffentlichungsauswahl nicht ausdrücklich geändert wird.
-
-Für Berichte steht mit eigener Berechtigung ein **Export nach HTML oder Word** zur Verfügung. Die Auswahl lässt sich nach Outlet einschließlich Originalbeitrag, Zeitraum und Sprache filtern. Das gemeinsame Titelbild sowie zusätzliche Bilder und Links im Beitrag werden in den Export übernommen.
-
-
-### Ressourcen-Hub
-
-Mit dem neuen **Ressourcen-Hub** können Einrichtungen interne und externe Angebote an einem zentralen Ort bündeln. Die Bezeichnung und das Icon lassen sich frei konfigurieren – so kann der Hub beispielsweise auch als „Provider Lounge“ oder mit einem anderen einrichtungsspezifischen Namen auftreten. Das Feature kann vollständig aktiviert oder deaktiviert werden.
-
-Die Inhalte werden im Admin-Bereich als frei sortierbare Karten gepflegt. Jede Karte kann ein Icon, deutsch- und englischsprachige Titel und Inhalte sowie mehrere Links enthalten. Für die Darstellung stehen zwei Ansichten zur Verfügung:
-
-- Eine responsive Kartenansicht stellt alle Inhalte übersichtlich und direkt zugänglich dar.
-- Optional kann ein Hintergrundbild als interaktive **Image-Map** verwendet werden. Die Karten werden dafür in einem visuellen Editor auf dem Bild positioniert. Ihre Titel bleiben auf der Image-Map sichtbar; beim Anklicken öffnet sich ein Popover mit dem vollständigen Inhalt und allen Links.
-
-Beide Ansichten greifen auf dieselben Inhalte zurück. Nutzer:innen können zwischen ihnen wechseln; die bevorzugte Darstellung wird im eigenen Profil gespeichert. Der Ressourcen-Hub kann außerdem als persönlicher Startbildschirm ausgewählt werden.
-
-Der Hub ist in die Navigation und die OSIRIS-Suche integriert. Dort können nicht nur die Übersichtsseite, sondern auch einzelne Karten über ihre Titel, Inhalte und Linkbezeichnungen gefunden werden. Ein Suchtreffer führt direkt zur betreffenden Karte: In der Kartenansicht wird sie hervorgehoben, in der Image-Map wird der zugehörige Hotspot mit seinen Informationen geöffnet.
-
-### Zentrale Dokumentenbibliothek
-
-Mit der neuen **zentralen Dokumentenbibliothek** lassen sich allgemein benötigte Dateien einmalig in OSIRIS hinterlegen und anschließend über einen stabilen internen Link an verschiedenen Stellen verwenden. Geeignet ist sie beispielsweise für Richtlinien, Vorlagen, Handreichungen, Präsentationen oder Informationsmaterialien. Wird eine Datei ersetzt, bleibt ihr Link bestehen.
-
-Die Verwaltung ist bewusst vom allgemeinen Admin-Bereich getrennt. Über das Recht `documents.manage` kann sie auch Personen aus Bereichen wie Kommunikation, Personal oder Verwaltung zugänglich gemacht werden, ohne ihnen Zugriff auf sämtliche OSIRIS-Einstellungen zu geben. Berechtigte Personen können Dokumente hochladen, ihre Metadaten bearbeiten, die zugehörige Datei ersetzen oder den Eintrag vollständig löschen. Neben Titel und Kurzbeschreibung können eine Kategorie und frei wählbare Schlagwörter gepflegt werden; außerdem hält OSIRIS fest, wer eine Datei wann angelegt beziehungsweise zuletzt hochgeladen hat.
-
-Nutzer:innen mit dem Recht `documents.central` finden die zentralen Inhalte in einer eigenen Kartenansicht innerhalb des Dokumentenbereichs. Die Bibliothek bietet:
-
-- eine Suche über Titel, Beschreibung, Kategorie, Schlagwörter und Dateiname,
-- Filter nach Kategorie, Dateityp und Schlagwort,
-- verschiedene Sortierungen,
-- eine Vorschau für unterstützte Bilddateien sowie passende Dateisymbole für andere Formate,
-- Funktionen zum Öffnen, Herunterladen und Kopieren eines stabilen Links.
-
-Zentrale und bereits mit anderen OSIRIS-Inhalten verknüpfte Dokumente bleiben voneinander getrennt und können – abhängig von den persönlichen Rechten – über eigene Reiter aufgerufen werden. Die zentralen Dokumente sind außerdem in die OSIRIS-Suche integriert. Ein Treffer führt direkt zur betreffenden, hervorgehobenen Dokumentkarte in der Bibliothek.
-
-Die zentrale Bibliothek unterstützt auch SVG-Dateien. Sie werden als Download ausgeliefert und nicht direkt als aktive Grafik im Browser geöffnet.
-
-Der Zugriff auf die Dateien erfolgt ausschließlich über geschützte Routen. Dabei werden sowohl die Anmeldung als auch die notwendigen Berechtigungen geprüft; ein direkter öffentlicher Zugriff auf Dateien im Upload-Verzeichnis ist nicht vorgesehen.
-
-### Aktivitätstypen kopieren
-
-Bestehende Aktivitätstypen können jetzt im Admin-Bereich kopiert und als Ausgangspunkt für einen neuen Typ verwendet werden. OSIRIS übernimmt dabei die vorhandene Konfiguration einschließlich der Formularfelder und befüllt das neue Formular entsprechend vor. Anschließend müssen nur noch die neue ID, Bezeichnungen und gegebenenfalls abweichende Einstellungen angepasst werden. Das erleichtert insbesondere die Einrichtung mehrerer ähnlich aufgebauter Aktivitätstypen.
-
-
-### Kontakt-Button in Personenprofilen
-
-Ein neuer **Kontakt-Button** ermöglicht die direkte Kontaktaufnahme per E-Mail, Slack, Microsoft Teams oder Matrix. Im Admin-Bereich unter „Personen“ lässt sich das Feature aktivieren und festlegen, welche Kontaktwege die Einrichtung anbietet.
-
-Der Button verwendet die bereits im Profil hinterlegte E-Mail-Adresse und die Links bei den sozialen Medien. Slack und Teams können dort nun ebenfalls ergänzt werden. Zur Auswahl stehen nur Kontaktwege, die von der Einrichtung freigegeben und im jeweiligen Profil hinterlegt sind; eine erneute Eingabe der Kontaktangaben ist nicht nötig.
-
-Bei aktivierter Funktion ist der Button standardmäßig eingeschaltet. Nutzer:innen können in ihren Profileinstellungen einen bevorzugten Kontaktweg wählen oder den Button deaktivieren. Der Hauptbutton öffnet den bevorzugten Kontaktweg; über den Pfeil daneben lassen sich weitere verfügbare Kontaktmöglichkeiten auswählen. Ist kein freigegebener Kontaktweg hinterlegt, wird kein Button angezeigt.
-
-### Profilvorschau
-
-Über „Weitere Optionen“ im eigenen Personenprofil lässt sich eine Vorschau ohne die Funktionen der Eigenansicht öffnen. Persönliche Aktionen und nur für die eigene Ansicht bestimmte Inhalte werden dabei ausgeblendet. Die Berechtigungen des angemeldeten Accounts bleiben erhalten; eine andere Rolle wird nicht simuliert. Über „Vorschau beenden“ gelangst du zurück zur Eigenansicht. Bei aktiviertem Portfolio ist dessen Profilvorschau ebenfalls über dieses Menü erreichbar.
-
-### Dokumentation im Wiki
-
-Der Dokumentationslink im Footer führt jetzt direkt zur User-Dokumentation im [OSIRIS Wiki](https://wiki.osiris-app.de/). Bei deutscher Oberflächensprache wird die deutsche Dokumentation geöffnet, bei allen anderen Sprachen die englische. Auch die Hilfelinks in Erfassungsformularen, Warnungen, Suche und Berichten berücksichtigen diese Sprachauswahl.
-
-Die veralteten internen Dokumentationsseiten einschließlich FAQ, Portfolio-FAQ und API-Dokumentationen wurden entfernt. Bestehende Links und Lesezeichen auf `/docs` und dessen Unterseiten leiten zur User-Dokumentation im Wiki weiter.
-
-### Weitere Entwicklungen
-
-- Beim Öffnen der OSIRIS-Info im Admin-Bereich werden die hinterlegten Datenbankindizes angelegt beziehungsweise bestätigt. Die Prüfung ist außerdem über die Index-Migration erreichbar; die Indexdefinitionen werden für das neue Sprachdatenmodell noch überprüft.
-- Aktive Filter der zentralen Dokumentenbibliothek werden in der URL gespeichert. Gefilterte Ansichten, beispielsweise für eine bestimmte Kategorie oder ein Schlagwort, können dadurch als stabiler Link geteilt und später erneut geöffnet werden.
-- Der Hintergrundjob zum Abruf von OpenAlex-Daten unterstützt einen optionalen API-Key als Bearer-Token aus der Job-Konfiguration. Fehlgeschlagene Abrufe werden nicht länger dauerhaft als abgeschlossen behandelt, sondern bei einem späteren Durchlauf erneut versucht.
-- Die Sophie-Illustrationen wurden in einem einheitlichen Stil überarbeitet. Auch die Darstellungen der Fehlerseiten wurden entsprechend aktualisiert und übersichtlicher angeordnet.
-- OSIRIS wird im Footer als eingetragene Marke gekennzeichnet. Lizenzseite und README enthalten einen separaten Hinweis auf die Markenrechte der OSIRIS Solutions GmbH mit Verweis auf den Registereintrag. Die MIT-Lizenz der Software bleibt unverändert.
-
 ### Hinweise zum Upgrade und Beta-Test
 
-Neue Installationen erhalten Standardformulare für einen Drittmittel-Projekttyp, Events, Deadlines, Initiativen und Infrastrukturen. Vorhandene institutionelle Formularkonfigurationen werden bei der Initialisierung nicht überschrieben. Beim Upgrade werden die bisherigen Projekt- und Infrastrukturkonfigurationen übernommen; Events und Deadlines erhalten die entsprechende Standarddefinition.
+**Migration über die Kommandozeile:** Nach Bereitstellung der neuen Programmdateien lässt sich das Datenbank-Upgrade mit `php bin/migrate.php` direkt auf dem Server ausführen. Dafür werden weder ein OSIRIS-Adminaccount noch das Cron-Secret benötigt. Der Befehl nutzt die lokale `CONFIG.php` und dieselben Migrationsschritte wie die Weboberfläche. `--status` prüft den Versionsstand ohne Datenänderungen, `--lang=de` liefert den Bericht auf Deutsch. Die Ausgabe lässt sich in eine Logdatei umleiten; Fehler liefern einen Exit-Code ungleich null.
 
-Bestehende Texte werden bei der Sprachmigration grundsätzlich als Englisch behandelt, bisherige deutsche Angaben bleiben als optionale Übersetzungen erhalten. Personenprofile, Organisationseinheiten und das Positionsvokabular werden beim allgemeinen Upgrade auf 3.0 ebenfalls migriert. Die Route `/migrate/localization` bleibt für einen gesonderten oder wiederholten Durchlauf verfügbar; bereits vorhandene Sprachwerte werden dabei beibehalten. Die Migration von Projekt-, Antrags- und Infrastrukturtexten ist in die jeweilige Formularmigration eingebunden. Schnittstellenanbindungen und eigene Abfragen müssen die neuen Sprachfelder berücksichtigen.
+**Neue Installationen** erhalten Standardformulare für einen Drittmittel-Projekttyp, Events, Deadlines, Initiativen und Infrastrukturen. Vorhandene institutionelle Formularkonfigurationen werden bei der Initialisierung nicht überschrieben. Beim Upgrade werden die bisherigen Projekt- und Infrastrukturkonfigurationen übernommen; Events und Deadlines erhalten die entsprechende Standarddefinition.
 
-Die PHP-Abhängigkeiten müssen beim Update anhand der mitgelieferten `composer.lock` aktualisiert werden; die neue SSO-Anbindung verwendet eine zusätzliche OpenID-Connect-Bibliothek.
+Bestehende Texte werden bei der **Sprachmigration** grundsätzlich als Englisch behandelt, bisherige deutsche Angaben bleiben als optionale Übersetzungen erhalten. Personenprofile, Organisationseinheiten und das Positionsvokabular werden beim allgemeinen Upgrade auf 3.0 ebenfalls migriert. Die Route `/migrate/localization` bleibt für einen gesonderten oder wiederholten Durchlauf verfügbar; bereits vorhandene Sprachwerte werden dabei beibehalten. Die Migration von Projekt-, Antrags- und Infrastrukturtexten ist in die jeweilige Formularmigration eingebunden. Schnittstellenanbindungen und eigene Abfragen müssen die neuen Sprachfelder berücksichtigen.
+
+Die **PHP-Abhängigkeiten** müssen beim Update anhand der mitgelieferten `composer.lock` aktualisiert werden; die neue SSO-Anbindung verwendet eine zusätzliche OpenID-Connect-Bibliothek.
 
 Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuordnungen werden durch die Statistik nicht rekonstruiert. Die öffentlichen Portfolio-Ansichten sind unabhängig von den bereits vorhandenen API-Endpunkten zu ergänzen.
 
-### Bugfixes
+### Weitere technische und gestalterische Änderungen
+
+- Beim Öffnen der OSIRIS-Info im Admin-Bereich werden die hinterlegten Datenbankindizes angelegt beziehungsweise bestätigt. Die Prüfung ist außerdem über die Index-Migration erreichbar; die Indexdefinitionen werden für das neue Sprachdatenmodell noch überprüft.
+- Die Sophie-Illustrationen wurden in einem einheitlichen Stil überarbeitet. Auch die Darstellungen der Fehlerseiten wurden entsprechend aktualisiert und übersichtlicher angeordnet.
+- OSIRIS wird im Footer als eingetragene Marke gekennzeichnet. Lizenzseite und README enthalten einen separaten Hinweis auf die Markenrechte der OSIRIS Solutions GmbH mit Verweis auf den Registereintrag. Die MIT-Lizenz der Software bleibt unverändert.
+
+### Fehlerbehebungen
 
 - Coins werden in Personenprofilen pro Person zwischengespeichert, sodass beim Wechsel zwischen Profilen kein fremder Punktestand angezeigt wird. Auch ein Stand von 0 wird korrekt zwischengespeichert.
 - Die Profilvorschau bleibt beim Wechsel zwischen aktuellem und vollständigem Forschungsspektrum erhalten.
@@ -299,7 +316,6 @@ Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuor
 - Forschungsprofil und Ausbildung werden auch bei unerwarteten oder leeren Werten zuverlässig im Nutzerprofil dargestellt.
 - Die ORCID-Validierung wurde gegen fehlende Werte abgesichert.
 - Weitere kleinere Robustheitskorrekturen verhindern Fehlermeldungen bei unvollständigen Einheiten- und Baumzuordnungen.
-
 
 <time datetime="2026-10-27">27.10.2026</time>
 <a class="anchor" href="#version-2.1.3" id="version-2.1.3"></a>

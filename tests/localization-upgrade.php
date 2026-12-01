@@ -4,6 +4,7 @@ $repository = dirname(__DIR__);
 $fixture = sys_get_temp_dir() . '/osiris-localization-upgrade-' . bin2hex(random_bytes(6));
 mkdir($fixture . '/php', 0700, true);
 mkdir($fixture . '/routes/migration', 0700, true);
+mkdir($fixture . '/components', 0700, true);
 define('BASEPATH', $fixture);
 define('ROOTPATH', '');
 define('OSIRIS_VERSION', '3.0.0');
@@ -50,7 +51,9 @@ $osiris = (object) [
 ];
 $created = [];
 try {
-    foreach (['php/init.php' => '<?php global $osiris, $Settings;', 'php/Render.php' => '<?php', 'header.php' => '', 'footer.php' => ''] as $file => $contents) {
+    foreach (['php/init.php' => '<?php global $osiris, $Settings;', 'php/Render.php' => '<?php',
+        'php/DatabaseMigration.php' => '<?php require ' . var_export($repository . '/php/DatabaseMigration.php', true) . ';',
+        'components/migration-report-download.php' => '', 'header.php' => '', 'footer.php' => ''] as $file => $contents) {
         file_put_contents($fixture . '/' . $file, $contents); $created[] = $fixture . '/' . $file;
     }
     foreach (['languages', 'localization', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms'] as $migration) {
@@ -75,5 +78,5 @@ try {
     echo "Localization upgrade checks passed.\n";
 } finally {
     foreach ($created as $file) unlink($file);
-    rmdir($fixture . '/routes/migration'); rmdir($fixture . '/routes'); rmdir($fixture . '/php'); rmdir($fixture);
+    rmdir($fixture . '/routes/migration'); rmdir($fixture . '/routes'); rmdir($fixture . '/php'); rmdir($fixture . '/components'); rmdir($fixture);
 }

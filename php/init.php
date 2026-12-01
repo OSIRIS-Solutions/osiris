@@ -28,7 +28,9 @@ if (!defined('OSIRIS_VERSION')) {
 }
 
 $version = $osiris->system->findOne(['key' => 'version']);
-if (str_ends_with($_SERVER['REQUEST_URI'], '/install')) {
+if (PHP_SAPI === 'cli' && defined('OSIRIS_CLI_MIGRATION') && OSIRIS_CLI_MIGRATION) {
+    // The local migration command validates the version without HTTP redirects or automatic patch updates.
+} elseif (str_ends_with($_SERVER['REQUEST_URI'], '/install')) {
     // just let the install script run
 } elseif (!isset($version['value']) || !is_string($version['value'])) { ?>
     <!-- include css -->

@@ -8,7 +8,7 @@ define('ROOTPATH', '');
 $_GET = $fixture['get'] ?? [];
 define('OSIRIS_BASE_LANGUAGE', 'en');
 // Load the production content-language helpers without registering application routes.
-$source = str_replace("\r\n", "\n", file_get_contents($fixture['repository'] . '/index.php'));
+$source = str_replace("\r\n", "\n", file_get_contents($fixture['repository'] . '/php/localization.php'));
 foreach (['localized', 'apiLanguage', 'apiLocalized', 'apiLocalizedFields', 'apiLocalizedList'] as $helper) {
     $start = strpos($source, 'function ' . $helper . '(');
     eval(substr($source, $start, strpos($source, "\n}\n", $start) + 3 - $start));
