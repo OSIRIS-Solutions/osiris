@@ -3101,7 +3101,7 @@ Buttons
   background-color: #f5f5f5;
 }
 .btn.small {
-  height: 2.6rem;
+  height: 2.8rem;
   line-height: 2.6rem;
   padding: 0 1rem;
   font-size: 1.2rem;
@@ -3123,7 +3123,7 @@ Buttons
   padding-right: 0;
 }
 .btn.square.small, .btn.circle.small {
-  width: 2.6rem;
+  width: 2.8rem;
   padding-left: 0;
   padding-right: 0;
 }
@@ -3136,7 +3136,7 @@ Buttons
   border-radius: 3.2rem;
 }
 .btn.rounded.small, .btn.circle.small {
-  border-radius: 2.6rem;
+  border-radius: 2.8rem;
 }
 .btn.rounded.large, .btn.circle.large {
   border-radius: 4rem;
@@ -3248,18 +3248,18 @@ Buttons
 
 /* Button group sizing */
 .btn-group-sm > .btn {
-  height: 2.6rem;
-  line-height: 2.6rem;
+  height: 2.8rem;
+  line-height: 2.8rem;
   padding: 0 1rem;
   font-size: 1.2rem;
 }
 .btn-group-sm > .btn-square {
-  width: 2.6rem;
+  width: 2.8rem;
   padding-left: 0;
   padding-right: 0;
 }
 .btn-group-sm > .btn-rounded {
-  border-radius: 2.6rem;
+  border-radius: 2.8rem;
 }
 
 .btn-group-lg > .btn {
@@ -15642,6 +15642,18 @@ table img {
   -moz-box-shadow: 0 0.4rem 0 var(--success-color-30);
   -webkit-box-shadow: 0 0.4rem 0 var(--success-color-30);
   box-shadow: 0 0.4rem 0 var(--success-color-30);
+}
+
+#data-modules .ql-snow.ql-toolbar::after,
+#data-modules .ql-snow .ql-toolbar::after {
+  content: "Bitte Rechtschreibung und Formatierung sorgsam prüfen.";
+  display: inline-block;
+  color: var(--muted-color);
+  font-size: small;
+}
+#data-modules .lang-en .ql-snow.ql-toolbar::after,
+#data-modules .lang-en .ql-snow .ql-toolbar::after {
+  content: "Please check spelling and formatting carefully.";
 }
 
 /* QUERY BUILDER */

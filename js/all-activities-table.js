@@ -51,6 +51,12 @@ function setupAllActivitiesTable(options, context) {
     let needsFacets = true;
     let lastRequest = {};
 
+    function updateResetButton(api = table) {
+        if (!api) return;
+        const active = api.search().trim() !== '' || Object.values(filters).some(Boolean);
+        $(api.button('resetFilters:name').node()).toggleClass('d-none', !active);
+    }
+
     function writeHash() {
         const current = new URLSearchParams(location.hash.slice(1));
         [...Object.values(filterColumns), 'start', 'end', 'epub', 'time', 'search', 'page'].forEach(name => current.delete(name));
@@ -90,6 +96,7 @@ function setupAllActivitiesTable(options, context) {
         minEl.value = filters.start || '';
         maxEl.value = filters.end || '';
         $('#epub-switch').prop('checked', !!filters.epub);
+        updateResetButton();
     }
     function redraw() {
         renderFilters();
@@ -173,7 +180,7 @@ function setupAllActivitiesTable(options, context) {
         };
     });
     options.buttons.push({
-        name: 'resetFilters', text: context.resetLabel, className: 'btn small ml-10', action: () => {
+        name: 'resetFilters', text: '<i class="ph ph-funnel-simple-x"></i> ' + context.resetLabel, className: 'btn small text-danger ml-10 d-none', action: () => {
             filters = {};
             table.search('');
             redraw();
@@ -204,8 +211,10 @@ function setupAllActivitiesTable(options, context) {
         },
         initComplete: function () {
             const api = this.api();
-            $(api.table().container()).find('.dt-search').append(api.button('resetFilters:name').node());
+            $(api.table().container()).find('input[type="search"]').first().closest('div')
+                .append(api.button('resetFilters:name').node());
             renderFilters();
+            updateResetButton(api);
             if (saved?.activityScroll) requestAnimationFrame(() => window.scrollTo(0, saved.activityScroll));
         },
         drawCallback: function () {
@@ -282,7 +291,7 @@ function setupAllActivitiesTable(options, context) {
                 if (input.value) filters[name] = input.value; else delete filters[name];
                 redraw();
             }));
-            table.on('search.dt', () => writeHash());
+            table.on('search.dt', () => { writeHash(); updateResetButton(); });
             $('#result-table').on('click', 'a[href]', () => table.state.save());
             $(window).on('pagehide.allActivities', () => table.state.save());
             $(window).on('hashchange.allActivities', () => location.reload());
