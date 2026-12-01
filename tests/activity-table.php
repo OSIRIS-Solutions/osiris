@@ -58,8 +58,10 @@ checkActivityTable($ids(['activity_filters' => ['workflow' => 'verif']]) === [1,
 checkActivityTable($ids(['activity_filters' => ['epub' => 'true']]) === [1, 2, 5], 'Epub exclusion includes legacy documents without the flag.');
 checkActivityTable($ids(['search' => ['value' => 'climate !review']]) === [1], 'Smart text search must combine positive and negative terms.');
 checkActivityTable($ids(['search' => ['value' => '"Alice Smith" 2026']]) === [1], 'Quoted phrases and numeric years must work together.');
+checkActivityTable($ids(['search' => ['value' => 'Climate !"Alice Smith"']]) === [2], 'Negative phrases must stay together.');
+checkActivityTable($ids(['search' => ['value' => '“Alice Smith”']]) === [1], 'Mobile smart quotes must behave like straight quotes.');
 checkActivityTable($ids(['search' => ['value' => '.*']]) === [], 'Search terms must not execute regex.');
-foreach ([['activity_filters' => ['start' => '2026-02-30']], ['activity_filters' => ['type' => ['$ne' => null]]], ['search' => 'invalid']] as $request) {
+foreach ([['activity_filters' => ['start' => '2026-02-30']], ['activity_filters' => ['type' => ['$ne' => null]]], ['search' => 'invalid'], ['search' => ['value' => "\xff"]]] as $request) {
     try { activityTableFilter($base, $request); throw new RuntimeException('Invalid input accepted.'); }
     catch (InvalidArgumentException $expected) {}
 }

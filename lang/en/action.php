@@ -17,4 +17,6 @@ return [
     'update' => 'Update',
     'upload' => 'Upload',
     'view_all' => 'View all',
+    'reset' => 'Reset filters',
+    'export_error' => 'The export could not be loaded.'
 ];

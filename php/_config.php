@@ -1316,3 +1316,11 @@ function createPersonThumbnail(string $bytes): ?array
     imagedestroy($source);
     return $success && $thumbnail !== '' ? ['bytes' => $thumbnail, 'mime' => $mime] : null;
 }
+
+/**
+ * JSON encode with hex options, e.g. for safely embedding in JavaScript.
+ */
+function je($var)
+{
+    return json_encode($var, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); 
+}

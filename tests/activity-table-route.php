@@ -1,18 +1,21 @@
 <?php
 // Execute real API callbacks with an isolated bootstrap; no live database required.
 if (!isset($argv[1])) {
-    foreach (['paged', 'export', 'embedded', 'personal'] as $scenario) {
+    foreach (['paged', 'print', 'unrestricted', 'export', 'embedded', 'personal'] as $scenario) {
         $process = proc_open([PHP_BINARY, __FILE__, $scenario], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
         $output = stream_get_contents($pipes[1]); $error = stream_get_contents($pipes[2]);
         fclose($pipes[1]); fclose($pipes[2]);
         if (proc_close($process) !== 0 || $error !== '') throw new RuntimeException($scenario . ': ' . $output . $error);
         $result = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
         if ($result['repairs'] !== 1 || $result['repairFilter'] !== ['rendered' => ['$exists' => false]]) throw new RuntimeException('Missing render-data repair was removed or changed.');
-        if (in_array($scenario, ['paged', 'export'], true)) {
+        if (in_array($scenario, ['paged', 'print', 'unrestricted', 'export'], true)) {
             if ($result['response']['recordsTotal'] !== 200 || $result['response']['draw'] !== 3) throw new RuntimeException('Paged response contract changed.');
             $limits = array_values(array_filter($result['pipeline'], fn($stage) => isset($stage['$limit'])));
-            if ($scenario === 'paged' ? $limits !== [['$limit' => 10]] : $limits !== []) throw new RuntimeException('Page/export bounds incorrect.');
-            if ($result['scope'] !== ['$and' => [['type' => ['$in' => ['publication']]]]]) throw new RuntimeException('Permission scope changed.');
+            if ($scenario !== 'export' ? $limits !== [['$limit' => 10]] : $limits !== []) throw new RuntimeException('Page/export bounds incorrect.');
+            $expectedScope = $scenario === 'unrestricted' ? [] : ['$and' => [['type' => ['$in' => ['publication']]]]];
+            if ($result['scope'] !== $expectedScope) throw new RuntimeException('Permission scope changed.');
+            $projection = array_values(array_filter($result['pipeline'], fn($stage) => isset($stage['$project'])))[0]['$project'];
+            if ($scenario !== 'export' && $projection['activity'] !== ($scenario === 'print' ? '$rendered.print' : '$rendered.web')) throw new RuntimeException('User display preference changed.');
         } elseif (!isset($result['response']['count']) || isset($result['response']['recordsTotal'])) {
             throw new RuntimeException('Existing personal or embedded tables were switched to server-side mode.');
         }
@@ -37,9 +40,9 @@ class Route {
 }
 class Settings {
     public function get($key) { return null; }
-    public function getActivityFilter($filter) { return ['type' => ['$in' => ['publication']]]; }
+    public function getActivityFilter($filter) { return $GLOBALS['argv'][1] === 'unrestricted' ? [] : ['type' => ['$in' => ['publication']]]; }
 }
-$Settings = new Settings(); $USER = ['display_activities' => 'web'];
+$Settings = new Settings(); $USER = ['display_activities' => $argv[1] === 'print' ? 'print' : 'web'];
 $osiris = (object) ['activities' => new class {
     public array $pipeline = [];
     public array $scope = [];

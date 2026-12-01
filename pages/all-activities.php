@@ -374,15 +374,15 @@ $serverActivityTable = $page === 'activities' && !isset($_GET['user']);
 
     const activeFilters = $('#active-filters')
     const headers = [{
-            title: <?= json_encode(t('common.quarter'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('common.quarter')) ?>,
             'key': 'quarter'
         },
         {
-            title: lang('common.type'),
+            title: <?= je(t('common.type')) ?>,
             'key': 'type'
         },
         {
-            title: lang('common.activity'),
+            title: <?= je(t('common.activity')) ?>,
             'key': 'activity'
         },
         {
@@ -390,59 +390,59 @@ $serverActivityTable = $page === 'activities' && !isset($_GET['user']);
             'key': 'links'
         },
         {
-            title: <?= json_encode(t('activities.print'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('activities.print')) ?>,
             'key': 'search-text'
         },
         {
-            title: lang('common.start'),
+            title: <?= je(t('common.start')) ?>,
             'key': 'start'
         },
         {
-            title: lang('common.end'),
+            title: <?= je(t('common.end')) ?>,
             'key': 'end'
         },
         {
-            title: lang('common.units'),
+            title: <?= je(t('common.units')) ?>,
             'key': 'unit'
         },
         {
-            title: lang('activities.online_ahead_of_print'),
+            title: <?= je(t('activities.online_ahead_of_print')) ?>,
             'key': 'epub'
         },
         {
-            title: lang('common.type'),
+            title: <?= je(t('common.type')) ?>,
             'key': 'type'
         },
         {
-            title: <?= json_encode(t('activities.subtype'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('activities.subtype')) ?>,
             'key': 'subtype'
         },
         {
-            title: lang('common.title'),
+            title: <?= je(t('common.title')) ?>,
             'key': 'title'
         },
         {
-            title: <?= json_encode(t('common.authors_all_activities'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('common.authors_all_activities')) ?>,
             'key': 'authors'
         },
         {
-            title: lang('common.year'),
+            title: <?= je(t('common.year')) ?>,
             'key': 'year'
         },
         {
-            title: '<?= $Settings->topicLabel() ?>',
+            title: <?= je($Settings->topicLabel()) ?>,
             'key': 'topics'
         },
         {
-            title: lang('common.affiliated'),
+            title: <?= je(t('common.affiliated')) ?>,
             'key': 'affiliated'
         },
         {
-            title: <?= json_encode(t('activities.workflow_status'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('activities.workflow_status')) ?>,
             'key': 'workflow'
         },
         {
-            title: '<?= $Settings->tagLabel() ?>',
+            title: <?= je($Settings->tagLabel()) ?>,
             'key': 'tags'
         }
     ]
@@ -575,10 +575,10 @@ $serverActivityTable = $page === 'activities' && !isset($_GET['user']);
                             text += '</span>' + data
                         }
                         if (row.start == '') {
-                            text += ' <i class="ph ph-warning text-danger" title="' + <?= json_encode(t('activities.no_date'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + '"></i>';
+                            text += ' <i class="ph ph-warning text-danger" title="' + <?= je(t('activities.no_date')) ?> + '"></i>';
                         }
                         if (row.authors == '' && row.editor == '') {
-                            text += ' <i class="ph ph-warning text-danger" title="' + <?= json_encode(t('activities.no_persons'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + '"></i>';
+                            text += ' <i class="ph ph-warning text-danger" title="' + <?= je(t('activities.no_persons')) ?> + '"></i>';
                         }
                         return text;
                     }
@@ -680,7 +680,7 @@ $serverActivityTable = $page === 'activities' && !isset($_GET['user']);
                 {
                     targets: 14,
                     data: 'topics',
-                    title: '<?= $Settings->topicLabel() ?>',
+                    title: <?= je($Settings->topicLabel()) ?>,
                     searchable: true,
                     visible: false,
                     render: function(data, type, row) {
@@ -727,12 +727,12 @@ $serverActivityTable = $page === 'activities' && !isset($_GET['user']);
 
         };
         const controller = serverActivityTable ? setupAllActivitiesTable(tableOptions, {
-            account: <?= json_encode($_SESSION['username'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-            type: <?= json_encode($_GET['type'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-            search: <?= json_encode($_GET['q'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-            resetLabel: <?= json_encode(lang('Reset filters', 'Filter zurücksetzen')) ?>,
-            removeLabel: <?= json_encode(t('action.delete')) ?>,
-            exportError: <?= json_encode(lang('The export could not be loaded.', 'Der Export konnte nicht geladen werden.')) ?>
+            account: <?= je($_SESSION['username']) ?>,
+            type: <?= je($_GET['type'] ?? '') ?>,
+            search: <?= je($_GET['q'] ?? '') ?>,
+            resetLabel: <?= je(t('action.reset')) ?>,
+            removeLabel: <?= je(t('action.delete')) ?>,
+            exportError: <?= je(t('action.export_error')) ?>
         }) : null;
         dataTable = $('#result-table').DataTable(tableOptions);
         if (controller) { controller.bind(dataTable); return; }

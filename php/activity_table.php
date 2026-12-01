@@ -1,6 +1,39 @@
 <?php
 
 /** Query support for the central All Activities table; other tables keep their existing API mode. */
+function activityTableArrayExpression(string $field): array
+{
+    // Imports can contain a single value instead of an array. Both the page and
+    // the facet query must handle this without failing the entire table.
+    return ['$cond' => [
+        ['$isArray' => '$' . $field], '$' . $field,
+        ['$cond' => [['$in' => [['$ifNull' => ['$' . $field, null]], [null, '']]], [], ['$' . $field]]]
+    ]];
+}
+
+function activityTableSearchRegex(string $term): MongoDB\BSON\Regex
+{
+    // Keep the former browser search's accent-insensitive matching for Latin
+    // names, without requiring the optional PHP intl extension on installations.
+    $groups = ['aàáâãäåāăąǎǟǡǻȁȃȧạảấầẩẫậắằẳẵặ', 'cçćĉċč', 'dďḋḍḏḑḓ',
+        'eèéêëēĕėęěȅȇẹẻẽếềểễệ', 'gĝğġģǧǵ', 'hĥȟḣḥḧḩḫ',
+        'iìíîïĩīĭįǐȉȋịỉ', 'jĵ', 'kķǩḱḳḵ', 'lĺļľḷḹḻḽ', 'nñńņňǹṅṇṉṋ',
+        'oòóôõöōŏőǒǫǭȍȏȯọỏốồổỗộớờởỡợ', 'rŕŗřȑȓṙṛṝṟ', 'sśŝşšșṡṣ',
+        'tţťțṫṭṯṱ', 'uùúûüũūŭůűųǔǖǘǚǜȕȗụủứừửữự', 'wŵẁẃẅ',
+        'yýÿŷȳẏỳỵỷỹ', 'zźżžẑẓẕ'];
+    $pattern = '';
+    foreach (preg_split('//u', $term, -1, PREG_SPLIT_NO_EMPTY) as $character) {
+        // A combining mark is already covered by the preceding character.
+        if (preg_match('/^\p{M}$/u', $character)) continue;
+        $part = preg_quote($character);
+        foreach ($groups as $group) {
+            if (preg_match('/^[' . $group . ']$/iu', $character)) { $part = '[' . $group . ']'; break; }
+        }
+        $pattern .= $part . '\p{M}*';
+    }
+    return new MongoDB\BSON\Regex($pattern, 'i');
+}
+
 function activityTableFilter(array $base, array $request): array
 {
     $filters = $request['activity_filters'] ?? [];
@@ -35,14 +68,16 @@ function activityTableFilter(array $base, array $request): array
     }
     if (isset($request['search']) && !is_array($request['search'])) throw new InvalidArgumentException('Invalid search.');
     $search = $request['search']['value'] ?? '';
-    if (!is_string($search) || strlen($search) > 1000) throw new InvalidArgumentException('Invalid search text.');
+    if (!is_string($search) || strlen($search) > 1000 || !preg_match('//u', $search)) throw new InvalidArgumentException('Invalid search text.');
     // Search words are ANDed; quoted phrases stay together. Never execute user-provided regex.
-    preg_match_all('/"([^"]+)"|(\S+)/u', trim($search), $words, PREG_SET_ORDER);
-    foreach ($words as $word) {
-        $term = $word[1] !== '' ? $word[1] : $word[2];
+    preg_match_all('/!?["“][^"”]+["”]|\S+/u', trim($search), $words);
+    foreach ($words[0] as $term) {
         $negative = str_starts_with($term, '!') && strlen($term) > 1;
         if ($negative) $term = substr($term, 1);
-        $regex = new MongoDB\BSON\Regex(preg_quote($term), 'i');
+        if (preg_match('/^["“](.*)["”]$/u', $term, $phrase)) $term = $phrase[1];
+        $term = str_replace('"', '', $term);
+        if ($term === '') continue;
+        $regex = activityTableSearchRegex($term);
         $matches = [];
         foreach (['rendered.plain', 'rendered.title', 'rendered.authors', 'rendered.editors', 'rendered.quarter',
             'type', 'subtype', 'units', 'topics', 'tags', 'start_date', 'end_date', 'workflow.status'] as $field) {
@@ -83,13 +118,19 @@ function activityTableResponse($collection, array $baseFilter, array $projection
     $pipeline = [['$match' => (object) $filter], ['$sort' => activityTableOrder($request)]];
     if (!$export) {
         $length = min(100, max(1, (int) ($request['length'] ?? 10)));
-        $start = max(0, (int) ($request['start'] ?? 0));
+        $start = $filtered ? max(0, (int) ($request['start'] ?? 0)) : 0;
         if ($filtered && $start >= $filtered) $start = (int) (floor(($filtered - 1) / $length) * $length);
         $pipeline[] = ['$skip' => $start];
         $pipeline[] = ['$limit' => $length];
     } else {
         // Full filtered exports are explicit and carry only their required fields.
         $projection = array_intersect_key($projection, array_flip(['_id', 'quarter', 'search-text', 'start', 'end', 'raw_type', 'raw_subtype', 'title', 'authors', 'year']));
+    }
+    foreach (['departments' => 'units', 'topics' => 'topics', 'tags' => 'tags'] as $output => $field) {
+        if (isset($projection[$output])) $projection[$output] = activityTableArrayExpression($field);
+    }
+    foreach (['raw_type', 'raw_subtype', 'icon', 'search-text'] as $output) {
+        if (isset($projection[$output])) $projection[$output] = ['$ifNull' => [$projection[$output], '']];
     }
     $pipeline[] = ['$project' => $projection];
     $response = [
@@ -104,7 +145,7 @@ function activityTableResponse($collection, array $baseFilter, array $projection
         foreach (['type' => 'type', 'subtype' => 'subtype', 'unit' => 'units', 'topics' => 'topics', 'tags' => 'tags', 'affiliated' => 'affiliated'] as $name => $field) {
             $array = in_array($name, ['unit', 'topics', 'tags'], true);
             $facets[$name] = $array ? [
-                ['$project' => ['values' => ['$setUnion' => [['$ifNull' => ['$' . $field, []]], []]]]],
+                ['$project' => ['values' => ['$setUnion' => [activityTableArrayExpression($field), []]]]],
                 ['$unwind' => '$values'],
                 ['$group' => ['_id' => '$values', 'count' => ['$sum' => 1]]]
             ] : [['$group' => ['_id' => '$' . $field, 'count' => ['$sum' => 1]]]];
