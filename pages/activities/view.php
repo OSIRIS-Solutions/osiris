@@ -757,23 +757,6 @@
                                 <?php } ?>
 
 
-                                <?php if ($Settings->featureEnabled('initiatives')) { ?>
-                                    <tr>
-                                        <td>
-                                            <span class="key"><?= t('common.initiatives') ?></span>
-                                            <?= $Format->get_field('initiatives', '-') ?>
-                                        </td>
-                                    </tr>
-                                    <?php if ($objectiveLinks = $Format->get_field('objectives')): ?>
-                                        <tr>
-                                            <td>
-                                                <span class="key"><?= t('initiatives.objectives') ?></span>
-                                                <?= $objectiveLinks ?>
-                                            </td>
-                                        </tr>
-                                    <?php endif; ?>
-                                <?php } ?>
-
                                 <tr>
                                     <td>
                                         <span class="key"><?= t('common.date') ?>: </span>
@@ -1675,10 +1658,6 @@
                     </div>
                 </div>
             </section>
-
-            <p class="text-muted font-size-12">
-                *<?= t('activities.we_use_the_term_department_here_to_refer_to_the_level_of_organizational_uni') ?>
-            </p>
 
         </div>
 
