@@ -1305,6 +1305,10 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                 toastError(<?= json_encode(t('admin.use_only_one_version_of_each_field')) ?>);
                 return;
             }
+            if (ids.includes('initiatives-objectives') && ids.some(id => ['initiatives', 'objectives'].includes(id))) {
+                toastError(<?= json_encode(t('initiatives.combined_conflict')) ?>);
+                return;
+            }
             const personModules = schema.items.filter(item => item.type === 'field' && ['persons', 'persons-role'].includes(item.id));
             if (personModules.length > 1) {
                 toastError(<?= json_encode(t('admin.use_either_persons_or_persons_with_roles')) ?>);

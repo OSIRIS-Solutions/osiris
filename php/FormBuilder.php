@@ -162,6 +162,9 @@ final class FormBuilder
                 throw new InvalidArgumentException("Use either $id or its plain variant, since both store the same field.");
             }
         }
+        if (in_array('initiatives-objectives', $ids, true) && array_intersect(['initiatives', 'objectives'], $ids)) {
+            throw new InvalidArgumentException(t('initiatives.combined_conflict'));
+        }
         $personFields = array_filter($fields, fn($field) => ($field['type'] ?? '') === 'field'
             && in_array($field['id'] ?? '', ['persons', 'persons-role'], true));
         if (count($personFields) > 1) {

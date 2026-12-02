@@ -147,6 +147,7 @@ class Document extends Settings
         "url" => ["url"],
         "initiatives" => ["initiatives"],
         "objectives" => ["objectives"],
+        "initiatives-objectives" => ["initiatives", "objectives"],
         "projects" => ["projects"],
         "pub-language" => ["pub-language"],
         "publisher" => ["publisher"],
@@ -1388,40 +1389,46 @@ class Document extends Settings
         switch ($module) {
             case "affiliation": // ["book"],
                 return $this->getVal('affiliation');
+            case 'initiatives-objectives':
             case 'initiatives':
-                if (!class_exists('Initiatives')) require_once __DIR__ . '/Initiatives.php';
-                $ids = Initiatives::normalizeLinks($this->doc['initiatives'] ?? []);
-                if (empty($ids) || $this->usecase === 'portal') return '';
-                $names = [];
-                foreach ($this->DB->db->initiatives->find(['_id' => ['$in' => array_map([DB::class, 'to_ObjectID'], $ids)]]) as $initiative) {
-                    $name = e(trim(strip_tags(localized($initiative['name'] ?? '', $this->lang))));
-                    if (in_array($this->usecase, ['print', 'word'], true)) {
-                        $names[] = $name;
-                        continue;
-                    }
-                    $title = trim(strip_tags(localized($initiative['title'] ?? '', $this->lang)));
-                    $tooltip = $title === '' ? '' : ' title="' . e($title) . '"';
-                    $names[] = '<a class="badge" href="' . ROOTPATH . '/initiatives/view/' . e($initiative['_id']) . '"' . $tooltip . '><i class="ph ph-compass" aria-hidden="true"></i> ' . $name . '</a>';
-                }
-                return implode(', ', $names);
             case 'objectives':
                 if (!class_exists('Initiatives')) require_once __DIR__ . '/Initiatives.php';
-                $ids = Initiatives::normalizeLinks($this->doc['objectives'] ?? []);
-                if (empty($ids) || $this->usecase === 'portal') return '';
-                $names = [];
-                foreach ($this->DB->db->objectives->find(['_id' => ['$in' => array_map([DB::class, 'to_ObjectID'], $ids)]]) as $objective) {
-                    $name = trim(strip_tags(localized($objective['name'] ?? '', $this->lang)));
-                    $code = trim((string) ($objective['code'] ?? ''));
-                    $name = e(($code === '' ? '' : $code . ': ') . $name);
-                    if (in_array($this->usecase, ['print', 'word'], true)) {
-                        $names[] = $name;
-                        continue;
+                if ($this->usecase === 'portal') return '';
+                $combined = $module === 'initiatives-objectives';
+                $plain = in_array($this->usecase, ['print', 'word'], true);
+                $parts = [];
+                foreach ($combined ? ['initiatives', 'objectives'] : [$module] as $entity) {
+                    $ids = Initiatives::normalizeLinks($this->doc[$entity] ?? []);
+                    if (empty($ids)) continue;
+                    $isObjective = $entity === 'objectives';
+                    $links = [];
+                    foreach ($this->DB->db->$entity->find(['_id' => ['$in' => array_map([DB::class, 'to_ObjectID'], $ids)]]) as $record) {
+                        $name = trim(strip_tags(localized($record['name'] ?? '', $this->lang)));
+                        $code = $isObjective ? trim((string) ($record['code'] ?? '')) : '';
+                        $name = e(($code === '' ? '' : $code . ': ') . $name);
+                        if ($plain) {
+                            $links[] = $name;
+                            continue;
+                        }
+                        $tooltip = trim(strip_tags(localized($record[$isObjective ? 'description' : 'title'] ?? '', $this->lang)));
+                        $tooltip = $tooltip === '' ? '' : ' title="' . e($tooltip) . '"';
+                        $url = ROOTPATH . ($isObjective ? '/initiatives/objectives/view/' : '/initiatives/view/') . e($record['_id']);
+                        $icon = $isObjective ? 'target' : 'compass';
+                        $link = '<a class="' . ($combined ? 'initiative-relation-link' : 'badge') . '" href="' . $url . '"' . $tooltip . '><i class="ph ph-' . $icon . '" aria-hidden="true"></i> <span>' . $name . '</span></a>';
+                        $links[] = $combined && $isObjective ? '<li>' . $link . '</li>' : $link;
                     }
-                    $description = trim(strip_tags(localized($objective['description'] ?? '', $this->lang)));
-                    $tooltip = $description === '' ? '' : ' title="' . e($description) . '"';
-                    $names[] = '<a class="badge" href="' . ROOTPATH . '/initiatives/objectives/view/' . e($objective['_id']) . '"' . $tooltip . '><i class="ph ph-target" aria-hidden="true"></i> ' . $name . '</a>';
+                    if (empty($links)) continue;
+                    if (!$combined || $plain) {
+                        $parts[] = implode(', ', $links);
+                    } elseif ($isObjective) {
+                        $parts[] = '<ul class="initiative-relation-objectives">' . implode('', $links) . '</ul>';
+                    } else {
+                        $parts[] = '<div class="initiative-relation-heading">' . implode('', $links) . '</div>';
+                    }
                 }
-                return implode(', ', $names);
+                if (!$combined) return implode(', ', $parts);
+                if ($plain) return implode('; ', $parts);
+                return empty($parts) ? '' : '<div class="initiative-relation">' . implode('', $parts) . '</div>';
             case 'institute-role':
                 $role = $this->getVal('role');
                 return e($Vocabulary->getValue('project-institute-role', $role, $role));
@@ -1653,34 +1660,26 @@ class Document extends Settings
                 else return '';
             case "openaccess": // ["open_access"],
             case "open_access": // ["open_access"],
-                $status = $this->getVal('oa_status', 'Unknown Status');
+            case "oa_status": // ["oa_status"],
+            case "openaccess-status": // ["oa_status"],
+                $value = $this->getVal('oa_status', 'Unknown Status');
                 if (!empty($this->getVal('open_access', false))) {
-                    $status = 'Open Access (' . $status . ')';
-                    $oa = '<i class="icon-open-access" title="' . $status . '"></i>';
+                    $status = 'Open Access (' . $value . ')';
+                    $oa = '<i class="icon-open-access ' . $value . '" title="' . $status . '"></i>';
                 } else {
                     $status = 'Closed Access';
-                    $oa = '<i class="icon-closed-access" title="' . $status . '"></i>';
+                    $oa = '<i class="icon-closed-access ' . $value . '" title="' . $status . '"></i>';
                 }
-                if ($this->usecase == 'list') return $status;
+                if ($this->usecase == 'list') {
+                    if ($module == 'openaccess' || $module == 'open_access') return $oa . ' ' . $status;
+                    return $status;
+                }
                 return $oa;
             case "openaccess-text": // ["open_access"],
                 if ($this->getVal('open_access', false)) {
                     return 'Open Access';
                 }
                 return '';
-            case "oa_status": // ["oa_status"],
-            case "openaccess-status": // ["oa_status"],
-                $status = $this->getVal('oa_status', 'Unknown Status');
-                if (!empty($this->getVal('open_access', false))) {
-                    $status = 'Open Access (' . $status . ')';
-                    $oa = '<i class="icon-open-access" title="' . $status . '"></i>';
-                } else {
-                    $status = 'Closed Access';
-                    $oa = '<i class="icon-closed-access" title="' . $status . '"></i>';
-                }
-                if ($this->usecase == 'list') return $oa . ' ' . $status;
-                return $status;
-
             case "organization": // ["organization"],
                 $value = $this->getVal('organization');
                 if (empty($value)) return $default;

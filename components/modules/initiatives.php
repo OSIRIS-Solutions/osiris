@@ -13,6 +13,7 @@ usort($initiatives, function ($a, $b) {
 $required = $req || !empty($props['required']);
 $labelId = uniqid('initiative-label-');
 ?>
+<link rel="stylesheet" href="<?= ROOTPATH ?>/css/initiative-selector.css?v=<?= OSIRIS_BUILD ?>">
 <div class="data-module col-sm-<?= $width ?>" data-module="initiatives" id="module-initiatives" data-initiative-selector data-required="<?= json_encode($required) ?>">
     <label id="<?= $labelId ?>" class="<?= $labelClass ?> floating-title"><?= e($label) ?></label>
     <div class="module" role="group" aria-labelledby="<?= $labelId ?>">
@@ -35,11 +36,7 @@ $labelId = uniqid('initiative-label-');
                 <option value=""><?= t('initiatives.no_matching_entries') ?></option>
             </select>
         </div>
-        <style>
-            [data-initiative-selector] [hidden] {
-                display: none !important;
-            }
-        </style>
+
         <script src="<?= ROOTPATH ?>/js/initiative-selector.js?v=<?= OSIRIS_BUILD ?>" defer></script>
 
         <div class="initiative-options">
@@ -63,48 +60,3 @@ $labelId = uniqid('initiative-label-');
     </div>
     <?= $this->render_help($help) ?>
 </div>
-<style>
-    .initiative-options {
-        display: flex;
-        flex-wrap: wrap;
-        gap: .75rem;
-    }
-
-    .initiative-option[hidden] {
-        display: none;
-    }
-
-    .initiative-option {
-        position: relative;
-        display: flex;
-        align-items: center;
-        gap: .6rem;
-        border: 1px solid var(--border-color);
-        border-radius: .4rem;
-        padding: .7rem 1rem;
-        cursor: pointer;
-        margin: 0;
-    }
-
-    .initiative-option:has(input:checked) {
-        border-color: var(--primary-color);
-        background: var(--primary-color-20);
-        color: var(--primary-color);
-    }
-
-    .initiative-option:focus-within {
-        outline: 2px solid var(--primary-color);
-        outline-offset: 2px;
-    }
-
-    .initiative-option input {
-        position: absolute;
-        opacity: 0;
-        width: 1px;
-        height: 1px;
-    }
-
-    .initiative-option.inactive {
-        opacity: 0.6;
-    }
-</style>

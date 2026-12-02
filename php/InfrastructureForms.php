@@ -64,7 +64,7 @@ final class InfrastructureForms
         $fields = Initiatives::visibleFields(self::fields($database), DB::doc2Arr($user['roles'] ?? []));
         return array_values(array_filter($fields, function ($field) use ($settings) {
             if (($field['id'] ?? '') === 'topics') return $settings->featureEnabled('topics');
-            if (in_array($field['id'] ?? '', ['initiatives', 'objectives'], true)) return $settings->featureEnabled('initiatives');
+            if (in_array($field['id'] ?? '', ['initiatives', 'objectives', 'initiatives-objectives'], true)) return $settings->featureEnabled('initiatives');
             return true;
         }));
     }
@@ -100,6 +100,7 @@ final class InfrastructureForms
             if (empty($field['props']['required']) || !isset($config->modules[$field['id'] ?? ''])) continue;
             foreach ($config->modules[$field['id']]['fields'] as $key) {
                 if ($key === 'end_date' || ($field['id'] === 'infrastructure-collaborative' && $key !== 'collaborative')) continue;
+                if ($field['id'] === 'initiatives-objectives' && $key === 'objectives') continue;
                 $value = $values[$key] ?? null;
                 if (is_array($value) && (str_ends_with($field['id'], '-loc') || !empty($config->modules[$field['id']]['localized']))) $value = $value[OSIRIS_BASE_LANGUAGE] ?? '';
                 if ($value === null || $value === [] || (is_string($value) && trim(strip_tags($value)) === '')) throw new InvalidArgumentException(t('initiatives.required_field') . ': ' . $config->modules[$field['id']]['label']);

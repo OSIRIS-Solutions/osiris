@@ -6,6 +6,11 @@
         const form = widget.closest('form');
         const activity = form?.id === 'activity-form';
         const objectivePicker = widget.hasAttribute('data-objective-selector');
+        const combined = widget.hasAttribute('data-combined-selector');
+        const radios = combined ? [...widget.querySelectorAll('input[type=radio]')] : [];
+        const groups = [...widget.querySelectorAll('[data-objective-group]')];
+        const clear = widget.querySelector('[data-combined-clear]');
+        let ambiguous = widget.dataset.ambiguous === 'true';
         const controls = widget.querySelector('[data-selection-controls]');
         const toggle = controls.querySelector('[data-show-all]');
         const search = objectivePicker ? widget.querySelector('[data-objective-search]') : controls.querySelector('[data-selection-search]');
@@ -39,6 +44,15 @@
             return [start, day ? start : `${year}-${pad(month || 12)}-${pad(lastDay)}`];
         };
         const update = () => {
+            const parent = radios.find(input => input.checked)?.value;
+            if (combined) {
+                groups.forEach(group => {
+                    if (!ambiguous && group.dataset.initiativeId !== parent) {
+                        group.querySelectorAll('input[type=checkbox]').forEach(input => { input.checked = false; });
+                    }
+                });
+                widget.dataset.required = String(widget.dataset.configuredRequired === 'true' || ambiguous);
+            }
             const dates = activity ? period() : null;
             const query = objectivePicker || showAll ? (search?.value ?? '').trim().toLocaleLowerCase() : '';
             options.forEach(({ label, input, bounds }) => {
@@ -47,20 +61,23 @@
                     && (!bounds.start || bounds.start <= dates[1]) && (!bounds.end || bounds.end >= dates[0]));
                 const allowed = matches || preserved.has(input.value) || Boolean(toggle);
                 const searchMatch = label.dataset.searchText.toLocaleLowerCase().includes(query);
-                label.hidden = objectivePicker
+                const group = label.closest('[data-objective-group]');
+                const parentMatches = !combined || !group || group.dataset.initiativeId === parent;
+                input.disabled = !parentMatches;
+                label.hidden = !parentMatches || (objectivePicker
                     ? !(showAll || matches || input.checked) || !searchMatch
-                    : !input.checked && (!(showAll || matches) || !searchMatch);
+                    : !input.checked && (!(showAll || matches) || !searchMatch));
                 if (activity) label.classList.toggle('inactive', !matches);
                 if (objectivePicker) label.classList.toggle('outside-period', activity && !matches);
-                label.querySelector('[data-period-warning]').hidden = !activity || matches || (!objectivePicker && !input.checked);
+                label.querySelector('[data-period-warning]').hidden = !activity || matches || (!objectivePicker && !(combined && group) && !input.checked);
                 input.setCustomValidity(input.checked && !allowed ? controls.dataset.invalid : '');
                 input.required = false;
             });
-            widget.querySelectorAll('[data-objective-group]').forEach(group => {
+            groups.forEach(group => {
                 group.hidden = ![...group.querySelectorAll('[data-selection-option]')].some(label => !label.hidden);
             });
             const visible = options.filter(option => !option.label.hidden);
-            const needsSelection = widget.dataset.required === 'true' && !options.some(option => option.input.checked);
+            const needsSelection = widget.dataset.required === 'true' && !options.some(option => option.input.checked && !option.input.disabled);
             if (objectivePicker) {
                 search.setCustomValidity(needsSelection ? widget.dataset.requiredLabel : '');
                 if (!needsSelection) search.removeAttribute('aria-invalid');
@@ -75,6 +92,14 @@
             empty.options[0].textContent = !options.length ? controls.dataset.noEntries : controls.dataset.noMatches;
             status.textContent = !options.length ? controls.dataset.noEntries
                 : (activity && !dates && !showAll ? controls.dataset.chooseDate : (!visible.length ? controls.dataset.noMatches : hint));
+            if (combined) {
+                const group = groups.find(group => group.dataset.initiativeId === parent);
+                widget.querySelector('[data-combined-prompt]').hidden = Boolean(parent);
+                widget.querySelector('[data-combined-no-objectives]').hidden = !parent || Boolean(group);
+                widget.querySelector('[data-combined-no-matches]').hidden = !parent || !group || !group.hidden;
+                widget.querySelector('[data-combined-warning]').hidden = !ambiguous;
+                if (clear) clear.hidden = !parent && !ambiguous;
+            }
             widget.dispatchEvent(new CustomEvent('initiative-selection:updated'));
         };
         toggle?.addEventListener('click', () => {
@@ -87,7 +112,15 @@
             if (showAll) search.focus();
         });
         search?.addEventListener('input', update);
-        widget.addEventListener('change', update);
+        widget.addEventListener('change', event => {
+            if (radios.includes(event.target)) ambiguous = false;
+            update();
+        });
+        clear?.addEventListener('click', () => {
+            radios.forEach(input => { input.checked = false; });
+            ambiguous = false;
+            update();
+        });
         const onDateChange = event => {
             if (/^values\[(year|month|day|start|end)\]$/.test(event.target.name)) update();
         };
@@ -95,6 +128,7 @@
         form?.addEventListener('change', onDateChange);
         form?.addEventListener('reset', () => setTimeout(() => {
             showAll = false;
+            ambiguous = widget.dataset.ambiguous === 'true';
             if (toggle) {
                 toggle.setAttribute('aria-expanded', 'false');
                 toggle.textContent = toggle.dataset.showLabel;

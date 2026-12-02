@@ -1,5 +1,5 @@
 <?php
-    
+
 /**
  * Page to visualize open access activities
  * 

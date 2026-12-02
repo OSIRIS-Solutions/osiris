@@ -258,6 +258,7 @@ Der Form-Builder bietet zusätzliche Standardmodule für Texte, Personen und Ver
 | Beantragte Projektlaufzeit (`project-date-proposed`) | Beantragten Beginn und beantragtes Ende gemeinsam erfassen. Dieses Modul ist für die entsprechenden frühen Projektphasen vorgesehen. |
 | Initiativen (`initiatives`) | Einen Eintrag direkt einer oder mehreren Initiativen zuordnen. |
 | Objectives (`objectives`) | Einen Eintrag einem oder mehreren Objectives zuordnen; die zugehörigen Initiativen werden automatisch mitgespeichert. |
+| Initiative + Objectives (`initiatives-objectives`) | Eine einzelne Initiative auswählen und darunter optional mehrere ihrer Objectives zuordnen. Bei einem Pflichtfeld genügt die Initiative; Datumsauswahl und Ausnahmerecht gelten wie bei den separaten Feldern. |
 | Event-Kurztitel (`event-title`) | Einfaches Textfeld für den Kurztitel eines Events; speichert im bisherigen Feld `title`. |
 | Vollständiger Eventtitel (`title_full`) | Optionaler vollständiger Titel eines Events. |
 | Veranstaltungstyp (`event-type`) | Auswahl aus dem bestehenden Vokabular „Veranstaltungstyp“; speichert weiterhin in `type`. |

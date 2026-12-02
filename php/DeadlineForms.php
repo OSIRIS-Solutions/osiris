@@ -44,7 +44,7 @@ final class DeadlineForms
         $fields = Initiatives::visibleFields(self::fields($database), DB::doc2Arr($user['roles'] ?? []));
         return array_values(array_filter($fields, function ($field) use ($settings) {
             $id = $field['id'] ?? '';
-            if (in_array($id, ['initiatives', 'objectives'], true) && !$settings->featureEnabled('initiatives')) return false;
+            if (in_array($id, ['initiatives', 'objectives', 'initiatives-objectives'], true) && !$settings->featureEnabled('initiatives')) return false;
             return true;
         }));
     }
@@ -77,6 +77,7 @@ final class DeadlineForms
                 ? lang(($props['label'] ?? '') ?: ($module['label'] ?? ''), $props['label_de'] ?? null)
                 : ($module['label'] ?? $field['id']);
             foreach ($module['fields'] ?? [] as $key) {
+                if ($field['id'] === 'initiatives-objectives' && $key === 'objectives') continue;
                 $value = $values[$key] ?? null;
                 if (!empty($module['localized']) && is_array($value)) $value = $value[OSIRIS_BASE_LANGUAGE] ?? '';
                 if ($value === null || $value === [] || (is_string($value) && trim(strip_tags($value)) === '')) {

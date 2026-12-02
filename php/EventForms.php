@@ -59,7 +59,7 @@ final class EventForms
         return array_values(array_filter($fields, function ($field) use ($settings, $forInput) {
             $id = $field['id'] ?? '';
             if (in_array($id, ['topics', 'tags'], true) && !$settings->featureEnabled($id)) return false;
-            if (in_array($id, ['initiatives', 'objectives'], true) && !$settings->featureEnabled('initiatives')) return false;
+            if (in_array($id, ['initiatives', 'objectives', 'initiatives-objectives'], true) && !$settings->featureEnabled('initiatives')) return false;
             if ($id === 'event-public' && !$settings->featureEnabled('portal')) return false;
             return $id !== 'tags' || !$forInput || $settings->hasPermission('events.tags');
         }));
@@ -94,6 +94,7 @@ final class EventForms
                 : ($module['label'] ?? $field['id']);
             foreach ($module['fields'] ?? [] as $key) {
                 if ($key === 'end') continue;
+                if ($field['id'] === 'initiatives-objectives' && $key === 'objectives') continue;
                 $value = $values[$key] ?? null;
                 if (!empty($module['localized']) && is_array($value)) $value = $value[OSIRIS_BASE_LANGUAGE] ?? '';
                 if ($value === null || $value === [] || (is_string($value) && trim(strip_tags($value)) === '')) {

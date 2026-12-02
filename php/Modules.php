@@ -1191,6 +1191,15 @@ class Modules
             "tags" => ['general'], "section" => "",
             "entities" => ['activities', 'projects', 'proposals', 'events', 'deadlines', 'infrastructures'],
         ],
+        "initiatives-objectives" => [
+            "fields" => ["initiatives" => [], "objectives" => []],
+            "name" => "Initiative + Objectives", "name_de" => "Initiative + Objectives",
+            'label' => 'initiatives.combined_label',
+            "description" => "initiatives.combined_help",
+            "width" => 12, "portfolio" => "impossible",
+            "tags" => ['general'], "section" => "",
+            "entities" => ['activities', 'projects', 'proposals', 'events', 'deadlines', 'infrastructures'],
+        ],
         "projects" => [
             "fields" => ["projects" => ['OSIRIS', 'CRIS2023']],
             "name" => "Projects",
@@ -2396,6 +2405,10 @@ class Modules
 
             case 'objectives':
                 include BASEPATH . '/components/modules/objectives.php';
+                break;
+
+            case 'initiatives-objectives':
+                include BASEPATH . '/components/modules/initiatives-objectives.php';
                 break;
 
             case 'acronym':
