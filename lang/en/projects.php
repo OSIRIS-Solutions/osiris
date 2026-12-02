@@ -1,5 +1,9 @@
 <?php
 return [
+    'phase_configuration_warning' => 'The phase “{{phase}}” is not enabled for this project type. Existing data is shown using the saved form or the standard fields.',
+    'check_type_configuration' => 'Check project type configuration',
+    'ask_admin_to_check_type' => 'Please ask your administrator to check the project type and its phases.',
+
     'approved' => 'Approved',
     'applied' => 'Applied',
     'finished' => 'Finished',

@@ -746,8 +746,9 @@ Route::get('/admin/projects/([^/]+)/fields/(draft|proposed|approved|rejected|pro
     include_once BASEPATH . '/php/ProjectForms.php';
     $project = $osiris->adminProjects->findOne(['id' => $id]);
     if (empty($project)) return abortwith(404, t('admin.project_type'), '/admin/projects');
+    $phaseDefinition = ProjectForms::phase($project, $phase);
+    if (!$phaseDefinition) return abortwith(404, t('admin.unknown_project_phase'), '/admin/projects/2/' . rawurlencode($id));
     try {
-        $phaseDefinition = ProjectForms::phase($project, $phase);
         $config = ProjectForms::builder($project, $phase);
         $fields = ProjectForms::fields($project, $phase, (new Project())->FIELDS);
     } catch (InvalidArgumentException $error) {
@@ -776,10 +777,8 @@ Route::post('/crud/admin/projects/fields/([^/]+)/(draft|proposed|approved|reject
     include_once BASEPATH . '/php/ProjectForms.php';
     $project = $osiris->adminProjects->findOne(['id' => $id]);
     if (empty($project)) return abortwith(404, t('admin.project_type'), '/admin/projects');
-    try {
-        ProjectForms::phase($project, $phase);
-    } catch (InvalidArgumentException $error) {
-        return abortwith(404, t('admin.unknown_project_phase'));
+    if (!ProjectForms::phase($project, $phase)) {
+        return abortwith(404, t('admin.unknown_project_phase'), '/admin/projects/2/' . rawurlencode($id));
     }
     $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
     if (!is_array($schema) || !is_array($schema['items'] ?? null)) {

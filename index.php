@@ -38,6 +38,15 @@ define('CURRENTMONTH', intval($month));
 define('CURRENTYEAR', intval($year));
 
 require_once BASEPATH . '/php/localization.php';
+require_once BASEPATH . '/php/RequestError.php';
+// Keep a small response buffer for error recovery without holding large downloads in memory.
+$requestBufferLevel = ob_get_level();
+ob_start(null, 65536);
+set_exception_handler(static function (Throwable $error) use ($requestBufferLevel): void {
+    while (ob_get_level() > $requestBufferLevel) ob_end_clean();
+    renderRequestError($error);
+});
+
 
 include_once BASEPATH . "/php/Route.php";
 

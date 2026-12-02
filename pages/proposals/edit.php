@@ -208,17 +208,17 @@ if ($is_subproject) {
         // Withdrawals keep their separate reason form. Draft is reserved for
         // future internal approval; new proposals still start in proposed.
         if ($phase !== 'withdrawn') {
-            $phaseError = null;
-            try {
-                $phaseDefinition = ProjectForms::phase($project_type, $phase);
-            } catch (InvalidArgumentException $error) {
-                $phaseError = t('admin.unknown_project_phase');
-            }
+            $phaseDefinition = ProjectForms::phase($project_type, $phase);
+            $phaseError = $phaseDefinition ? null : t('admin.unknown_project_phase');
             if (!empty($phaseDefinition['planned']) && $status !== $phase && !$editingPastPhase) {
                 $phaseError = t('common.this_phase_is_being_prepared_and_is_not_yet_available');
             }
             if (isset($phaseError)) {
-                echo '<div class="alert danger" role="alert">' . e($phaseError) . '</div></div>';
+                echo '<div class="alert danger" role="alert">' . e($phaseError) . ' ';
+                if ($Settings->hasPermission('admin.see')) {
+                    echo '<a href="' . ROOTPATH . '/admin/projects/1/' . rawurlencode($project_type['id']) . '">' . e(t('projects.check_type_configuration')) . '</a> ';
+                } else echo e(t('projects.ask_admin_to_check_type')) . ' ';
+                echo '<a href="' . ROOTPATH . '/' . ($collection === 'projects' ? 'projects' : 'proposals') . '">' . e(t('navigation.go_back')) . '</a></div></div>';
                 return;
             }
         }

@@ -233,22 +233,19 @@ Route::post('/crud/activities/update-spectrum/([a-zA-Z0-9]*)', function ($id) {
     $topics = [];
 
     foreach ($selectedIds as $topicId) {
+        if (!isset($catalogById[$topicId])) {
+            return JSON::error(t('error.spectrum_topic_unavailable'), 400);
+        }
         $topic = $catalogById[$topicId];
         if (isset($automaticById[$topicId])) {
             // Preserve the original OpenAlex score.
             $topic['score'] = $automaticById[$topicId]['score'] ?? 1;
             $topic['manual'] = false;
-        } elseif (isset($catalogById[$topicId])) {
+        } else {
             // Add metadata from the local topic catalog.
-
             unset($topic['search']);
-
             $topic['score'] = 1;
             $topic['manual'] = true;
-        } else {
-            throw new RuntimeException(
-                "Unknown OpenAlex topic: $topicId"
-            );
         }
 
         $topics[] = $topic;

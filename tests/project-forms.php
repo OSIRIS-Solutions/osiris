@@ -18,8 +18,8 @@ check(array_keys(ProjectForms::phases($projectType)) === ['draft', 'proposed', '
 $directType = array_replace($projectType, ['_id' => new MongoDB\BSON\ObjectId(), 'id' => 'direct', 'process' => 'project']);
 check(array_keys(ProjectForms::phases($directType)) === ['draft', 'project'], 'Direct projects expose only draft and project forms.');
 check(ProjectForms::phase($projectType, 'draft')['planned'] === true, 'Draft is explicitly marked as planned.');
-rejects(fn() => ProjectForms::phase($directType, 'approved'), 'Proposal phases are rejected for direct project types.');
-rejects(fn() => ProjectForms::systemFields('invented'), 'Unknown phases cannot get system rules.');
+check(ProjectForms::phase($directType, 'approved') === [], 'Unavailable proposal phases are reported without interrupting rendering.');
+check(ProjectForms::systemFields('invented') === [], 'Unknown phases have no editable system rules.');
 foreach (ProjectForms::phases($projectType) as $phase) {
     $id = $phase['id'];
     $config = ProjectForms::builder($projectType, $id);

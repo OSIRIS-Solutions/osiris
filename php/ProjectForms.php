@@ -54,7 +54,7 @@ final class ProjectForms
 
     public static function phase($projectType, string $phase): array
     {
-        return self::phases($projectType)[$phase] ?? throw new InvalidArgumentException('Unknown project phase.');
+        return self::phases($projectType)[$phase] ?? [];
     }
 
     /** Only predecessors on the actual proposal branch are editable. */
@@ -106,23 +106,23 @@ final class ProjectForms
 
     public static function systemFields(string $phase): array
     {
+        if (!isset(self::PHASES[$phase])) return [];
         $fields = match ($phase) {
             'draft' => ['name'],
             'proposed' => ['name', 'title', 'submission_date', 'project-date-proposed', 'funder'],
             'approved' => ['name', 'title', 'approval_date', 'project-date'],
             'rejected' => ['rejection_date'],
             'project' => ['name', 'title', 'project-date', 'funder'],
-            default => throw new InvalidArgumentException('Unknown project phase.'),
         };
         return array_fill_keys($fields, ['required' => true]) + ($phase === 'rejected' ? [] : FormBuilder::PROJECT_SYSTEM_FIELDS);
     }
 
     public static function builder($projectType, string $phase): FormBuilder
     {
-        $definition = self::phase($projectType, $phase);
+        $definition = self::phase($projectType, $phase) ?: (self::PHASES[$phase] ?? ['name' => t('admin.unknown_project_phase')]);
         $name = lang($projectType['name'] ?? $projectType['id'], $projectType['name_de'] ?? null);
         $config = new FormBuilder(
-            entityLabel: $name . ' — ' . lang($definition['name'], $definition['name_de']),
+            entityLabel: $name . ' — ' . lang($definition['name'], $definition['name_de'] ?? null),
             redirectUrl: ROOTPATH . '/crud/admin/projects/fields/' . rawurlencode($projectType['id']) . '/' . $phase,
             entity: 'projects',
             backUrl: ROOTPATH . '/admin/projects/2/' . rawurlencode($projectType['id']),
@@ -144,7 +144,8 @@ final class ProjectForms
 
     public static function fields($projectType, string $phase, array $legacyDefinitions): array
     {
-        self::phase($projectType, $phase);
+        // Historical proposal data remains readable if the type is now configured for projects only.
+        if (!isset(self::PHASES[$phase])) return [];
         $stored = null;
         foreach ($projectType['phases'] ?? [] as $candidate) {
             if ($candidate['id'] === $phase) { $stored = self::arrays($candidate); break; }
@@ -168,6 +169,12 @@ final class ProjectForms
         $format = new Document(false, 'list');
         global $Settings;
         $details = [];
+        if (empty($definition) || !self::phase($definition, $phase)) {
+            $details[] = ['type' => 'warning', 'value' => t('projects.phase_configuration_warning', [
+                'phase' => isset(self::PHASES[$phase]) ? lang(self::PHASES[$phase]['name'], self::PHASES[$phase]['name_de']) : $phase,
+            ]), 'url' => $Settings->hasPermission('admin.see') && !empty($definition['id'])
+                ? ROOTPATH . '/admin/projects/1/' . rawurlencode($definition['id']) : null];
+        }
         foreach ($fields as $field) {
             $props = DB::doc2Arr($field['props'] ?? []);
             if (!empty($props['roles']) && !in_array($props['roles'], $roles, true)) continue;
@@ -221,6 +228,7 @@ final class ProjectForms
 
     public static function save($collection, $projectType, string $phase, array $fields): void
     {
+        if (!self::phase($projectType, $phase)) throw new InvalidArgumentException(t('admin.unknown_project_phase'));
         self::validate($fields, self::builder($projectType, $phase));
         $set = ['updated' => date('Y-m-d'), 'updated_by' => $_SESSION['username'], 'stage' => max(2, (int) ($projectType['stage'] ?? 1))];
         foreach ($projectType['phases'] ?? [] as $index => $existing) {

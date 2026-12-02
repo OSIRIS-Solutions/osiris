@@ -63,4 +63,16 @@ $rows = array_column(array_filter($details, fn($row) => $row['type'] === 'field'
 check($rows['abstract-loc']['value'] === $unsafe && $rows['abstract-loc']['richtext'], 'Shared project data remains unchanged and only marks rich text for the web view.');
 ob_start(); include BASEPATH . '/components/project-details.php'; $html = ob_get_clean();
 check(str_contains($html, '<strong>Project details</strong>') && !str_contains($html, 'attack()'), 'Project detail rendering removes executable content while preserving formatting.');
+
+// A historical proposal must remain readable after its type switches to direct projects.
+$historical = new DetailProject(['type' => 'grant', 'name' => ['en' => 'Historical proposal'], 'title' => ['en' => 'Saved title']],
+    ['id' => 'grant', 'process' => 'project', 'phases' => [['id' => 'proposed', 'fields' => [$field('title-loc')]]]]);
+$details = ProjectForms::details($historical, 'proposed');
+check($details[0]['type'] === 'warning' && str_contains(implode('', array_column($details, 'value')), 'Saved title'), 'Unavailable historical phases show a warning and preserve their saved detail fields.');
+$Settings->permissions[] = 'admin.see';
+$details = ProjectForms::details($historical, 'proposed');
+check($details[0]['url'] === ROOTPATH . '/admin/projects/1/grant', 'Administrators can directly repair the project type configuration.');
+ob_start(); include BASEPATH . '/components/project-details.php'; echo '<footer>Still rendered</footer>'; $warningHtml = ob_get_clean();
+check(str_contains($warningHtml, 'role="alert"') && str_contains($warningHtml, '/admin/projects/1/grant') && str_contains($warningHtml, 'Still rendered'), 'The warning renders safely and subsequent page content remains reachable.');
+array_pop($Settings->permissions);
 ob_end_clean(); echo $baselineOutput; echo 'Project detail checks passed (' . ($checks - $baselineChecks) . " checks).\n";

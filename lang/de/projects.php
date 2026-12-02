@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'phase_configuration_warning' => 'Die Phase „{{phase}}“ ist für diesen Projekttyp nicht aktiviert. Vorhandene Daten werden mit dem gespeicherten Formular oder den Standardfeldern angezeigt.',
+    'check_type_configuration' => 'Konfiguration des Projekttyps prüfen',
+    'ask_admin_to_check_type' => 'Bitte die Administration bitten, den Projekttyp und seine Phasen zu prüfen.',
+
     'approved' => 'Bewilligt',
     'applied' => 'Beantragt',
     'finished' => 'Abgeschlossen',

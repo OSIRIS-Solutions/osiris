@@ -8,7 +8,16 @@ foreach ($details as $detail):
 ?>
     <tr class="<?= $cls ?>">
         <td>
-            <?php if ($detail['type'] === 'heading'): ?>
+            <?php if ($detail['type'] === 'warning'): ?>
+                <div class="alert signal" role="alert">
+                    <?= e($detail['value']) ?>
+                    <?php if (!empty($detail['url'])): ?>
+                        <a href="<?= e($detail['url']) ?>"><?= t('projects.check_type_configuration') ?></a>
+                    <?php else: ?>
+                        <?= t('projects.ask_admin_to_check_type') ?>
+                    <?php endif; ?>
+                </div>
+            <?php elseif ($detail['type'] === 'heading'): ?>
                 <strong><?= e($detail['value']) ?></strong>
             <?php elseif ($detail['type'] === 'paragraph'): ?>
                 <?= nl2br(e($detail['value'])) ?>
