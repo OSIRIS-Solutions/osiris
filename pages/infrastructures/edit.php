@@ -52,7 +52,6 @@ require_once BASEPATH . '/php/InfrastructureForms.php';
 ?>
 
 <?php include_once BASEPATH . '/header-editor.php'; ?>
-<script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>"></script>
 
 <div class="container w-800">
 <h1 class="title">

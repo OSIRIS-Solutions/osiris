@@ -129,8 +129,8 @@ $pageactive = function ($p) use ($page) {
         });
     </script>
     <?php include BASEPATH . '/php/js_translations.php'; ?>
-    <script src="<?= ROOTPATH ?>/js/osiris.js?<?= filemtime(BASEPATH . '/js/osiris.js') ?>"></script>
-    <script src="<?= ROOTPATH ?>/js/script.js?<?= filemtime(BASEPATH . '/js/script.js') ?>"></script>
+    <script src="<?= ROOTPATH ?>/js/osiris.js?v=<?= OSIRIS_BUILD ?>"></script>
+    <script src="<?= ROOTPATH ?>/js/script.js?v=<?= OSIRIS_BUILD ?>"></script>
 
     <?php if (isset($additionalHead)) {
         echo $additionalHead;

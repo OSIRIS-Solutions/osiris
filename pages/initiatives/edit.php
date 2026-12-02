@@ -12,11 +12,10 @@ foreach (['start', 'end'] as $dateKey) {
 $editing = isset($form['_id']);
 $formaction = ROOTPATH . '/crud/initiatives/' . ($editing ? 'update/' . $form['_id'] : 'create');
 $fields = Initiatives::fields($osiris);
-$Modules = new Modules($form, false);
+$Modules = new Modules($form, false, entity: 'initiatives');
 // Apply configured labels and other properties, including in module helper methods.
 $Modules->setFields($fields);
 ?>
-<script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>"></script>
 <div class="container w-800 mw-full">
     <h1>
         <i class="ph-duotone ph-compass"></i>

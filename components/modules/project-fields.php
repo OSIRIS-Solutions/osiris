@@ -17,7 +17,7 @@ if ($module === 'topics' && !$Settings->featureEnabled('topics')) return;
 if ($module === 'nagoya' && !$Settings->featureEnabled('nagoya')) return;
 ?>
 <div class="data-module <?= $floating ? 'floating-form' : '' ?> col-sm-<?= $width ?>" data-module="<?= e($module) ?>">
-<?php if ($customLabel && !$floating && !in_array($module, ['topics', 'kdsf-ffk'], true)): ?><label class="floating-title <?= $labelClass ?>"><?= e($label) ?></label><?php endif; ?>
+<?php if ($customLabel && !$floating && !in_array($module, ['topics', 'kdsf-ffk', 'funding_organization', 'scholarship', 'university'], true)): ?><label class="floating-title <?= $labelClass ?>"><?= e($label) ?></label><?php endif; ?>
 <?php switch ($module):
 case 'acronym': ?>
 
@@ -229,173 +229,16 @@ case 'comment': ?>
 
 
 <?php break;
-case 'funding_organization': ?>
-<?php
-                    $org_id = $form['funding_organization'] ?? '';
-                    if (is_array($org_id) || $org_id instanceof Traversable) $org_id = $org_id['$oid'] ?? '';
-                    if (DB::is_ObjectID($org_id)) $org_id = DB::to_ObjectID($org_id);
-                ?>
-                    <a id="funding" class="box py-5 px-10 my-0 d-block colorless" href="#funding-org-modal">
-                        <label for="funding_organization" class="floating-title <?= $reqField('funding_organization') ?>">
-                            <?= t('common.funding_organizations') ?>
-                        </label>
-                        <i class="ph ph-edit float-right"></i>
-                        <input hidden readonly name="values[funding_organization]" value="<?= e($org_id) ?>" <?= $reqField('funding_organization') ?> readonly />
-
-                        <div id="funding-org-value">
-                            <?php if (empty($org_id)) { ?>
-                                <?= t('error.organization_select_missing') ?>
-                                <?php } else {
-                                $collab = $osiris->organizations->findOne(['_id' => $org_id]);
-                                if (!empty($collab)) { ?>
-                                    <b><?= e(localized($collab['name'])) ?></b>
-                                    <br><small class="text-muted"><?= e($collab['location']) ?></small>
-                                <?php } else { ?>
-                                    <?= t('error.organization_select_missing') ?>:
-                                    <br><small class="text-muted"><?= e($org_id) ?></small>
-                            <?php }
-                            } ?>
-                        </div>
-                    </a>
-
-
-                    <div class="modal" id="funding-org-modal" tabindex="-1" role="dialog">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <a href="#close-modal" class="close" role="button" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </a>
-                                <label for="funding-search"><?= t('projects.search_funding_organization') ?></label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="funding-search" onkeydown="selectOrgEvent(event, 'funding')" placeholder="<?= t('forms.search_for_organization') ?>" autocomplete="off">
-                                    <div class="input-group-append">
-                                        <button class="btn" type="button" onclick="selectOrgEvent(null, 'funding')"><i class="ph ph-magnifying-glass"></i></button>
-                                    </div>
-                                </div>
-                                <p id="funding-search-comment"></p>
-                                <table class="table simple">
-                                    <tbody id="funding-org-suggest">
-                                    </tbody>
-                                </table>
-                                <small class="text-muted">Powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-
-                            </div>
-                        </div>
-                    </div>
-
-
-
-<?php break;
-case 'scholarship': ?>
-<?php
-                    // scholarship is a synonym for funding_organization
-                    $org_id = $form['funding_organization'] ?? '';
-                    if (is_array($org_id) || $org_id instanceof Traversable) $org_id = $org_id['$oid'] ?? '';
-                    if (DB::is_ObjectID($org_id)) $org_id = DB::to_ObjectID($org_id); ?>
-
-                    <a id="scholarship" class="box py-5 px-10 my-0 d-block colorless" href="#scholarship-org-modal">
-                        <label for="funding_organization" class="floating-title <?= $reqField('scholarship') ?>">
-                            <?= t('projects.scholarship_institution') ?>
-                        </label>
-                        <i class="ph ph-edit float-right"></i>
-                        <input hidden readonly name="values[funding_organization]" value="<?= e($org_id) ?>" <?= $reqField('funding_organization') ?> readonly />
-
-                        <div id="scholarship-org-value">
-                            <?php if (empty($org_id)) { ?>
-                                <?= t('error.organization_select_missing') ?>
-                                <?php } else {
-                                $collab = $osiris->organizations->findOne(['_id' => $org_id]);
-                                if (!empty($collab)) { ?>
-                                    <b><?= e(localized($collab['name'])) ?></b>
-                                    <br><small class="text-muted"><?= e($collab['location']) ?></small>
-                                <?php } else { ?>
-                                    <?= t('projects.no_organization_selected') ?>
-                                    <br><small class="text-muted"><?= e($org_id) ?></small>
-                            <?php }
-                            } ?>
-                        </div>
-                    </a>
-
-
-                    <div class="modal" id="scholarship-org-modal" tabindex="-1" role="dialog">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <a href="#close-modal" class="close" role="button" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </a>
-                                <label for="scholarship-search"><?= t('projects.search_scholarship_institutions') ?></label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="scholarship-search" onkeydown="selectOrgEvent(event, 'scholarship')" placeholder="<?= t('forms.search_for_organization') ?>" autocomplete="off">
-                                    <div class="input-group-append">
-                                        <button class="btn" type="button" onclick="selectOrgEvent(null, 'scholarship')"><i class="ph ph-magnifying-glass"></i></button>
-                                    </div>
-                                </div>
-                                <p id="scholarship-search-comment"></p>
-                                <table class="table simple">
-                                    <tbody id="scholarship-org-suggest">
-                                    </tbody>
-                                </table>
-                                <small class="text-muted">Powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-
-                            </div>
-                        </div>
-                    </div>
-
-<?php break;
-case 'university': ?>
-<?php
-                    $org_id = $form['university'] ?? '';
-                    if (is_array($org_id) || $org_id instanceof Traversable) $org_id = $org_id['$oid'] ?? '';
-                    if (DB::is_ObjectID($org_id)) $org_id = DB::to_ObjectID($org_id); ?>
-                    <a id="university" class="box py-5 px-10 my-0 d-block colorless" href="#university-org-modal">
-                        <label for="university" class="floating-title <?= $reqField('university') ?>">
-                            <?= t('projects.partner_university') ?>
-                        </label>
-                        <i class="ph ph-edit float-right"></i>
-                        <input hidden readonly name="values[university]" value="<?= e($org_id) ?>" <?= $reqField('university') ?> readonly />
-
-                        <div id="university-org-value">
-                            <?php if (empty($org_id)) { ?>
-                                <?= t('error.organization_select_missing') ?>
-                                <?php } else {
-                                $collab = $osiris->organizations->findOne(['_id' => $org_id]);
-                                if (!empty($collab)) { ?>
-                                    <b><?= e(localized($collab['name'])) ?></b>
-                                    <br><small class="text-muted"><?= e($collab['location']) ?></small>
-                                <?php } else { ?>
-                                    <?= t('error.organization_select_missing') ?>:
-                                    <br><small class="text-muted"><?= e($org_id) ?></small>
-                            <?php }
-                            } ?>
-                        </div>
-                    </a>
-
-
-                    <div class="modal" id="university-org-modal" tabindex="-1" role="dialog">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <a href="#close-modal" class="close" role="button" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </a>
-                                <label for="university-search"><?= t('projects.search_for_partner_university') ?></label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="university-search" onkeydown="selectOrgEvent(event, 'university')" placeholder="<?= t('forms.search_for_organization') ?>" autocomplete="off">
-                                    <div class="input-group-append">
-                                        <button class="btn" type="button" onclick="selectOrgEvent(null, 'university')"><i class="ph ph-magnifying-glass"></i></button>
-                                    </div>
-                                </div>
-                                <p id="university-search-comment"></p>
-                                <table class="table simple">
-                                    <tbody id="university-org-suggest">
-                                    </tbody>
-                                </table>
-                                <small class="text-muted">Powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-
-                            </div>
-                        </div>
-                    </div>
-
-<?php break;
+case 'funding_organization':
+case 'scholarship':
+case 'university':
+    $organizationKey = $module === 'scholarship' ? 'funding_organization' : $module;
+    $orgField = [
+        'field' => $organizationKey, 'value' => $form[$organizationKey] ?? null,
+        'label' => $label, 'required' => $required, 'database' => $osiris,
+    ];
+    include BASEPATH . '/components/organization-field.php';
+    break;
 case 'joint_project': ?>
 
                     <fieldset class="mt-20">
@@ -784,37 +627,3 @@ case 'image':
 endswitch; ?>
 <?= $this->render_help($help) ?>
 </div>
-<?php if (in_array($module, ['funding_organization', 'scholarship', 'university'], true)): ?>
-<script>
-(() => {
-    if (!window.osirisOrganizationScript) {
-        window.osirisOrganizationScript = new Promise((resolve, reject) => {
-            if (typeof getOrganization === 'function') { resolve(); return; }
-            const script = document.createElement('script');
-            script.src = <?= je(ROOTPATH . '/js/organizations.js?v=' . OSIRIS_BUILD) ?>;
-            script.onload = resolve; script.onerror = reject; document.head.append(script);
-        });
-    }
-    window.selectOrgEvent = function (event = null, type = 'scholarship') {
-        if (event && event.key !== 'Enter') return;
-        if (event) event.preventDefault();
-        window.osirisOrganizationScript.then(() => {
-            SUGGEST = $('#' + type + '-org-suggest');
-            INPUT = $('#' + type + '-search');
-            SELECTED = $('#' + type + '-org-value');
-            COMMENT = $('#' + type + '-search-comment');
-            window.createOrganizationTR = function (org) {
-                const id = cleanID(org.id);
-                const target = $('#' + type + '-org-value').empty();
-                $('<b>').text(org.name).appendTo(target);
-                target.append('<br>'); $('<small class="text-muted">').text(org.location || '').appendTo(target);
-                $('#' + type + ' input').val(id);
-                location.href = '#' + type;
-            };
-            getOrganization(INPUT.val());
-        }).catch(() => toastError(<?= je(t('projects.unable_to_load_organization_search')) ?>));
-        return false;
-    };
-})();
-</script>
-<?php endif; ?>

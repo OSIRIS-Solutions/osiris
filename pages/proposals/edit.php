@@ -18,6 +18,7 @@
 
 require_once BASEPATH . "/php/Project.php";
 require_once BASEPATH . "/php/ProjectForms.php";
+require_once BASEPATH . "/php/Modules.php";
 $Project = new Project($form ?? array());
 
 $type = $type ?? $_GET['type'] ?? $form['type'] ?? null;
@@ -108,7 +109,6 @@ if ($is_subproject) {
 
 
 <?php include_once BASEPATH . '/header-editor.php'; ?>
-<script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>"></script>
 
 <?php if (!empty($prefilled)) { ?>
     <script>
@@ -161,25 +161,25 @@ if ($is_subproject) {
     if ($type && !empty($selected)) {
         // type has been selected
         $project_type = $Project->getProjectType($type);
-
+        $project_name = e(localized($form['name'] ?? '') ?: localized($form['title'] ?? ''));
         $subtitle = '';
         $phase = 'proposed';
         $status = $form['status'] ?? 'proposed';
         if ($is_subproject && !empty($form['_id'] ?? null)) {
             $formaction = ROOTPATH . "/crud/projects/update/" . $form['_id'];
             $url = ROOTPATH . "/projects/view/" . $form['_id'];
-            $title = t('projects.edit_subproject') . ': ' . (localized($form['name'] ?? '') ?: localized($form['title'] ?? ''));
+            $title = t('projects.edit_subproject') . ': ' . $project_name;
             $phase = 'project';
         } else if ($is_subproject) {
             $formaction = ROOTPATH . "/crud/projects/create";
             $url = ROOTPATH . "/projects/view/*";
-            $title = t('projects.create_new_subproject') . ': ' . (localized($parent['name'] ?? '') ?: localized($parent['title'] ?? ''));
+            $title = t('projects.create_new_subproject') . ': ' . e(localized($parent['name'] ?? '') ?: localized($parent['title'] ?? ''));
             $subtitle = t('projects.this_project_is_a_subproject_of_another_project_that_means_you_cannot_chang');
             $phase = 'project';
         } else if (isset($from_proposal) && $from_proposal) {
             $formaction = ROOTPATH . "/crud/projects/create";
             $url = ROOTPATH . "/projects/view/" . $form['_id'];
-            $title = t('projects.create_new_project_from_proposal') . ': ' . (localized($form['name'] ?? '') ?: localized($form['title'] ?? ''));
+            $title = t('projects.create_new_project_from_proposal') . ': ' . $project_name;
             $phase = 'project';
         } else if ($new_project && $selected['process'] == 'proposal') {
             $formaction = ROOTPATH . "/crud/proposals/create";
@@ -195,12 +195,12 @@ if ($is_subproject) {
         } elseif ($collection === 'projects' || $selected['process'] == 'project' || $status == 'project') {
             $formaction = ROOTPATH . "/crud/projects/update/" . $form['_id'];
             $url = ROOTPATH . "/projects/view/" . $form['_id'];
-            $title = t('projects.edit_project') . ': ' . (localized($form['name'] ?? '') ?: localized($form['title'] ?? ''));
+            $title = t('projects.edit_project') . ': ' . $project_name;
             $phase = 'project';
         } else {
             $formaction = ROOTPATH . "/crud/proposals/update/" . $form['_id'];
             $url = ROOTPATH . "/proposals/view/" . $form['_id'];
-            $title = t('projects.edit_project_proposal') . ': <q>' . (localized($form['name'] ?? '') ?: localized($form['title'] ?? '')) . '</q>';
+            $title = t('projects.edit_project_proposal') . ': <q>' . $project_name . '</q>';
             $phase = $_GET['edit_phase'] ?? $_GET['phase'] ?? $status;
         }
 

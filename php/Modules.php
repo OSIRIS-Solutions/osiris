@@ -18,6 +18,7 @@ class Modules
     private $conference = array();
     private $fields = array();
     private $type = '';
+    private string $entity = 'activities';
 
 
     public $all_modules = array(
@@ -1610,10 +1611,11 @@ class Modules
 
     private $DB;
 
-    function __construct($form = array(), $copy = false, $conference = false)
+    function __construct($form = array(), $copy = false, $conference = false, string $entity = 'activities')
     {
         global $USER;
         $this->form = DB::doc2Arr($form);
+        $this->entity = $entity;
 
         $this->DB = new DB;
 
@@ -2268,39 +2270,36 @@ class Modules
         return '<div class="form-help" role="note">' . $text . '</div>';
     }
 
-    function getSuggestedOrgs()
+    function getSuggestedOrgs(string $field = 'organization')
     {
-        $match = ['organization' => ['$exists' => true, '$ne' => null]];
-        if (!empty($this->type)) {
+        $match = [$field => ['$exists' => true, '$ne' => null]];
+        if ($this->entity === 'activities' && !empty($this->type)) {
             $match['subtype'] = $this->type;
         }
-        $orgs = $this->DB->db->activities->aggregate([
+        return $this->DB->db->{$this->entity}->aggregate([
             ['$match' => $match],
-            ['$group' => [
-                '_id' => '$organization',
-                'count' => ['$sum' => 1]
-            ]],
-            ['$sort' => ['count' => -1]],
-            ['$limit' => 5],
-            // transform to ObjectIDs
-            ['$addFields' => [
-                'objectId' => ['$toObjectId' => '$_id']
-            ]],
+            // Single and multiple fields use the same counting and lookup.
+            ['$project' => ['organizations' => ['$setUnion' => [
+                ['$cond' => [['$isArray' => '$' . $field], '$' . $field, ['$' . $field]]], []
+            ]]]],
+            ['$unwind' => '$organizations'],
+            ['$addFields' => ['organizationId' => ['$convert' => [
+                'input' => '$organizations', 'to' => 'objectId', 'onError' => null, 'onNull' => null
+            ]]]],
+            ['$match' => ['organizationId' => ['$ne' => null]]],
+            ['$group' => ['_id' => '$organizationId', 'count' => ['$sum' => 1]]],
             ['$lookup' => [
-                'from' => 'organizations',
-                'localField' => 'objectId',
-                'foreignField' => '_id',
-                'as' => 'org'
+                'from' => 'organizations', 'localField' => '_id', 'foreignField' => '_id', 'as' => 'org'
             ]],
             ['$unwind' => '$org'],
+            // Only existing organizations count towards the five suggestions.
+            ['$sort' => ['count' => -1, 'org.name' => 1, '_id' => 1]],
+            ['$limit' => 5],
             ['$project' => [
-                'id' => '$_id',
-                'name' => '$org.name',
-                'location' => '$org.location',
-                'count' => 1
+                'id' => ['$toString' => '$_id'], 'name' => '$org.name',
+                'location' => '$org.location', 'count' => 1
             ]]
         ])->toArray();
-        return $orgs;
     }
 
     function dateVal(string $type)
@@ -3358,8 +3357,6 @@ class Modules
                 break;
 
             case "person-organization":
-                $org_id = $this->val('organization', null);
-                $rand_id = rand(1000, 9999);
             ?>
                 <h6 class="col-12 m-0 floating-title <?= $labelClass ?>">
                     <?= $label ?>
@@ -3371,99 +3368,15 @@ class Modules
                             <?= t('activities.name_last_name_given_name') ?>
                         </label>
                     </div>
-                    <div class="col-sm-6 floating-form">
-                        <label for="organization" class="<?= $labelClass ?> floating-title">
-                            <?= t('activities.affiliated_organization') ?>
-                        </label>
-                        <a id="organization" class="module" href="#organization-modal-<?= $rand_id ?>">
-                            <i class="ph ph-edit float-right"></i>
-                            <input hidden readonly name="values[organization]" value="<?= $org_id ?>" <?= $labelClass ?> readonly id="org-<?= $rand_id ?>-organization" />
-                            <span class="text-danger mr-10 float-right" data-toggle="tooltip" data-title="<?= t('teaching.remove_connected_organization') ?>">
-                                <i class="ph ph-trash" onclick="$('#org-<?= $rand_id ?>-organization').val(''); $('#org-<?= $rand_id ?>-value').html('<?= t('teaching.no_organization_connected') ?>'); return false;"></i>
-                            </span>
-
-                            <div id="org-<?= $rand_id ?>-value">
-                                <?php if (empty($org_id) || !DB::is_ObjectID($org_id)) { ?>
-
-                                    <?= t('error.organization_select_missing') ?>
-                                    <?php if (!empty($org_id)) { ?>
-                                        <br><small class="text-muted"><?= $org_id ?></small>
-                                    <?php } ?>
-                                    <?php } else {
-                                    $org_id = DB::to_ObjectID($org_id);
-                                    $collab = $this->DB->db->organizations->findOne(['_id' => $org_id]);
-                                    if (!empty($collab)) { ?>
-                                        <b><?= $collab['name'] ?></b>
-                                        <br><small class="text-muted"><?= $collab['location'] ?></small>
-                                    <?php } else { ?>
-                                        <?= t('error.organization_select_missing') ?>:
-                                        <br><small class="text-muted"><?= $org_id ?></small>
-                                <?php }
-                                } ?>
-                            </div>
-                        </a>
-
-
-                        <div class="modal" id="organization-modal-<?= $rand_id ?>" tabindex="-1" role="dialog">
-                            <div class="modal-dialog" role="document">
-                                <div class="modal-content">
-                                    <a href="#close-modal" class="close" role="button" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </a>
-                                    <small class="text-muted float-sm-right">Search powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-                                    <label for="org-<?= $rand_id ?>-search"><?= t('teaching.search_organization') ?></label>
-
-                                    <div class="input-group">
-                                        <input type="text" class="form-control" id="org-<?= $rand_id ?>-search" onkeydown="selectOrgEvent(event, '<?= $rand_id ?>')" placeholder="<?= t('forms.search_for_organization') ?>" autocomplete="off">
-                                        <div class="input-group-append">
-                                            <button class="btn" type="button" onclick="selectOrgEvent(null, '<?= $rand_id ?>')"><i class="ph ph-magnifying-glass"></i></button>
-                                        </div>
-                                    </div>
-                                    <p id="org-<?= $rand_id ?>-search-comment"></p>
-                                    <table class="table simple">
-                                        <tbody id="org-<?= $rand_id ?>-suggest">
-                                        </tbody>
-                                    </table>
-                                    <?php
-                                    $orgs = $this->getSuggestedOrgs();
-                                    if (!empty($orgs)) { ?>
-                                        <div class="suggestions">
-                                            <?= t('teaching.suggestions') ?>
-                                            <?php
-                                            // suggest oftenly used organisations
-                                            foreach ($orgs as $org) { ?>
-                                                <a class="badge primary" onclick='selectOrgPerson("<?= $org["id"] ?>", "<?= e($org["name"]) ?>", "<?= e($org["location"]) ?>", "<?= $rand_id ?>"); return false;'>
-                                                    <?= e($org['name']) ?>
-                                                </a>
-                                            <?php } ?>
-                                        </div>
-                                        <script>
-                                            function selectOrgPerson(id, name, location, type = '<?= $rand_id ?>') {
-                                                $('#org-' + type + '-value').html(
-                                                    `<b>${name}</b> <br><small class="text-muted">${location}</small>`
-                                                );
-                                                $('#org-' + type + '-organization').val(id);
-                                                // close modal with href
-                                                window.location.href = "#close-modal";
-                                            }
-                                        </script>
-                                    <?php } ?>
-                                    <p>
-                                        <?php
-                                        if ($Settings->hasPermission('organizations.edit')) {
-                                            t('forms.organization_not_found_add_new', replace: [
-                                                'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/organizations/new">' . t('forms.organization_not_found_add_new_link') . '</a>')
-                                            ]);
-                                        } else {
-                                            t('forms.organization_not_found_contact', replace: [
-                                                'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/user/browse?permission=organizations.edit">' . t('forms.organization_not_found_contact_link') . '</a>')
-                                            ]);
-                                        }
-                                        ?>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="col-sm-6">
+                        <?php
+                        $orgField = [
+                            'field' => 'organization', 'value' => $this->form['organization'] ?? null,
+                            'label' => t('activities.affiliated_organization'), 'required' => $req || !empty($props['required']),
+                            'database' => $this->DB->db, 'suggestions' => $this->getSuggestedOrgs(),
+                        ];
+                        include BASEPATH . '/components/organization-field.php';
+                        ?>
                     </div>
                     <?= $this->render_help($help) ?>
                 </div>
@@ -4270,188 +4183,18 @@ class Modules
                 break;
 
             case "organization":
-                $org_id = $this->val('organization', null);
-                $rand_id = rand(1000, 9999);
-            ?>
-                <div class="data-module col-sm-<?= $width ?>" data-module="organization">
-                    <label for="organization" class="floating-title <?= $labelClass ?>">
-                        <?= $label ?>
-                    </label>
-                    <a id="organization" class="module" href="#organization-modal-<?= $rand_id ?>">
-                        <i class="ph ph-edit float-right"></i>
-                        <input hidden readonly name="values[organization]" value="<?= $org_id ?>" <?= $labelClass ?> readonly id="org-<?= $rand_id ?>-organization" />
-                        <span class="text-danger mr-10 float-right" data-toggle="tooltip" data-title="<?= t('teaching.remove_connected_organization') ?>">
-                            <i class="ph ph-trash" onclick="$('#org-<?= $rand_id ?>-organization').val(''); $('#org-<?= $rand_id ?>-value').html('<?= t('teaching.no_organization_connected') ?>'); return false;"></i>
-                        </span>
-
-                        <div id="org-<?= $rand_id ?>-value">
-                            <?php if (empty($org_id) || !DB::is_ObjectID($org_id)) { ?>
-
-                                <?= t('error.organization_select_missing') ?>
-                                <?php if (!empty($org_id)) { ?>
-                                    <br><small class="text-muted"><?= $org_id ?></small>
-                                <?php } ?>
-                                <?php } else {
-                                $org_id = DB::to_ObjectID($org_id);
-                                $collab = $this->DB->db->organizations->findOne(['_id' => $org_id]);
-                                if (!empty($collab)) { ?>
-                                    <b><?= $collab['name'] ?></b>
-                                    <br><small class="text-muted"><?= $collab['location'] ?></small>
-                                <?php } else { ?>
-                                    <?= t('error.organization_select_missing') ?>:
-                                    <br><small class="text-muted"><?= $org_id ?></small>
-                            <?php }
-                            } ?>
-                        </div>
-                    </a>
-
-                    <div class="modal" id="organization-modal-<?= $rand_id ?>" tabindex="-1" role="dialog">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <a href="#close-modal" class="close" role="button" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </a>
-                                <small class="text-muted float-sm-right">Search powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-                                <label for="org-<?= $rand_id ?>-search"><?= t('teaching.search_organization') ?></label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="org-<?= $rand_id ?>-search" onkeydown="selectOrgEvent(event, '<?= $rand_id ?>')" placeholder="<?= t('forms.search_for_organization') ?>" autocomplete="off">
-                                    <div class="input-group-append">
-                                        <button class="btn" type="button" onclick="selectOrgEvent(null, '<?= $rand_id ?>')"><i class="ph ph-magnifying-glass"></i></button>
-                                    </div>
-                                </div>
-                                <p id="org-<?= $rand_id ?>-search-comment"></p>
-                                <table class="table simple">
-                                    <tbody id="org-<?= $rand_id ?>-suggest">
-                                    </tbody>
-                                </table>
-                                <?php
-                                $orgs = $this->getSuggestedOrgs();
-                                if (!empty($orgs)) { ?>
-                                    <div class="suggestions">
-                                        <?= t('teaching.suggestions') ?>
-                                        <?php
-                                        // suggest oftenly used organisations
-                                        foreach ($orgs as $org) { ?>
-                                            <a class="badge primary" onclick='selectOrg("<?= $org["id"] ?>", "<?= e($org["name"]) ?>", "<?= e($org["location"]) ?>", "<?= $rand_id ?>"); return false;'>
-                                                <?= e($org['name']) ?>
-                                            </a>
-                                        <?php } ?>
-                                    </div>
-                                    <script>
-                                        function selectOrg(id, name, location, type = '<?= $rand_id ?>') {
-                                            $('#org-' + type + '-value').html(
-                                                `<b>${name}</b> <br><small class="text-muted">${location}</small>`
-                                            );
-                                            $('#org-' + type + '-organization').val(id);
-                                            // close modal with href
-                                            window.location.href = "#close-modal";
-                                        }
-                                    </script>
-                                <?php } ?>
-
-                                <p>
-                                    <?php
-                                    if ($Settings->hasPermission('organizations.edit')) {
-                                        t('forms.organization_not_found_add_new', replace: [
-                                            'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/organizations/new">' . t('forms.organization_not_found_add_new_link') . '</a>')
-                                        ]);
-                                    } else {
-                                        t('forms.organization_not_found_contact', replace: [
-                                            'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/user/browse?permission=organizations.edit">' . t('forms.organization_not_found_contact_link') . '</a>')
-                                        ]);
-                                    }
-                                    ?>
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <?= $this->render_help($help) ?>
-                </div>
-
-            <?php
-                break;
-
             case "organizations":
-                $organizations = $this->val('organizations', []);
             ?>
-                <div class="data-module col-sm-<?= $width ?> <?= $req ? 'required' : '' ?>" data-module="organizations">
-                    <label for="organization" class="floating-title <?= $labelClass ?>">
-                        <?= $label ?>
-                    </label>
-                    <!-- for empty save -->
-                    <input type="hidden" name="values[organizations]" value="">
-                    <table class="table">
-                        <tbody id="collaborators">
-                            <?php
-                            foreach ($organizations as $org_id) {
-                                $collab = $this->DB->db->organizations->findOne(['_id' => DB::to_ObjectID($org_id)]);
-                                // if (empty($collab)) continue;
-                            ?>
-                                <tr data-row="<?= $org_id ?>">
-                                    <td>
-                                        <?= $collab['name'] ?? $org_id ?>
-                                        <br>
-                                        <small class="text-muted">
-                                            <?= $collab['location'] ?? null ?>
-                                        </small>
-                                        <input type="hidden" name="values[organizations][]" value="<?= $org_id ?>" class="form-control">
-                                    </td>
-                                    <td class="w-50"><button type="button" class="btn danger remove-collab" onclick="$(this).closest('tr').remove()"><i class="ph ph-trash"></i></button></td>
-                                </tr>
-                            <?php } ?>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="2">
-                                    <label for="organization-search"><?= t('activities.add_organisation') ?></label>
-                                    <div class="input-group">
-                                        <input type="text" class="form-control" id="organization-search" onkeydown="handleKeyDown(event)" placeholder="<?= t('forms.search_for_organization') ?>" autocomplete="off">
-                                        <div class="input-group-append">
-                                            <button class="btn" type="button" onclick="getOrganization($('#organization-search').val())"><i class="ph ph-magnifying-glass"></i></button>
-                                        </div>
-                                    </div>
-                                    <p id="search-comment"></p>
-                                    <table class="table simple mb-0">
-                                        <tbody id="organization-suggest">
-                                        </tbody>
-                                    </table>
-                                    <small class="text-muted">Powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-                                    <p>
-                                        <?php
-                                        if ($Settings->hasPermission('organizations.edit')) {
-                                            t('forms.organization_not_found_add_new', replace: [
-                                                'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/organizations/new">' . t('forms.organization_not_found_add_new_link') . '</a>')
-                                            ]);
-                                        } else {
-                                            t('forms.organization_not_found_contact', replace: [
-                                                'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/user/browse?permission=organizations.edit">' . t('forms.organization_not_found_contact_link') . '</a>')
-                                            ]);
-                                        }
-                                        ?>
-                                    </p>
-                                    <script>
-                                        $(document).ready(function() {
-                                            SUGGEST = $('#organization-suggest')
-                                            INPUT = $('#organization-search')
-                                            SELECTED = $('#collaborators')
-                                            COMMENT = $('#search-comment')
-                                            USE_RADIO = false;
-                                            DATAFIELD = 'organizations'
-                                        });
-
-                                        function handleKeyDown(event) {
-                                            if (event.key === 'Enter') {
-                                                event.preventDefault();
-                                                getOrganization($('#organization-search').val());
-                                            }
-                                        }
-                                    </script>
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-
+                <div class="data-module col-sm-<?= $width ?>" data-module="<?= e($module) ?>">
+                    <?php
+                    $orgField = [
+                        'field' => $module, 'multiple' => $module === 'organizations',
+                        'value' => $this->form[$module] ?? null, 'label' => $label,
+                        'required' => $req || !empty($props['required']), 'database' => $this->DB->db,
+                        'suggestions' => $this->getSuggestedOrgs($module),
+                    ];
+                    include BASEPATH . '/components/organization-field.php';
+                    ?>
                     <?= $this->render_help($help) ?>
                 </div>
             <?php

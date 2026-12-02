@@ -47,7 +47,7 @@ function loadIsolated(string $file): void
     $source = file_get_contents(BASEPATH . '/' . $file);
     $source = str_replace("include_once BASEPATH . '/php/init.php';", 'global $DB, $osiris, $Settings;', $source);
     $source = str_replace('include_once BASEPATH . "/php/init.php";', 'global $DB, $osiris, $Settings;', $source);
-    $source = preg_replace('/^\s*(?:include|require)(?:_once)? (?![^\r\n]*(?:components\/modules\/|pages\/initiatives\/(?:objective-form|archive-controls|content-data|content-tabs|linked-content)\.php)).*;\R/m', '', $source);
+    $source = preg_replace('/^\s*(?:include|require)(?:_once)? (?![^\r\n]*(?:components\/(?:modules\/|organization-)|pages\/initiatives\/(?:objective-form|archive-controls|content-data|content-tabs|linked-content)\.php)).*;\R/m', '', $source);
     $source = str_replace('__DIR__', var_export(dirname(BASEPATH . '/' . $file), true), $source);
     eval('?>' . $source);
 }

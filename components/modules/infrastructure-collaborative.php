@@ -84,39 +84,13 @@
                     </table>
 
                     <div class="form-group mt-20 box padded bg-light">
-                        <label for="organization-search"><?= t('infrastructures.add_cooperation_partner') ?></label>
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="organization-search" onkeydown="handleKeyDown(event)" placeholder="<?= t('forms.search_for_organization') ?>" autocomplete="off">
-                            <div class="input-group-append">
-                                <button class="btn" type="button" onclick="getOrganization($('#organization-search').val())"><i class="ph ph-magnifying-glass"></i></button>
-                            </div>
-                        </div>
-                        <p id="search-comment"></p>
-                        <table class="table simple">
-                            <tbody id="organization-suggest">
-                            </tbody>
-                        </table>
-                        <small class="text-muted">Powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-                        <p>
-                            <?php
-                            if ($Settings->hasPermission('organizations.edit')) {
-                                echo t('forms.organization_not_found_add_new', replace:[
-                                    'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/organizations/new">' . t('forms.organization_not_found_add_new_link') . '</a>')
-                                ]);
-                            } else {
-                                echo t('forms.organization_not_found_contact', replace:[
-                                    'link' => new Html('<a target="_blank" href="' . ROOTPATH . '/user/browse?permission=organizations.edit">' . t('forms.organization_not_found_contact_link') . '</a>')
-                                ]);
-                            } ?>
-                        </p>
-                        <script>
-                            function handleKeyDown(event) {
-                                if (event.key === 'Enter') {
-                                    event.preventDefault();
-                                    getOrganization($('#organization-search').val());
-                                }
-                            }
-                        </script>
+                        <?php
+                        $orgSearch = [
+                            'label' => t('infrastructures.add_cooperation_partner'),
+                            'table' => '#collaborators', 'mode' => 'coordinator',
+                        ];
+                        include BASEPATH . '/components/organization-search.php';
+                        ?>
                     </div>
 
                 </div>

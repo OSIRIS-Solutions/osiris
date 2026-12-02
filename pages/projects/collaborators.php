@@ -108,7 +108,7 @@ if (!isset($project['collaborators']) || empty($project['collaborators'])) {
                     </small>
                 </fieldset>
                 <br><br>
-                <button type="button" class="btn secondary" onclick="addOrganization()"><?= t('action.save') ?></button>
+                <button type="button" class="btn secondary" onclick="addOrganization('project-partner-search')"><?= t('action.save') ?></button>
 
             </div>
         </div>
@@ -189,25 +189,14 @@ if (!isset($project['collaborators']) || empty($project['collaborators'])) {
         <i class="ph ph-info"></i>
         <?= t('projects.you_can_search_for_organizations_by_their_name_or_ror_id_osiris_will_look_f') ?>
     </p>
-    <div class="position-relative">
-        <div class="d-flex justify-content-between align-items-center">
-            <small class="text-muted">Powered by <a href="https://ror.org/" target="_blank" rel="noopener noreferrer">ROR</a></small>
-        </div>
-        <div class="d-flex">
-            <div class="input-group">
-                <input type="text" class="form-control" id="organization-search" onchange="getOrganization(this.value)" placeholder="<?= t('projects.search_for_organization_by_name_or_ror_id') ?>">
-                <div class="input-group-append">
-                    <button class="btn" onclick="getOrganization($('#organization-search').val())"><i class="ph ph-magnifying-glass"></i></button>
-                </div>
-            </div>
-            <a href="#add-organization" class="btn" id="add-organization-button" data-toggle="tooltip" data-title="Neue Organisation hinzufügen">
-                <i class="ph ph-plus-circle ph-2x"></i>
-            </a>
-        </div>
-        <table class="table simple">
-            <tbody id="organization-suggest"></tbody>
-        </table>
-    </div>
+    <?php
+    $orgSearch = ['id' => 'project-partner-search', 'table' => '#collaborators', 'mode' => 'roles'];
+    include BASEPATH . '/components/organization-search.php';
+    ?>
+    <a href="#add-organization" class="btn" id="add-organization-button">
+        <i class="ph ph-plus-circle" aria-hidden="true"></i> <?= t('organizations.add_new_organisation') ?>
+    </a>
+
 </div>
 
 <form action="<?= ROOTPATH ?>/crud/projects/update-collaborators/<?= $id ?>" method="POST">
@@ -287,30 +276,3 @@ if (!isset($project['collaborators']) || empty($project['collaborators'])) {
     </button>
 </form>
 
-<!-- <script src="<?= ROOTPATH ?>/js/papaparse.min.js"></script> -->
-<script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>"></script>
-<!-- <script src="<?= ROOTPATH ?>/js/collaborators.js?v=<?= OSIRIS_BUILD ?>"></script> -->
-
-<script>
-    // override default createOrganizationTR function to add collaborators
-    function createOrganizationTR(org) {
-        var id = cleanID(org.id)
-        let tr = `<tr id="collab-${id}">`;
-        tr += `<td>
-            ${org.name} <br><small class="text-muted">${org.location}</small>
-            <input type="hidden" name="values[organization][]" value="${org.id}">
-            </td>`;
-        tr += `<td>
-                    <select name="values[role][]" type="text" class="form-control " required>
-                        <option value="partner" selected>Partner</option>
-                        <option value="coordinator">Coordinator</option>
-                        <option value="associated">${<?= je(t('projects.associated')) ?>}</option>
-                    </select>
-                </td>`;
-        tr += `<td>
-                    <a class="text-danger my-10" onclick="$(this).closest('tr').remove()"><i class="ph ph-trash"></i></a>
-                </td>`;
-        tr += `</tr>`;
-        SELECTED.append(tr);
-    }
-</script>

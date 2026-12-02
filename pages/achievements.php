@@ -36,7 +36,7 @@
         die;
     } ?>
 
-    <link rel="stylesheet" href="<?= ROOTPATH ?>/css/achievements.css?<?= filemtime(BASEPATH . '/css/achievements.css') ?>">
+    <link rel="stylesheet" href="<?= ROOTPATH ?>/css/achievements.css?v=<?= OSIRIS_BUILD ?>">
 
     <?php
     $Achievement = new Achievement($osiris);

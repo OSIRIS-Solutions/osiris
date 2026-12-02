@@ -1,5 +1,8 @@
 <?php
 return [
+    'select_organization' => 'Select organization',
+    'searching' => 'Searching…',
+    'already_selected' => 'This organization is already selected.',
     'location_coordinates_updated' => 'Location coordinates updated based on <b>{{name}}</b>.',
     'external_organisations' => 'External Organisations',
     'add_new_organisation' => 'Add new organisation',

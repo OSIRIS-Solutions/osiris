@@ -60,7 +60,7 @@ $full_spectrum = $_GET['fullspectrum'] ?? false;
 <script src="<?= ROOTPATH ?>/js/profile.js?v=<?= OSIRIS_BUILD ?>"></script>
 
 
-<link rel="stylesheet" href="<?= ROOTPATH ?>/css/achievements.css?<?= filemtime(BASEPATH . '/css/achievements.css') ?>">
+<link rel="stylesheet" href="<?= ROOTPATH ?>/css/achievements.css?v=<?= OSIRIS_BUILD ?>">
 
 <style>
     .box.h-full {

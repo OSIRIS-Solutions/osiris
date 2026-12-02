@@ -14612,6 +14612,61 @@ table img {
   border-radius: 0.2rem;
 }
 
+[data-organization-search] .organization-search-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-organization-search] .organization-search-heading label {
+  margin-bottom: 0;
+}
+
+[data-organization-search] .organization-search-heading small {
+  margin-left: auto;
+}
+
+[data-organization-search] .organization-search-result {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 1rem 1.2rem;
+  margin: 0.5rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--box-bg-color);
+  color: var(--text-color);
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+[data-organization-search] .organization-search-result:hover:not(:disabled) {
+  border-color: var(--primary-color);
+  background: var(--primary-color-10);
+}
+
+[data-organization-search] .organization-search-result:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+[data-organization-search] .organization-search-result:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+[data-organization-field][data-multiple=true] [data-org-selected] > [data-org-id]:not(:last-child) {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
 /*!
  * Quill Editor v1.3.6
  * https://quilljs.com/
