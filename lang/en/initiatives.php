@@ -75,7 +75,7 @@ return [
     'selection_required' => 'Select at least one entry.',
     'combined_label' => 'Initiative & Objectives',
     'combined_help' => 'Choose one initiative and optionally several of its objectives.',
-    'combined_conflict' => 'Use the combined field on its own, without the separate initiative or objective fields.',
+    'combined_conflict' => 'Use only one of the three fields: Initiatives, Objectives or Initiative & Objectives. Selecting objectives automatically links their initiatives. Use the combined field to select one initiative and optionally its objectives.',
     'combined_multiple' => 'This field supports one initiative. Choose which initiative to keep.',
     'clear_selection' => 'Clear selection',
     'choose_initiative_first' => 'Choose an initiative first.',

@@ -853,6 +853,8 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 <script>
     const ALL = <?= json_encode($config->modules) ?>;
     const SYSTEM_FIELDS = <?= json_encode((object) $systemFields) ?>;
+    const INITIATIVE_FIELDS = ['initiatives', 'objectives', 'initiatives-objectives'];
+    const INITIATIVE_FIELD_HINT = <?= je(t('initiatives.combined_conflict')) ?>;
 
     function systemFieldFor(id) {
         const counterpart = id?.endsWith('-loc') ? id.slice(0, -4) : id + '-loc';
@@ -897,6 +899,13 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                 const t = $src.data('type'); // "field" | "layout-heading" | "layout-hr" | "layout-paragraph"
                 const id = $src.data('id') || null; // nur bei "field"
                 const label = ALL[id]?.label || $src.find('span').text() || $src.data('label') || '—'; // Fallback auf data-label
+
+                if (t === 'field' && INITIATIVE_FIELDS.includes(id)
+                    && $('#canvas-list .canvas-item').toArray().some(item => $(item).data('type') === 'field' && INITIATIVE_FIELDS.includes($(item).data('id')))) {
+                    evt.from.insertBefore(evt.item, evt.from.children[evt.oldIndex] || null);
+                    toastError(INITIATIVE_FIELD_HINT);
+                    return;
+                }
 
                 // Ersetze den rohen <li> aus dem Katalog durch ein Canvas-Item-Template
                 const $item = buildCanvasItem(t, id, label);
@@ -1305,8 +1314,8 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                 toastError(<?= json_encode(t('admin.use_only_one_version_of_each_field')) ?>);
                 return;
             }
-            if (ids.includes('initiatives-objectives') && ids.some(id => ['initiatives', 'objectives'].includes(id))) {
-                toastError(<?= json_encode(t('initiatives.combined_conflict')) ?>);
+            if (schema.items.filter(item => item.type === 'field' && INITIATIVE_FIELDS.includes(item.id)).length > 1) {
+                toastError(INITIATIVE_FIELD_HINT);
                 return;
             }
             const personModules = schema.items.filter(item => item.type === 'field' && ['persons', 'persons-role'].includes(item.id));

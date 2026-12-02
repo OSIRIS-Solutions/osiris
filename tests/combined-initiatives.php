@@ -38,6 +38,11 @@ check(str_contains($ambiguous, 'data-ambiguous="true"') && !str_contains($ambigu
 foreach (['initiatives', 'objectives'] as $conflict) {
     rejects(fn() => FormBuilder::validateFields([['id' => 'initiatives-objectives', 'type' => 'field'], ['id' => $conflict, 'type' => 'field']]), 'Separate selectors cannot be combined with the new field.');
 }
+rejects(fn() => FormBuilder::validateFields([['id' => 'initiatives', 'type' => 'field'], ['id' => 'objectives', 'type' => 'field']]), 'Separate initiative and objective fields cannot be used together.');
+foreach (['initiatives', 'objectives', 'initiatives-objectives'] as $module) {
+    FormBuilder::validateFields([['id' => $module, 'type' => 'field']]);
+    check(true, "The $module field is valid on its own.");
+}
 $values = validateValues(['initiatives' => [(string) $parent], 'objectives' => [(string) $goal, (string) $goal2]], $DB, 'activities');
 check($values['initiatives'] === [(string) $parent] && count($values['objectives']) === 2, 'Multiple objectives of one initiative retain one deduplicated parent.');
 $cleared = validateValues(['initiatives' => '', 'objectives' => ''], $DB, 'activities');
