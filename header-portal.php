@@ -49,7 +49,7 @@ $pageactive = function ($p) use ($page) {
 
     <!-- Favicon and title -->
     <link rel="icon" href="img/favicon.png">
-    <title><?= $pagetitle ?? 'OSIRIS-App' ?></title>
+    <title><?= e(strip_tags($pagetitle ?? 'OSIRIS-App')) ?></title>
     <link rel="manifest" href="<?= ROOTPATH ?>/manifest.json">
 
     <!-- Open Graph / Facebook -->
@@ -72,7 +72,7 @@ $pageactive = function ($p) use ($page) {
 
     <!-- Favicon and title -->
     <link rel="icon" href="<?= ROOTPATH ?>/img/favicon.png">
-    <title><?= $pagetitle ?? 'OSIRIS' ?></title>
+    <title><?= e(strip_tags($pagetitle ?? 'OSIRIS')) ?></title>
 
     <!-- Icon font -->
     <link href="<?= ROOTPATH ?>/css/phosphoricons/regular/style.css?v=<?= OSIRIS_BUILD ?>" rel="stylesheet" />
@@ -214,11 +214,11 @@ $pageactive = function ($p) use ($page) {
                             if (!empty($breadcrumb)) {
                                 echo '<li class=""><a href="' . ROOTPATH . '/"><i class="ph ph-house" aria-label="Home"></i> OSIRIS</a></li>';
                                 foreach ($breadcrumb as $crumb) {
-                                    $displayName = shortenName($crumb['name'] ?? '');
+                                    $displayName = e(shortenName($crumb['name'] ?? ''));
                                     if (!isset($crumb['path'])) {
                                         echo '<li class="active" aria-current="page"><a href="#">' . $displayName . '</a></li>';
                                     } else {
-                                        echo '<li class=""><a href="' . ROOTPATH . $crumb['path'] . '">' . $displayName . '</a></li>';
+                                        echo '<li class=""><a href="' . e(ROOTPATH . $crumb['path']) . '">' . $displayName . '</a></li>';
                                     }
                                 }
                             }

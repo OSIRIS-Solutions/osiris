@@ -68,11 +68,11 @@
         <?php if (isset($data['acronym'])) { ?>
             <?= $data['acronym'] ?> – 
         <?php } ?>
-        <?= lang($data['name'], $data['name_de'] ?? null) ?>
+        <?= e(lang($data['name'], $data['name_de'] ?? null)) ?>
     </h1>
 
     <h2 class="subtitle">
-        <?= lang($data['title'], $data['title_de'] ?? null) ?>
+        <?= RichText::sanitize(lang($data['title'], $data['title_de'] ?? null)) ?>
     </h2>
 
     <!-- abstract -->
@@ -85,7 +85,7 @@
             <?php } ?>
 
             <?php if (!empty($data['image'] ?? '') && file_exists(ROOTPATH . '/uploads/' . $data['image'])) { ?>
-                <img src="<?= ROOTPATH . '/uploads/' . $data['image'] ?>" alt="<?= $data['name'] ?>" class="img-fluid">
+                <img src="<?= ROOTPATH . '/uploads/' . $data['image'] ?>" alt="<?= e($data['name']) ?>" class="img-fluid">
             <?php } ?>
             <div id="abstract">
                 <?= lang($data['abstract'] ?? '-', $data['abstract_de'] ?? null) ?>

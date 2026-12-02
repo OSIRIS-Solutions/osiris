@@ -71,7 +71,7 @@ include_once BASEPATH . "/header-editor.php";
                 <?= t('teaching.name_of_the_module') ?>
             </label>
 
-            <div class="form-group title-editor" id="title-editor"><?= $form['title'] ?? '' ?></div>
+            <div class="form-group title-editor" id="title-editor"><?= RichText::sanitize($form['title'] ?? '') ?></div>
             <input type="text" class="form-control hidden" name="values[title]" id="title" required value="<?= val('title') ?>">
         </div>
 

@@ -334,12 +334,15 @@ class CustomFields
         }
 
         if ($field['format'] == 'text-format') {
+            $value = $this->form[$module] ?? '';
+            if (empty($value)) $value = $field['default'] ?? '';
+            $value = RichText::sanitize((string) $value);
             $id = rand(1000, 9999);
         ?>
             <div class="data-module col-sm-<?= $width ?> lang-<?= t('common.this_language') ?>" data-module="<?= $module ?>">
                 <label for="description" class="floating-title <?= $labelClass ?>"><?= $label ?></label>
                 <div class="form-group title-editor" id="<?= $module ?>-quill"><?= $value ?></div>
-                <textarea name="values[<?= $module ?>]" id="<?= $module ?>" class="d-none" readonly><?= $value ?></textarea>
+                <textarea name="values[<?= $module ?>]" id="<?= $module ?>" class="d-none" readonly><?= e($value) ?></textarea>
 
                 <script>
                     quillEditor('<?= $module ?>');

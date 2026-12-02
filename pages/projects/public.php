@@ -107,8 +107,8 @@
             in <span class="d-inline-flex"><?= t('common.english') ?> <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></span>
         </h4>
         <div class="form-group">
-            <div id="public_abstract-quill"><?= $project['public_abstract'] ?? localized($project['abstract'] ?? '', 'en') ?></div>
-            <textarea name="values[public_abstract]" id="public_abstract" class="d-none" readonly><?= $project['public_abstract'] ?? localized($project['abstract'] ?? '', 'en') ?></textarea>
+            <div id="public_abstract-quill"><?= RichText::sanitize($project['public_abstract'] ?? localized($project['abstract'] ?? '', 'en')) ?></div>
+            <textarea name="values[public_abstract]" id="public_abstract" class="d-none" readonly><?= e($project['public_abstract'] ?? localized($project['abstract'] ?? '', 'en')) ?></textarea>
             <script>
                 quillEditor('public_abstract');
             </script>
@@ -120,7 +120,7 @@
             in <span class="d-inline-flex"><?= t('common.german') ?> <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></span>
         </h4>
         <div class="form-group">
-            <div id="public_abstract_de-quill"><?= $project['public_abstract_de'] ?? '' ?></div>
+            <div id="public_abstract_de-quill"><?= RichText::sanitize($project['public_abstract_de'] ?? '') ?></div>
             <textarea name="values[public_abstract_de]" id="public_abstract_de" class="d-none"><?= $project['public_abstract_de'] ?? '' ?></textarea>
 
             <script>

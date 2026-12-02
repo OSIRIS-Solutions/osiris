@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . "/RichText.php";
+
 
 // implement newer functions in case they don't exist
 if (!function_exists('str_contains')) {
@@ -52,14 +54,18 @@ function validateValues($values, $DB, ?string $entity = null)
 
     require_once __DIR__ . '/CustomFields.php';
     $localizedCustom = [];
+    $richTextCustom = [];
     foreach ($DB->db->adminFields->find() as $field) {
         if (CustomFields::isLocalized($field)) $localizedCustom[$field['id']] = $field;
+        if (($field['format'] ?? '') === 'text-format') $richTextCustom[$field['id']] = true;
     }
 
     foreach ($values as $key => $value) {
         if (isset($localizedCustom[$key])) {
             $translations = is_array($value) ? $value : ['en' => (string) ($value ?? '')];
             $values[$key] = normalizeLocalizedValues($translations, false, $localizedCustom[$key]['format'] === 'text-format');
+        } else if ((isset($richTextCustom[$key]) || in_array($key, ['abstract', 'abstract_de', 'description', 'description_de'], true)) && is_string($value)) {
+            $values[$key] = RichText::sanitize($value);
         } else if (in_array($key, ['title', 'name', 'subtitle', 'abstract', 'description'], true) && is_array($value)) {
             require_once __DIR__ . '/LocalizedFields.php';
             $values[$key] = normalizeLocalizedValues($value, $key === 'title', !in_array($key, ['name', 'subtitle'], true));
@@ -196,7 +202,7 @@ function validateValues($values, $DB, ?string $entity = null)
         } else if ($key == 'title' || $key == 'title_de') {
             // strip <p> tags
             $values[$key] = str_replace(['<p>', '</p>'], ' ', $value ?? '');
-            $values[$key] = trim($values[$key]);
+            $values[$key] = RichText::sanitize(trim($values[$key]));
             if ($values[$key] === '' || $values[$key] == '<br>' || $values[$key] == '<br/>') {
                 $values[$key] = null;
             }

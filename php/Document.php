@@ -1871,7 +1871,7 @@ class Document extends Settings
                 }
                 return $default;
             case "title": // ["title"],
-                return $this->getVal('title');
+                return RichText::sanitize((string) $this->getVal('title'));
             case "topics": // ["topic"],
                 $topics = DB::doc2Arr($this->getVal('topics', []));
                 if (empty($topics)) return '';

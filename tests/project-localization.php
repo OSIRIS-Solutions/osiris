@@ -18,7 +18,7 @@ $osiris->projects->insertOne(['_id' => $plainId, 'public' => true, 'funding_numb
 $activity = ['projects' => [$projectId]];
 $id = 'test-activity';
 ob_start(); loadIsolated('components/connect-projects.php'); $html = ob_get_clean();
-check(str_contains($html, 'Climate &amp; water') && str_contains($html, 'Full &lt;title&gt;') && str_contains($html, 'Plain project'), 'The project connection component renders BSON translations and plain text, escaping dropdown values.');
+check(str_contains($html, 'Climate &amp; water') && str_contains($html, 'Full ') && str_contains($html, 'Plain project'), 'The project connection component renders BSON translations and plain text, escaping dropdown values.');
 
 // Render the actual project section of each editor without unrelated feature widgets.
 function projectObjectIds($values): array { return array_map([DB::class, 'to_ObjectID'], DB::doc2Arr($values)); }
@@ -31,7 +31,7 @@ foreach (['pages/activities/connections.php', 'pages/news/connections-editor.php
     $news = ['projects' => [(string) $projectId]];
     $projects = $osiris->projects->find(['_id' => ['$in' => [$projectId]]])->toArray();
     ob_start(); eval('?>' . $section); $html = ob_get_clean();
-    check(str_contains($html, 'Climate &amp; water') && str_contains($html, 'Full &lt;title&gt;'), "$file supports translated names and titles in both options and selected projects.");
+    check(str_contains($html, 'Climate &amp; water') && str_contains($html, 'Full '), "$file supports translated names and titles in both options and selected projects.");
     if (str_contains($file, 'news/')) {
         $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
         check($xpath->query('//tr[@data-feature-type="project"]')->item(0)->getAttribute('data-feature-label') === 'Climate & water', 'The featured-project selector receives a text label instead of a language map.');
@@ -48,6 +48,16 @@ check($featuredCard['title'] === 'Climate & water' && $featuredCard['subtitle'] 
 $portfolio = str_replace("\r\n", "\n", file_get_contents(BASEPATH . '/routes/api/portfolio.php'));
 $start = strpos($portfolio, 'function portfolio_localized_fields(');
 eval(substr($portfolio, $start, strpos($portfolio, "\n}\n", $start) + 3 - $start));
+loadIsolated('php/ProjectFormMigration.php');
+loadIsolated('php/ProjectForms.php');
+loadIsolated('php/Project.php');
+class LocalizationProject extends Project {
+    public function __construct() { $this->FIELDS = array_column(json_decode(file_get_contents(BASEPATH . '/data/project-fields.json'), true), null, 'id'); }
+    public function getProjectType($id) { return setupDefinition('projects')[0]; }
+}
+$start = strpos($portfolio, 'function portfolio_form_output(');
+$helper = substr($portfolio, $start, strpos($portfolio, 'function portfolio_localized_group(', $start) - $start);
+eval(preg_replace('/^\s*require_once .*;\R/m', '', $helper));
 foreach ([
     'routes/api/api.php' => ["Route::get('/api/projects-by-funding-number'", "Route::get('/api/journal'", '/api/projects-by-funding-number'],
     'routes/api/portfolio.php' => ["Route::get('/portfolio/projects'", "Route::get('/portfolio/persons'", '/portfolio/projects'],
@@ -56,6 +66,8 @@ foreach ([
     $start = strpos($source, $startMarker);
     $source = substr($source, $start, strpos($source, $endMarker, $start) - $start);
     $source = preg_replace('/(?:include|include_once)\s*\(?BASEPATH\s*\.\s*[\'"]\/php\/init.php[\'"]\)?;/', 'global $osiris, $Settings;', $source);
+    $source = preg_replace('/^\s*require_once .*;\R/m', '', $source);
+    $source = str_replace('new Project()', 'new LocalizationProject()', $source);
     eval($source);
     foreach (['en' => 'Climate & water', 'de' => 'Klima & Wasser', 'all' => null] as $languageCode => $expected) {
         $_GET = ['number' => 'TEST', 'lang' => $languageCode];

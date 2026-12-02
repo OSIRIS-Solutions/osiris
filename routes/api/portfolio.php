@@ -185,7 +185,7 @@ function portfolio_form_output(array $output, array $fields, string $entity, ?ar
                 default => $format->getEventField($document, $id),
             };
         }
-        if (in_array($id, ['title', 'title-loc', 'event-title'], true)) $value = e($value);
+        if (in_array($id, ['title', 'title-loc'], true)) $value = RichText::sanitize((string) $value);
         if ($custom && ($definition['format'] ?? '') === 'url') {
             $url = (string) ($document[$id] ?? '');
             $value = preg_match('~^https?://~i', $url) ? '<a href="' . e($url) . '" target="_blank" rel="noopener noreferrer">' . e($url) . '</a>' : e($url);

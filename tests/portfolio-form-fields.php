@@ -82,4 +82,9 @@ $modules->setFields([$field('title', false), $field('event-select', true), $fiel
 check($modules->getPortfolioFields() === ['title', 'public-note'], 'Always fields override stored false, impossible fields override stored true, and optional/custom fields honor their switches.');
 $modules->setFields([$field('country')]);
 check($modules->getPortfolioFields() === ['country'], 'Optional built-in fields remain switchable.');
+$project->project = ['title' => ['en' => '<i>Scientific title</i><script>attack()</script>']];
+$output = portfolio_form_output([], [$field('title-loc')], 'projects', $project->project, $project);
+check($output['fields'][0]['value'] === '<i>Scientific title</i>', 'Portfolio rich title values preserve scientific HTML and remove executable content instead of escaping the tags.');
+$output = portfolio_form_output([], [$field('event-title')], 'events', ['title' => 'A & B']);
+check($output['fields'][0]['value'] === 'A &amp; B', 'Plain event titles are escaped once rather than displaying encoded entities.');
 ob_end_clean(); echo $baselineOutput; echo 'Portfolio form field checks passed (' . ($checks - $baselineChecks) . " checks).\n";

@@ -258,6 +258,12 @@ class Project extends Vocabulary
         }
         if (empty($value)) return '-';
         switch ($field) {
+            case 'title':
+            case 'title_de':
+                return RichText::sanitize((string) $value);
+            case 'name':
+            case 'name_de':
+                return e($value);
             case 'type':
                 return $this->getType('');
             case 'website':
@@ -763,10 +769,10 @@ class Project extends Vocabulary
     {
         $widget = '<a class="module" href="' . ROOTPATH . '/projects/view/' . $this->project['_id'] . '">';
         $widget .= '<span class="float-right">' . $this->getProjectStatus() . '</span>';
-        $widget .= '<h5 class="m-0">' . localized($this->project['name'] ?? '') . '</h5>';
-        $widget .= '<small class="d-block text-muted mb-5">' . localized($this->project['title'] ?? '') . '</small>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<small class="d-block text-muted mb-5">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</small>';
         if (isset($this->project['funder']))
-            $widget .= '<span class="float-right text-muted">' . $this->project['funder'] . '</span>';
+            $widget .= '<span class="float-right text-muted">' . e($this->project['funder']) . '</span>';
         $widget .= '<span class="text-muted">' . $this->getDateRange() . '</span>';
         $widget .= '</a>';
         return $widget;
@@ -776,8 +782,8 @@ class Project extends Vocabulary
     {
         $contacts = array_column(DB::doc2Arr($this->project['persons']), 'name');
         $widget = '<a class="module" href="' . ROOTPATH . '/projects/view/' . $this->project['_id'] . '">';
-        $widget .= '<h5 class="m-0">' . localized($this->project['name'] ?? '') . '</h5>';
-        $widget .= '<small class="d-block text-muted mb-5">' . localized($this->project['title'] ?? '') . '</small>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<small class="d-block text-muted mb-5">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</small>';
         // contact
         if (!empty($contacts)) {
             $widget .= '<span class=" text-muted">';
@@ -792,10 +798,10 @@ class Project extends Vocabulary
     {
         $widget = '<a class="' . $cls . '" href="' . $base . '/project/' . $this->project['_id'] . '">';
         $widget .= '<span class="float-right">' . $this->getProjectStatus() . '</span>';
-        $widget .= '<h5 class="m-0">' . localized($this->project['name'] ?? '') . '</h5>';
-        $widget .= '<p class="d-block text-muted">' . localized($this->project['title'] ?? '') . '</p>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<p class="d-block text-muted">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</p>';
         if (isset($this->project['funder']))
-            $widget .= '<span class="float-right text-muted">' . $this->project['funder'] . '</span>';
+            $widget .= '<span class="float-right text-muted">' . e($this->project['funder']) . '</span>';
         $widget .= '<span class="text-muted">' . $this->getDateRange() . '</span>';
         $widget .= '</a>';
         return $widget;
@@ -806,8 +812,8 @@ class Project extends Vocabulary
     {
         $widget = '<a class="module" href="' . ROOTPATH . '/' . $collection . '/view/' . $this->project['_id'] . '" ' . ($external ? 'target="_blank"' : '') . '>';
         $widget .= '<span class="float-right">' . $this->getDateRange() . '</span>';
-        $widget .= '<h5 class="m-0">' . localized($this->project['name'] ?? '') . '</h5>';
-        $widget .= '<small class="d-block text-muted mb-5">' . localized($this->project['title'] ?? '') . '</small>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<small class="d-block text-muted mb-5">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</small>';
 
         if ($user === null)
             $widget .= '<span class="float-right">' . $this->getRole() . '</span> ';
@@ -825,7 +831,7 @@ class Project extends Vocabulary
             $widget .= '<span class="mr-10">' . $this->getStatus() . '</span> ';
         }
         if (isset($this->project['funder']))
-            $widget .= '<span class="text-muted">' . $this->project['funder'] . '</span>';
+            $widget .= '<span class="text-muted">' . e($this->project['funder']) . '</span>';
         $widget .= '</a>';
         return $widget;
     }

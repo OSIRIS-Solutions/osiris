@@ -87,7 +87,7 @@ if ($nagoyaRelevant) {
             </h1>
 
             <h2 class="subtitle">
-                <?= localized($project['title'] ?? '') ?>
+                <?= RichText::sanitize(localized($project['title'] ?? '')) ?>
             </h2>
 
             <?php if ($status == 'withdrawn') { ?>

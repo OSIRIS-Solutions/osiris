@@ -25,7 +25,7 @@ $typeVocabulary = $module === 'deadline-type' ? 'deadline-type' : 'event-type';
 <?php elseif (in_array($module, ['event-description', 'deadline-description'], true)): ?>
 <div class="data-module col-sm-<?= $width ?>" data-module="<?= e($module) ?>">
     <label for="<?= e($module) ?>" class="floating-title <?= $labelClass ?>"><?= e($label) ?></label>
-    <div class="form-group title-editor" id="<?= e($module) ?>-quill"><?= $this->form['description'] ?? '' ?></div>
+    <div class="form-group title-editor" id="<?= e($module) ?>-quill"><?= RichText::sanitize(localized($this->form['description'] ?? '')) ?></div>
     <textarea name="values[description]" id="<?= e($module) ?>" class="d-none" readonly><?= $this->val('description') ?></textarea>
     <?= $this->render_help($help) ?>
 </div>

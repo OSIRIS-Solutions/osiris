@@ -65,8 +65,8 @@
                             <?= t('guests.title_topic_description') ?>
                         </label>
 
-                        <div class="form-group title-editor" id="title-editor"><?= $form['title'] ?? '' ?></div>
-                        <input type="text" class="form-control hidden" name="values[title]" id="title" value="<?= $form['title'] ?? '' ?>" required>
+                        <div class="form-group title-editor" id="title-editor"><?= RichText::sanitize($form['title'] ?? '') ?></div>
+                        <input type="text" class="form-control hidden" name="values[title]" id="title" value="<?= e($form['title'] ?? '') ?>" required>
                     </div>
                 </div>
                 <script>

@@ -158,7 +158,7 @@ $scope = $Project->getScope($collaborators);
     </h1>
 
     <h2 class="subtitle">
-        <?= localized($project['title'] ?? '') ?>
+        <?= RichText::sanitize(localized($project['title'] ?? '')) ?>
     </h2>
 </div>
 
@@ -841,7 +841,7 @@ if ($topicsEnabled) {
                     </p>
                     <!-- show current image if any -->
                     <?php if (!empty($project['image'])) : ?>
-                        <img src="<?= ROOTPATH . '/uploads/' . $project['image'] ?>" alt="<?= localized($project['name'] ?? '') ?>" class="w-400">
+                        <img src="<?= ROOTPATH . '/uploads/' . $project['image'] ?>" alt="<?= e(localized($project['name'] ?? '')) ?>" class="w-400">
                     <?php endif; ?>
 
                     <form action="<?= ROOTPATH ?>/crud/projects/image/<?= $project['_id'] ?>" method="post" enctype="multipart/form-data">

@@ -2073,12 +2073,15 @@ class Modules
         }
 
         if ($field['format'] == 'text-format') {
+            $value = $this->form[$module] ?? '';
+            if (empty($value)) $value = $field['default'] ?? '';
+            $value = RichText::sanitize((string) $value);
             $id = rand(1000, 9999);
         ?>
             <div class="data-module col-sm-<?= $width ?> lang-<?= t('common.this_language') ?>" data-module="<?= $module ?>">
                 <label for="description" class="floating-title <?= $labelClass ?>"><?= $label ?></label>
                 <div class="form-group title-editor" id="<?= $module ?>-quill"><?= $value ?></div>
-                <textarea name="values[<?= $module ?>]" id="<?= $module ?>" class="d-none" readonly><?= $value ?></textarea>
+                <textarea name="values[<?= $module ?>]" id="<?= $module ?>" class="d-none" readonly><?= e($value) ?></textarea>
 
                 <script>
                     quillEditor('<?= $module ?>');
@@ -2595,7 +2598,7 @@ class Modules
                         <label for="description" class="<?= $labelClass ?> floating-description">
                             <?= $label ?>
                         </label>
-                        <div class="form-group description-editor" id="description-editor-<?= $id ?>"><?= localized($this->form['description'] ?? '') ?></div>
+                        <div class="form-group description-editor" id="description-editor-<?= $id ?>"><?= RichText::sanitize(localized($this->form['description'] ?? '')) ?></div>
                         <input type="text" class="form-control hidden" name="values[description]" id="description" <?= $labelClass ?> value="<?= $this->val('description') ?>">
                     </div>
                     <?= $this->render_help($help) ?>
@@ -2615,7 +2618,7 @@ class Modules
                             <?= $label ?>
                         </label>
 
-                        <div class="form-group title-editor" id="title-editor-<?= $id ?>"><?= localized($this->form['title'] ?? '') ?></div>
+                        <div class="form-group title-editor" id="title-editor-<?= $id ?>"><?= RichText::sanitize(localized($this->form['title'] ?? '')) ?></div>
                         <input type="text" class="form-control hidden" name="values[title]" id="title" <?= $labelClass ?> value="<?= $this->val('title') ?>">
                     </div>
                     <?= $this->render_help($help) ?>
@@ -4510,7 +4513,7 @@ class Modules
                                             <option value=""><?= t('forms.project_select') ?></option>
                                             <?php
                                             foreach ($project_list as $s) { ?>
-                                                <option value="<?= $s['_id'] ?>"><?= e(localized($s['name'] ?? '')) ?>: <?= e(localized($s['title'] ?? '')) ?> <?= isset($s['internal_number']) ? ('(ID ' . $s['internal_number'] . ')') : '' ?></option>
+                                                <option value="<?= $s['_id'] ?>"><?= e(localized($s['name'] ?? '')) ?>: <?= e(strip_tags(localized($s['title'] ?? ''))) ?> <?= isset($s['internal_number']) ? ('(ID ' . e($s['internal_number']) . ')') : '' ?></option>
                                             <?php } ?>
                                         </select>
                                     </div>

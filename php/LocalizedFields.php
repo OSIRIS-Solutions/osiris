@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/RichText.php';
+
 /**
  * Render a multilingual form field.
  *
@@ -270,7 +272,8 @@ function renderLocalizedFieldInput(
     $id = $fieldId . '-' . $language;
     $inputName = localizedFieldInputName($path, $root, $language);
 
-    if ($type === 'richtext') { ?>
+    if ($type === 'richtext') {
+        $value = RichText::sanitize((string) $value); ?>
         <div class="localized-quill" id="<?= e($id) ?>-quill"><?= $value ?></div>
         <textarea name="<?= e($inputName) ?>"
                   id="<?= e($id) ?>"
@@ -302,6 +305,7 @@ function normalizeLocalizedValues(array $values, bool $title = false, bool $rich
         if (!preg_match('/^[a-z]{2}(?:-[A-Za-z]{2})?$/D', (string) $language) || !is_scalar($value)) continue;
         $value = trim((string) $value);
         if ($title) $value = trim(str_replace(['<p>', '</p>'], ' ', $value));
+        if ($richtext) $value = RichText::sanitize($value);
         $translations[$language] = localizedValueHasContent($value, $richtext ? 'richtext' : 'text') ? $value : '';
     }
     return $translations;

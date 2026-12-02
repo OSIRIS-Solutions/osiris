@@ -124,7 +124,7 @@
                             <option value=""><?= t('forms.project_select') ?></option>
                             <?php
                             foreach ($project_list as $s) { ?>
-                                <option value="<?= $s['_id'] ?>"><?= isset($s['acronym']) ? $s['acronym'] . ' – ' : '' ?><?= e(localized($s['name'])) ?> <?= e(localized($s['title'] ?? '')) ?> <?= isset($s['internal_number']) ? ('(ID ' . $s['internal_number'] . ')') : '' ?></option>
+                                <option value="<?= $s['_id'] ?>"><?= isset($s['acronym']) ? e($s['acronym']) . ' – ' : '' ?><?= e(localized($s['name'])) ?> <?= e(strip_tags(localized($s['title'] ?? ''))) ?> <?= isset($s['internal_number']) ? ('(ID ' . e($s['internal_number']) . ')') : '' ?></option>
                             <?php } ?>
                         </select>
                         <button class="btn primary" type="button" onclick="addProjectRow()"><i class="ph ph-plus-circle"></i> <?= t('action.add') ?></button>
@@ -143,10 +143,10 @@
                                 <tr id="project-<?= $p['_id'] ?>">
                                     <td class="w-full">
                                         <input type="hidden" name="projects[]" value="<?= $p['_id'] ?>">
-                                        <b><?= isset($p['acronym']) ? $p['acronym'] . ' – ' : '' ?><?= localized($p['name'] ?? '') ?></b>
+                                        <b><?= isset($p['acronym']) ? e($p['acronym']) . ' – ' : '' ?><?= localized($p['name'] ?? '') ?></b>
                                         <br>
                                         <span class="text-muted">
-                                            <?= localized($p['title'] ?? '') ?>
+                                            <?= RichText::sanitize(localized($p['title'] ?? '')) ?>
                                         </span>
                                     </td>
                                     <td class="w-50">

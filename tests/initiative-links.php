@@ -133,7 +133,7 @@ foreach (['initiatives', 'objectives'] as $association) {
     $projectHtml = ob_get_clean();
     $dom = new DOMDocument(); @$dom->loadHTML($projectHtml); $xpath = new DOMXPath($dom);
     check(str_contains($projectHtml, 'BSON project: BSON title')
-        && str_contains($projectHtml, 'Array &amp; project: Array &lt;title&gt;')
+        && str_contains($projectHtml, 'Array &amp; project: Array ')
         && str_contains($projectHtml, 'Plain project: Plain title')
         && $xpath->query('//*[@data-module="' . $association . '"]')->length === 1,
         "Project options support BSON language maps, arrays and plain text without dropping the trailing $association module.");
