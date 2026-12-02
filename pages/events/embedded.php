@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="<?= ROOTPATH ?>/css/phosphoricons/regular/style.css?v=<?= OSIRIS_BUILD ?>">
     <?= $Settings->renderAdditionalStylesheetLinks() ?>
     <link rel="stylesheet" href="<?= ROOTPATH ?>/custom_style.css?v=<?= OSIRIS_BUILD ?>">
-    <script>const ROOTPATH = <?= json_encode(ROOTPATH) ?>;</script>
+    <script>const ROOTPATH = <?= je(ROOTPATH) ?>;</script>
     <script src="<?= ROOTPATH ?>/js/jquery-3.3.1.min.js"></script>
     <?php include BASEPATH . '/php/js_translations.php'; ?>
     <script src="<?= ROOTPATH ?>/js/script.js?v=<?= OSIRIS_BUILD ?>"></script>

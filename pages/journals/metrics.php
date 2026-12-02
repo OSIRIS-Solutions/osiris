@@ -106,7 +106,7 @@ if (isset($_GET['year'])) {
                 let year = $("#year").val();
                 let total = $("#total").text();
                 if (total == 0) {
-                    $("#status").text(<?= json_encode(t('journals.no_label_found', replace: ['label' => $label]), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                    $("#status").text(<?= je(t('journals.no_label_found', replace: ['label' => $label])) ?>);
                     return;
                 }
                 $("#startBtn").attr("disabled", true);

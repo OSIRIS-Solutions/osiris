@@ -328,12 +328,12 @@ if (!$Settings->featureEnabled('coins')) {
     <script src="<?= ROOTPATH ?>/js/my-year.js"></script>
 
     <script>
-        let typeInfo = JSON.parse('<?= json_encode($Settings->getActivities(null)) ?>');
+        let typeInfo = <?= je($Settings->getActivities(null)) ?>;
         var typeInfoNew = {}
         typeInfo.forEach(el => {
             typeInfoNew[el.id] = el;
         });
-        let events = JSON.parse('<?= json_encode(array_values($timeline)) ?>');
+        let events = <?= je(array_values($timeline)) ?>;
         console.log(events);
         var year = <?= $YEAR ?>;
         var quarter = <?= $QUARTER ?>;

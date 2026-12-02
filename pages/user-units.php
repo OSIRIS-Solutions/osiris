@@ -280,7 +280,7 @@ function printTree($tree, $level = 0)
 <div class="box" id="unitTimeline"></div>
 <script>
     // Deine Daten
-    const units = <?= json_encode($units) ?>;
+    const units = <?= je($units) ?>;
 
     // Parsing der Datumswerte
     const parseDate = d3.timeParse("%Y-%m-%d");

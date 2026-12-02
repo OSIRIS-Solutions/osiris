@@ -384,7 +384,7 @@ $renderSearch = static function () { ?>
                 'many' => t('common.matching_resources_count'),
                 'unplaced' => t('common.resource_matches_in_card_view'),
             ], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?>;
-            let currentView = <?= json_encode($currentView) ?>;
+            let currentView = <?= je($currentView) ?>;
             const targetCard = cardView.querySelector('.resource-hub-card.is-targeted');
             let openTimer;
 
@@ -475,7 +475,7 @@ $renderSearch = static function () { ?>
 
             function savePreference(view) {
                 const body = new URLSearchParams({ key: 'resource_hub_view', value: view });
-                fetch(<?= json_encode(ROOTPATH . '/crud/users/set-preference') ?>, {
+                fetch(<?= je(ROOTPATH . '/crud/users/set-preference') ?>, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
                     body: body.toString(),

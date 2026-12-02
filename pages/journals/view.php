@@ -245,7 +245,7 @@ if ($Settings->hasPermission('journals.edit')) { ?>
                 }
             },
             language: {
-                "emptyTable": <?= json_encode(t('journals.no_publications_available', replace: ['label' => $label]), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                "emptyTable": <?= je(t('journals.no_publications_available', replace: ['label' => $label])) ?>,
             },
             "pageLength": 5,
             columnDefs: [{
@@ -307,7 +307,7 @@ if ($Settings->hasPermission('journals.edit')) { ?>
                 }
             },
             language: {
-                "emptyTable": <?= json_encode(t('journals.no_other_activities_available', replace: ['label' => $label]), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                "emptyTable": <?= je(t('journals.no_other_activities_available', replace: ['label' => $label])) ?>,
             },
             "pageLength": 5,
             columnDefs: [{
@@ -428,10 +428,10 @@ $impacts = DB::doc2Arr($data['impact'] ?? array());
                 };
                 var ctx = document.getElementById('chart-if')
                 var data = Object.assign({}, barChartConfig)
-                var raw_data = Object.values(<?= json_encode($impacts) ?>);
+                var raw_data = Object.values(<?= je($impacts) ?>);
                 console.log(raw_data);
                 data.data = {
-                    labels: <?= json_encode($years) ?>,
+                    labels: <?= je($years) ?>,
                     datasets: [{
                         label: '<?= e($if_label) ?>',
                         data: raw_data,
@@ -522,12 +522,12 @@ foreach ($metrics as $metric) {
             <script>
                 var ctx = document.getElementById('chart-quartiles')
 
-                var raw_data = Object.values(<?= json_encode($quartiles) ?>);
+                var raw_data = Object.values(<?= je($quartiles) ?>);
                 console.log(raw_data);
                 var data = {
                     type: 'line',
                     data: {
-                        labels: <?= json_encode($years) ?>,
+                        labels: <?= je($years) ?>,
                         datasets: [{
                             label: 'Quartiles',
                             data: raw_data,

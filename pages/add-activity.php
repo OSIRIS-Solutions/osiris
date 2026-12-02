@@ -155,7 +155,7 @@ function val($index, $default = '')
 <?php include_once BASEPATH . '/header-editor.php'; ?>
 
 <script>
-    const TYPES = JSON.parse('<?= json_encode($Settings->getDOImappings()) ?>');
+    const TYPES = <?= je($Settings->getDOImappings()) ?>;
     console.log(TYPES);
 </script>
 <script src="<?= ROOTPATH ?>/js/add-activity.js?v=<?= OSIRIS_BUILD ?>"></script>
@@ -701,7 +701,7 @@ $user_list = $osiris->persons->find(['is_functional' => ['$ne' => true], 'last' 
     let ID = null;
     let COPY = false;
     let CONFERENCE = '<?= $_GET['conference'] ?? '' ?>';
-    let DRAFT = <?= json_encode($draft) ?>;
+    let DRAFT = <?= je($draft) ?>;
 </script>
 
 <?php if (!empty($form)) {

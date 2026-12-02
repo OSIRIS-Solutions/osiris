@@ -113,7 +113,7 @@ if ($is_subproject) {
 <?php if (!empty($prefilled)) { ?>
     <script>
         toastInfo(
-            <?= json_encode(t('projects.the_following_fields_have_been_prefilled_from_the_proposed_data'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> +
+            <?= je(t('projects.the_following_fields_have_been_prefilled_from_the_proposed_data')) ?> +
             '<br> - <?= implode("<br> - ", $prefilled) ?>');
     </script>
 <?php } ?>

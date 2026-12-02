@@ -271,7 +271,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
     ?>
 
     <script>
-        var tree = <?= json_encode($g) ?>;
+        var tree = <?= je($g) ?>;
 
         console.log(tree);
         var data = [];

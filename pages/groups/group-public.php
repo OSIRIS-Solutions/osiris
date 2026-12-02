@@ -255,13 +255,13 @@ function sel($index, $value)
                 }
             })
             if (val.length < 3) {
-                suggest.append(`<span >${<?= json_encode(t('common.please_type_at_least_3_characters'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</span>`)
+                suggest.append(`<span >${<?= je(t('common.please_type_at_least_3_characters')) ?>}</span>`)
                 return;
             }
             $.get('<?= ROOTPATH ?>/api/activities-suggest/' + val, function(data) {
                 console.log(data);
                 if (data.count == 0) {
-                    suggest.append(`<span >${<?= json_encode(t('common.nothing_found'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</span>`)
+                    suggest.append(`<span >${<?= je(t('common.nothing_found')) ?>}</span>`)
                     return;
                 }
                 data.data.forEach(function(d) {
@@ -308,7 +308,7 @@ function sel($index, $value)
                         </div>
                     </div>
                 </div>
-                ${<?= json_encode(t('groups.please_save_once_to_add_more_information'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}<br>
+                ${<?= je(t('groups.please_save_once_to_add_more_information')) ?>}<br>
                 <button class="btn danger" type="button" onclick="$(this).closest('.box').remove()"><i class="ph ph-trash"></i> ${lang('action.delete')}</button>
             </div>
 

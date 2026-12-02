@@ -488,10 +488,10 @@ $all = $osiris->activities->count(['affiliated' => true]);
     }
 
     let tables = {
-        '#activities-by-type-table': <?= json_encode(t('activities.activities_by_type'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ', <?= $time_frame ?>',
-        '#publications-by-type-table': <?= json_encode(t('activities.publications_by_type'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ', <?= $time_frame ?>',
-        '#oa-publications-table': <?= json_encode(t('activities.oa_publications'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ', <?= $time_frame ?>',
-        '#activities-started-before-table': <?= json_encode(t('activities.activities_started_before'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ', <?= $time_frame ?>'
+        '#activities-by-type-table': <?= je(t('activities.activities_by_type')) ?> + ', <?= $time_frame ?>',
+        '#publications-by-type-table': <?= je(t('activities.publications_by_type')) ?> + ', <?= $time_frame ?>',
+        '#oa-publications-table': <?= je(t('activities.oa_publications')) ?> + ', <?= $time_frame ?>',
+        '#activities-started-before-table': <?= je(t('activities.activities_started_before')) ?> + ', <?= $time_frame ?>'
     };
 
     for (const [selector, name] of Object.entries(tables)) {

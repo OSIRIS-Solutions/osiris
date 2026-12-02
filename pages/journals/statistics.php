@@ -1062,7 +1062,7 @@ foreach ($oa_distribution as $name => $counts) {
                 }
             });
 
-            var topJournals = <?= json_encode($top_journal_chart, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            var topJournals = <?= je($top_journal_chart) ?>;
             Plotly.newPlot('top-journals-chart', [{
                 type: 'bar',
                 orientation: 'h',
@@ -1074,7 +1074,7 @@ foreach ($oa_distribution as $name => $counts) {
                 hovertemplate: '%{y}: %{x}<extra></extra>'
             }], {
                 title: {
-                    text: <?= json_encode(t('journals.top_15_journals'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                    text: <?= je(t('journals.top_15_journals')) ?>
                 },
                 margin: {
                     t: 60,
@@ -1092,7 +1092,7 @@ foreach ($oa_distribution as $name => $counts) {
                 responsive: true
             });
 
-            var openAccess = <?= json_encode($oa_chart, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            var openAccess = <?= je($oa_chart) ?>;
             Plotly.newPlot('oa-chart', [{
                 type: 'pie',
                 values: openAccess.map(row => row.count),
@@ -1104,7 +1104,7 @@ foreach ($oa_distribution as $name => $counts) {
                 }
             }], {
                 title: {
-                    text: <?= json_encode(t('journals.publications_by_open_access_status'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                    text: <?= je(t('journals.publications_by_open_access_status')) ?>
                 },
                 margin: {
                     t: 60,
@@ -1120,12 +1120,12 @@ foreach ($oa_distribution as $name => $counts) {
             });
 
             <?php if (!empty($numeric_custom_fields)) { ?>
-                var numericCustomFields = <?= json_encode(array_map(function ($field) {
+                var numericCustomFields = <?= je(array_map(function ($field) {
                                                 return [
                                                     'name' => $field['name'],
                                                     'points' => $field['points'],
                                                 ];
-                                            }, $numeric_custom_fields), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                                            }, $numeric_custom_fields)) ?>;
 
                 Plotly.newPlot('journal-custom-numeric-chart', numericCustomFields.map(field => ({
                     type: 'box',

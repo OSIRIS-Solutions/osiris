@@ -124,7 +124,7 @@ $filesize = Settings::getMaxFileSize('16M');
 
         uploadField.onchange = function() {
           if (this.files[0].size > 16777216) {
-            toastError(<?= json_encode(t('common.file_is_too_large_max_16mb_is_supported'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+            toastError(<?= je(t('common.file_is_too_large_max_16mb_is_supported')) ?>);
             this.value = "";
           };
         };

@@ -280,7 +280,7 @@ function updateCalendar(el, unit) {
                 }
 
                 let type = info.event.extendedProps.type || 'na';
-                let label = <?= json_encode(t('dashboard.unknown'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                let label = <?= je(t('dashboard.unknown')) ?>;
                 let link = '#';
 
                 switch (type) {
@@ -289,7 +289,7 @@ function updateCalendar(el, unit) {
                         link = ROOTPATH + '/conferences/view/' + info.event.id;
                         break;
                     case 'research_trip':
-                        label = <?= json_encode(t('dashboard.field_research'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                        label = <?= je(t('dashboard.field_research')) ?>;
                         link = ROOTPATH + '/research-trips/' + info.event.id;
                         break;
                     case 'activity':
@@ -301,7 +301,7 @@ function updateCalendar(el, unit) {
                         link = ROOTPATH + '/projects/view/' + info.event.id;
                         break;
                     case 'guest':
-                        label = <?= json_encode(t('dashboard.guest'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                        label = <?= je(t('dashboard.guest')) ?>;
                         link = ROOTPATH + '/guests/view/' + info.event.id;
                         break;
                 }
@@ -318,7 +318,7 @@ function updateCalendar(el, unit) {
                             <h3>${info.event.title}</h3>
                             <p><strong>${lang('common.type')}:</strong> <span class="badge ${type}">${label}</span></p>
                             <p><strong>${lang('common.date')}:</strong> ${date}</p>
-                            <a class="btn small" href="${link}">${<?= json_encode(t('dashboard.more_details'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</a>
+                            <a class="btn small" href="${link}">${<?= je(t('dashboard.more_details')) ?>}</a>
                             <button class="btn small" onclick="$('.popover').remove()">
                                 Schließen
                             </button>

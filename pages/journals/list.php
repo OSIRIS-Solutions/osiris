@@ -74,7 +74,7 @@ if (empty($fields)) {
 <script>
     var dataTable;
     $(document).ready(function() {
-        columns = <?= json_encode(range(0, 5 + count($fields))) ?>;
+        columns = <?= je(range(0, 5 + count($fields))) ?>;
         dataTable = $('#result-table').DataTable({
             ajax: ROOTPATH + '/api/journals',
             buttons: downloadTableButtons('<?= $label ?>', columns, true),

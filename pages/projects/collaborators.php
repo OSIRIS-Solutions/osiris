@@ -304,7 +304,7 @@ if (!isset($project['collaborators']) || empty($project['collaborators'])) {
                     <select name="values[role][]" type="text" class="form-control " required>
                         <option value="partner" selected>Partner</option>
                         <option value="coordinator">Coordinator</option>
-                        <option value="associated">${<?= json_encode(t('projects.associated'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</option>
+                        <option value="associated">${<?= je(t('projects.associated')) ?>}</option>
                     </select>
                 </td>`;
         tr += `<td>

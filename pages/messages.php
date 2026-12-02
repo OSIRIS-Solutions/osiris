@@ -162,7 +162,7 @@ $types = [
                 msg.addClass('read');
                 msg.find('.read').remove();
             } else {
-                toastError(<?= json_encode(t('news.error_marking_message_as_read'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                toastError(<?= je(t('news.error_marking_message_as_read')) ?>);
             }
         }, 'json');
     }
@@ -173,7 +173,7 @@ $types = [
                 $('#messages-table tbody tr').addClass('read');
                 $('#messages-table tbody .mark-as-read').remove();
             } else {
-                toastError(<?= json_encode(t('news.error_marking_all_messages_as_read'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                toastError(<?= je(t('news.error_marking_all_messages_as_read')) ?>);
             }
         }, 'json');
     }
@@ -183,7 +183,7 @@ $types = [
             if (data.success) {
                 $('#message-' + id).remove();
             } else {
-                toastError(<?= json_encode(t('news.error_deleting_message'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                toastError(<?= je(t('news.error_deleting_message')) ?>);
             }
             if ($('#messages-table tbody tr').length == 0) {
                 $('#messages-table').hide();
@@ -200,7 +200,7 @@ $types = [
                 $('.btn-toolbar').hide();
                 $('#no-messages').show();
             } else {
-                toastError(<?= json_encode(t('news.error_deleting_all_messages'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                toastError(<?= je(t('news.error_deleting_all_messages')) ?>);
             }
         }, 'json');
     }

@@ -88,10 +88,10 @@ $renderRow = function ($index, $person = []) use ($roles, $accounts, $showDates,
 <script>
 (() => {
     const widget = document.getElementById('module-persons-project');
-    const accounts = <?= json_encode($accounts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-    const required = <?= json_encode($req || !empty($props['required'])) ?>;
+    const accounts = <?= je($accounts) ?>;
+    const required = <?= je($req || !empty($props['required'])) ?>;
     const body = widget.querySelector('tbody');
-    const projectDates = <?= json_encode($projectDates, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const projectDates = <?= je($projectDates) ?>;
     const projectDate = key => widget.closest('form')?.querySelector(`[name="values[${key}]"]`)?.value ?? projectDates[key];
     let counter = <?= count($persons) ?>;
     const add = () => {

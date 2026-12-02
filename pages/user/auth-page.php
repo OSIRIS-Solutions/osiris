@@ -1007,8 +1007,8 @@ $accessibilityClasses = trim(implode(' ', [
                 input.type = showPassword ? 'text' : 'password';
                 this.setAttribute('aria-pressed', String(showPassword));
                 this.setAttribute('aria-label', showPassword
-                    ? <?= json_encode(t('people.hide_password')) ?>
-                    : <?= json_encode(t('common.show_password')) ?>
+                    ? <?= je(t('people.hide_password')) ?>
+                    : <?= je(t('common.show_password')) ?>
                 );
                 this.querySelector('i').className = showPassword ? 'ph ph-eye-slash' : 'ph ph-eye';
             });

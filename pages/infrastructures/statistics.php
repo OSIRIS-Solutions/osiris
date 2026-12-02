@@ -602,11 +602,11 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     }
 
     $(document).ready(function() {
-        initDownloadTable('#infrastructures', <?= json_encode(t('infrastructures.infrastructures_overview'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ' <?= $reportdate ?>');
-        initDownloadTable('#user-stats', <?= json_encode(t('infrastructures.infrastructures_user_statistics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ' <?= $year ?>');
-        initDownloadTable('#action-stats', <?= json_encode(t('infrastructures.infrastructures_usage_statistics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ' <?= $year ?>');
-        initDownloadTable('#person-stats', <?= json_encode(t('infrastructures.infrastructures_personnel_statistics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ' <?= $reportdate ?>');
-        initDownloadTable('#collaborations', <?= json_encode(t('infrastructures.infrastructures_collaborative_infrastructures'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ' <?= $reportdate ?>');
-        initDownloadTable('#collaborative-partners', <?= json_encode(t('infrastructures.infrastructures_collaborative_partners'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ' <?= $reportdate ?>');
+        initDownloadTable('#infrastructures', <?= je(t('infrastructures.infrastructures_overview')) ?> + ' <?= $reportdate ?>');
+        initDownloadTable('#user-stats', <?= je(t('infrastructures.infrastructures_user_statistics')) ?> + ' <?= $year ?>');
+        initDownloadTable('#action-stats', <?= je(t('infrastructures.infrastructures_usage_statistics')) ?> + ' <?= $year ?>');
+        initDownloadTable('#person-stats', <?= je(t('infrastructures.infrastructures_personnel_statistics')) ?> + ' <?= $reportdate ?>');
+        initDownloadTable('#collaborations', <?= je(t('infrastructures.infrastructures_collaborative_infrastructures')) ?> + ' <?= $reportdate ?>');
+        initDownloadTable('#collaborative-partners', <?= je(t('infrastructures.infrastructures_collaborative_partners')) ?> + ' <?= $reportdate ?>');
     });
 </script>

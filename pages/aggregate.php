@@ -279,7 +279,7 @@ $collections = [
             <script>
                 var exampleQueries = {}
                 <?php foreach ($exampleQueries as $query) { ?>
-                    exampleQueries['<?= $query['name'] ?>'] = {'rules': <?= json_encode($query['rules'])?>, 'collection': '<?= $query['collection'] ?>'};
+                    exampleQueries['<?= $query['name'] ?>'] = {'rules': <?= je($query['rules'])?>, 'collection': '<?= $query['collection'] ?>'};
                 <?php } ?>
             </script>
 

@@ -98,8 +98,8 @@ if ($Settings->featureEnabled('wordcloud')) {
 
 <!-- all variables for this page -->
 <script>
-    const USERS = <?= json_encode($users) ?>;
-    const DEPT_TREE = <?= json_encode($children) ?>;
+    const USERS = <?= je($users) ?>;
+    const DEPT_TREE = <?= je($children) ?>;
     const DEPT = '<?= $id ?>';
 </script>
 <!-- // my year for the activity timeline -->

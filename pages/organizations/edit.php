@@ -238,7 +238,7 @@ if (empty($form) || !isset($form['_id'])) {
         <script>
             $(function() {
                 // Example init for this widget
-                initListWidget($("#list-widget"), <?= json_encode($form['synonyms'] ?? []) ?>);
+                initListWidget($("#list-widget"), <?= je($form['synonyms'] ?? []) ?>);
             });
             $('#ror').on('change', function() {
                 const ror = $(this).val();
@@ -251,14 +251,14 @@ if (empty($form) || !isset($form['_id'])) {
                 // check if ROR is missing the https://
                 if (ror.match(/^0[a-z|0-9]{6}[0-9]{2}$/)) {
                     $(this).val('https://ror.org/' + ror);
-                    toastWarning(<?= json_encode(t('organizations.ror_id_is_missing_the_url_prefix_we_updated_that_for_you_please_check'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                    toastWarning(<?= je(t('organizations.ror_id_is_missing_the_url_prefix_we_updated_that_for_you_please_check')) ?>);
                     return;
                 }
 
                 // check if ROR is valid
                 const regex = /^(https?:\/\/)?(www\.)?ror\.org\/0[a-z|0-9]{6}[0-9]{2}$/;
                 if (!regex.test(ror)) {
-                    toastError(<?= json_encode(t('organizations.invalid_ror_id_format_please_enter_a_valid_ror_id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                    toastError(<?= je(t('organizations.invalid_ror_id_format_please_enter_a_valid_ror_id')) ?>);
                     $(this).addClass('is-invalid');
                     $('#submit').prop('disabled', true);
                     return;

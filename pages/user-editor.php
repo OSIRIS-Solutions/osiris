@@ -52,7 +52,7 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
 ?>
 
 <script>
-    const selectedOrgIds = JSON.parse('<?= json_encode($depts) ?>');
+    const selectedOrgIds = <?= je($depts) ?>;
 </script>
 <?php include_once BASEPATH . '/header-editor.php'; ?>
 
@@ -756,8 +756,8 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
                 </div>
             </div>
             <script>
-                const allowedContactMethods = <?= json_encode($contactSettings, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-                const contactMethodLabels = <?= json_encode($contactLabels, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+                const allowedContactMethods = <?= je($contactSettings) ?>;
+                const contactMethodLabels = <?= je($contactLabels) ?>;
             </script>
         <?php } ?>
 
@@ -1468,7 +1468,7 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
                         </div>
                         <input type="month" name="values[cv][${i}][from]" class="form-control" placeholder="<?= t('people.yyyy_mm') ?> *" required>
                         <div class="input-group-prepend">
-                            <span class="input-group-text">${<?= json_encode(t('common.to'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</span>
+                            <span class="input-group-text">${<?= je(t('common.to')) ?>}</span>
                         </div>
                         <input type="month" name="values[cv][${i}][to]" class="form-control" placeholder="<?= t('people.yyyy_mm') ?>">
                     </div>

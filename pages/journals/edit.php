@@ -73,7 +73,7 @@ $oa = $data['oa'] ?? false;
             <script>
                 $(function() {
                     // Example init for this widget
-                    initListWidget($("#list-widget"), <?= json_encode($data['issn'] ?? []) ?>, function(value) {
+                    initListWidget($("#list-widget"), <?= je($data['issn'] ?? []) ?>, function(value) {
                         if (value === '') {
                             return false; // Prevent adding empty value
                         }

@@ -366,7 +366,7 @@ class CustomFields
                 <?= $this->render_help($help) ?>
             </div>
             <script>
-                initListWidget($("#list-widget-<?= $rand_id ?>"), <?= json_encode($this->val($module, [])) ?>);
+                initListWidget($("#list-widget-<?= $rand_id ?>"), <?= je($this->val($module, [])) ?>);
             </script>
         <?php
             return;

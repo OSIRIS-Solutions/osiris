@@ -256,7 +256,7 @@ $unique_number = count($uniques);
         initDownloadTable('#teaching-modules-table', 'Teaching Modules <?= $selectedSemester ?>');
     });
 
-    const data = <?= json_encode($timelineData) ?>;
+    const data = <?= je($timelineData) ?>;
     const unique_number = <?= $unique_number ?? 1 ?>;
     const divSelector = '#gantt-container';
 

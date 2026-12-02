@@ -891,9 +891,9 @@
                                                             success: function(response) {
                                                                 var hide = $('#btn-hidden').hasClass('active');
                                                                 if (hide) {
-                                                                    toastSuccess(<?= json_encode(t('activities.this_activity_is_now_hidden_in_the_public_portal'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                                    toastSuccess(<?= je(t('activities.this_activity_is_now_hidden_in_the_public_portal')) ?>);
                                                                 } else {
-                                                                    toastSuccess(<?= json_encode(t('activities.this_activity_is_now_visible_in_the_public_portal'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                                    toastSuccess(<?= je(t('activities.this_activity_is_now_visible_in_the_public_portal')) ?>);
                                                                 }
                                                             },
                                                             error: function(response) {
@@ -911,9 +911,9 @@
                                                             success: function(response) {
                                                                 var highlight = $('#btn-highlight').hasClass('active');
                                                                 if (highlight) {
-                                                                    toastSuccess(<?= json_encode(t('activities.this_activity_is_now_highlighted_in_your_profile'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                                    toastSuccess(<?= je(t('activities.this_activity_is_now_highlighted_in_your_profile')) ?>);
                                                                 } else {
-                                                                    toastSuccess(<?= json_encode(t('activities.this_activity_is_no_longer_highlighted_in_your_profile'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                                    toastSuccess(<?= je(t('activities.this_activity_is_no_longer_highlighted_in_your_profile')) ?>);
                                                                 }
                                                             },
                                                             error: function(response) {
@@ -965,13 +965,13 @@
                                                         dataType: "json",
                                                         success: function(response) {
                                                             if (!response.success) {
-                                                                toastError(<?= json_encode(t('common.failed_to_update_the_activity_please_try_again'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                                toastError(<?= je(t('common.failed_to_update_the_activity_please_try_again')) ?>);
                                                                 return;
                                                             }
                                                             if (exclude) {
-                                                                toastSuccess(<?= json_encode(t('common.this_activity_is_now_excluded_from_reports_and_analytics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                                toastSuccess(<?= je(t('common.this_activity_is_now_excluded_from_reports_and_analytics')) ?>);
                                                             } else {
-                                                                toastSuccess(<?= json_encode(t('common.this_activity_is_now_included_in_reports_and_analytics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                                toastSuccess(<?= je(t('common.this_activity_is_now_included_in_reports_and_analytics')) ?>);
                                                             }
                                                         },
                                                         error: function(response) {

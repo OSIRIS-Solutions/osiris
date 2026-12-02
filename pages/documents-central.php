@@ -267,7 +267,7 @@ if (preg_match('/^[a-f0-9]{24}$/', $requestedDocumentId)) {
             const count = document.getElementById('central-document-result-count');
             const activeFilters = document.getElementById('central-document-active-filters');
             const noResults = document.getElementById('central-document-no-results');
-            const targetDocumentId = <?= json_encode($targetDocumentId) ?>;
+            const targetDocumentId = <?= je($targetDocumentId) ?>;
             const filterLabels = <?= json_encode([
                 'category' => t('common.category'),
                 'fileType' => t('common.file_type'),

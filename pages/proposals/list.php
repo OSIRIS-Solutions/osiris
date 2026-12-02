@@ -348,7 +348,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
             key: 'type'
         },
         {
-            title: <?= json_encode(t('common.funder_list'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('common.funder_list')) ?>,
             key: 'funder'
         },
         {
@@ -364,7 +364,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
             key: 'role'
         },
         {
-            title: <?= json_encode(t('common.applicant'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('common.applicant')) ?>,
             key: 'applicant'
         },
         {
@@ -376,7 +376,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
             key: 'units'
         },
         {
-            title: <?= json_encode(t('projects.topics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('projects.topics')) ?>,
             key: 'topics'
         },
         {
@@ -411,17 +411,17 @@ $tagsEnabled = $Settings->featureEnabled('tags');
         // Legacy types
         if (data == 'Eigenfinanziert' || data == 'self-funded') {
             return `<span class="badge text-signal">
-                        <i class="ph ph-piggy-bank"></i>&nbsp;${<?= json_encode(t('common.self_funded'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+                        <i class="ph ph-piggy-bank"></i>&nbsp;${<?= je(t('common.self_funded')) ?>}
                         </span>`
         }
         if (data == 'Stipendium' || data == 'stipendiate') {
             return `<span class="badge text-success no-wrap">
-                        <i class="ph ph-tip-jar"></i>&nbsp;${<?= json_encode(t('common.stipendiate'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+                        <i class="ph ph-tip-jar"></i>&nbsp;${<?= je(t('common.stipendiate')) ?>}
                         </span>`
         }
         if (data == 'Drittmittel' || data == 'third-party') {
             return `<span class="badge text-danger">
-                        <i class="ph ph-hand-coins"></i>&nbsp;${<?= json_encode(t('common.third_party_funded'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+                        <i class="ph ph-hand-coins"></i>&nbsp;${<?= je(t('common.third_party_funded')) ?>}
                         </span>`
         }
         if (data == 'Teilprojekt' || data == 'subproject') {
@@ -441,13 +441,13 @@ $tagsEnabled = $Settings->featureEnabled('tags');
         if (data == 'coordinator') {
             return `<span class="badge text-signal">
         <i class="ph ph-crown-simple text-signal"></i>
-        ${<?= json_encode(t('common.coordinator'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+        ${<?= je(t('common.coordinator')) ?>}
         </span>`
         }
         if (data == 'associated') {
             return `<span class="badge text-success">
         <i class="ph ph-address-book"></i>
-        ${<?= json_encode(t('projects.associated'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+        ${<?= je(t('projects.associated')) ?>}
         </span>`
         }
         return `<span class="badge text-muted">
@@ -521,7 +521,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                 url: '<?= ROOTPATH ?>/api/proposals',
                 // add data to the request
                 data: {
-                    json: '<?= json_encode($filter) ?>',
+                    json: JSON.stringify(<?= je($filter) ?>),
                     // formatted: true
                     table: true,
                     raw: true
@@ -597,7 +597,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= json_encode(t('common.funder_42a12979'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    header: <?= je(t('common.funder_42a12979')) ?>,
                     render: (data, type, row) => renderFunder(row)
                 },
                 {
@@ -630,7 +630,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= json_encode(t('common.applicant'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                    header: <?= je(t('common.applicant')) ?>
                 },
                 {
                     target: 7,
@@ -654,7 +654,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= json_encode(t('common.topics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    header: <?= je(t('common.topics')) ?>,
                     render: (data, type, row) => {
                         if (Array.isArray(data)) {
                             return data.join(', ')

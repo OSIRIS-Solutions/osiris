@@ -483,7 +483,7 @@ if ($edit_perm) {
                                         $('#highlight').prop('checked', false);
                                         $('#highlight-label').text('<?= t('common.normal') ?>');
                                     }
-                                    toastSuccess(<?= json_encode(t('activities.visibility_status_changed'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                                    toastSuccess(<?= je(t('activities.visibility_status_changed')) ?>)
                                 },
                                 error: function(response) {
                                     console.log(response);
@@ -540,7 +540,7 @@ if ($edit_perm) {
                         success: function(response) {
                             var highlight = $('#highlight').prop('checked');
                             $('#highlight-label').text(highlight ? '<?= t('common.highlighted') ?>' : '<?= t('common.normal') ?>');
-                            toastSuccess(<?= json_encode(t('activities.highlight_status_changed'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                            toastSuccess(<?= je(t('activities.highlight_status_changed')) ?>)
                         },
                         error: function(response) {
                             console.log(response);
@@ -782,13 +782,13 @@ if ($edit_perm) {
                                             dataType: "json",
                                             success: function(response) {
                                                 if (!response.success) {
-                                                    toastError(<?= json_encode(t('common.failed_to_update_the_activity_please_try_again'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                    toastError(<?= je(t('common.failed_to_update_the_activity_please_try_again')) ?>);
                                                     return;
                                                 }
                                                 if (exclude) {
-                                                    toastSuccess(<?= json_encode(t('common.this_activity_is_now_excluded_from_reports_and_analytics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                    toastSuccess(<?= je(t('common.this_activity_is_now_excluded_from_reports_and_analytics')) ?>);
                                                 } else {
-                                                    toastSuccess(<?= json_encode(t('common.this_activity_is_now_included_in_reports_and_analytics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                                    toastSuccess(<?= je(t('common.this_activity_is_now_included_in_reports_and_analytics')) ?>);
                                                 }
                                             },
                                             error: function(response) {
@@ -1850,7 +1850,7 @@ if ($edit_perm) {
 
                     uploadField.onchange = function() {
                         if (this.files[0].size > 16777216) {
-                            toastError(<?= json_encode(t('common.file_is_too_large_max_16mb_is_supported'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                            toastError(<?= je(t('common.file_is_too_large_max_16mb_is_supported')) ?>);
                             this.value = "";
                         };
                     };

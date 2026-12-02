@@ -554,11 +554,11 @@ $news_lang = $Settings->get('news-language', 'one');
         const featuredEditor = $('#featured-editor');
         const featuredTextFields = $('#featured-text-fields');
         const typeLabels = {
-            person: <?= json_encode(t('common.people')) ?>,
-            activity: <?= json_encode(t('common.activities')) ?>,
-            project: <?= json_encode(t('common.projects')) ?>,
-            event: <?= json_encode(t('common.events')) ?>,
-            infrastructure: <?= json_encode($Settings->infrastructureLabel()) ?>
+            person: <?= je(t('common.people')) ?>,
+            activity: <?= je(t('common.activities')) ?>,
+            project: <?= je(t('common.projects')) ?>,
+            event: <?= je(t('common.events')) ?>,
+            infrastructure: <?= je($Settings->infrastructureLabel()) ?>
         };
 
         function clearFeatured(clearText = true) {
@@ -587,7 +587,7 @@ $news_lang = $Settings->get('news-language', 'one');
             });
 
             featuredSelect.empty().append(
-                $('<option>', {value: '', text: <?= json_encode(t('news.no_featured_entity')) ?>})
+                $('<option>', {value: '', text: <?= je(t('news.no_featured_entity')) ?>})
             );
 
             Object.keys(typeLabels).forEach(function(type) {

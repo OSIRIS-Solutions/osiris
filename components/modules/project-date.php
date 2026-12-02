@@ -46,7 +46,7 @@ $end = valueFromDateArray($form[$endKey] ?? $form[$endKey . '_date'] ?? null);
                             let startField = document.querySelector('#<?= e($startKey) ?>');
                             let start = startField.valueAsDate;
                             if (start == '' || start === null) {
-                                toastError(<?= json_encode(t('projects.please_select_a_start_date_first'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                                toastError(<?= je(t('projects.please_select_a_start_date_first')) ?>)
                                 return;
                             }
 

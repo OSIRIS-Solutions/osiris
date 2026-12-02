@@ -134,7 +134,7 @@ if ($edit_perm) { ?>
 
                         uploadField.onchange = function() {
                             if (this.files[0].size > 2097152) {
-                                toastError(<?= json_encode(t('common.file_is_too_large_max_2mb_is_supported'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                toastError(<?= je(t('common.file_is_too_large_max_2mb_is_supported')) ?>);
                                 this.value = "";
                             };
                         };

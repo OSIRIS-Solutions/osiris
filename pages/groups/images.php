@@ -134,7 +134,7 @@ foreach ($groupImages as $image) {
         </div>
 
         <script>
-            const GROUP_IMAGES = <?= json_encode($galleryImages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            const GROUP_IMAGES = <?= je($galleryImages) ?>;
             let currentGroupImage = 0;
 
             function showGroupImage(index) {

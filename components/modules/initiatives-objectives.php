@@ -16,8 +16,8 @@ $labelId = uniqid('initiative-objectives-');
 ?>
 <link rel="stylesheet" href="<?= ROOTPATH ?>/css/initiative-selector.css?v=<?= OSIRIS_BUILD ?>">
 <div class="data-module col-sm-<?= $width ?> initiative-objective-module" data-module="initiatives-objectives"
-    data-initiative-selector data-combined-selector data-required="<?= json_encode($combinedRequired || $combinedAmbiguous) ?>"
-    data-configured-required="<?= json_encode($combinedRequired) ?>" data-ambiguous="<?= json_encode($combinedAmbiguous) ?>">
+    data-initiative-selector data-combined-selector data-required="<?= je($combinedRequired || $combinedAmbiguous) ?>"
+    data-configured-required="<?= je($combinedRequired) ?>" data-ambiguous="<?= je($combinedAmbiguous) ?>">
     <label id="<?= $labelId ?>" class="<?= $labelClass ?> floating-title"><?= e($label) ?></label>
     <div class="module" role="group" aria-labelledby="<?= $labelId ?>">
         <p class="alert signal" data-combined-warning <?= $combinedAmbiguous ? '' : 'hidden' ?> role="status"><?= t('initiatives.combined_multiple') ?></p>
@@ -31,7 +31,7 @@ $labelId = uniqid('initiative-objectives-');
                 $inactive = !empty($initiative['inactive']) || Initiatives::isExpired($initiative);
             ?>
                 <label class="initiative-option<?= $inactive ? ' inactive' : '' ?>" data-selection-option
-                    data-period="<?= e(json_encode(Initiatives::selectionBounds($initiative))) ?>" data-search-text="<?= e($parentName . ' ' . $title) ?>"
+                    data-period="<?= e(je(Initiatives::selectionBounds($initiative))) ?>" data-search-text="<?= e($parentName . ' ' . $title) ?>"
                     <?= $title !== '' ? 'data-toggle="tooltip" data-title="' . e($title) . '"' : '' ?>>
                     <input type="radio" name="values[initiatives][]" value="<?= e($parentId) ?>" <?= $parentId === $selectedParent ? 'checked' : '' ?>>
                     <span class="initiative-option-name"><i class="ph ph-compass" aria-hidden="true"></i> <?= e($parentName) ?>
@@ -56,7 +56,7 @@ $labelId = uniqid('initiative-objectives-');
                         $inactive = !empty($objective['inactive']) || !empty($initiative['inactive']) || Initiatives::isExpired($objective) || Initiatives::isExpired($initiative);
                     ?>
                         <label class="initiative-option<?= $inactive ? ' inactive' : '' ?>" data-selection-option
-                            data-period="<?= e(json_encode(Initiatives::selectionBounds($objective, $initiative))) ?>"
+                            data-period="<?= e(je(Initiatives::selectionBounds($objective, $initiative))) ?>"
                             data-search-text="<?= e($name . ' ' . Initiatives::text($objective['description'] ?? '')) ?>">
                             <input type="checkbox" name="values[objectives][]" value="<?= e($id) ?>"
                                 <?= in_array($id, $selectedObjectives, true) ? 'checked' : '' ?> <?= $parentId === $selectedParent ? '' : 'disabled' ?>>

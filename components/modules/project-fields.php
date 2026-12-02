@@ -791,7 +791,7 @@ endswitch; ?>
         window.osirisOrganizationScript = new Promise((resolve, reject) => {
             if (typeof getOrganization === 'function') { resolve(); return; }
             const script = document.createElement('script');
-            script.src = <?= json_encode(ROOTPATH . '/js/organizations.js?v=' . OSIRIS_BUILD) ?>;
+            script.src = <?= je(ROOTPATH . '/js/organizations.js?v=' . OSIRIS_BUILD) ?>;
             script.onload = resolve; script.onerror = reject; document.head.append(script);
         });
     }
@@ -812,7 +812,7 @@ endswitch; ?>
                 location.href = '#' + type;
             };
             getOrganization(INPUT.val());
-        }).catch(() => toastError(<?= json_encode(t('projects.unable_to_load_organization_search')) ?>));
+        }).catch(() => toastError(<?= je(t('projects.unable_to_load_organization_search')) ?>));
         return false;
     };
 })();

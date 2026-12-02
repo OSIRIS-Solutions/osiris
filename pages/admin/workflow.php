@@ -310,7 +310,7 @@ $steps = $form['steps'] ?? []; // erwartet Array von Arrays
     (function() {
         const $modal = $('#modal-migrate');
         let currentCatId = null;
-        const workflowId = <?= json_encode($form['id']) ?>;
+        const workflowId = <?= je($form['id']) ?>;
 
         function openModal(catId, catName) {
             currentCatId = catId;

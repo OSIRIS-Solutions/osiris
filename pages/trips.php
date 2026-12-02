@@ -486,19 +486,19 @@ $unique_number = count($uniques);
     function cat(status) {
         switch (status) {
             case 'preparation':
-                return <?= json_encode(t('common.in_preparation'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                return <?= je(t('common.in_preparation')) ?>;
             case 'in-progress':
-                return <?= json_encode(t('common.in_progress'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                return <?= je(t('common.in_progress')) ?>;
             case 'completed':
                 return lang('common.completed');
             case 'aborted':
-                return <?= json_encode(t('common.cancelled'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                return <?= je(t('common.cancelled')) ?>;
             default:
                 return lang('common.unknown');
         }
     }
 
-    const data = <?= json_encode($timelineData) ?>;
+    const data = <?= je($timelineData) ?>;
     const unique_number = <?= $unique_number ?? 1 ?>;
     const divSelector = '#gantt-container';
 
@@ -596,7 +596,7 @@ $unique_number = count($uniques);
         .attr("text-anchor", "middle")
         .attr("font-size", "1rem")
         .attr("fill", "var(--danger-color)")
-        .text(<?= json_encode(t('common.today'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+        .text(<?= je(t('common.today')) ?>)
 
     function mouseover(d, i) {
         d3.select(this)
@@ -622,7 +622,7 @@ $unique_number = count($uniques);
                 <b>${lang('common.status')}: </b>${cat(d.cat)}<br>
                 <b>${lang('common.start_date')}: </b>${start.toLocaleDateString()}<br>
                 <b>${lang('common.end_date')}: </b>${end.toLocaleDateString()}<br>
-                <b>${<?= json_encode(t('common.duration'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}: </b>${d.days} ${<?= json_encode(t('common.days_trips'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}<br>
+                <b>${<?= je(t('common.duration')) ?>}: </b>${d.days} ${<?= je(t('common.days_trips')) ?>}<br>
                 `
             }
         });
@@ -670,7 +670,7 @@ $unique_number = count($uniques);
         // height: 400,
         // width: '100%',
     };
-    var collaboratorRows = <?= json_encode($mapData) ?>;
+    var collaboratorRows = <?= je($mapData) ?>;
     $(document).ready(function() {
         var z = unpack(collaboratorRows, 'days');
         var data = [{
@@ -686,7 +686,7 @@ $unique_number = count($uniques);
             ],
             colorbar: {
                 len: 0.5,
-                title: <?= json_encode(t('common.days'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                title: <?= je(t('common.days')) ?>,
                 autotic: false,
             },
             zmin: 0,
@@ -707,13 +707,13 @@ $unique_number = count($uniques);
         var label = '';
         switch (mode) {
             case 'days':
-                label = <?= json_encode(t('common.days'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                label = <?= je(t('common.days')) ?>;
                 break;
             case 'people':
                 label = lang('common.people');
                 break;
             case 'trips':
-                label = <?= json_encode(t('common.trips_trips'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                label = <?= je(t('common.trips_trips')) ?>;
                 break;
             default:
                 label = lang('common.unknown');

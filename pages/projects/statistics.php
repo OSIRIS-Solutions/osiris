@@ -440,7 +440,7 @@ $all = $osiris->projects->count();
 
             <script>
                 $(document).ready(function() {
-                    var rows = <?= json_encode($collaborations_by_type) ?>;
+                    var rows = <?= je($collaborations_by_type) ?>;
                     var data = [{
                         type: 'pie',
                         values: rows.map(row => row.count),
@@ -457,7 +457,7 @@ $all = $osiris->projects->count();
 
                     var layout = {
                         title: {
-                            text: <?= json_encode(t('projects.cooperation_partners_by_type'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                            text: <?= je(t('projects.cooperation_partners_by_type')) ?>,
                             font: {
                                 size: 20
                             }
@@ -563,7 +563,7 @@ $all = $osiris->projects->count();
 
         var layout = {
             title: {
-                text: <?= json_encode(t('projects.cooperation_partners_by_country'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                text: <?= je(t('projects.cooperation_partners_by_country')) ?>,
             },
             geo: {
                 projection: {
@@ -604,7 +604,7 @@ $all = $osiris->projects->count();
             initDownloadTable('#collaborative-partners-by-type', 'Collaboration partners by type, <?= $time_frame ?>');
 
 
-            var collaboratorRows = <?= json_encode($collaborations_by_country) ?>;
+            var collaboratorRows = <?= je($collaborations_by_country) ?>;
             console.log(collaboratorRows);
             var data = [{
                 type: 'choropleth',
@@ -619,7 +619,7 @@ $all = $osiris->projects->count();
                 ],
                 colorbar: {
                     len: 0.5,
-                    title: <?= json_encode(t('projects.number_ofpartners'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                    title: <?= je(t('projects.number_ofpartners')) ?>
                 },
             }];
 
@@ -744,7 +744,7 @@ $all = $osiris->projects->count();
         </div>
 
         <script>
-            let researchCountries = <?= json_encode($research_countries) ?>;
+            let researchCountries = <?= je($research_countries) ?>;
             $(document).ready(function() {
                 // research map
                 var data = [{
@@ -759,12 +759,12 @@ $all = $osiris->projects->count();
                         ['1.0', '#008084']
                     ],
                     colorbar: {
-                        title: <?= json_encode(t('projects.research_in'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                        title: <?= je(t('projects.research_in')) ?>,
                         len: 0.5
                     }
                 }];
                 layout.title = {
-                    text: <?= json_encode(t('projects.research_in_and_about_countries'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    text: <?= je(t('projects.research_in_and_about_countries')) ?>,
                 };
 
                 Plotly.newPlot("map-research", data, layout, {
@@ -774,7 +774,7 @@ $all = $osiris->projects->count();
 
             function updateResearchMap(mode) {
                 var z = unpack(researchCountries, mode);
-                var label = (mode === 'research_in') ? <?= json_encode(t('projects.research_in'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> : <?= json_encode(t('projects.research_about'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                var label = (mode === 'research_in') ? <?= je(t('projects.research_in')) ?> : <?= je(t('projects.research_about')) ?>;
                 console.log(mode);
                 Plotly.update("map-research", {
                     z: [z],

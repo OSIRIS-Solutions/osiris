@@ -85,7 +85,7 @@ if (isset($form) && isset($form['kdsf-ffk'])) {
 
 <script>
     function createList(items, parentUl) {
-        const selected_ffk = <?= json_encode(array_values(DB::doc2Arr($selected_ffk)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const selected_ffk = <?= je(array_values(DB::doc2Arr($selected_ffk))) ?>;
         items.forEach(item => {
             let li = $('<li class="kdsf-category"></li>');
             if (item.children) {
@@ -135,7 +135,7 @@ if (isset($form) && isset($form['kdsf-ffk'])) {
                     info.text(lang(item.scope_notes.en, item.scope_notes.de));
                 }
                 if (item.examples && item.examples.en !== undefined) {
-                    info.append('<br><b>'+<?= json_encode(t('activities.examples'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>+': </b>'+ lang(item.examples.en, item.examples.de));
+                    info.append('<br><b>'+<?= je(t('activities.examples')) ?>+': </b>'+ lang(item.examples.en, item.examples.de));
                 }
                 li.append(checkbox, ' ' + lang(item.labels.en, item.labels.de) + ' ', tooltip,  info);
             }

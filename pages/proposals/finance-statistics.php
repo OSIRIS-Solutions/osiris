@@ -301,7 +301,7 @@ krsort($rows);
     <script>
         // Build chart rows from PHP $rows
         function approvalKPIplot() {
-            const approvalRows = <?= json_encode(array_values(array_map(function ($r) {
+            const approvalRows = <?= je(array_values(array_map(function ($r) {
                                         $incomeProp = (float)($r['income_proposed'] ?? 0);
                                         $incomeAppr = (float)($r['income_approved'] ?? 0);
                                         $sumProp    = (float)($r['sum_proposed'] ?? 0);
@@ -334,37 +334,37 @@ krsort($rows);
                     x: years,
                     y: volumeApproved,
                     type: 'bar',
-                    name: <?= json_encode(t('projects.approved_volume'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    name: <?= je(t('projects.approved_volume')) ?>,
                     marker: {
                         color: OSIRIS_PRIMARY + 'CC'
                     },
                     hovertemplate: lang('common.year') + ' %{x}<br>' +
-                        <?= json_encode(t('projects.approved_volume'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ': %{y:,.0f} €<extra></extra>'
+                        <?= je(t('projects.approved_volume')) ?> + ': %{y:,.0f} €<extra></extra>'
                 },
                 {
                     x: years,
                     y: incomeApproved,
                     type: 'bar',
-                    name: <?= json_encode(t('projects.approved_income'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    name: <?= je(t('projects.approved_income')) ?>,
                     marker: {
                         color: OSIRIS_SUCCESS + 'CC'
                     },
                     hovertemplate: lang('common.year') + ' %{x}<br>' +
-                        <?= json_encode(t('projects.approved_income'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ': %{y:,.0f} €<extra></extra>'
+                        <?= je(t('projects.approved_income')) ?> + ': %{y:,.0f} €<extra></extra>'
                 },
                 {
                     x: years,
                     y: rate,
                     type: 'scatter',
                     mode: 'lines+markers',
-                    name: <?= json_encode(t('projects.approval_rate_volume'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    name: <?= je(t('projects.approval_rate_volume')) ?>,
                     yaxis: 'y2',
                     marker: {
                         size: 7,
                         color: OSIRIS_ACCENT
                     },
                     hovertemplate: lang('common.year') + ' %{x}<br>' +
-                        <?= json_encode(t('projects.approval_rate'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ': %{y:.1f}%<extra></extra>'
+                        <?= je(t('projects.approval_rate')) ?> + ': %{y:.1f}%<extra></extra>'
                 },
                 {
                     x: years,
@@ -414,7 +414,7 @@ krsort($rows);
                     ticksuffix: '%'
                 },
                 xaxis: {
-                    title: <?= json_encode(t('projects.approval_year'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    title: <?= je(t('projects.approval_year')) ?>,
                     // no decimals
                     tickformat: 'd',
                     dtick: 1
@@ -551,7 +551,7 @@ $fundingByYear = $osiris->proposals->aggregate([
 
     <script src="<?= ROOTPATH ?>/js/plotly-3.0.1.min.js"></script>
     <script>
-        var fundingRows = <?= json_encode(array_map(function ($r) {
+        var fundingRows = <?= je(array_map(function ($r) {
                                 if (empty($r['_id']) || $r['_id'] < 1900) return null;
                                 return [
                                     'year' => $r['_id'],
@@ -574,7 +574,7 @@ $fundingByYear = $osiris->proposals->aggregate([
                 marker: {
                     color: OSIRIS_PRIMARY + 'CC'
                 },
-                name: <?= json_encode(t('common.planned'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                name: <?= je(t('common.planned')) ?>
             },
             {
                 x: years,
@@ -583,7 +583,7 @@ $fundingByYear = $osiris->proposals->aggregate([
                 marker: {
                     color: OSIRIS_ACCENT + 'CC'
                 },
-                name: <?= json_encode(t('common.actual'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                name: <?= je(t('common.actual')) ?>
             }
         ];
 
@@ -625,7 +625,7 @@ $fundingByYear = $osiris->proposals->aggregate([
             marker: {
                 color: delta.map(v => v < 0 ? OSIRIS_DANGER : OSIRIS_SUCCESS)
             },
-            name: <?= json_encode(t('common.delta'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+            name: <?= je(t('common.delta')) ?>
         }];
         const deltaLayout = {
             margin: {

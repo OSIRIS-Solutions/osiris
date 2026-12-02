@@ -2105,7 +2105,7 @@ class Modules
                 <?= $this->render_help($help) ?>
             </div>
             <script>
-                initListWidget($("#list-widget-<?= $rand_id ?>"), <?= json_encode($this->val($module, [])) ?>);
+                initListWidget($("#list-widget-<?= $rand_id ?>"), <?= je($this->val($module, [])) ?>);
             </script>
         <?php
             return;
@@ -2760,7 +2760,7 @@ class Modules
                             if ($(el).closest('tbody').find('tr').length > 1) {
                                 $(el).closest('tr').remove()
                             } else {
-                                toastError(<?= json_encode(t('activities.at_least_one_author_is_needed'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                                toastError(<?= je(t('activities.at_least_one_author_is_needed')) ?>)
                             }
                         }
 
@@ -2905,7 +2905,7 @@ class Modules
                             if ($(el).closest('tbody').find('tr').length > 1) {
                                 $(el).closest('tr').remove()
                             } else {
-                                toastError(<?= json_encode(t('activities.at_least_one_supervisor_is_needed'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                                toastError(<?= je(t('activities.at_least_one_supervisor_is_needed')) ?>)
                             }
                         }
 
@@ -3033,7 +3033,7 @@ class Modules
                             if ($(el).closest('tbody').find('tr').length > 1) {
                                 $(el).closest('tr').remove()
                             } else {
-                                toastError(<?= json_encode(t('activities.at_least_one_supervisor_is_needed'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                                toastError(<?= je(t('activities.at_least_one_supervisor_is_needed')) ?>)
                             }
                         }
 
@@ -3066,13 +3066,13 @@ class Modules
                             tr.append('<td><div class="custom-checkbox"><input type="checkbox" id="checkbox-' + counter + '" name="values[supervisors][' + counter + '][aoi]" value="1"><label for="checkbox-' + counter + '" class="blank"></label></div></td>')
                             var select = $('<select name="values[supervisors][' + counter + '][role]" class="form-control">');
                             var roles = {
-                                'supervisor': <?= json_encode(t('people.supervisor'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                                'first-reviewer': <?= json_encode(t('people.first_reviewer'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                                'second-reviewer': <?= json_encode(t('people.second_reviewer'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                                'third-reviewer': <?= json_encode(t('people.third_reviewer'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                                'committee-member': <?= json_encode(t('people.committee_member'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                                'chair': <?= json_encode(t('people.chair'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                                'mentor': <?= json_encode(t('people.mentor'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                                'supervisor': <?= je(t('people.supervisor')) ?>,
+                                'first-reviewer': <?= je(t('people.first_reviewer')) ?>,
+                                'second-reviewer': <?= je(t('people.second_reviewer')) ?>,
+                                'third-reviewer': <?= je(t('people.third_reviewer')) ?>,
+                                'committee-member': <?= je(t('people.committee_member')) ?>,
+                                'chair': <?= je(t('people.chair')) ?>,
+                                'mentor': <?= je(t('people.mentor')) ?>,
                                 'other': lang('common.other')
                             }
                             for (const [key, value] of Object.entries(roles)) {
@@ -3662,7 +3662,7 @@ class Modules
                         var endDate = new Date(document.getElementById('date_end').value);
                         if (endDate < startDate) {
                             document.getElementById('date_end').value = this.value;
-                            toastWarning(<?= json_encode(t('activities.end_date_cannot_be_before_start_date_setting_end_date_to_start_date'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                            toastWarning(<?= je(t('activities.end_date_cannot_be_before_start_date_setting_end_date_to_start_date')) ?>);
                         }
                     });
                     document.getElementById('date_end').addEventListener('blur', function() {
@@ -3670,7 +3670,7 @@ class Modules
                         var endDate = new Date(this.value);
                         if (endDate < startDate) {
                             this.value = document.getElementById('date_start').value;
-                            toastWarning(<?= json_encode(t('activities.end_date_cannot_be_before_start_date_setting_end_date_to_start_date'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                            toastWarning(<?= je(t('activities.end_date_cannot_be_before_start_date_setting_end_date_to_start_date')) ?>);
                         }
                     });
                 </script>
@@ -3787,18 +3787,18 @@ class Modules
                             if (option.length) {
                                 var id = option.data('id')
                                 $('#conference_id').val(id)
-                                $('#connected-conference').html(<?= json_encode(t('activities.connected_to'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + input)
+                                $('#connected-conference').html(<?= je(t('activities.connected_to')) ?> + input)
                                 return
                             }
                             $('#conference_id').val('')
-                            $('#connected-conference').html(<?= json_encode(t('activities.no_event_connected'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                            $('#connected-conference').html(<?= je(t('activities.no_event_connected')) ?>)
                         }
 
                         function selectConference(el) {
                             var id = $(el).data('id')
                             $('#conference').val(el.innerHTML)
                             $('#conference_id').val(id)
-                            $('#connected-conference').html(<?= json_encode(t('activities.connected_to'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + el.innerHTML)
+                            $('#connected-conference').html(<?= je(t('activities.connected_to')) ?> + el.innerHTML)
                         }
                     </script>
                     <?= $this->render_help($help) ?>

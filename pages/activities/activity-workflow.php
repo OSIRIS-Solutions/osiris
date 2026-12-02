@@ -256,7 +256,7 @@ if ($wf) {
 
 <script>
     (function() {
-        const activityId = <?= json_encode((string)$activity['_id']) ?>;
+        const activityId = <?= je((string)$activity['_id']) ?>;
 
         $(document).on('click', '.btn-approve', function() {
             const stepId = $(this).data('step-id');

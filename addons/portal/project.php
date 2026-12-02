@@ -365,7 +365,7 @@
                                         data.lat.push(item.data.lat);
                                         var text = `<b>${item.data.name}</b>`;
                                         if (PROJECT && !item.data.current) {
-                                            text += `<br>${item.count} ${<?= json_encode(t('common.projects'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}`;
+                                            text += `<br>${item.count} ${<?= je(t('common.projects')) ?>}`;
                                         }
                                         if (item.data.location) {
                                             text += `<br>${item.data.location}`;

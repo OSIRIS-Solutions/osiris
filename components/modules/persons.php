@@ -56,7 +56,7 @@ $renderPersonRow = function ($index, $person = []) use ($withRoles, $personRoles
 <script>
 (() => {
     const widget = $('#<?= $widgetId ?>');
-    const required = <?= json_encode($req || !empty($props['required'])) ?>;
+    const required = <?= je($req || !empty($props['required'])) ?>;
     let counter = <?= count($persons) ?>;
     function addPerson() {
         const row = $(widget.find('template').html().replaceAll('__INDEX__', counter++));

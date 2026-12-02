@@ -446,7 +446,7 @@ $serverActivityTable = $page === 'activities' && !isset($_GET['user']);
             'key': 'tags'
         }
     ]
-    let cart = JSON.parse('<?= json_encode($cart) ?>') || [];
+    let cart = <?= je($cart) ?> || [];
 
     function filterToggle(element, id) {
         if (id) {

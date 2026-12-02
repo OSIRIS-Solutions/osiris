@@ -415,7 +415,7 @@ $Vocabulary = new Vocabulary();
             key: 'type'
         },
         {
-            title: <?= json_encode(t('common.funder_list'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('common.funder_list')) ?>,
             key: 'funder'
         },
         {
@@ -431,11 +431,11 @@ $Vocabulary = new Vocabulary();
             key: 'role'
         },
         {
-            title: <?= json_encode(t('common.applicant'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('common.applicant')) ?>,
             key: 'applicant'
         },
         {
-            title: <?= json_encode(t('projects.proposal_id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('projects.proposal_id')) ?>,
             key: 'proposal_id'
         },
         {
@@ -459,7 +459,7 @@ $Vocabulary = new Vocabulary();
             key: 'title'
         },
         {
-            title: <?= json_encode(t('projects.staff'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('projects.staff')) ?>,
             key: 'persons'
         },
         {
@@ -467,7 +467,7 @@ $Vocabulary = new Vocabulary();
             key: 'subproject'
         },
         {
-            title: <?= json_encode(t('projects.timeline'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('projects.timeline')) ?>,
             key: 'timeline'
         },
         {
@@ -493,17 +493,17 @@ $Vocabulary = new Vocabulary();
         // Legacy types
         if (data == 'Eigenfinanziert' || data == 'self-funded') {
             return `<span class="badge text-signal">
-                        <i class="ph ph-piggy-bank"></i>&nbsp;${<?= json_encode(t('common.self_funded'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+                        <i class="ph ph-piggy-bank"></i>&nbsp;${<?= je(t('common.self_funded')) ?>}
                         </span>`
         }
         if (data == 'Stipendium' || data == 'stipendiate') {
             return `<span class="badge text-success no-wrap">
-                        <i class="ph ph-tip-jar"></i>&nbsp;${<?= json_encode(t('common.stipendiate'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+                        <i class="ph ph-tip-jar"></i>&nbsp;${<?= je(t('common.stipendiate')) ?>}
                         </span>`
         }
         if (data == 'Drittmittel' || data == 'third-party') {
             return `<span class="badge text-danger">
-                        <i class="ph ph-hand-coins"></i>&nbsp;${<?= json_encode(t('common.third_party_funded'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+                        <i class="ph ph-hand-coins"></i>&nbsp;${<?= je(t('common.third_party_funded')) ?>}
                         </span>`
         }
         if (data == 'Teilprojekt' || data == 'subproject') {
@@ -523,13 +523,13 @@ $Vocabulary = new Vocabulary();
         if (data == 'coordinator') {
             return `<span class="badge text-signal">
         <i class="ph ph-crown-simple"></i>
-        ${<?= json_encode(t('common.coordinator'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+        ${<?= je(t('common.coordinator')) ?>}
         </span>`
         }
         if (data == 'associated') {
             return `<span class="badge text-success">
         <i class="ph ph-address-book"></i>
-        ${<?= json_encode(t('projects.associated'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}
+        ${<?= je(t('projects.associated')) ?>}
         </span>`
         }
         return `<span class="badge text-muted">
@@ -601,7 +601,7 @@ $Vocabulary = new Vocabulary();
                 url: '<?= ROOTPATH ?>/api/projects',
                 // add data to the request
                 data: {
-                    json: '<?= json_encode($filter) ?>',
+                    json: JSON.stringify(<?= je($filter) ?>),
                     // formatted: true
                     table: true,
                     raw: true
@@ -696,7 +696,7 @@ $Vocabulary = new Vocabulary();
                     defaultContent: '',
                     searchable: true,
                     visible: false,
-                    header: <?= json_encode(t('common.funder_42a12979'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    header: <?= je(t('common.funder_42a12979')) ?>,
                     render: (data, type, row) => renderFunder(row)
                 },
                 {
@@ -727,14 +727,14 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= json_encode(t('common.applicant'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                    header: <?= je(t('common.applicant')) ?>
                 },
                 {
                     target: 7,
                     data: 'proposal_id',
                     searchable: true,
                     visible: false,
-                    header: <?= json_encode(t('projects.proposal_id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    header: <?= je(t('projects.proposal_id')) ?>,
                     defaultContent: '-',
                 },
                 {
@@ -751,7 +751,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= json_encode(t('common.topics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    header: <?= je(t('common.topics')) ?>,
                     render: (data, type, row) => {
                         if (topicsEnabled && Array.isArray(data)) {
                             return data.join(', ')
@@ -788,7 +788,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= json_encode(t('projects.staff'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    header: <?= je(t('projects.staff')) ?>,
                     render: (data, type, row) => {
                         if (Array.isArray(data)) {
                             return data.map(a => a.user).join(', ')
@@ -807,7 +807,7 @@ $Vocabulary = new Vocabulary();
                         if (data) {
                             return lang('common.subproject');
                         }
-                        return <?= json_encode(t('projects.main_project'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                        return <?= je(t('projects.main_project')) ?>;
                     }
                 },
                 {
@@ -816,7 +816,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= json_encode(t('projects.timeline'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    header: <?= je(t('projects.timeline')) ?>,
                     render: (data, type, row) => renderTimeline(data, type, row)
                 },
                 {

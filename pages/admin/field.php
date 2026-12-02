@@ -404,8 +404,8 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
 
     function updateFields(name) {
         const localized = ['string', 'text', 'text-format'].includes(name);
-        $('#localized-option').toggle(<?= json_encode($existingField) ?> ? <?= json_encode($canLocalize || $localizedLocked) ?> : localized);
-        $('#localized').prop('disabled', !localized || <?= json_encode($localizedLocked) ?>);
+        $('#localized-option').toggle(<?= je($existingField) ?> ? <?= je($canLocalize || $localizedLocked) ?> : localized);
+        $('#localized').prop('disabled', !localized || <?= je($localizedLocked) ?>);
         $('#values-field').hide()
         switch (name) {
             case 'string':

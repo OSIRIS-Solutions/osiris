@@ -111,10 +111,10 @@ if (!empty($works_to_import)) { ?>
                 </span>
             </p>
             <form method="post">
-                <button type="submit" name="import" value="<?= htmlspecialchars(json_encode($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
+                <button type="submit" name="import" value="<?= htmlspecialchars(je($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
                     <?= t('orcid.import') ?>
                 </button>
-                <button type="submit" name="skip" value="<?= htmlspecialchars(json_encode($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn secondary small">
+                <button type="submit" name="skip" value="<?= htmlspecialchars(je($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn secondary small">
                     <?= t('admin.skip') ?>
                 </button>
             </form>
@@ -177,7 +177,7 @@ if (!empty($works_to_import)) { ?>
                     </span>
                 </p>
                 <form method="post">
-                    <button type="submit" name="import" value="<?= htmlspecialchars(json_encode($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
+                    <button type="submit" name="import" value="<?= htmlspecialchars(je($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
                         <?= t('orcid.import') ?>
                     </button>
                 </form>

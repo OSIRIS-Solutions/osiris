@@ -1023,7 +1023,7 @@ if ($Settings->featureEnabled('projects')) {
         ${options}
       </select>
       <select class="form-control small w-150 flex-grow-0" name="${namePrefix}[${idx}][dir]" required>
-        <option value="asc">${<?= json_encode(t('reports.ascending'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</option><option value="desc">${<?= json_encode(t('reports.descending'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</option>
+        <option value="asc">${<?= je(t('reports.ascending')) ?>}</option><option value="desc">${<?= je(t('reports.descending')) ?>}</option>
       </select>
       <button type="button" class="btn small link text-danger" title="Remove" onclick="$(this).closest('.sort-row').remove()">
         <i class="ph ph-x"></i>
@@ -1115,7 +1115,7 @@ if ($Settings->featureEnabled('projects')) {
 
 
     $(document).ready(function() {
-        var steps = <?= json_encode($steps ?? []) ?>;
+        var steps = <?= je($steps ?? []) ?>;
         // load existing steps
         steps.forEach(step => addRow(step.type, step));
 
@@ -1135,7 +1135,7 @@ if ($Settings->featureEnabled('projects')) {
 
     // Load existing variables from PHP
     // $(function() {
-    const existing = <?= json_encode($report['variables'] ?? []) ?>;
+    const existing = <?= je($report['variables'] ?? []) ?>;
     if (existing.length) {
         existing.forEach(v => addVarRow(v));
     }
@@ -1176,7 +1176,7 @@ if ($Settings->featureEnabled('projects')) {
         const hasAggregations = $step.find('.step-aggregate').val() || $step.find('.step-aggregate2').val();
         console.log(hasAggregations);
         if (hasSort || hasFields || hasAggregations) {
-            if (!confirm(<?= json_encode(t('reports.changing_the_collection_will_remove_any_additional_fields_sorting_criteria'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)) {
+            if (!confirm(<?= je(t('reports.changing_the_collection_will_remove_any_additional_fields_sorting_criteria')) ?>)) {
                 // make sure radio button does not change
                 event.preventDefault();
                 return;
@@ -1202,7 +1202,7 @@ if ($Settings->featureEnabled('projects')) {
 
 
     function buildOptions(collection, subset = 'add', selected = '') {
-        const FIELDS = <?= json_encode($data_fields) ?>;
+        const FIELDS = <?= je($data_fields) ?>;
         if (!FIELDS[collection]) return '';
         return FIELDS[collection][subset].map(f => `<option value="${f.id}" ${f.id === selected ? 'selected' : ''}>${f.label}</option>`).join('');
     }

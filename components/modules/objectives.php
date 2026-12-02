@@ -22,7 +22,7 @@ $required = $req || !empty($props['required']);
 $pickerId = uniqid('objective-selector-');
 ?>
 <link rel="stylesheet" href="<?= ROOTPATH ?>/css/objective-selector.css?v=<?= OSIRIS_BUILD ?>">
-<div class="data-module col-sm-<?= $width ?> objective-selector" data-module="objectives" id="<?= $pickerId ?>" data-initiative-selector data-objective-selector data-required="<?= json_encode($required) ?>"
+<div class="data-module col-sm-<?= $width ?> objective-selector" data-module="objectives" id="<?= $pickerId ?>" data-initiative-selector data-objective-selector data-required="<?= je($required) ?>"
     data-remove-label="<?= e(t('initiatives.remove_selection')) ?>"
     data-added-label="<?= e(t('initiatives.selection_added')) ?>"
     data-removed-label="<?= e(t('initiatives.selection_removed')) ?>"
@@ -94,7 +94,7 @@ $pickerId = uniqid('objective-selector-');
                                     $expired = Initiatives::isExpired($objective) || Initiatives::isExpired($initiative);
                                     $state = $archived || $expired ? t($archived ? 'initiatives.archived' : 'initiatives.expired') : '';
                                 ?>
-                                    <label data-selection-option data-period="<?= e(json_encode(Initiatives::selectionBounds($objective, $initiative))) ?>"
+                                    <label data-selection-option data-period="<?= e(je(Initiatives::selectionBounds($objective, $initiative))) ?>"
                                         data-search-text="<?= e($parentName . ' ' . $name . ' ' . $description) ?>" data-objective-name="<?= e($name) ?>" data-objective-parent="<?= e($parentName) ?>" data-objective-state="<?= e($state) ?>"
                                         class="objective-option<?= $archived || $expired ? ' inactive' : '' ?>">
                                         <input type="checkbox" name="values[objectives][]" value="<?= e($id) ?>" <?= in_array($id, $selected, true) ? 'checked' : '' ?>>

@@ -377,18 +377,18 @@
                     p.addClass('text-danger')
 
                     p.html(
-                        <?= json_encode(t('common.duplicate_of'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> +
+                        <?= je(t('common.duplicate_of')) ?> +
                         ` <a href="${ROOTPATH}/activities/view/${result.id}" class="colorless">${result.title}</a>`
                     )
                     btn.remove()
                 } else if (result.similarity > 50) {
                     p.addClass('text-signal')
                     p.html(
-                        <?= json_encode(t('common.might_be_duplicate_of'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> +
+                        <?= je(t('common.might_be_duplicate_of')) ?> +
                         ` (<b>${result.similarity}&nbsp;%</b>):</p>
                      <a href="${ROOTPATH}/activities/view/${result.id}" class="colorless">${result.title}</a>`
                     )
-                    // p.append('<p class="text-signal">'+<?= json_encode(t('import.this_might_be_a_duplicate_of_the_follwing_publication'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                    // p.append('<p class="text-signal">'+<?= je(t('import.this_might_be_a_duplicate_of_the_follwing_publication')) ?>)
                 }
                 content.append(p)
 

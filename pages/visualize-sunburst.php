@@ -179,7 +179,7 @@ updateRecursive($flare, $activities);
 <script src="<?= ROOTPATH ?>/js/popover.js"></script>
 <script src="<?= ROOTPATH ?>/js/d3-sunburst.js?v=<?=OSIRIS_BUILD?>"></script>
 <script>
-    var flare = JSON.parse('<?= json_encode($flare[0]) ?>')
+    var flare = <?= je($flare[0]) ?>
     chart('#flare', flare);
 </script>
 

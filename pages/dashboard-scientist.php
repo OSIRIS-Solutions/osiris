@@ -39,7 +39,7 @@
 
         <script>
             var ctx = document.getElementById('chart-impact')
-            var labels = JSON.parse('<?= json_encode($x) ?>');
+            var labels = <?= je($x) ?>;
             var colors = [
                 '#3fd7d995',
                 '#00808395',
@@ -82,14 +82,14 @@
                             stacked: true,
                             title: {
                                 display: true,
-                                text: '<?= json_encode($Settings->impactLabel()) ?>'
+                                text: <?= je($Settings->impactLabel()) ?>
                             },
                         },
                         y: {
                             stacked: true,
                             title: {
                                 display: true,
-                                text: <?= json_encode(t('dashboard.number_of_publications'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                                text: <?= je(t('dashboard.number_of_publications')) ?>
                             },
                             ticks: {
                                 callback: function(value, index, ticks) {
@@ -114,7 +114,7 @@
                             }
                         ?> {
                                 label: '<?= $q ?>',
-                                data: JSON.parse('<?= json_encode($imp) ?>'),
+                                data: <?= je($imp) ?>,
                                 backgroundColor: colors[i++],
                                 borderWidth: 1,
                                 borderColor: '#464646',
@@ -219,9 +219,9 @@
         <script>
             var ctx = document.getElementById('chart-<?= $type ?>')
             var data = Object.assign({}, barChartConfig)
-            var raw_data = Object.values(<?= json_encode($vals) ?>);
+            var raw_data = Object.values(<?= je($vals) ?>);
             data.data = {
-                labels: <?= json_encode($years) ?>,
+                labels: <?= je($years) ?>,
                 datasets: [{
                     label: 'Activities',
                     data: raw_data,

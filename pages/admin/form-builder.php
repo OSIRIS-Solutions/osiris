@@ -732,7 +732,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                                     <li class="canvas-item col-sm-<?= $props['width'] ?? $module['width'] ?? 12 ?>"
                                         data-type="<?= e($field_type) ?>"
                                         data-id="<?= e($it['id']) ?>"
-                                        data-props='<?= json_encode($props ?? []) ?>'>
+                                        data-props='<?= je($props ?? []) ?>'>
                                         <div class="handle"></div>
                                         <div class="icon">
                                             <?php if ($field_type === 'field') { ?>
@@ -778,7 +778,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                                             </div> -->
                                     </li>
                                 <?php elseif ($field_type === 'heading'): ?>
-                                    <li class="canvas-item" data-type="layout-heading" data-props='<?= json_encode($it['props'] ?? []) ?>'>
+                                    <li class="canvas-item" data-type="layout-heading" data-props='<?= je($it['props'] ?? []) ?>'>
                                         <div class="handle"></div>
                                         <div class="icon">
                                             <i class="ph ph-text-h"></i>
@@ -795,7 +795,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                                         </div>
                                     </li>
                                 <?php elseif ($field_type === 'paragraph'): ?>
-                                    <li class="canvas-item" data-type="layout-paragraph" data-props='<?= json_encode($it['props'] ?? []) ?>'>
+                                    <li class="canvas-item" data-type="layout-paragraph" data-props='<?= je($it['props'] ?? []) ?>'>
                                         <div class="handle"></div>
                                         <div class="icon">
                                             <i class="ph ph-paragraph"></i>
@@ -851,8 +851,8 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 <script src="<?= ROOTPATH ?>/js/Sortable.min.js"></script>
 <script src="<?= ROOTPATH ?>/js/jquery-sortable.min.js"></script>
 <script>
-    const ALL = <?= json_encode($config->modules) ?>;
-    const SYSTEM_FIELDS = <?= json_encode((object) $systemFields) ?>;
+    const ALL = <?= je($config->modules) ?>;
+    const SYSTEM_FIELDS = <?= je((object) $systemFields) ?>;
     const INITIATIVE_FIELDS = ['initiatives', 'objectives', 'initiatives-objectives'];
     const INITIATIVE_FIELD_HINT = <?= je(t('initiatives.combined_conflict')) ?>;
 
@@ -1145,7 +1145,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                     props.portfolio = false;
                 }
                 $selected.data('props', props);
-                const ownLabel = <?= json_encode(t('common.this_language')) ?> === 'de' && props.label_de ? props.label_de : props.label;
+                const ownLabel = <?= je(t('common.this_language')) ?> === 'de' && props.label_de ? props.label_de : props.label;
                 if (ownLabel) $selected.find('.title').text(ownLabel);
                 else $selected.find('.title').html(defaults.label || '—');
 
@@ -1293,7 +1293,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
             console.log(schema);
             // check if schema is empty
             if (schema.items.length === 0) {
-                toastError(<?= json_encode(t('admin.the_form_does_not_contain_any_fields_please_add_at_least_one_field'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                toastError(<?= je(t('admin.the_form_does_not_contain_any_fields_please_add_at_least_one_field')) ?>);
                 return;
             }
 
@@ -1302,12 +1302,12 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
             ids = ids.filter(id => id); // remove empty IDs
             var duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
             if (duplicates.length > 0) {
-                toastError(<?= json_encode(t('admin.the_form_contains_duplicate_ids'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + duplicates.join(', '));
+                toastError(<?= je(t('admin.the_form_contains_duplicate_ids')) ?> + duplicates.join(', '));
                 return;
             }
 
             if (ids.some(id => id.endsWith('-loc') && ids.includes(id.slice(0, -4)))) {
-                toastError(<?= json_encode(t('admin.use_only_one_version_of_each_field')) ?>);
+                toastError(<?= je(t('admin.use_only_one_version_of_each_field')) ?>);
                 return;
             }
             if (schema.items.filter(item => item.type === 'field' && INITIATIVE_FIELDS.includes(item.id)).length > 1) {
@@ -1316,7 +1316,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
             }
             const personModules = schema.items.filter(item => item.type === 'field' && ['persons', 'persons-role'].includes(item.id));
             if (personModules.length > 1) {
-                toastError(<?= json_encode(t('admin.use_either_persons_or_persons_with_roles')) ?>);
+                toastError(<?= je(t('admin.use_either_persons_or_persons_with_roles')) ?>);
                 return;
             }
 
@@ -1325,7 +1325,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
             let authorFields = ["authors", "author-table", "scientist", "supervisor", "supervisor-thesis", "editor", "persons", "persons-role"];
             let hasAuthorField = schema.items.some(item => item.type === 'field' && authorFields.includes(item.id));
             if (!hasAuthorField) {
-                toastError(<?= json_encode(t('admin.the_form_must_contain_at_least_one_person_field'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                toastError(<?= je(t('admin.the_form_must_contain_at_least_one_person_field')) ?>);
                 // filter by authors tag
                 $('.pillbar .tag').removeClass('active');
                 searchByTag('authors');
@@ -1475,7 +1475,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 
         function updateFieldCount() {
             var count = $('#canvas-list .canvas-item').length;
-            $('#field-count').text(<?= json_encode(t('admin.fields_form_builder'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + count);
+            $('#field-count').text(<?= je(t('admin.fields_form_builder')) ?> + count);
         }
 
         // init count (falls serverseitig Items vorhanden)
@@ -1484,6 +1484,6 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 
     $('#properties-panel').on('click', '.disabled', function(e) {
         e.preventDefault();
-        toastError(<?= json_encode(t('admin.this_option_is_not_available_for_this_field'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+        toastError(<?= je(t('admin.this_option_is_not_available_for_this_field')) ?>);
     });
 </script>

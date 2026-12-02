@@ -291,7 +291,7 @@ foreach ($chartData as $row) {
 <script>
     const spectrumEvolutionData = <?= json_encode($chartDataFiltered, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
     const spectrumEvolutionSeries = <?= json_encode($chartSeries, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
-    const spectrumEvolutionMode = <?= json_encode($mode) ?>;
+    const spectrumEvolutionMode = <?= je($mode) ?>;
 
     const domainColors = {
         "1": getComputedStyle(document.documentElement).getPropertyValue('--spectrum-1-color').trim() || '#2E7D5B',

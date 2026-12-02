@@ -101,7 +101,7 @@
                 <p class="text-muted font-size-12 mb-0 d-flex align-items-center justify-content-between">
                     <span>
                         <b>${lang('common.completed')}</b>: ${it.completed} | 
-                        <b>${<?= json_encode(t('workflows.your_step'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</b>: ${it.step.label}
+                        <b>${<?= je(t('workflows.your_step')) ?>}</b>: ${it.step.label}
                     </span>
 
                     <span class="">

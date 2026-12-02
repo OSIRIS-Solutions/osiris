@@ -14,7 +14,7 @@ $required = $req || !empty($props['required']);
 $labelId = uniqid('initiative-label-');
 ?>
 <link rel="stylesheet" href="<?= ROOTPATH ?>/css/initiative-selector.css?v=<?= OSIRIS_BUILD ?>">
-<div class="data-module col-sm-<?= $width ?>" data-module="initiatives" id="module-initiatives" data-initiative-selector data-required="<?= json_encode($required) ?>">
+<div class="data-module col-sm-<?= $width ?>" data-module="initiatives" id="module-initiatives" data-initiative-selector data-required="<?= je($required) ?>">
     <label id="<?= $labelId ?>" class="<?= $labelClass ?> floating-title"><?= e($label) ?></label>
     <div class="module" role="group" aria-labelledby="<?= $labelId ?>">
         <input type="hidden" name="values[initiatives]" value="">
@@ -48,7 +48,7 @@ $labelId = uniqid('initiative-label-');
                 $class = '';
                 if ($expired || $archived) $class .= ' inactive';
             ?>
-                <label data-selection-option data-period="<?= e(json_encode(Initiatives::selectionBounds($initiative))) ?>" data-search-text="<?= e(Initiatives::text($initiative['name'] ?? '') . ' ' . $title) ?>" class="initiative-option<?= $class ?>" <?= $title !== '' ? 'data-toggle="tooltip" data-title="' . e($title) . '"' : '' ?>>
+                <label data-selection-option data-period="<?= e(je(Initiatives::selectionBounds($initiative))) ?>" data-search-text="<?= e(Initiatives::text($initiative['name'] ?? '') . ' ' . $title) ?>" class="initiative-option<?= $class ?>" <?= $title !== '' ? 'data-toggle="tooltip" data-title="' . e($title) . '"' : '' ?>>
                     <input type="checkbox" name="values[initiatives][]" value="<?= e($id) ?>" <?= in_array($id, $selected, true) ? 'checked' : '' ?>>
                     <span class="initiative-option-name"><i class="ph ph-compass" aria-hidden="true"></i> <?= e(trim(strip_tags(localized($initiative['name'] ?? '')))) ?>
                         <?php if ($archived || $expired): ?><small class="text-muted">(<?= $archived ? t('initiatives.archived') : t('initiatives.expired') ?>)</small><?php endif; ?>

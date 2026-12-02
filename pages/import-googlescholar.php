@@ -200,7 +200,7 @@ if ($scholarError !== null) { ?>
                     var td = $('tr#' + doc).find('td:first')
                     td.find('.alert,.btn').remove()
                     var alert = $('<div class="alert success">')
-                    alert.append('<p class="my-0">' + <?= json_encode(t('import.publication_successfully_added_please_review_the_result_carefully'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + '</p>')
+                    alert.append('<p class="my-0">' + <?= je(t('import.publication_successfully_added_please_review_the_result_carefully')) ?> + '</p>')
                     alert.append(response.formatted)
                     alert.append('<br><a class="btn mt-5" href="' + ROOTPATH + '/activities/view/' + response.id + '" target="_blank">Review</a>')
                     td.append(alert)

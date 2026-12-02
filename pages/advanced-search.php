@@ -641,7 +641,7 @@ function printRules($rules)
     <script>
         // var mongo = $('#builder').queryBuilder('getMongo');
 
-        var filters = <?= json_encode($filters) ?>;
+        var filters = <?= je($filters) ?>;
 
         // clean up if filters is an object
         if (filters.constructor === Object) {
@@ -649,7 +649,7 @@ function printRules($rules)
         }
 
         // get fields
-        var fields = <?= json_encode($fields) ?>;
+        var fields = <?= je($fields) ?>;
 
         // clean up if fields is an object
         if (fields.constructor === Object) {
@@ -695,9 +695,9 @@ function printRules($rules)
             ],
             lang: {
                 operators: {
-                    exists: <?= json_encode(t('search.exists'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                    not_exists: <?= json_encode(t('search.not_exists'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                    contains_i: <?= json_encode(t('search.contains_ignore_case'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                    exists: <?= je(t('search.exists')) ?>,
+                    not_exists: <?= je(t('search.not_exists')) ?>,
+                    contains_i: <?= je(t('search.contains_ignore_case')) ?>
                 }
             },
             mongoOperators: {
@@ -741,9 +741,9 @@ function printRules($rules)
         function aggregationResultLabel() {
             const functionLabels = {
                 count: lang('common.count'),
-                sum: <?= json_encode(t('common.sum'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                mean: <?= json_encode(t('search.mean'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                median: <?= json_encode(t('common.median'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                sum: <?= je(t('common.sum')) ?>,
+                mean: <?= je(t('search.mean')) ?>,
+                median: <?= je(t('common.median')) ?>
             };
             const aggregationFunction = $('#aggregate-function').val() || 'count';
             const valueLabel = $('#aggregate-value option:selected').text();
@@ -777,7 +777,7 @@ function printRules($rules)
             if (aggregate !== "") {
                 const aggregationFunction = $('#aggregate-function').val() || 'count';
                 data = data.map(row => ({
-                    value: row.value ?? '<em>' + <?= json_encode(t('search.empty'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + '</em>',
+                    value: row.value ?? '<em>' + <?= je(t('search.empty')) ?> + '</em>',
                     result: aggregationFunction === 'count' ? (row.count ?? 0) : (row.result ?? 0)
                 }));
 
@@ -855,7 +855,7 @@ function printRules($rules)
                     return r
                 });
                 if (selected_columns.length > 0) {
-                    toastWarning(<?= json_encode(t('search.the_following_columns_are_not_found_in_the_result_and_are_not_shown'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + ' <strong>' + selected_columns.join(', ') + '</strong>');
+                    toastWarning(<?= je(t('search.the_following_columns_are_not_found_in_the_result_and_are_not_shown')) ?> + ' <strong>' + selected_columns.join(', ') + '</strong>');
                 }
 
             }
@@ -889,7 +889,7 @@ function printRules($rules)
                 try {
                     var rules = JSON.parse(rules)
                 } catch (SyntaxError) {
-                    toastError(<?= json_encode(t('search.invalid_json'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                    toastError(<?= je(t('search.invalid_json')) ?>)
                     return
                 }
             } else {
@@ -910,7 +910,7 @@ function printRules($rules)
                 if (data.aggregate_function !== 'count') {
                     data.aggregate_value = $('#aggregate-value').val()
                     if (!data.aggregate_value) {
-                        toastWarning(<?= json_encode(t('search.please_select_a_numeric_value_for_the_aggregation'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                        toastWarning(<?= je(t('search.please_select_a_numeric_value_for_the_aggregation')) ?>)
                         return
                     }
                 }
@@ -1008,7 +1008,7 @@ function printRules($rules)
 
                 $('#saved-queries').append(`<a class="d-block" onclick="applyFilter('${data.id}', '${$('#aggregate').val()}', '${columns.join(';')}', '${$('#aggregate-function').val() || 'count'}', '${$('#aggregate-value').val()}')">${name}</a>`)
                 $('#query-name').val('')
-                toastSuccess(<?= json_encode(t('search.query_saved_successfully_please_reload_the_page_to_see_it_completely'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                toastSuccess(<?= je(t('search.query_saved_successfully_please_reload_the_page_to_see_it_completely')) ?>)
                 $('#save-query-button').prop('disabled', false);
             })
         }

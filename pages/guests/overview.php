@@ -33,7 +33,7 @@
 
 
 <script>
-    var tasks = <?= json_encode($tasks) ?>;
+    var tasks = <?= je($tasks) ?>;
 var gantt = new Gantt("#gantt", tasks, {
     header_height: 50,
     column_width: 30,

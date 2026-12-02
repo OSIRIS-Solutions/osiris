@@ -498,7 +498,7 @@ $filesize = Settings::getMaxFileSize('10M');
         }
 
         function updateCardSummary(card) {
-            const currentLanguage = <?= json_encode(t('common.this_language')) ?>;
+            const currentLanguage = <?= je(t('common.this_language')) ?>;
             const preferred = card.querySelector(`[data-card-field="title.${currentLanguage}"]`).value.trim();
             const fallbackLanguage = currentLanguage === 'de' ? 'en' : 'de';
             const fallback = card.querySelector(`[data-card-field="title.${fallbackLanguage}"]`).value.trim();

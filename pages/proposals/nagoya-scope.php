@@ -40,8 +40,8 @@ $utilizationOptions = [
 ];
 ?>
 <script>
-    window.nagoyaMaterialOptions = <?= json_encode(array_values($materialOptions)) ?>;
-    window.nagoyaUtilizationOptions = <?= json_encode(array_values($utilizationOptions)) ?>;
+    window.nagoyaMaterialOptions = <?= je(array_values($materialOptions)) ?>;
+    window.nagoyaUtilizationOptions = <?= je(array_values($utilizationOptions)) ?>;
 </script>
 
 <style>

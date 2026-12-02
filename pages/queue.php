@@ -113,7 +113,7 @@ if ($n_queue == 0) {
                 if (accept) {
                     $('#tr-' + id).empty()
                     var p = $('<p>')
-                    p.html(<?= json_encode(t('import.added_new_activity'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                    p.html(<?= je(t('import.added_new_activity')) ?>)
                     var a = $('<a>')
                     a.attr('href', ROOTPATH + '/activities/view/' + response)
                     a.attr('target', '_blank')
@@ -121,14 +121,14 @@ if ($n_queue == 0) {
                     p.append(a)
                     $('#tr-' + id).append(p)
                     toastSuccess(
-                        <?= json_encode(t('import.added_new_activity_to_the_database'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                        <?= json_encode(t('import.accepted'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                        <?= je(t('import.added_new_activity_to_the_database')) ?>,
+                        <?= je(t('import.accepted')) ?>
                     )
                 } else {
                     $('#tr-' + id).remove()
                     toastSuccess(
-                        <?= json_encode(t('import.activity_has_not_been_added_to_the_database'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
-                        <?= json_encode(t('import.declined'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                        <?= je(t('import.activity_has_not_been_added_to_the_database')) ?>,
+                        <?= je(t('import.declined')) ?>
                     )
                 }
             },

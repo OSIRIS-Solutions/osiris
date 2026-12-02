@@ -288,9 +288,9 @@ $authors = DB::doc2Arr($form[$role] ?? []);
 
         <?php if ($personsWithRoles): ?>
             const select = $('<select class="form-control">').attr('name', 'authors[' + counter + '][role]');
-            const roles = <?= json_encode(array_values(array_filter($personRoles, fn($v) => empty($v['inactive']))), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-            roles.forEach(role => select.append($('<option>').val(role.id).text(role[<?= json_encode(t('common.this_language')) ?>] || role.en)));
-            select.val(<?= json_encode(PersonField::defaultRole($personRoles)) ?>);
+            const roles = <?= je(array_values(array_filter($personRoles, fn($v) => empty($v['inactive'])))) ?>;
+            roles.forEach(role => select.append($('<option>').val(role.id).text(role[<?= je(t('common.this_language')) ?>] || role.en)));
+            select.val(<?= je(PersonField::defaultRole($personRoles)) ?>);
             tr.append($('<td>').append(select));
         <?php elseif ($sws) : ?>
             tr.append('<td><input type="number" step="0.1" class="form-control" name="authors[' + counter + '][sws]" id="teaching-sws"></td>')
@@ -300,7 +300,7 @@ $authors = DB::doc2Arr($form[$role] ?? []);
             tr.append('<td><select name="authors[' + counter + '][position]" class="form-control"><option value="first">first</option><option value="middle">middle</option><option value="corresponding">corresponding</option><option value="last">last</option></select></td>')
         <?php endif; ?>
         tr.append('<td><div class="custom-checkbox"><input type="checkbox" id="checkbox-' + counter + '" name="authors[' + counter + '][aoi]" value="1" class="aoi-checkbox"><label for="checkbox-' + counter + '" class="blank"></label></div></td>')
-        tr.append('<td class="units"><small>' + <?= json_encode(t('common.not_applicable')) ?> + '</small></td>')
+        tr.append('<td class="units"><small>' + <?= je(t('common.not_applicable')) ?> + '</small></td>')
         var btn = $('<button class="btn" type="button">').html('<i class="ph ph-trash"></i>').on('click', function() {
             $(this).closest('tr').remove();
         });

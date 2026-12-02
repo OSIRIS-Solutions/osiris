@@ -44,16 +44,16 @@
 
                     <script>
                         var ctx = document.getElementById('overview-<?= $q ?>')
-                        var raw_data = JSON.parse('<?= json_encode($d_activities) ?>')
+                        var raw_data = <?= je($d_activities) ?>
                         console.log(raw_data);
                         var myChart = new Chart(ctx, {
                             type: 'bar',
                             data: {
                                 // labels: ['<?= t('common.approved') ?>', '<?= t('dashboard.approval_missing') ?>'],
-                                labels: <?= json_encode($d_labels) ?>,
+                                labels: <?= je($d_labels) ?>,
                                 datasets: [{
                                     data: Object.values(raw_data),
-                                    backgroundColor: <?= json_encode($d_colors) ?>,
+                                    backgroundColor: <?= je($d_colors) ?>,
                                     borderColor: '#464646', //'',
                                     borderWidth: 1,
                                     borderRadius: 4

@@ -245,7 +245,7 @@ if ($level == 'topic') {
             ?>
 
             <script>
-                const timelineData = <?= json_encode($timelineData) ?>;
+                const timelineData = <?= je($timelineData) ?>;
             </script>
 
             <h2 id="publication-timeline">

@@ -20,8 +20,8 @@ if (is_array($uploadId) || $uploadId instanceof Traversable) $uploadId = $upload
     const preview = widget.querySelector('img');
     const status = widget.querySelector('.image-status');
     const form = widget.closest('form');
-    const required = <?= json_encode($required) ?>;
-    const uploads = <?= json_encode(ROOTPATH . '/uploads/', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const required = <?= je($required) ?>;
+    const uploads = <?= je(ROOTPATH . '/uploads/') ?>;
     let uploading = false;
     const update = () => { preview.hidden = !value.value; if (value.value) preview.src = uploads + value.value; file.required = required && !value.value; };
     file.addEventListener('change', async () => {
@@ -29,10 +29,10 @@ if (is_array($uploadId) || $uploadId instanceof Traversable) $uploadId = $upload
         uploading = true;
         file.disabled = true;
         widget.querySelector('.remove-image').disabled = true;
-        status.textContent = <?= json_encode(t('projects.uploading'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        status.textContent = <?= je(t('projects.uploading')) ?>;
         try {
-            const data = new FormData(); data.append('image', file.files[0]); data.append('project_id', <?= json_encode((string) $uploadId, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
-            const response = await fetch(<?= json_encode(ROOTPATH . '/crud/upload-image') ?>, {method: 'POST', body: data});
+            const data = new FormData(); data.append('image', file.files[0]); data.append('project_id', <?= je((string) $uploadId) ?>);
+            const response = await fetch(<?= je(ROOTPATH . '/crud/upload-image') ?>, {method: 'POST', body: data});
             const result = await response.json();
             if (!response.ok || !result.url || !result.url.startsWith(uploads)) throw new Error(result.error || 'Upload failed');
             value.value = result.url.slice(uploads.length);

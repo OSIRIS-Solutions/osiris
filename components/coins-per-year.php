@@ -21,8 +21,8 @@
 
             <script>
                 var ctx = document.getElementById('chart-coins')
-                var raw_data = JSON.parse('<?= json_encode($data) ?>');
-                var labels = JSON.parse('<?= json_encode($labels) ?>');
+                var raw_data = <?= je($data) ?>;
+                var labels = <?= je($labels) ?>;
                 console.log(raw_data);
                 var colors = new Array(labels.length - 1);
                 colors.fill('#ECAF0095')
@@ -61,13 +61,13 @@
                             x: {
                                 title: {
                                     display: true,
-                                    text: <?= json_encode(t('activities.years'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                                    text: <?= je(t('activities.years')) ?>
                                 }
                             },
                             y: {
                                 title: {
                                     display: true,
-                                    text: <?= json_encode(t('activities.coins_accumulated'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+                                    text: <?= je(t('activities.coins_accumulated')) ?>
                                 }
                             }
                         }

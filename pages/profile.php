@@ -55,7 +55,7 @@ $full_spectrum = $_GET['fullspectrum'] ?? false;
 <!-- all variables for this page -->
 <script>
     const CURRENT_USER = '<?= $user ?>';
-    // const HIGHTLIGHTS = <?= json_encode($scientist['highlighted'] ?? []) ?>;
+    // const HIGHTLIGHTS = <?= je($scientist['highlighted'] ?? []) ?>;
 </script>
 <script src="<?= ROOTPATH ?>/js/profile.js?v=<?= OSIRIS_BUILD ?>"></script>
 
@@ -201,7 +201,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
                         uploadField.onchange = function() {
                             if (this.files[0].size > 2097152) {
-                                toastError(<?= json_encode(t('common.file_is_too_large_max_2mb_is_supported'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                                toastError(<?= je(t('common.file_is_too_large_max_2mb_is_supported')) ?>);
                                 this.value = "";
                             };
                         };

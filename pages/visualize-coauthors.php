@@ -102,7 +102,7 @@ $selectedUser = $osiris->persons->findone(['username' => $scientist]);
             legend.append('div')
                 .style('font-weight', 'bold')
                 .attr('class', 'mb-5')
-                .text(<?= json_encode(t('search.departments'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)
+                .text(<?= je(t('search.departments')) ?>)
 
             for (const dept in depts_in_use) {
                 if (Object.hasOwnProperty.call(depts_in_use, dept)) {

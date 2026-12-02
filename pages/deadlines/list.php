@@ -197,12 +197,12 @@ $deadlines = $osiris->deadlines->find(
         },
         {
             'key': 'relevance',
-            'title': <?= json_encode(t('deadlines.relevance'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
+            'title': <?= je(t('deadlines.relevance')) ?>
         },
     ]
 
 
-    var typeInfo = <?= json_encode($Vocabulary->getValues('deadline-type')) ?>;
+    var typeInfo = <?= je($Vocabulary->getValues('deadline-type')) ?>;
     // in case it is an object convert it to array
     if (typeof typeInfo === 'object' && !Array.isArray(typeInfo)) {
         typeInfo = Object.values(typeInfo);
@@ -405,10 +405,10 @@ $deadlines = $osiris->deadlines->find(
             success: function(response) {
                 let events = response.data.events;
                 if (events.length === 0) {
-                    $(selector).html('<div class="content text-muted text-center">' + <?= json_encode(t('deadlines.no_deadlines_found_for_this_year'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + '</div>');
+                    $(selector).html('<div class="content text-muted text-center">' + <?= je(t('deadlines.no_deadlines_found_for_this_year')) ?> + '</div>');
                     return;
                 }
-                let typeInfo = JSON.parse(JSON.stringify(<?= json_encode($typeInfo) ?>));
+                let typeInfo = JSON.parse(JSON.stringify(<?= je($typeInfo) ?>));
                 console.log(typeInfo);
                 timeline(year, 0, typeInfo, events, clickEvent = function(data) {
                     location.href = ROOTPATH + '/deadlines/view/' + data.id;

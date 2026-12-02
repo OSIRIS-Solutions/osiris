@@ -233,11 +233,11 @@ if (is_string($_GET['permission'] ?? null)) {
             'key': 'active'
         },
         {
-            title: <?= json_encode(t('people.names'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('people.names')) ?>,
             'key': 'names'
         },
         {
-            title: <?= json_encode(t('people.research_topics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('people.research_topics')) ?>,
             'key': 'topics'
         },
         {
@@ -249,11 +249,11 @@ if (is_string($_GET['permission'] ?? null)) {
             'key': 'last'
         },
         {
-            title: <?= json_encode(t('people.academic_title'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('people.academic_title')) ?>,
             'key': 'academic_title'
         },
         {
-            title: <?= json_encode(t('people.email'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('people.email')) ?>,
             'key': 'mail'
         },
         {
@@ -269,11 +269,11 @@ if (is_string($_GET['permission'] ?? null)) {
             'key': 'orcid'
         },
         {
-            title: <?= json_encode(t('people.username'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('people.username')) ?>,
             'key': 'username'
         },
         {
-            title: <?= json_encode(t('admin.keywords_persons'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+            title: <?= je(t('admin.keywords_persons')) ?>,
             'key': 'keywords'
         },
         {
@@ -296,7 +296,7 @@ if (is_string($_GET['permission'] ?? null)) {
         14: '#filter-keywords',
         15: '#filter-role'
     };
-    const personStateKey = 'osiris:persons:v1:' + <?= json_encode($_SESSION['username'] ?? '') ?> +
+    const personStateKey = 'osiris:persons:v1:' + <?= je($_SESSION['username'] ?? '') ?> +
         ':' + ROOTPATH + ':' + location.pathname + location.search;
     let personFilters = {};
     let personViewHash = location.hash;
@@ -366,7 +366,7 @@ if (is_string($_GET['permission'] ?? null)) {
                 const value = urlState.get(key) || (key === 'unit' ? urlState.get('dept') : null);
                 if (value) personFilters[column] = key === 'roles' ? value.split('|') : value;
             });
-            if (!personFilters[15] && <?= json_encode($permissionRoles) ?>.length) personFilters[15] = <?= json_encode($permissionRoles) ?>;
+            if (!personFilters[15] && <?= je($permissionRoles) ?>.length) personFilters[15] = <?= je($permissionRoles) ?>;
             $('#active-switch').prop('checked', urlState.get('active') === 'yes');
             $('#functional-switch').prop('checked', urlState.get('functional') === 'yes');
         }
@@ -471,7 +471,7 @@ if (is_string($_GET['permission'] ?? null)) {
                 {
                     targets: 2,
                     data: 'dept',
-                    title: <?= json_encode(t('people.dept'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    title: <?= je(t('people.dept')) ?>,
                     searchable: true,
                     sortable: false,
                     visible: false
@@ -487,14 +487,14 @@ if (is_string($_GET['permission'] ?? null)) {
                 {
                     target: 4,
                     data: 'names',
-                    title: <?= json_encode(t('people.names'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    title: <?= je(t('people.names')) ?>,
                     searchable: true,
                     visible: false
                 },
                 {
                     target: 5,
                     data: 'topics',
-                    title: <?= json_encode(t('people.research_topics'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    title: <?= je(t('people.research_topics')) ?>,
                     searchable: true,
                     visible: false
                 },
@@ -515,14 +515,14 @@ if (is_string($_GET['permission'] ?? null)) {
                 {
                     target: 8,
                     data: 'academic_title',
-                    title: <?= json_encode(t('people.academic_title'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    title: <?= je(t('people.academic_title')) ?>,
                     visible: false,
                     defaultContent: ''
                 },
                 {
                     target: 9,
                     data: 'mail',
-                    title: <?= json_encode(t('common.email'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    title: <?= je(t('common.email')) ?>,
                     visible: false,
                     defaultContent: ''
                 },
@@ -550,7 +550,7 @@ if (is_string($_GET['permission'] ?? null)) {
                 {
                     target: 13,
                     data: 'username',
-                    title: <?= json_encode(t('people.username'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>,
+                    title: <?= je(t('people.username')) ?>,
                     visible: false,
                     defaultContent: ''
                 },

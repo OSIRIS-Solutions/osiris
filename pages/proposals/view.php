@@ -481,7 +481,7 @@ if ($nagoyaRelevant) {
                             <script src="<?= ROOTPATH ?>/js/chart.min.js"></script>
                             <script src="<?= ROOTPATH ?>/js/chartjs-plugin-datalabels.min.js"></script>
                             <script>
-                                const finance = <?= json_encode($finance) ?>;
+                                const finance = <?= je($finance) ?>;
                                 $(document).ready(function() {
                                     const ctx = document.getElementById('finance-chart').getContext('2d');
 

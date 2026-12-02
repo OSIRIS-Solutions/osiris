@@ -137,13 +137,13 @@ $guest_forms = $Settings->featureEnabled('guest-forms');
                 "render": function(data, type, full, meta) {
                     switch (data) {
                         case 'current':
-                            return "<span class='badge success'>" + <?= json_encode(t('guests.current'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + "</span>";
+                            return "<span class='badge success'>" + <?= je(t('guests.current')) ?> + "</span>";
                         case 'future':
-                            return "<span class='badge signal'>" + <?= json_encode(t('projects.future'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + "</span>";
+                            return "<span class='badge signal'>" + <?= je(t('projects.future')) ?> + "</span>";
                         case 'past':
-                            return "<span class='badge muted'>" + <?= json_encode(t('guests.past'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + "</span>";
+                            return "<span class='badge muted'>" + <?= je(t('guests.past')) ?> + "</span>";
                         case 'cancelled':
-                            return "<span class='badge danger'>" + <?= json_encode(t('guests.cancelled_list'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?> + "</span>";
+                            return "<span class='badge danger'>" + <?= je(t('guests.cancelled_list')) ?> + "</span>";
                         default:
                             return '';
                     }

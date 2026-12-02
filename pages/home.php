@@ -538,7 +538,7 @@ $lastquarter = $Y . "Q" . $Q;
                             d3.select(divSelector)
                                 .html(`
                                     <div class="timeline-empty">
-                                            <p>${<?= json_encode(t('dashboard.there_are_no_events_in_the_next_6_months'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>}</p>
+                                            <p>${<?= je(t('dashboard.there_are_no_events_in_the_next_6_months')) ?>}</p>
                                     </div>
                                 `);
                             return;
@@ -613,7 +613,7 @@ $lastquarter = $Y . "Q" . $Q;
                             .attr('text-anchor', 'middle')
                             .attr('fill', '#64748b')
                             .attr('font-size', 12)
-                            .text(<?= json_encode(t('dashboard.today'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                            .text(<?= je(t('dashboard.today')) ?>);
 
                         // Month labels
                         const monthFormat = d => {
