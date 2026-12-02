@@ -20,7 +20,7 @@ $programs = (new Vocabulary())->getValues('funding-program');
 $schema = [
     ['type' => 'heading', 'props' => ['text' => 'Our details']],
     $field('website', ['label' => 'More information']),
-    $field('initiatives'), $field('acronym'), $field('grant_sum'),
+    $field('objectives', ['roles' => 'admin']), $field('initiatives'), $field('objectives'), $field('acronym'), $field('grant_sum'),
     $field('funding_program_select'), $field('abstract-loc'), $field('local-reference', [], 'custom'),
     $field('comment', ['roles' => 'admin']),
     ['type' => 'paragraph', 'props' => ['text' => '<b>Note</b>']],
@@ -41,13 +41,14 @@ $details = ProjectForms::details($project, 'project', ['scientist']);
 $rows = array_column(array_filter($details, fn($row) => $row['type'] === 'field'), null, 'id');
 check($details[0]['type'] === 'heading' && array_keys($rows)[0] === 'website', 'Configured headings and field order are preserved.');
 check($rows['website']['label'] === 'More information' && str_contains($rows['website']['value'], 'href="https://example.org"'), 'Configured labels and shared website formatting are used.');
-check(str_contains($rows['initiatives']['value'], 'Climate') && str_contains($rows['initiatives']['value'], 'Climate research'), 'New initiative modules render linked names and title tooltips.');
+check(str_contains($rows['initiatives-objectives']['value'], 'Climate') && str_contains($rows['initiatives-objectives']['value'], 'Climate research'), 'New initiative modules render linked names and title tooltips.');
 check($rows['acronym']['value'] === '&lt;script&gt;bad&lt;/script&gt;', 'Plain project text remains escaped.');
 check($rows['grant_sum']['value'] === '1.234,50 €', 'Existing currency formatting is retained.');
 check($rows['funding_program_select']['value'] === $programs[0]['en'], 'Project vocabulary modules read their own storage field and resolve labels.');
 check($rows['local-reference']['label'] === 'Local reference' && $rows['local-reference']['value'] === 'Ref &lt;42&gt;', 'Configured custom fields use their labels and value formatter.');
 check($rows['abstract-loc']['value'] === '<p>Rich summary</p>', 'Localized rich text retains its formatting.');
 check(!isset($rows['comment']), 'Role-restricted fields and stale legacy modules are not displayed.');
+check(count(array_filter($details, fn($row) => ($row['id'] ?? '') === 'initiatives-objectives')) === 1, 'Visible initiative and objective fields produce one combined detail row even after a restricted field.');
 $adminDetails = ProjectForms::details($project, 'project', ['admin']);
 check(in_array('comment', array_column($adminDetails, 'id'), true), 'Authorized users see role-restricted fields.');
 $rejected = ProjectForms::details($project, 'rejected');

@@ -1394,8 +1394,8 @@ class Document extends Settings
             case 'objectives':
                 if (!class_exists('Initiatives')) require_once __DIR__ . '/Initiatives.php';
                 if ($this->usecase === 'portal') return '';
-                $combined = $module === 'initiatives-objectives';
                 $plain = in_array($this->usecase, ['print', 'word'], true);
+                $combined = !$plain || $module === 'initiatives-objectives';
                 $parts = [];
                 foreach ($combined ? ['initiatives', 'objectives'] : [$module] as $entity) {
                     $ids = Initiatives::normalizeLinks($this->doc[$entity] ?? []);
