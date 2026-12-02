@@ -44,7 +44,7 @@ $osiris->adminGeneral = new MemoryCollection();
 $publicId = new MongoDB\BSON\ObjectId();
 $privateId = new MongoDB\BSON\ObjectId();
 $objectiveId = new MongoDB\BSON\ObjectId();
-$public = ['_id' => $publicId, 'name' => ['en' => '001', 'de' => 'Wasser'], 'title' => ['en' => 'Public title'], 'description' => ['en' => 'Private description'], 'public' => true, 'created_by' => 'internal-user', 'persons' => [['user' => 'private-user']], 'inactive' => false, 'start_date' => '2026-01-01'];
+$public = ['_id' => $publicId, 'name' => ['en' => '001', 'de' => 'Wasser'], 'title' => ['en' => 'Public title'], 'description' => ['en' => 'Private description'], 'public' => true, 'created_by' => 'internal-user', 'persons' => [['user' => 'private-user']], 'inactive' => false, 'start_date' => '2026-01-01', 'topics' => ['explicit-topic']];
 $osiris->initiatives->insertOne($public);
 $osiris->initiatives->insertOne(['_id' => $privateId, 'name' => ['en' => 'Internal initiative'], 'public' => false]);
 $osiris->objectives->insertOne(['_id' => $objectiveId, 'initiative' => (string) $publicId, 'name' => 'Public objective', 'code' => '001', 'public' => true, 'type' => 'objective']);
@@ -60,6 +60,8 @@ $osiris->adminGeneral->insertOne(['id' => 'initiative-fields', 'fields' => $fiel
 check(initiativeApiRequest('portfolio', 'initiatives', (string) $privateId)['status'] === 404, 'Internal initiatives cannot be read through the Portfolio API.');
 check(initiativeApiRequest('portfolio', 'objectives', (string) $hiddenObjective)['status'] === 404, 'A published objective remains private when its initiative is not published.');
 $visible = initiativeApiRequest('portfolio', 'initiatives', (string) $publicId)['data'];
+check($visible['start_date'] === '2026-01-01', 'Initiative dates remain available independently of Portfolio field switches.');
+check($visible['topics'] === ['explicit-topic'], 'Stored initiative topics are published without requiring a configured topics module.');
 check($visible['name'] === '001' && !isset($visible['description'], $visible['created_by'], $visible['persons']), 'Public metadata respects field visibility and omits audit data and raw person memberships.');
 check(array_column($visible['objectives'], 'id') === [(string) $objectiveId, (string) $archivedObjectiveId] && $visible['numbers']['objectives'] === 2, 'Initiative details embed only their public objectives, with archived entries last and a matching count.');
 $_GET = ['lang' => 'de'];

@@ -158,7 +158,7 @@ class Modules
             "description" => "A field for a date range, e.g. for a event. <b>Important</b>: If the end date is not set, the date is assumed to be only one day! If you want an ongoing event, please use the 'date-range-ongoing' module.",
             "description_de" => "Ein Feld für einen Zeitraum, z.B. für eine Konferenz. <b>Wichtig</b>: Wenn das Enddatum nicht gesetzt ist, wird das Datum als nur ein Tag angenommen! Wenn Sie ein laufendes Ereignis möchten, verwenden Sie bitte das Modul 'date-range-ongoing'.",
             "width" => 6,
-            "portfolio" => true,
+            "portfolio" => "always",
             "tags" => ['date', 'important'],
             "section" => "dates",
             "entities" => ['activities', 'events']
@@ -171,7 +171,7 @@ class Modules
             "description" => "A field for a possibly ongoing date range, e.g. for a membership. <b>Important</b>: If the end date is not set, the date is assumed to be ongoing! If you want a fixed date range, please use the 'date-range' module.",
             "description_de" => "Ein Feld für einen möglicherweise laufenden Zeitraum, z.B. für eine Mitgliedschaft. <b>Wichtig</b>: Wenn das Enddatum nicht gesetzt ist, wird das Datum als laufend angenommen! Wenn Sie einen festen Zeitraum möchten, verwenden Sie bitte das Modul 'date-range'.",
             "width" => 6,
-            "portfolio" => true,
+            "portfolio" => "always",
             "tags" => ['date', 'important'],
             "section" => "dates",
             "entities" => ['activities', 'initiatives']
@@ -184,7 +184,7 @@ class Modules
             "description" => "A field for a date, divided into year, month and day. A shortcut button for today's date is available.",
             "description_de" => "Ein Feld für ein Datum, aufgeteilt in Jahr, Monat und Tag. Ein Shortcut-Button für das heutige Datum ist verfügbar.",
             "width" => 12,
-            "portfolio" => true,
+            "portfolio" => "always",
             "tags" => ['date', 'important'],
             "section" => "dates",
             "entities" => ['activities']
@@ -555,7 +555,7 @@ class Modules
             "description" => "A field for the name.",
             "description_de" => "Ein Feld für den Namen.",
             "width" => 6,
-            "portfolio" => true,
+            "portfolio" => "always",
             "tags" => ['general'],
             "section" => "key",
             "entities" => ['activities', 'initiatives', 'projects', 'events']
@@ -670,7 +670,7 @@ class Modules
             'label' => 'common.title',
             "description" => "A multilingual title using the configured content languages.",
             "description_de" => "Mehrsprachiges Feld für Titel in den konfigurierten Inhaltssprachen.",
-            "width" => 12, "portfolio" => true,
+            "width" => 12, "portfolio" => "always",
             "tags" => ['general'], "section" => "summary",
             "entities" => ['activities', 'initiatives', 'projects'],
         ],
@@ -680,7 +680,7 @@ class Modules
             'label' => 'common.name',
             "description" => "A multilingual name using the configured content languages.",
             "description_de" => "Mehrsprachiges Feld für Name in den konfigurierten Inhaltssprachen.",
-            "width" => 12, "portfolio" => true,
+            "width" => 12, "portfolio" => "always",
             "tags" => ['general'], "section" => "summary",
             "entities" => ['activities', 'initiatives', 'projects', 'infrastructures'],
         ],
@@ -1007,7 +1007,7 @@ class Modules
             "name" => 'Research topics', "name_de" => 'Forschungsbereiche',
             'label' => 'common.research_topics',
             "description" => 'Project field: Research topics.',
-            "width" => 12, "portfolio" => true,
+            "width" => 12, "portfolio" => "always",
             "tags" => ['general'], "section" => 'general',
             "entities" => ['projects', 'events', 'infrastructures', 'initiatives'],
         ],
@@ -1016,7 +1016,7 @@ class Modules
             "name" => "Project persons", "name_de" => "Projektpersonen",
             'label' => 'common.persons',
             "description" => "Project persons with roles, membership dates and organizational units.",
-            "width" => 12, "portfolio" => false,
+            "width" => 12, "portfolio" => "always",
             "tags" => ['people'], "section" => "people",
             "entities" => ['projects', 'proposals'],
         ],
@@ -1034,7 +1034,7 @@ class Modules
             "name" => "Project dates", "name_de" => "Projektlaufzeit",
             'label' => 'projects.project_dates',
             "description" => "Project start and end dates, with duration shortcuts.",
-            "width" => 12, "portfolio" => true,
+            "width" => 12, "portfolio" => "always",
             "tags" => ['date'], "section" => "dates",
             "entities" => ['projects', 'proposals'],
         ],
@@ -1075,7 +1075,7 @@ class Modules
             "fields" => ['start_date' => '', 'end_date' => ''],
             "name" => "Infrastructure dates", "name_de" => "Infrastruktur-Laufzeit", 'label' => 'projects.project_dates',
             "description" => "Infrastructure dates.",
-            "width" => 12, "portfolio" => true, "tags" => ['general'], "section" => "general", "entities" => ['infrastructures'],
+            "width" => 12, "portfolio" => "always", "tags" => ['general'], "section" => "general", "entities" => ['infrastructures'],
         ],
         "infrastructure-category" => [
             "fields" => ['type' => ''],
@@ -1141,7 +1141,7 @@ class Modules
             "fields" => ["title" => ''],
             "name" => "Event short title", "name_de" => "Event-Kurztitel", 'label' => 'common.short_title',
             "description" => "The event short title as a plain text input.",
-            "width" => 12, "portfolio" => true, "tags" => ['event'], "section" => "general", "entities" => ['events'],
+            "width" => 12, "portfolio" => "always", "tags" => ['event'], "section" => "general", "entities" => ['events'],
         ],
         "event-description" => [
             "fields" => ["description" => ''],
@@ -1501,7 +1501,7 @@ class Modules
             "description" => "A field for the title of an activity, e.g. for a journal article. Always mandatory.",
             "description_de" => "Ein Feld für den Titel einer Aktivität, z.B. für einen Zeitschriftenartikel. Immer erforderlich.",
             "width" => 0,
-            "portfolio" => true,
+            "portfolio" => "always",
             "tags" => ['general', 'important'],
             "section" => "summary",
             "entities" => ['activities', 'initiatives', 'projects']
@@ -1733,6 +1733,11 @@ class Modules
         }
         foreach ($this->fields as $module => $props) {
             $default = $this->all_modules[$module]['portfolio'] ?? false;
+            if ($default === 'always') {
+                $fields[] = $module;
+                continue;
+            }
+            if ($default === 'impossible') continue;
             if (isset($props['portfolio']) && is_bool($props['portfolio'])) {
                 if ($props['portfolio'] === true) {
                     $fields[] = $module;

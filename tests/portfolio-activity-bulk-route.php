@@ -101,10 +101,12 @@ try {
         'activitiesConnections' => new BulkDetailCollection(),
     ];
     $document = ['_id' => 'activity-id', 'type' => 'publication', 'subtype' => 'article',
-        'title' => ['en' => 'Research', 'de' => 'Forschung'], 'authors' => [], 'projects' => ['project-id']];
+        'title' => ['en' => 'Research', 'de' => 'Forschung'], 'authors' => [], 'projects' => ['project-id'],
+        'day' => 12, 'start' => ['year' => 2026, 'month' => 1, 'day' => 12], 'end' => null, 'start_date' => '2026-01-12', 'end_date' => null];
     foreach (['en', 'de'] as $language) {
         $_GET = ['lang' => $language];
         $detail = portfolio_activity_detail($document, ['article']);
+        check($detail['start'] === $document['start'] && $detail['start_date'] === '2026-01-12' && array_key_exists('end_date', $detail) && $detail['end_date'] === null && $detail['day'] === 12, 'Activity details preserve stored dates independently of configurable fields.');
         check($detail['title'] === $document['title'][$language], 'The shared detail renderer must receive the requested language.');
         check($detail['typeStr'] === ($language === 'de' ? 'Publikation' : 'Publication'), 'Activity type labels must follow the requested language.');
         check($detail['projects'][0]['name'] === $publicProject['name'][$language]

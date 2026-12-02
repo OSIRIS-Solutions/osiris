@@ -1046,14 +1046,10 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                 $('#prop-label-en').val(props.label || '');
                 $('#prop-label-de').val(props.label_de || '');
 
-                let portfolio = props.portfolio ?? defaults.portfolio ?? false;
-                if (defaults.portfolio === "impossible") {
-                    $('#prop-portfolio').prop('checked', false);
-                    $('#prop-portfolio').prop('disabled', true);
-                } else {
-                    $('#prop-portfolio').prop('checked', portfolio);
-                    $('#prop-portfolio').prop('disabled', false);
-                }
+                const fixedPortfolio = ['always', 'impossible'].includes(defaults.portfolio);
+                const portfolio = defaults.portfolio === 'always'
+                    || (!fixedPortfolio && (props.portfolio ?? defaults.portfolio ?? false));
+                $('#prop-portfolio').prop('checked', portfolio).prop('disabled', fixedPortfolio);
                 // Weitere Logik für Felder…
             } else if (type === 'layout-heading') {
                 $('#props-heading').show();

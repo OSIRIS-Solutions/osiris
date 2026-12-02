@@ -9,6 +9,7 @@ final class Initiatives
     /** Publish only configured metadata, without audit data or raw memberships. */
     public static function portfolioMetadata($database, string $entity, array $document): array
     {
+        global $Settings;
         if ($entity === 'initiatives') {
             require_once BASEPATH . '/php/Modules.php';
             $modules = new Modules($document);
@@ -18,6 +19,9 @@ final class Initiatives
             foreach ($modules->getPortfolioFields() as $module) {
                 $keys = array_merge($keys, array_keys($modules->all_modules[$module]['fields'] ?? [$module => '']));
             }
+            $keys = array_merge($keys, ['start', 'end', 'start_date', 'end_date']);
+            if ($Settings->featureEnabled('topics')) $keys[] = 'topics';
+            else $keys = array_diff($keys, ['topics']);
             // Operational fields and person memberships are never published as raw metadata.
             $keys = array_diff($keys, ['_id', 'id', 'public', 'created', 'created_by', 'updated', 'updated_by', 'history', 'persons', 'initiatives', 'objectives']);
             $result = array_intersect_key($document, array_flip($keys));
