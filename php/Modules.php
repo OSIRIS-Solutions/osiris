@@ -793,7 +793,7 @@ class Modules
             "description" => 'Project field: Funding organization.',
             "width" => 12, "portfolio" => true,
             "tags" => ['funding'], "section" => 'funding',
-            "entities" => ['projects'],
+            "entities" => ['projects', 'activities'],
         ],
         'funding_program' => [
             "fields" => ['funding_program' => ''],
@@ -802,7 +802,7 @@ class Modules
             "description" => 'Project field: Funding program (free text).',
             "width" => 12, "portfolio" => true,
             "tags" => ['funding'], "section" => 'funding',
-            "entities" => ['projects'],
+            "entities" => ['projects', 'activities'],
         ],
         'funding_program_select' => [
             "fields" => ['funding_program_select' => ''],
@@ -811,7 +811,7 @@ class Modules
             "description" => 'Project field: Funding program (selection).',
             "width" => 12, "portfolio" => true,
             "tags" => ['funding'], "section" => 'funding',
-            "entities" => ['projects'],
+            "entities" => ['projects', 'activities'],
         ],
         'joint_project' => [
             "fields" => ['joint_project' => false, 'joint_project_identifier' => '', 'joint_project_title' => '', 'joint_project_speaker' => false],
