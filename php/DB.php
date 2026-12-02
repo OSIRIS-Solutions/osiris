@@ -1251,4 +1251,11 @@ class DB
         return $text;
     }
 
+    function getCustomFieldFormat($fieldName)
+    {
+        $field = $this->db->adminFields->findOne(['id' => $fieldName]);
+        if (empty($field)) return null;
+        return $field['format'] ?? null;
+    }
+
 }

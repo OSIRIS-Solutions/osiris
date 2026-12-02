@@ -43,7 +43,15 @@ function validateValues($values, $DB, $numericAllowed = true)
     $last = max(intval($values['last_authors'] ?? 1), 1);
     unset($values['last_authors']);
 
+
     foreach ($values as $key => $value) {
+        $numericAllowedForField = $numericAllowed;
+        $customFieldFormat = $DB->getCustomFieldFormat($key);
+        if (!empty($customFieldFormat) && in_array($customFieldFormat, ['string', 'text', 'text-format', 'list', 'str-list'])) {
+            $numericAllowedForField = false;
+        }
+
+
         if ($key == 'id') {
             // do not validate id, it is set by the database
             continue;
@@ -131,7 +139,7 @@ function validateValues($values, $DB, $numericAllowed = true)
             }
             $values[$key] = $countries;
         } else if (is_array($value)) {
-            $values[$key] = validateValues($value, $DB, $numericAllowed);
+            $values[$key] = validateValues($value, $DB, $numericAllowedForField);
         } else if ($key == 'issn') {
             if (empty($value)) {
                 $values[$key] = array();
@@ -187,7 +195,7 @@ function validateValues($values, $DB, $numericAllowed = true)
             $values[$key] = intval($value);
         } else if ($key == 'room') {
             // do not connvert room numbers to integers
-        } else if (is_numeric($value) && $numericAllowed) {
+        } else if (is_numeric($value) && $numericAllowedForField) {
             if (str_starts_with($value, "0")) {
                 $values[$key] = trim($value);
             } elseif (is_float($value + 0)) {
