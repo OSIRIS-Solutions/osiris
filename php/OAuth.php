@@ -160,8 +160,9 @@ function osirisOAuthUpgradeLegacy($database, array $identity, object $info, obje
     $username = explode('@', $externalName)[0];
     if ($username === '') return null;
     $person = $database->persons->findOne(['username' => $username, 'sso' => ['$exists' => false]]);
-    // Local accounts must use the explicit password-confirmed linking workflow.
-    if (!$person || $database->accounts->findOne(['username' => $username])) return null;
+    // In standalone OAUTH mode, the verified provider username was already the login identity.
+    // A local account/reset record must not block this one-time upgrade. AUTH never enters here.
+    if (!$person) return null;
     osirisOAuthIdentityIndex($database);
     $sso = ['issuer' => $identity['issuer'], 'subject' => $identity['subject'], 'linked' => date('Y-m-d H:i:s')];
     $result = $database->persons->updateOne(

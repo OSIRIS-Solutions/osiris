@@ -120,7 +120,7 @@
                 <label for="registration-units"><?= t('people.organisational_units') ?></label>
                 <select class="form-control" id="registration-units" name="units[]" multiple size="4">
                     <?php foreach ($Groups->groups as $group) { if (!empty($group['inactive'])) continue; ?>
-                        <option value="<?= e((string) $group['id']) ?>" <?= in_array((string) $group['id'], $registrationUnits, true) ? 'selected' : '' ?>><?= e($group[t('common.field_name_language')] ?? $group['name']) ?></option>
+                        <option value="<?= e((string) $group['id']) ?>" <?= in_array((string) $group['id'], $registrationUnits, true) ? 'selected' : '' ?>><?= e(localized($group['name'] ?? '')) ?></option>
                     <?php } ?>
                 </select>
                 <small><?= t('people.you_can_select_several_units_if_you_select_i_am_a_scientist_these_affiliations_are_re') ?></small>
