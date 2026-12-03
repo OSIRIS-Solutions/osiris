@@ -265,10 +265,7 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
     <?php
     $id = $form['id'] ?? '';
     $activities = $osiris->adminTypes->find([
-        '$or' => [
-            ['modules' => ['$in' => [$id, $id . '*']]],
-            ['fields.id' => $id]
-        ]
+        'fields' => ['$elemMatch' => ['id' => $id, 'type' => 'custom']]
     ], [
         'projection' => ['icon' => 1, 'name' => 1, 'id' => 1, 'name_de' => 1, 'parent' => 1]
     ])->toArray();

@@ -18,7 +18,7 @@ if (isset($_POST['field'])) {
 $ldap_fields = array_filter($fields);
 
 if (empty($ldap_fields)) {
-    echo '<div class="alert warning">';
+    echo '<div class="alert signal">';
     echo t('people.no_ldap_attributes_have_been_configured_for_synchronization_please_configur', replace: ['rootpath' => ROOTPATH]);
     echo '</div>';
     exit;

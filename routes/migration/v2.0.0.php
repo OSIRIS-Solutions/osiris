@@ -55,10 +55,10 @@ if (!empty($ops)) {
 }
 
 migrationCard(
-    t('admin.person_search_index_updated'),
-    t('admin.search_text_fields_for_persons_were_rebuilt_where_necessary_this_i'),
+    'Person search index updated',
+    'Search text fields for persons were rebuilt where necessary. This improves person search and command palette results.',
     $updated,
-    t('admin.person_records_updated')
+    'person records updated'
 );
 
 
@@ -92,10 +92,10 @@ foreach ($users as $user) {
     $cvUpdated++;
 }
 migrationCard(
-    t('admin.cv_date_format_migrated'),
-    t('admin.cv_date_entries_were_converted_to_the_current_osiris_format_where'),
+    'CV date format migrated',
+    'CV date entries were converted to the current OSIRIS format where needed.',
     $cvUpdated,
-    t('admin.person_records_checked_and_updated')
+    'person records checked and updated'
 );
 
 
@@ -126,10 +126,10 @@ foreach ($activities as $activity) {
 }
 
 migrationCard(
-    t('admin.activity_update_metadata_restored'),
-    t('admin.the_fields_updated_and_updated_by_were_reconstructed_from_existing'),
+    'Activity update metadata restored',
+    'The fields updated and updated_by were reconstructed from existing activity history entries.',
     $N,
-    t('admin.activities_updated')
+    'activities updated'
 );
 
 // Migrate OpenAlex IDs from 'openalex' field to 'openalex_id' and create indexes for command palette search
@@ -145,10 +145,10 @@ foreach ($activities as $activity) {
     $N++;
 }
 migrationCard(
-    t('admin.openalex_ids_migrated'),
-    t('admin.openalex_identifiers_were_moved_to_the_new_openalex_id_field_to_ma'),
+    'OpenAlex IDs migrated',
+    'OpenAlex identifiers were moved to the new openalex_id field to make them consistent with the new data model.',
     $N,
-    t('admin.activities_updated')
+    'activities updated'
 );
 
 /* Create an index if it doesn't already exist. */
@@ -178,8 +178,8 @@ function ensureIndex($collection, array $keys, array $options = [])
 }
 
 echo '<div class="migration-card">';
-echo '<h3>' . t('admin.command_palette_search_indexes') . '</h3>';
-echo '<p class="migration-muted">' . t('admin.osiris_is_creating_or_confirming_the_indexes_required_for_fast_command_pale') . '</p>';
+echo '<h3>' . 'Command palette search indexes' . '</h3>';
+echo '<p class="migration-muted">' . 'OSIRIS is creating or confirming the indexes required for fast command palette search.' . '</p>';
 echo '<ul class="migration-index-list">';
 
 /* persons */
@@ -253,7 +253,7 @@ if ($news->countDocuments() === 0) {
 }
 
 echo '<div class="migration-card success">';
-echo '<h3 class="migration-ok">✓ ' . t('admin.migration_completed') . '</h3>';
-echo '<p>' . t('admin.all_required_migration_steps_have_finished_osiris_is_ready_to_use_with_the') . '</p>';
+echo '<h3 class="migration-ok">✓ ' . 'Migration completed' . '</h3>';
+echo '<p>' . 'All required migration steps have finished. OSIRIS is ready to use with the updated database structure.' . '</p>';
 echo '</div>';
 echo '</div>';

@@ -5,6 +5,7 @@ class DB
 {
     public $db;
     public function __construct() { $this->db = new MigrationCliDatabase(); }
+    public static function doc2Arr($value) { return $value instanceof Traversable ? iterator_to_array($value) : ($value ?? []); }
     public function initUser() {
         if (!empty($_SESSION)) throw new RuntimeException('CLI must not impersonate a user.');
         return [];
@@ -19,7 +20,15 @@ class MigrationCliDatabase
 class MigrationCliCollection
 {
     public function __construct(private string $name) {}
-    public function find($filter = [], $options = []) { return []; }
+    public function find($filter = [], $options = []) {
+        $state = json_decode(file_get_contents(BASEPATH . '/state.json'), true);
+        $documents = $this->name === 'adminTypes' ? ($state['activityTypes'] ?? []) : [];
+        return new class($documents) implements IteratorAggregate {
+            public function __construct(private array $documents) {}
+            public function toArray() { return $this->documents; }
+            public function getIterator(): Traversable { return new ArrayIterator($this->documents); }
+        };
+    }
     public function findOne($filter) {
         $state = json_decode(file_get_contents(BASEPATH . '/state.json'), true);
         if ($this->name === 'system' && array_key_exists($filter['key'], $state)) {

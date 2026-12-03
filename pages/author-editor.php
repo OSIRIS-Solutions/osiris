@@ -27,16 +27,13 @@ $Format->setDocument($form);
 $typeArr = $Format->typeArr;
 $upload_possible = $typeArr['upload'] ?? true;
 $subtypeArr = $Format->subtypeArr;
-$typeModules = DB::doc2Arr($subtypeArr['modules'] ?? array());
+$typeModules = Document::getFieldIds($subtypeArr['fields'] ?? []);
 foreach ($typeModules as $m) {
-    if (str_ends_with($m, '*')) $m = str_replace('*', '', $m);
     if ($m == 'date-range-ongoing') $ongoing = true;
     if ($m == 'supervisor') $sws = true;
     if ($m == 'supervisor-thesis') $supervisorThesis = true;
 }
 
-$configuredFields = DB::doc2Arr($subtypeArr['fields'] ?? []);
-if ($configuredFields) $typeModules = array_column($configuredFields, 'id');
 require_once BASEPATH . '/php/PersonField.php';
 $personsWithRoles = $role === 'persons' && in_array('persons-role', $typeModules, true);
 $personRoles = [];

@@ -72,10 +72,7 @@ class Settings
 
         // get continuous types
         $continuous = $this->osiris->adminTypes->find(
-            ['$or' => [
-                ['modules' => 'date-range-ongoing'],
-                ['modules' => 'date-range-ongoing*'],
-            ]],
+            ['fields' => ['$elemMatch' => ['id' => 'date-range-ongoing', 'type' => 'field']]],
             ['projection' => ['_id' => 0, 'id' => 1]]
         )->toArray();
         $this->continuousTypes = array_column($continuous, 'id');

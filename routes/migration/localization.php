@@ -90,8 +90,8 @@ $osiris->groups->createIndex(['name.en' => 1]);
 $osiris->groups->createIndex(['name.de' => 1]);
 
 migrationCard(
-    t('admin.group_localization_migrated'),
-    t('admin.group_names_descriptions_and_research_texts_now_use_language_maps', ['count' => $unchanged]),
+    'Group localization migrated',
+    strtr('Group names, descriptions and research texts now use language maps. {{count}} documents were already up to date.', ['{{count}}' => $unchanged]),
     $updated
 );
 
@@ -135,10 +135,10 @@ if (!empty($staffDocument)) {
 }
 
 migrationCard(
-    t('admin.position_vocabulary_localized'),
-    t('admin.the_optional_position_vocabulary_now_uses_language_maps'),
+    'Position vocabulary localized',
+    'The optional position vocabulary now uses language maps.',
     $staffUpdated,
-    t('admin.configuration_updated')
+    'configuration updated'
 );
 
 $updated = 0;
@@ -208,8 +208,8 @@ foreach ($osiris->persons->find() as $document) {
 }
 
 migrationCard(
-    t('admin.person_profile_localization_migrated'),
-    t('admin.positions_research_interests_research_profiles_biographies_and_edu', ['count' => $unchanged])
-        . ($researchLengthMismatches > 0 ? ' ' . t('admin.count_records_had_different_en_de_research_list_lengths_all_existi', ['count' => $researchLengthMismatches]) : ''),
+    'Person profile localization migrated',
+    strtr('Positions, research interests, research profiles, biographies and education texts now use language maps. {{count}} documents were already up to date.', ['{{count}}' => $unchanged])
+        . ($researchLengthMismatches > 0 ? ' ' . strtr('{{count}} records had different EN/DE research list lengths. All existing entries were preserved by their position.', ['{{count}}' => $researchLengthMismatches]) : ''),
     $updated
 );

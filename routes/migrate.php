@@ -24,7 +24,7 @@ Route::get('/migration-needed', function () {
     if (empty($version) || version_compare($version['value'], OSIRIS_VERSION, '<')) {
         // migration needed
     } else {
-        $_SESSION['msg'] = t('admin.your_osiris_installation_is_up_to_date');
+        $_SESSION['msg'] = 'Your OSIRIS installation is up to date.';
         header('Location: ' . ROOTPATH . '/');
     }
     include_once BASEPATH . "/header.php";
@@ -34,16 +34,16 @@ Route::get('/migration-needed', function () {
         <div class="container text-center" style="max-width: 70rem;">
             <img src="<?= ROOTPATH ?>/img/sophie/sophie-maintenance.png" alt="Maintenance" style="width: 100%; max-width: 50rem; margin: 0 auto; display: block;">
             <h1 class="mt-0">
-                <?= t('admin.a_new_osiris_version_has_been_found') ?>!
+                <?= 'A new OSIRIS version has been found' ?>!
             </h1>
             <p>
-                <?= t('admin.osiris_will_be_updated_and_set_up_automatically_depending_on_the_version_th') ?>
+                <?= 'OSIRIS will be updated and set up automatically. Depending on the version, this might take some time, so please make sure not to reload or close the page during the process.' ?>
             </p>
             <p class="text-muted">
-                <span><?= t('admin.installed') ?>: <?= $version['value'] ?></span> | <b><?= t('admin.latest') ?>: <?= OSIRIS_VERSION ?></b>
+                <span><?= 'Installed' ?>: <?= $version['value'] ?></span> | <b><?= 'Latest' ?>: <?= OSIRIS_VERSION ?></b>
             </p>
             <a href="<?= ROOTPATH ?>/migrate" class="btn cta large">
-                <?= t('admin.update_osiris') ?>
+                <?= 'Update OSIRIS' ?>
             </a>
         </div>
     <?php
@@ -52,16 +52,16 @@ Route::get('/migration-needed', function () {
         <div class="container text-center">
             <img src="<?= ROOTPATH ?>/img/sophie/sophie-maintenance.png" alt="Maintenance" style="width: 100%; max-width: 50rem; margin: 0 auto; display: block;">
             <h1 class="mt-0">
-                <?= t('admin.osiris_is_being_updated') ?>...
+                <?= 'OSIRIS is being updated' ?>...
             </h1>
 
             <p>
-                <?= t('admin.osiris_is_currently_being_updated_to_the_latest_version_please_check_back_l') ?>
+                <?= 'OSIRIS is currently being updated to the latest version. Please check back later.' ?>
             </p>
 
             <div class="spacer h-100"></div>
             <small class="text-muted">
-                <?= t('admin.in_case_you_are_seeing_this_message_for_a_long_time_please_contact_your_adm') ?>
+                <?= 'In case you are seeing this message for a long time, please contact your administrator.' ?>
             </small>
         </div>
     <?php
@@ -95,7 +95,7 @@ Route::get('/migrate/languages', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('admin.see')) {
-        return abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+        return abortwith(403, 'You do not have permission to access the admin area.', "/", 'Go back to homepage');
     }
 
     set_time_limit(6000);
@@ -109,7 +109,7 @@ Route::get('/migrate/project-forms', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('admin.see')) {
-        return abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+        return abortwith(403, 'You do not have permission to access the admin area.', "/", 'Go back to homepage');
     }
 
     set_time_limit(6000);
@@ -118,9 +118,18 @@ Route::get('/migrate/project-forms', function () {
     include BASEPATH . "/footer.php";
 });
 
+Route::get('/migrate/activity-forms', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
+    require_once BASEPATH . '/php/DatabaseMigration.php';
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/routes/migration/activity-forms.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
+
 Route::get('/migrate/event-forms', function () {
     include_once BASEPATH . '/php/init.php';
-    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
     include BASEPATH . '/header.php';
     include BASEPATH . '/routes/migration/event-forms.php';
     include BASEPATH . '/footer.php';
@@ -128,7 +137,7 @@ Route::get('/migrate/event-forms', function () {
 
 Route::get('/migrate/deadline-forms', function () {
     include_once BASEPATH . '/php/init.php';
-    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
     include BASEPATH . '/header.php';
     include BASEPATH . '/routes/migration/deadline-forms.php';
     include BASEPATH . '/footer.php';
@@ -136,7 +145,7 @@ Route::get('/migrate/deadline-forms', function () {
 
 Route::get('/migrate/infrastructure-forms', function () {
     include_once BASEPATH . '/php/init.php';
-    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
     include BASEPATH . '/header.php';
     include BASEPATH . '/routes/migration/infrastructure-forms.php';
     include BASEPATH . '/footer.php';
@@ -146,7 +155,7 @@ Route::get('/migrate/localization', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('admin.see')) {
-        return abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+        return abortwith(403, 'You do not have permission to access the admin area.', "/", 'Go back to homepage');
     }
 
     set_time_limit(6000);
@@ -199,7 +208,7 @@ Route::get('/migrate/cv', function () {
             ['$set' => ['cv' => $cv]]
         );
     }
-    echo t('admin.cv_dates_migrated_successfully');
+    echo 'CV dates migrated successfully.';
 
     include BASEPATH . "/footer.php";
 });
@@ -216,7 +225,7 @@ Route::get('/migrate/(.*)', function ($v) {
 
     echo '<div class="migration-report" id="migration-report">';
 
-    echo "<h1>" . t('admin.migrating_osiris_to_version_osiris_version', replace: ['osiris_version' => OSIRIS_VERSION]) . "</h1>";
+    echo "<h1>" . strtr('Migrating OSIRIS to Version <span class="version">{{osiris_version}}</span>', ['{{osiris_version}}' => OSIRIS_VERSION]) . "</h1>";
     flush();
     ob_flush();
 
@@ -227,7 +236,14 @@ Route::get('/migrate/(.*)', function ($v) {
         include_once BASEPATH . "/routes/migration/v$v.php";
     }
     echo '</div>';
-    include BASEPATH . '/components/migration-report-download.php';
+    ?>
+    <div class="migration-report">
+        <button type="button" class="btn" id="download-migration-report" hidden>
+            <?= e('Download report (HTML)') ?>
+        </button>
+    </div>
+    <script src="<?= ROOTPATH ?>/js/migration-report.js?v=<?= e(OSIRIS_VERSION) ?>" defer></script>
+    <?php
     include BASEPATH . "/footer.php";
 });
 
@@ -380,6 +396,9 @@ Route::get('/install', function () {
         ['upsert' => true]
     );
 
+    require_once BASEPATH . '/php/DatabaseMigration.php';
+    include BASEPATH . '/routes/migration/activity-forms.php';
+
     // last step: write Version number to database
     $osiris->system->deleteMany(['key' => 'version']);
     $osiris->system->insertOne(
@@ -412,13 +431,20 @@ Route::get('/migrate', function () {
 
     // check if user is logged in and has admin rights
     if (!$Settings->hasPermission('admin.see')) {
-        echo "<p class='alert danger'>" . t('common.you_do_not_have_permission_to_access_this_page') . "</p>";
+        echo "<p class='alert danger'>" . 'You do not have permission to access this page.' . "</p>";
         include BASEPATH . "/footer.php";
         die;
     }
 
     runDatabaseMigration();
-    include BASEPATH . '/components/migration-report-download.php';
+    ?>
+    <div class="migration-report">
+        <button type="button" class="btn" id="download-migration-report" hidden>
+            <?= e('Download report (HTML)') ?>
+        </button>
+    </div>
+    <script src="<?= ROOTPATH ?>/js/migration-report.js?v=<?= e(OSIRIS_VERSION) ?>" defer></script>
+    <?php
     include BASEPATH . "/footer.php";
 });
 
@@ -500,16 +526,10 @@ Route::post('/migrate/custom-fields-to-topics', function () {
     echo "The Custom Field was deleted. <br>";
 
     $res = $osiris->adminTypes->updateMany(
-        ['modules' => $field],
-        ['$pull' => ['modules' => $field]]
+        ['fields' => ['$elemMatch' => ['id' => $field, 'type' => 'custom']]],
+        ['$pull' => ['fields' => ['id' => $field, 'type' => 'custom']]]
     );
     $N = $res->getModifiedCount();
-
-    $res = $osiris->adminTypes->updateMany(
-        ['modules' => $field . '*'],
-        ['$pull' => ['modules' => $field . '*']]
-    );
-    $N += $res->getModifiedCount();
     echo "The field has been removed from $N activity forms. <br>";
 
     $res = $osiris->activities->updateMany(

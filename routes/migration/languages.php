@@ -51,7 +51,7 @@ foreach ($storedLabels as $document) {
             'language' => '—',
             'value' => '',
             'status' => 'skipped',
-            'message' => t('admin.no_matching_translation_key_is_configured'),
+            'message' => 'No matching translation key is configured.',
         ];
         $skipped++;
         continue;
@@ -75,19 +75,19 @@ foreach ($storedLabels as $document) {
 
         if ($value === '') {
             $row['status'] = 'skipped';
-            $row['message'] = t('admin.no_stored_value_exists_for_this_language');
+            $row['message'] = 'No stored value exists for this language.';
             $skipped++;
         } elseif (!isset($catalogues[$language][$translationKey])) {
             $row['status'] = 'skipped';
-            $row['message'] = t('admin.the_target_translation_key_does_not_exist');
+            $row['message'] = 'The target translation key does not exist.';
             $skipped++;
         } elseif (isset($existingOverrides[$language][$translationKey])) {
             $row['status'] = 'existing';
-            $row['message'] = t('admin.an_override_already_exists_and_was_not_changed');
+            $row['message'] = 'An override already exists and was not changed.';
             $existing++;
         } elseif ($value === $catalogues[$language][$translationKey]['default']) {
             $row['status'] = 'unchanged';
-            $row['message'] = t('admin.the_value_matches_the_standard_translation_no_override_is_needed');
+            $row['message'] = 'The value matches the standard translation; no override is needed.';
             $unchanged++;
         } else {
             try {
@@ -99,7 +99,7 @@ foreach ($storedLabels as $document) {
                 );
                 $existingOverrides[$language][$translationKey] = ['value' => $value];
                 $row['status'] = 'created';
-                $row['message'] = t('admin.override_created');
+                $row['message'] = 'Override created.';
                 $created++;
             } catch (Throwable $exception) {
                 $row['status'] = 'skipped';
@@ -114,35 +114,35 @@ foreach ($storedLabels as $document) {
 
 ?>
 <div class="migration-report">
-    <h1><?= t('admin.migrate_language_labels') ?></h1>
+    <h1>Migrate language labels</h1>
 
     <div class="migration-card">
-        <h3 class="migration-ok">✓ <?= t('admin.language_label_migration_completed') ?></h3>
+        <h3 class="migration-ok">✓ Language label migration completed</h3>
         <p>
-            <?= t('admin.stored_english_and_german_label_settings_were_converted_to_languag') ?>
+            Stored English and German label settings were converted to language overrides. Existing overrides and legacy settings were left unchanged.
         </p>
         <div class="migration-summary">
-            <div class="migration-stat"><strong><?= $created ?></strong><span><?= t('common.created') ?></span></div>
-            <div class="migration-stat"><strong><?= $existing ?></strong><span><?= t('admin.already_present') ?></span></div>
-            <div class="migration-stat"><strong><?= $unchanged ?></strong><span><?= t('admin.standard_values') ?></span></div>
-            <div class="migration-stat"><strong><?= $skipped ?></strong><span><?= t('admin.skipped') ?></span></div>
+            <div class="migration-stat"><strong><?= $created ?></strong><span>Created</span></div>
+            <div class="migration-stat"><strong><?= $existing ?></strong><span>already present</span></div>
+            <div class="migration-stat"><strong><?= $unchanged ?></strong><span>standard values</span></div>
+            <div class="migration-stat"><strong><?= $skipped ?></strong><span>skipped</span></div>
         </div>
     </div>
 
     <?php if (empty($storedLabels)) { ?>
         <div class="alert signal">
-            <?= t('admin.no_stored_label_settings_were_found') ?>
+            No stored label settings were found.
         </div>
     <?php } else { ?>
         <div class="table-responsive">
             <table class="table simple small">
                 <thead>
                     <tr>
-                        <th><?= t('admin.legacy_setting') ?></th>
-                        <th><?= t('admin.translation_key') ?></th>
-                        <th><?= t('news.language') ?></th>
-                        <th><?= t('common.value') ?></th>
-                        <th><?= t('admin.result') ?></th>
+                        <th>Legacy setting</th>
+                        <th>Translation key</th>
+                        <th>Language</th>
+                        <th>Value</th>
+                        <th>Result</th>
                     </tr>
                 </thead>
                 <tbody>

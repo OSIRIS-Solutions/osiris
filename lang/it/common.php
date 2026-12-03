@@ -660,8 +660,6 @@ return [
     'document_deleted_successfully' => 'Documento eliminato con successo.',
     'no_changes_made_to_the_document' => 'Non sono state apportate modifiche al documento.',
     'document_updated_successfully' => 'Il documento è stato aggiornato con successo.',
-    'creating_or_confirming_indexes_for_fast_journal_table' => 'Creazione o conferma degli indici per la tabella del registro veloce',
-    'osiris_is_creating_or_confirming_the_indexes_required_for_fast_journal_tabl' => 'OSIRIS Si stanno creando o confermando gli indici necessari per la tabella del giornale veloce.',
     'unit_deleted_successfully' => 'Unità eliminata con successo.',
     'unit_updated_successfully' => 'Unità aggiornata con successo.',
     'you_do_not_have_permission_to_edit_this_activity' => 'Non disponi dei permessi necessari per modificare questa attività.',

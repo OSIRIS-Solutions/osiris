@@ -245,7 +245,7 @@
                     if ($n_topics == 0 && count($list_fields) > 0) { ?>
                         <div class="mb-20">
                             <a href="#migrate-topics" class="btn">
-                                <?= t('admin.migrate_custom_fields_to_topics') ?>
+                                Migrate custom fields to topics
                             </a>
                         </div>
                     <?php } ?>
@@ -394,7 +394,7 @@
                         $trips = $Settings->featureEnabled('trips');
 
                         $travel_available = $osiris->adminTypes->count(['id' => 'travel']);
-                        $modules_available = $osiris->adminTypes->count(['modules' => ['$in' => ['status', 'countries', 'country', 'status*',  'countries*', 'country*']]]);
+                        $modules_available = $osiris->adminTypes->count(['id' => 'travel', 'fields' => ['$elemMatch' => ['id' => ['$in' => ['status', 'countries', 'country']], 'type' => 'field']]]);
 
                         if ($travel_available == 0) { ?>
                             <p>
@@ -763,12 +763,12 @@
                     <span aria-hidden="true">&times;</span>
                 </a>
                 <h5 class="modal-title">
-                    <?= t('admin.migrate_custom_fields_to_research_topics') ?>
+                    Migrate custom fields to research topics
                 </h5>
 
                 <form action="<?= ROOTPATH ?>/migrate/custom-fields-to-topics" method="post">
                     <div class="form-group ">
-                        <label for="field"><?= t('admin.select_a_field_you_want_to_use') ?></label>
+                        <label for="field">Select a field you want to use</label>
 
                         <select name="field" id="field" class="form-control">
                             <?php foreach ($list_fields as $field) { ?>
@@ -777,22 +777,22 @@
                         </select>
                     </div>
 
-                    <?= t('admin.the_following_will_happen_if_you_click_on_migrate') ?>
+                    The following will happen if you click on migrate:
 
                     <ul class="list">
                         <li>
-                            <?= t('admin.the_selected_custom_field_is_used_to_create_new_research_areas_on_this_basi') ?>
+                            The selected custom field is used to create new research areas on this basis. Don\'t worry, you can still edit them later.
                         </li>
                         <li>
-                            <?= t('admin.all_activities_for_which_the_custom_field_was_completed_are_assigned_to_the') ?>
+                            All activities for which the custom field was completed are assigned to the respective research areas.
                         </li>
                         <li>
-                            <?= t('admin.the_custom_field_is_then_deleted_i_e_the_field_itself_the_assignment_to_for') ?>
+                            The custom field is then deleted, i.e. the field itself, the assignment to forms and the values set for the activities are removed.
                         </li>
                     </ul>
 
                     <button class="btn primary">
-                        <?= t('admin.migrate') ?>
+                        Migrate
                     </button>
                 </form>
 

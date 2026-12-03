@@ -51,10 +51,7 @@
             }
 
             $activities = $osiris->adminTypes->find([
-                '$or' => [
-                    ['modules' => ['$in' => [$key, $key . '*']]],
-                    ['fields.id' => $key]
-                ]
+                'fields' => ['$elemMatch' => ['id' => $key, 'type' => 'field']]
             ], [
                 'projection' => ['icon' => 1, 'name' => 1, 'id' => 1, 'name_de' => 1, 'parent' => 1]
             ])->toArray();

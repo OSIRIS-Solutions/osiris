@@ -96,9 +96,8 @@ include_once BASEPATH . "/php/Modules.php";
     $typeArr = $Format->typeArr;
     $upload_possible = $typeArr['upload'] ?? true;
     $subtypeArr = $Format->subtypeArr;
-    $typeModules = DB::doc2Arr($subtypeArr['modules'] ?? array());
+    $typeModules = Document::getFieldIds($subtypeArr['fields'] ?? [], true);
     foreach ($typeModules as $m) {
-        if (str_ends_with($m, '*')) $m = str_replace('*', '', $m);
         if ($m == 'date-range-ongoing') $ongoing = true;
         if ($m == 'supervisor') $sws = true;
         if ($m == 'supervisor-thesis') $supervisorThesis = true;
@@ -106,7 +105,6 @@ include_once BASEPATH . "/php/Modules.php";
 
     $emptyModules = [];
     foreach ($typeModules as $module) {
-        if (str_ends_with($module, '*')) $module = str_replace('*', '', $module);
         if (in_array($module, ["semester-select", "event-select"])) continue;
     ?>
         <?php if ($module == 'projects' && isset($draft['projects'])) :

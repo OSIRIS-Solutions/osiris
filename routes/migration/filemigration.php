@@ -34,56 +34,56 @@ $summary = [
 
 <h2>
     <i class="ph ph-files"></i>
-    <?= t('admin.migration_of_activity_files_to_uploads_collection') ?>
+    Migration of Activity Files to Uploads Collection
 </h2>
 
 
 <div class="alert info">
     <h4 class="title">
-        <?= t('admin.note') ?>
+        Note
     </h4>
-    <?=t('admin.it_is_unfortunately_not_possible_to_determine_who_originally_uploaded_the_m')?>
+    <?= 'It is unfortunately not possible to determine who originally uploaded the migrated documents and when this happened. Wherever possible, we add the author of the activity as the uploader and use the creation date of the file as the upload date. In all other cases, the username "migration" is used as the uploader and today\'s date as the upload date.' ?>
     <br>
-    <?=t('admin.it_is_also_not_possible_to_estimate_the_type_of_document_for_each_migrated')?>
+    <?= 'It is also not possible to estimate the type of document for each migrated file. All documents are therefore only annotated as "file". This can be manually adjusted in the activities if necessary.' ?>
 </div>
 
 
 <p>
-    <?= t($DRY_RUN ? 'admin.dry_run_mode_description' : 'admin.actual_migration_mode_description') ?>
+    <?= ($DRY_RUN ? 'Dry run mode: no changes will be made. To perform actual migration, set Dry Run to false.' : 'Actual migration mode: changes will be made.') ?>
 </p>
 
 <form action="#" method="get">
     <div class="box padded" style="max-width: 40rem;">
         <h4 class="title">
             <i class="ph ph-gear"></i>
-            <?= t('admin.migration_settings') ?>
+            Migration Settings
         </h4>
         <div class="form-group">
-            <label for="dry_run"><?= t('admin.run_settings') ?></label>
+            <label for="dry_run">Run Settings</label>
             <select id="dry_run" name="dry_run" class="form-control">
-                <option value="1" <?= $DRY_RUN ? 'selected' : '' ?>><?= t('admin.dry_run_no_changes') ?></option>
-                <option value="0" <?= !$DRY_RUN ? 'selected' : '' ?>><?= t('admin.perform_migration') ?></option>
+                <option value="1" <?= $DRY_RUN ? 'selected' : '' ?>>Dry Run (no changes)</option>
+                <option value="0" <?= !$DRY_RUN ? 'selected' : '' ?>>Perform Migration</option>
             </select>
         </div>
 
         <div class="form-group">
-            <label for="delete_source"><?= t('admin.handle_source_files') ?></label>
+            <label for="delete_source">Handle Source Files</label>
             <select id="delete_source" name="delete_source" class="form-control">
-                <option value="0" <?= !$DELETE_SOURCE ? 'selected' : '' ?>><?= t('admin.keep_source_files') ?></option>
-                <option value="1" <?= $DELETE_SOURCE ? 'selected' : '' ?>><?= t('admin.delete_source_files_after_migration') ?></option>
+                <option value="0" <?= !$DELETE_SOURCE ? 'selected' : '' ?>>Keep source files</option>
+                <option value="1" <?= $DELETE_SOURCE ? 'selected' : '' ?>>Delete source files after migration</option>
             </select>
         </div>
         <div class="form-group">
-            <label for="verify_hash"><?= t('admin.verify_file_hash') ?></label>
+            <label for="verify_hash">Verify File Hash</label>
             <select id="verify_hash" name="verify_hash" class="form-control">
-                <option value="0" <?= !$VERIFY_HASH ? 'selected' : '' ?>><?= t('admin.disabled_faster') ?></option>
-                <option value="1" <?= $VERIFY_HASH ? 'selected' : '' ?>><?= t('admin.enabled_safer_slower') ?></option>
+                <option value="0" <?= !$VERIFY_HASH ? 'selected' : '' ?>>Disabled (faster)</option>
+                <option value="1" <?= $VERIFY_HASH ? 'selected' : '' ?>>Enabled (safer, slower)</option>
             </select>
         </div>
 
         <div class="form-group">
             <button type="submit" class="btn primary">
-                <?= t('admin.run_migration') ?>
+                Run Migration
             </button>
         </div>
     </div>
@@ -95,7 +95,7 @@ $summary = [
     <div class="col order-last">
 
         <h2>
-            <?= t('admin.migration_logs') ?>
+            Migration Logs
         </h2>
         <div class="box" id="migration-logs" style="max-height: 40rem; overflow: auto; background: #f9f9f9; padding: 1rem; border: 1px solid #ccc;">
             <pre><?php
@@ -359,36 +359,36 @@ $summary = [
     <div class="col col-md-3 order-first">
 
         <h2>
-            <?= t('admin.summary') ?>
+            Summary
         </h2>
 
         <?php if ($DRY_RUN) { ?>
-            <p><?= t('admin.dry_run_completed_no_changes_were_made_review_the_logs_above_to_perform_the') ?></p>
+            <p>Dry run completed. No changes were made. Review the logs above. To perform the actual migration, set Dry Run to false and run again.</p>
         <?php } ?>
 
         <table class="table small">
             <tr>
-                <th><?= t('admin.activities_processed') ?></th>
+                <th>Activities Processed</th>
                 <td><?= $summary['activities_processed'] ?></td>
             </tr>
             <tr>
-                <th><?= t('admin.files_found') ?></th>
+                <th>Files Found</th>
                 <td><?= $summary['files_found'] ?></td>
             </tr>
             <tr>
-                <th><?= t('admin.files_migrated') ?></th>
+                <th>Files Migrated</th>
                 <td><?= $summary['files_migrated'] ?></td>
             </tr>
             <tr>
-                <th><?= t('admin.files_skipped') ?></th>
+                <th>Files Skipped</th>
                 <td><?= $summary['files_skipped'] ?></td>
             </tr>
             <tr>
-                <th><?= t('admin.missing_source_files') ?></th>
+                <th>Missing Source Files</th>
                 <td><?= $summary['missing_files'] ?></td>
             </tr>
             <tr>
-                <th><?= t('admin.errors') ?></th>
+                <th>Errors</th>
                 <td><?= $summary['errors'] ?></td>
             </tr>
         </table>

@@ -59,7 +59,7 @@ $reviewFormFields = static function (array $review) use ($news) { ?>
                 <p class="text-muted"><?= t('news.requested_by') ?> <?= e($DB->getNameFromId($review['requested_by'])) ?>.
                     <?= t('news.the_versions_shown_below_were_sent_together_for_review_your_approv') ?></p>
                 <?php if ($reviewPending && !$reviewCurrent) { ?>
-                    <div class="alert warning"><?= t('news.the_submitted_outlet_texts_have_changed_these_contributions_can_no') ?></div>
+                    <div class="alert signal"><?= t('news.the_submitted_outlet_texts_have_changed_these_contributions_can_no') ?></div>
                 <?php } ?>
                 <?php foreach ($review['contributions'] as $snapshot) { ?>
                     <div class="box padded">
@@ -78,7 +78,7 @@ $reviewFormFields = static function (array $review) use ($news) { ?>
                     </div>
                 <?php } ?>
                 <?php if (!empty($review['comment'])) { ?>
-                    <div class="alert warning"><b><?= t('news.requested_change') ?></b><br><?= nl2br(e($review['comment'])) ?></div>
+                    <div class="alert signal"><b><?= t('news.requested_change') ?></b><br><?= nl2br(e($review['comment'])) ?></div>
                 <?php } ?>
                 <?php if (isset($review['closed_at'])) { ?>
                     <p class="text-muted"><?= e(NewsReview::statusLabel($review['status'])) ?> · <?= e($DB->getNameFromId($review['closed_by'])) ?> · <?= e(date('d.m.Y H:i', strtotime($review['closed_at']))) ?></p>

@@ -21,19 +21,19 @@ $Project = new Project;
 
 ?>
 <h1>
-    <?= t('admin.migrating_to_osiris_v1_5_0') ?>
+    Migrating to OSIRIS v1.5.0
 </h1>
 <b class="text-danger">
     <i class="ph ph-warning"></i>
-    <?= t('admin.please_read_the_following_information_carefully_it_is_important_for_the_mig') ?>
+    Please read the following information carefully. It is important for the migration of your data.
 </b>
 
 <h2>
-    <?= t('admin.project_data_fields') ?>
+    Project data fields
 </h2>
 
 <p>
-    <?= t('admin.in_the_new_version_of_osiris_we_have_changed_the_some_project_data_fields_a') ?>
+    In the new version of OSIRIS, we have changed the some project data fields and added new ones. We will need to migrate the old data fields to the new ones. This is a one-time process and will not be repeated in the future.
 </p>
 
 <?php
@@ -41,11 +41,11 @@ $funding_organizations = $osiris->projects->distinct('funding_organization');
 
 if (!empty($funding_organizations)) { ?>
     <h4>
-        <?= t('admin.funding_organizations') ?>
+        Funding organizations
     </h4>
     <details class="collapse-panel">
         <summary class="collapse-header">
-            <?= t('admin.we_have_found_the_following_funding_organizations_in_the_projects_collectio') ?>
+            We have found the following funding organizations in the projects collection:
         </summary>
         <div class="collapse-content">
             <ul class="list">
@@ -60,10 +60,10 @@ if (!empty($funding_organizations)) { ?>
         </div>
     </details>
     <p>
-        <?= t('admin.in_the_future_osiris_will_no_longer_support_free_text_fields_for_funding_or') ?>
+        In the future, OSIRIS will no longer support free text fields for funding organizations, universities or scholarships. However, we will not be able to migrate the data you entered in the past automatically. The data will be shown correctly in the frontend, but when editing it, you will be forced to select an organization from the list.
     </p>
     <p>
-        <?= t('admin.note_if_you_still_want_to_enable_free_text_fields_please_activate_the_field') ?>
+        Note: If you still want to enable free text fields, please activate the field "Funding Program" in the project type settings. You will be able to find the data you entered in the field "funding organization" in the past immediately in the field "Funding Program".
     </p>
 <?php
     flush();
@@ -77,10 +77,10 @@ $count = count($projects);
 if ($count > 0) {
 ?>
     <h4>
-        <?= t('admin.contact_persons') ?>
+        Contact persons
     </h4>
     <p>
-        <?= t('admin.we_have_found_count_projects_with_a_contact_person_the_contact_person_is_no', replace: ['count' => $count]) ?>
+        <?= strtr('We have found {{count}} projects with a contact person. The contact person is no longer supported by OSIRIS and is replaced by the new data field "applicants". By doing so, we clean up with misunderstandings regarding this field and make it possible to add multiple applicants to a project immediately. If several applicants are already assigned to a project, we will now migrate them accordingly.', ['{{count}}' => $count]) ?>
     </p>
     <?php
     foreach ($projects as $project) {
@@ -104,7 +104,7 @@ if ($count > 0) {
     }
     ?>
     <p>
-        <?= t('admin.migration_of_the_contact_person_to_the_new_field_applicants_was_successful') ?>
+        Migration of the contact person to the new field "applicants" was successful. You can now add multiple applicants to a project.
     </p>
 <?php
     flush();
@@ -114,14 +114,14 @@ if ($count > 0) {
 ?>
 
 <h2>
-    <?= t('admin.migration_of_project_types') ?>
+    Migration of project types
 </h2>
 
 <p>
-    <?= t('admin.in_the_new_version_of_osiris_we_have_changed_the_project_types_fundamentall') ?>
+    In the new version of OSIRIS, we have changed the project types fundamentally. They can now be completely customized and are no longer limited to the old data fields. They now also support many new data fields, including your own custom fields. Additionally, we have now added a new collection for proposals to better separate them from running projects. This allows us to better manage the data and makes confidential information more secure.
 </p>
 <p>
-    <?= t('admin.in_the_next_step_we_will_migrate_the_old_project_types_to_the_new_ones_this') ?>
+    In the next step, we will migrate the old project types to the new ones. This is a one-time process and will not be repeated in the future. The migration might take some time, so please be patient.
 </p>
 <?php
 
@@ -131,10 +131,10 @@ $count = count($stipendiates);
 if ($count > 0) {
 ?>
     <h4>
-        <?= t('admin.stipendiates') ?>
+        Stipendiates
     </h4>
     <p>
-        <?= t('admin.we_have_found_count_projects_with_the_type_stipendium_they_will_be_migrated', replace: ['count' => $count]) ?>
+        <?= strtr('We have found {{count}} projects with the type "Stipendium". They will be migrated to the new project type "stipendate".', ['{{count}}' => $count]) ?>
     </p>
 
     <?php
@@ -340,10 +340,11 @@ if ($count > 0) {
     ?>
 
     <h4>
-        <?= t('admin.third_party_funding') ?>
+        Third-party funding
     </h4>
     <p>
-        <?= t('admin.we_have_found_count_projects_with_the_type_drittmittel_they_will_be_moved_t', replace: ['count' => $count]) ?>
+        <?= strtr('We have found {{count}} projects with the type "Drittmittel".
+    They will be moved to the new area "Proposals". For projects that are already running, we will create new projects and link them to the proposals.', ['{{count}}' => $count]) ?>
     </p>
     <?php
     flush();
@@ -437,10 +438,10 @@ $count = count($projects);
 if ($count > 0) {
     ?>
     <h4>
-        <?= t('common.subprojects') ?>
+        Subprojects
     </h4>
     <p>
-        <?= t('admin.we_have_found_count_projects_with_the_type_teilprojekt_in_the_future_they_w', replace: ['count' => $count]) ?>
+        <?= strtr('We have found {{count}} projects with the type "Teilprojekt". In the future they will be of the same type as their parents but be flaged as subprojects', ['{{count}}' => $count]) ?>
     </p>
     <?php
     flush();
@@ -512,7 +513,7 @@ if ($count > 0) {
     }
     ?>
     <p>
-        <?= t('admin.successfully_migrated_all_subprojects') ?>
+        Successfully migrated all subprojects!
     </p>
 
 <?php
@@ -544,10 +545,10 @@ $count = count($activities);
 if ($count > 0) {
 ?>
     <h4>
-        <?= t('common.activities') ?>
+        Activities
     </h4>
     <p>
-        <?= t('admin.we_have_found_count_activities_with_projects_we_will_now_migrate_the_projec', replace: ['count' => $count]) ?>
+        <?= strtr('We have found {{count}} activities with projects. We will now migrate the projects to use the ObjectId instead of the name string.', ['{{count}}' => $count]) ?>
     </p>
     <?php
     flush();
@@ -579,7 +580,7 @@ if ($count > 0) {
     }
     ?>
     <p>
-        <?= t('admin.migration_of_the_activities_was_successful_you_can_now_use_the_new_project') ?>
+        Migration of the activities was successful. You can now use the new project types and the new proposals collection.
     </p>
 <?php
     flush();
@@ -592,11 +593,11 @@ if ($count > 0) {
 <div class="alert success">
     <h4 class="title">
         <i class="ph ph-check-circle"></i>
-        <?= t('admin.migration_finished') ?>
+        Migration finished
     </h4>
-    <?= t('admin.migration_of_project_types_was_successful_you_can_now_use_the_new_project_t') ?>
+    Migration of project types was successful. You can now use the new project types and the new proposals collection.
 </div>
 
 <b class="text-danger">
-    <?=t('admin.start_rerendering_all_activities_please_have_patience')?>
+    <?='Start rerendering all activities, please have patience.'?>
 </b>

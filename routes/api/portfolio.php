@@ -1759,7 +1759,7 @@ function portfolio_activity_detail($doc, array $portfolio_types): array
         }
     }
 
-    $selected = $Format->subtypeArr['modules'] ?? array();
+    $selected = Document::getFieldIds($Format->subtypeArr['fields'] ?? [], true);
     $Modules = new Modules($doc);
 
     $Format->usecase = "list";
@@ -1767,7 +1767,6 @@ function portfolio_activity_detail($doc, array $portfolio_types): array
 
     $fields = [];
     foreach ($selected as $module) {
-        if (str_ends_with($module, '*')) $module = str_replace('*', '', $module);
         if (!in_array($module, $portfolio_fields)) continue;
         if ($module == 'teaching-course' && isset($doc['module_id'])) :
             $teaching = $DB->getConnected('teaching', $doc['module_id']);

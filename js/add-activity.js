@@ -24,13 +24,7 @@ const escapeHtml = (str) => {
 };
 
 function togglePubType(type, callback = () => { }) {
-    // type = type.trim().toLowerCase().replace(" ", "-");
-    // translate type with mappings
-    // type = TYPES['crossref.' + type] ?? TYPES['datacite.' + type] ?? type;
-    // check if type exists:
-    // if ($(".select-btns").find('.btn[data-subtype="' + type + '"]').length === 0) {
-    //     // check if mapped type exists
-    //     type = TYPES[type] ?? type;
+    $('#submit-btn, #draft-btn').prop('disabled', true);
     // }
     console.log(type);
 
@@ -63,8 +57,6 @@ function togglePubType(type, callback = () => { }) {
                 toastWarning(lang('activities.the_type_of_this_activity_could_not_be_found_automatically_please_select_th'));
                 return;
             }
-
-            const SELECTED_MODULES = SELECTED_TYPE.modules;
 
             $("#type").val(SELECTED_CAT.id);
             $("#subtype").val(SELECTED_TYPE.id);
@@ -108,7 +100,6 @@ function togglePubType(type, callback = () => { }) {
                 data: {
                     id: ID,
                     draft: DRAFT ?? false,
-                    modules: SELECTED_MODULES,
                     copy: COPY ?? false,
                     conference: CONFERENCE ?? false,
                     type: SELECTED_TYPE.id,
@@ -117,7 +108,9 @@ function togglePubType(type, callback = () => { }) {
                 success: function (response) {
                     // console.log(response);
                     $("#data-modules").html(response);
-                    // if (SELECTED_MODULES.includes('title')) {
+                    const unavailable = $('#data-modules [data-form-unavailable]').length > 0;
+                    $('#submit-btn, #draft-btn').prop('disabled', unavailable);
+                    if (unavailable) return;
                     $(".title-editor").each(function (el) {
                         var element = this;
                         var authordiv = $(".author-list");
@@ -359,6 +352,10 @@ function validateLink(element){
 
 
 function verifyForm(event, form) {
+    if ($('#submit-btn').prop('disabled')) {
+        event.preventDefault();
+        return false;
+    }
     // event.preventDefault()
     form = $(form)
     var correct = true
@@ -467,6 +464,7 @@ function verifyForm(event, form) {
 }
 
 function saveDraft() {
+    if ($('#draft-btn').prop('disabled')) return;
     // no validation needed, just change the route and save
     var form = $('#activity-form')
     form.attr('action', ROOTPATH + '/crud/activities/save-draft')

@@ -71,7 +71,7 @@ Route::get('/admin/guest-account', function () {
     $page = 'users';
     include BASEPATH . "/header.php";
     if (!strtoupper(USER_MANAGEMENT) == 'LDAP') {
-        echo "<div class='alert warning mb-10'>" . t('admin.guest_accounts_can_only_be_added_when_ldap_user_management_is_enabled') . "</div>";
+        echo "<div class='alert signal mb-10'>" . t('admin.guest_accounts_can_only_be_added_when_ldap_user_management_is_enabled') . "</div>";
     } else {
         include BASEPATH . "/pages/admin/guest-account.php";
     }
@@ -94,7 +94,7 @@ Route::get('/admin/guest-account/add', function () {
     $page = 'users';
     include BASEPATH . "/header.php";
     if (!strtoupper(USER_MANAGEMENT) == 'LDAP') {
-        echo "<div class='alert warning mb-10'>" . t('admin.guest_accounts_can_only_be_added_when_ldap_user_management_is_enabled') . "</div>";
+        echo "<div class='alert signal mb-10'>" . t('admin.guest_accounts_can_only_be_added_when_ldap_user_management_is_enabled') . "</div>";
     } else {
         include BASEPATH . "/pages/admin/guest-account-add.php";
     }
@@ -186,43 +186,18 @@ Route::get('/admin/types/(.*)/fields', function ($id) {
         backUrl: ROOTPATH . '/admin/types/' . ($id)
     );
 
-    if (isset($_GET['copy']) && !empty($_GET['copy'])) {
-        // load fields from another form
+    $copy = false;
+    if (!empty($_GET['copy'])) {
         $copy = $osiris->adminTypes->findOne(['id' => $_GET['copy']]);
-
-        $modules = $copy['modules'] ?? [];
-        $fields = DB::doc2Arr($copy['fields'] ?? []);
-        if (empty($fields)) {
-            foreach ($modules as $m) {
-                $req = str_ends_with($m, '*');
-                $id = $req ? substr($m, 0, -1) : $m;
-                $mod = $config->modules[$id] ?? [];
-                $fields[] = [
-                    'id' => $id,
-                    'type' => $mod['type'] ?? 'field',
-                    'props' => ['required' => $req]
-                ];
-            }
-        }
-    } else {
-        // use current type
-        $copy = false;
-        $modules = $type['modules'] ?? [];
-        $fields = DB::doc2Arr($type['fields'] ?? []);
-        if (empty($fields)) {
-            foreach ($modules as $m) {
-                $req = str_ends_with($m, '*');
-                $id = $req ? substr($m, 0, -1) : $m;
-                $mod = $config->modules[$id] ?? [];
-                $fields[] = [
-                    'id' => $id,
-                    'type' => $mod['type'] ?? 'field',
-                    'props' => ['required' => $req]
-                ];
-            }
-        }
+        if (!$copy) return abortwith(404, t('common.type'));
     }
-
+    $fields = DB::doc2Arr(($copy ?: $type)['fields'] ?? []);
+    $activityFormNeedsMigration = !is_array($fields) || !$fields;
+    if ($activityFormNeedsMigration) {
+        // Keep a valid target layout when the selected copy source is broken.
+        $fields = DB::doc2Arr($type['fields'] ?? []);
+        if (!is_array($fields)) $fields = [];
+    }
 
     $breadcrumb = [
         ['name' => t('common.settings'), 'path' => '/admin'],
@@ -235,6 +210,12 @@ Route::get('/admin/types/(.*)/fields', function ($id) {
     $form = DB::doc2Arr($type);
 
     include BASEPATH . "/header.php";
+    if ($activityFormNeedsMigration) { ?>
+        <div class="alert signal" role="alert">
+            <p>This activity form has no usable migrated configuration. Run the activity form migration or configure the form below and save it. Existing activity data is preserved.</p>
+            <a class="btn" href="<?= ROOTPATH ?>/migrate/activity-forms"><?= 'Migrate activity forms' ?></a>
+        </div>
+    <?php }
     include BASEPATH . "/pages/admin/form-builder.php";
     include BASEPATH . "/footer.php";
 }, 'login');
@@ -267,8 +248,10 @@ Route::post('/crud/admin/infrastructuresFields', function () {
     $config = InfrastructureForms::builder();
     try {
         foreach ($fields as $field) {
-            if (!is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
-                || (isset($field['props']) && !is_array($field['props']))) throw new InvalidArgumentException(t('error.no_values'));
+            if (
+                !is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
+                || (isset($field['props']) && !is_array($field['props']))
+            ) throw new InvalidArgumentException(t('error.no_values'));
         }
         FormBuilder::validateFields($fields, InfrastructureForms::SYSTEM_FIELDS);
         foreach ($fields as $field) {
@@ -308,8 +291,10 @@ Route::post('/crud/admin/eventsFields', function () {
     $config = EventForms::builder();
     try {
         foreach ($fields as $field) {
-            if (!is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
-                || (isset($field['props']) && !is_array($field['props']))) throw new InvalidArgumentException(t('error.no_values'));
+            if (
+                !is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
+                || (isset($field['props']) && !is_array($field['props']))
+            ) throw new InvalidArgumentException(t('error.no_values'));
         }
         FormBuilder::validateFields($fields, EventForms::SYSTEM_FIELDS);
         foreach ($fields as $field) {
@@ -349,8 +334,10 @@ Route::post('/crud/admin/deadlinesFields', function () {
     $config = DeadlineForms::builder();
     try {
         foreach ($fields as $field) {
-            if (!is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
-                || (isset($field['props']) && !is_array($field['props']))) throw new InvalidArgumentException(t('error.no_values'));
+            if (
+                !is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
+                || (isset($field['props']) && !is_array($field['props']))
+            ) throw new InvalidArgumentException(t('error.no_values'));
         }
         FormBuilder::validateFields($fields, DeadlineForms::SYSTEM_FIELDS);
         foreach ($fields as $field) {
@@ -374,14 +361,14 @@ Route::get('/admin/initiatives/fields', function () {
     $type = $osiris->adminGeneral->findOne(['id' => 'initiative-fields']);
     if (empty($type)) {
         $type = [
-            'id' => 'initiative-fields', 
-            'name' => 'Initiatives', 
+            'id' => 'initiative-fields',
+            'name' => 'Initiatives',
             'name_de' => 'Initiativen',
             'fields' => []
         ];
     }
     $fields = Initiatives::fields($osiris);
-    
+
     $name = t('common.initiatives');
 
     $color = '#000000';
@@ -516,11 +503,11 @@ Route::get('/admin/types/new', function () {
         "name" => '',
         "name_de" => '',
         "new" => true,
-        "modules" => [
-            "title",
-            "authors",
-            "date"
-        ],
+        "fields" => array_map(fn($id) => [
+            'id' => $id,
+            'type' => 'field',
+            'props' => ['required' => true],
+        ], ['title', 'authors', 'date']),
         "template" => [
             "print" => "{authors} ({year}) {title}.",
             "title" => "{title}",
@@ -556,7 +543,7 @@ Route::get('/admin/types/(.*)/copy', function ($id) {
     $t = $type['parent'];
     $parent = $osiris->adminCategories->findOne(['id' => $t]);
     $color = $parent['color'] ?? '#000000';
-    $st = $type['id'].'-copy';
+    $st = $type['id'] . '-copy';
     $submember = [];
 
     $breadcrumb = [
@@ -696,8 +683,6 @@ Route::get('/settings/modules', function () {
     if (isset($_GET['type']) && !empty($_GET['type'])) {
         // new in 1.5.1
         $Modules->print_form($_GET['type']);
-    } else if (isset($_GET['modules'])) {
-        $Modules->print_modules($_GET['modules']);
     }
 });
 
@@ -1379,7 +1364,7 @@ Route::post('/crud/admin/general', function () {
                     $value['image-map'] = $imageMap;
                 }
             }
-            if ($key === 'orcid' && is_array($value) && array_key_exists('client_secret', $value) && str_starts_with($value['client_secret'], '****')){
+            if ($key === 'orcid' && is_array($value) && array_key_exists('client_secret', $value) && str_starts_with($value['client_secret'], '****')) {
                 $current = $osiris->adminGeneral->findOne(['key' => 'orcid']);
                 $currentValue = DB::doc2Arr($current['value'] ?? []);
                 if (isset($currentValue['client_secret']) && !empty($currentValue['client_secret'])) {
@@ -1667,21 +1652,19 @@ Route::post('/crud/(categories|types)/create', function ($col) {
         die();
     }
 
-    // add fields
-    $values['modules'] = [
-        "title*",
-        "authors*",
-        "date*"
-    ];
-
-    // if copy then copy modules and fields from copy
-    if ($col == 'types' && isset($_POST['copy'])){
-        $copy = $collection->findOne(['id' => $_POST['copy']], ['projection' => ['modules'=> 1, 'fields' => 1]]);
-        if (!empty($copy)){
-            $values['modules'] = $copy['modules'] ?? [];
-            $values['fields'] = $copy['fields'] ?? [];
+    if ($col === 'types') {
+        $values['fields'] = array_map(fn($id) => [
+            'id' => $id,
+            'type' => 'field',
+            'props' => ['required' => true],
+        ], ['title', 'authors', 'date']);
+        if (!empty($_POST['copy'])) {
+            $copy = $collection->findOne(['id' => $_POST['copy']]);
+            if (empty($copy['fields'])) return abortwith(409, 'This activity form has no usable migrated configuration. Run the activity form migration or configure the form below and save it. Existing activity data is preserved.');
+            $values['fields'] = DB::doc2Arr($copy['fields']);
         }
     }
+    unset($values['modules']);
 
     $insertOneResult  = $collection->insertOne($values);
     // $id = $insertOneResult->getInsertedId();
@@ -1854,14 +1837,18 @@ Route::post('/crud/admin/initiativesFields', function () {
     include_once BASEPATH . "/php/FormBuilder.php";
 
     $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
-    if (!is_array($schema) || !isset($schema['items']) || !is_array($schema['items'])
-        || !array_is_list($schema['items'])) {
+    if (
+        !is_array($schema) || !isset($schema['items']) || !is_array($schema['items'])
+        || !array_is_list($schema['items'])
+    ) {
         abortwith(400, t('admin.invalid_form_schema'));
     }
     $fields = $schema['items'];
     foreach ($fields as $field) {
-        if (!is_array($field) || !is_string($field['type'] ?? null)
-            || (isset($field['props']) && !is_array($field['props']))) {
+        if (
+            !is_array($field) || !is_string($field['type'] ?? null)
+            || (isset($field['props']) && !is_array($field['props']))
+        ) {
             abortwith(400, t('admin.invalid_form_schema'));
         }
     }
@@ -1873,7 +1860,8 @@ Route::post('/crud/admin/initiativesFields', function () {
     $osiris->adminGeneral->updateOne(
         ['id' => 'initiative-fields'],
         ['$set' => ['fields' => $fields], '$setOnInsert' => [
-            'name' => 'Initiatives', 'name_de' => 'Initiativen',
+            'name' => 'Initiatives',
+            'name_de' => 'Initiativen',
         ]],
         ['upsert' => true]
     );
@@ -1906,25 +1894,9 @@ Route::post('/crud/admin/activity-fields', function () {
     } catch (InvalidArgumentException $e) {
         abortwith(400, t('admin.use_only_one_module_for_each_data_field'));
     }
-    $modules = [];
-    foreach ($fields as $field) {
-        if ($field['type'] != 'field' && $field['type'] != 'custom') {
-            // skip non-field types
-            continue;
-        }
-        $f = $field['id'];
-        if (!empty($field['props']['required'])) {
-            $f .= '*';
-        }
-        $modules[] = $f;
-    }
-
     $osiris->adminTypes->updateOne(
         ['id' => $type],
-        ['$set' => [
-            'modules' => $modules,
-            'fields' => $fields
-        ]]
+        ['$set' => ['fields' => $fields], '$unset' => ['modules' => '']]
     );
     // redirect back
     $_SESSION['msg'] = t('admin.activity_form_has_been_updated');

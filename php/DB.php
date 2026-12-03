@@ -966,8 +966,8 @@ class DB
         // foreach ($types as $typeArr) {
         foreach ($types as $typeArr) {
             $type = $typeArr['id'];
-            $modules = DB::doc2Arr($typeArr['modules']);
-            if (in_array('date-range-ongoing', $modules) || in_array('date-range-ongoing*', $modules))
+            $modules = Document::getFieldIds($typeArr['fields'] ?? []);
+            if (in_array('date-range-ongoing', $modules))
                 $openendtypes[] = $type;
         }
         // }

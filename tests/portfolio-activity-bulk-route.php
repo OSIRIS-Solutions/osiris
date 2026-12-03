@@ -45,6 +45,7 @@ class Document
     private string $language = 'en';
     public array $subtypeArr = ['modules' => []];
     public string $usecase;
+    public static function getFieldIds($fields, bool $includeCustom = false): array { return []; }
     public function setDocument($document) { $this->document = $document; }
     public function setLanguage($language) { $this->language = $language; }
     public function getTitle() { return $this->document['title'][$this->language]; }

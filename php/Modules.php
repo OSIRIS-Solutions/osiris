@@ -1653,20 +1653,6 @@ class Modules
                     return ($f['type'] ?? 'field') === 'field' || ($f['type'] ?? 'field') === 'custom';
                 });
                 $this->fields = array_column($fields, 'props', 'id');
-            } elseif (!empty($typeArr) && !empty($typeArr['modules'])) {
-                // collect fields from modules
-                $fields = [];
-                foreach ($typeArr['modules'] as $module) {
-                    $req = false;
-                    if (str_ends_with($module, '*')) {
-                        $module = str_replace('*', '', $module);
-                        $req = true;
-                    }
-                    $fields[$module] = [
-                        'required' => $req
-                    ];
-                }
-                $this->fields = $fields;
             }
         }
 
@@ -1816,18 +1802,6 @@ class Modules
         }
     }
 
-    function print_modules($modules)
-    {
-        foreach ($modules as $module) {
-            $req = false;
-            if (str_ends_with($module, '*')) {
-                $module = str_replace('*', '', $module);
-                $req = true;
-            }
-            $this->print_module($module, $req);
-        }
-    }
-
     /** Consecutive visible language fields share a switcher, without changing the saved schema. */
     private function groupLocalizedFields(array $fields): array
     {
@@ -1909,13 +1883,13 @@ class Modules
         $this->type = $type;
         $typeArr = $this->DB->db->adminTypes->findOne(['id' => $type]);
         if (!isset($typeArr)) {
-            echo '<b>Type <code>' . $type . '</code> is not defined. </b>';
+            echo '<b data-form-unavailable>Type <code>' . $type . '</code> is not defined. </b>';
             return;
         }
 
         $fields = $typeArr['fields'] ?? [];
-        if (empty($fields) && !empty($typeArr['modules'])) {
-            $this->print_modules($typeArr['modules']);
+        if (!is_iterable($fields) || empty($fields)) {
+            echo '<div class="alert signal" data-form-unavailable>' . e('This activity form is unavailable. Please contact your OSIRIS administrator to run the activity form migration.') . '</div>';
             return;
         }
         $this->render_form($fields);

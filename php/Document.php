@@ -221,10 +221,16 @@ class Document extends Settings
         $this->getActivityType();
         $this->initSchema();
 
-        $this->modules = [];
-        foreach (($this->subtypeArr['modules'] ?? array()) as $m) {
-            $this->modules[] = str_replace('*', '', $m);
-        }
+        $this->modules = self::getFieldIds($this->subtypeArr['fields'] ?? []);
+    }
+
+    /** Input field IDs in configured order, optionally including custom fields. */
+    public static function getFieldIds($fields, bool $includeCustom = false): array
+    {
+        return array_column(array_filter(DB::doc2Arr($fields), fn($field) =>
+            ($field['type'] ?? 'field') === 'field'
+            || ($includeCustom && ($field['type'] ?? '') === 'custom')
+        ), 'id');
     }
 
     public function getRelationships()

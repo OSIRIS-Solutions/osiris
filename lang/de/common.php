@@ -666,8 +666,6 @@ return [
     'document_deleted_successfully' => 'Dokument erfolgreich gelöscht.',
     'no_changes_made_to_the_document' => 'Es wurden keine Änderungen am Dokument vorgenommen.',
     'document_updated_successfully' => 'Dokument erfolgreich aktualisiert.',
-    'creating_or_confirming_indexes_for_fast_journal_table' => 'Erstellen oder Bestätigen von Indizes für eine schnellere Journal-Tabelle',
-    'osiris_is_creating_or_confirming_the_indexes_required_for_fast_journal_tabl' => 'OSIRIS erstellt oder bestätigt die Indizes, die für eine schnellere Journal-Tabelle erforderlich sind.',
     'unit_deleted_successfully' => 'Einheit erfolgreich gelöscht.',
     'unit_updated_successfully' => 'Einheit erfolgreich aktualisiert.',
     'you_do_not_have_permission_to_edit_this_activity' => 'Du hast keine Berechtigung, diese Aktivität zu bearbeiten.',

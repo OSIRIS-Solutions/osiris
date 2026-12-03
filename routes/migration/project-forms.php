@@ -39,34 +39,35 @@ foreach ($osiris->adminProjects->find() as $projectType) {
 }
 
 migrationCard(
-    t('admin.project_phase_forms_prepared'),
-    t('admin.the_new_fields_configuration_preserves_sections_field_order_and_re'),
+    'Project phase forms prepared',
+    'The new fields configuration preserves sections, field order and required fields. German companion fields use localized modules; German translations become optional. Project forms always include persons-project; institute-role and project-date replace their legacy inputs. Legacy project modules remain unchanged.',
     $created,
-    t('admin.phase_forms_created'),
-    [['count' => $existing, 'label' => t('admin.existing_phase_forms_preserved')]]
+    'phase forms created',
+    [['count' => $existing, 'label' => 'Existing phase forms preserved']]
 );
 
 $activitiesUpdated = 0;
 foreach ($osiris->adminTypes->find() as $activityType) {
+    if (in_array($activityType['id'], $activityFormUnresolvedIds ?? [], true)) continue;
     $modules = DB::doc2Arr($activityType['modules'] ?? []);
     $fields = DB::doc2Arr($activityType['fields'] ?? []);
+    // The form migration reports damaged activity configurations without blocking the upgrade.
+    if (!is_array($modules) || !is_array($fields)) continue;
+    if (array_filter($modules, fn($module) => !is_string($module))) continue;
     $hasUniversity = in_array('university', $modules, true) || in_array('university*', $modules, true);
     foreach ($fields as $field) {
         if (($field['type'] ?? 'field') === 'field' && ($field['id'] ?? '') === 'university') $hasUniversity = true;
     }
     if (!$hasUniversity) continue;
     $fields = $projectForms->activityFields($modules, $fields);
-    $modules = array_map(fn($id) => match ($id) {
-        'university' => 'publisher', 'university*' => 'publisher*', default => $id,
-    }, $modules);
-    $osiris->adminTypes->updateOne(['_id' => $activityType['_id']], ['$set' => ['modules' => $modules, 'fields' => $fields]]);
+    $osiris->adminTypes->updateOne(['_id' => $activityType['_id']], ['$set' => ['fields' => $fields], '$unset' => ['modules' => '']]);
     $activitiesUpdated++;
 }
 migrationCard(
-    t('admin.activity_university_fields_migrated'),
-    t('admin.activity_university_fields_migration_description'),
+    'Activity university fields migrated',
+    'University fields in activity form configurations now use the publisher field. Field settings are preserved.',
     $activitiesUpdated,
-    t('admin.activity_types_updated')
+    'Activity types updated'
 );
 
 // Migrate document content alongside the form configuration.
@@ -94,8 +95,8 @@ foreach (['projects', 'proposals'] as $collection) {
     }
 }
 migrationCard(
-    t('admin.project_content_localized'),
-    t('admin.names_titles_and_abstracts_now_store_english_and_german_translatio'),
+    'Project content localized',
+    'Names, titles and abstracts now store English and German translations together. Existing translations are preserved.',
     $contentUpdated,
-    t('admin.project_and_proposal_records_updated')
+    'project and proposal records updated'
 );

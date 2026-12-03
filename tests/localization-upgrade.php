@@ -53,10 +53,10 @@ $created = [];
 try {
     foreach (['php/init.php' => '<?php global $osiris, $Settings;', 'php/Render.php' => '<?php',
         'php/DatabaseMigration.php' => '<?php require ' . var_export($repository . '/php/DatabaseMigration.php', true) . ';',
-        'components/migration-report-download.php' => '', 'header.php' => '', 'footer.php' => ''] as $file => $contents) {
+        'header.php' => '', 'footer.php' => ''] as $file => $contents) {
         file_put_contents($fixture . '/' . $file, $contents); $created[] = $fixture . '/' . $file;
     }
-    foreach (['languages', 'localization', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms'] as $migration) {
+    foreach (['languages', 'localization', 'activity-forms', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms'] as $migration) {
         $file = $fixture . '/routes/migration/' . $migration . '.php';
         file_put_contents($file, $migration === 'localization' ? '<?php include ' . var_export($repository . '/routes/migration/localization.php', true) . ';' : '<?php');
         $created[] = $file;

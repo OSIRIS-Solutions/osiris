@@ -660,8 +660,6 @@ return [
     'document_deleted_successfully' => 'Document succesvol verwijderd.',
     'no_changes_made_to_the_document' => 'Er zijn geen wijzigingen aangebracht in het document.',
     'document_updated_successfully' => 'Document succesvol bijgewerkt.',
-    'creating_or_confirming_indexes_for_fast_journal_table' => 'Indexen aanmaken of bevestigen voor een snelle tijdschrifttabel',
-    'osiris_is_creating_or_confirming_the_indexes_required_for_fast_journal_tabl' => 'OSIRIS maakt of bevestigt de indexen die nodig zijn voor de snelle tijdschrifttabel.',
     'unit_deleted_successfully' => 'Eenheid succesvol verwijderd.',
     'unit_updated_successfully' => 'Eenheid succesvol bijgewerkt.',
     'you_do_not_have_permission_to_edit_this_activity' => 'Je hebt geen toestemming om deze activiteit te bewerken.',

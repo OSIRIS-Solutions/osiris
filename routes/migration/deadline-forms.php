@@ -3,6 +3,6 @@
 require_once BASEPATH . '/setup/defaults.php';
 setupDefaults($osiris, ['deadlines']);
 migrationCard(
-    t('admin.deadline_forms_prepared'),
-    t('admin.deadline_form_configuration_prepared_existing_settings_and_data_ar')
+    'Deadline form prepared',
+    'Deadline form configuration prepared. Existing settings and data are preserved.'
 );

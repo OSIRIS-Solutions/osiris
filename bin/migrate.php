@@ -24,7 +24,6 @@ Uses CONFIG.php next to the application, independently of the working directory.
 No OSIRIS user account or CRON_SECRET is required; local server access is required.
 
   --status      Show installed and target versions without changing data.
-  --lang=en|de  Language of the migration report (default: en).
   --help, -h    Show this help without loading configuration or the database.
 
 Exit codes: 0 = success / already current, 1 = failure, 2 = invalid arguments.

@@ -63,7 +63,7 @@ try {
     file_put_contents($root . '/CONFIG.php', '<?php define("DB_NAME", "isolated-test"); define("ROOTPATH", "/osiris"); define("OSIRIS_BASE_LANGUAGE", "en");');
     [$code, $out, $err] = command(['--status'], true);
     check($code === 1 && str_contains($err, 'MongoDB PHP extension is not loaded') && str_contains($err, PHP_BINARY), 'A missing CLI MongoDB extension reports the PHP binary and actionable configuration guidance.');
-    $steps = ['languages', 'localization', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms'];
+    $steps = ['languages', 'localization', 'activity-forms', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms'];
     foreach ($steps as $step) {
         file_put_contents($root . '/routes/migration/' . $step . '.php', '<?php file_put_contents(BASEPATH . "/steps.log", ' . var_export($step . "\n", true) . ', FILE_APPEND); migrationCard("' . $step . '", "Completed", 0);');
     }
@@ -76,10 +76,23 @@ try {
 
     [$code, $out, $err] = command(['--lang=de']);
     check($code === 0 && $err === '', 'CLI executes with no user, no HTTP server and no cron secret: ' . $err);
-    check(str_contains($out, 'Die Migration wurde erfolgreich abgeschlossen.') && !str_contains($out, '<div'), 'The shared report is localized and converted to plain text.');
+    check(str_contains($out, 'Migration completed successfully.') && !str_contains($out, '<div'), 'The shared report stays English even with --lang=de and is converted to plain text.');
     check(file_get_contents($root . '/steps.log') === implode("\n", $steps) . "\n", 'CLI executes all 3.0 steps in the existing order.');
     $after = json_decode(file_get_contents($root . '/state.json'), true);
     check($after['version'] === '3.0.0' && isset($after['last_update']), 'Successful migration saves version and update date.');
+
+    // Run the real activity migration inside the full upgrade, with a damaged definition.
+    $activityStep = file_get_contents($root . '/routes/migration/activity-forms.php');
+    copy($repository . '/routes/migration/activity-forms.php', $root . '/routes/migration/activity-forms.php');
+    file_put_contents($root . '/php/Modules.php', '<?php class Modules { public $all_modules = []; }');
+    $brokenForms = [['_id' => 'broken', 'id' => 'broken', 'modules' => 'invalid']];
+    state(['version' => '2.2.0', 'activityTypes' => $brokenForms]);
+    [$code, $out, $err] = command(['--lang=de']);
+    $afterWarning = json_decode(file_get_contents($root . '/state.json'), true);
+    check($code === 0 && $err === '' && $afterWarning['version'] === '3.0.0', 'Unresolved activity forms do not leave the installation blocked on the old version.');
+    check(str_contains($out, 'the upgrade continues') && str_contains($out, 'broken') && str_contains($out, 'Migration completed successfully.'), 'The complete upgrade reports the damaged form and still completes successfully.');
+    check($afterWarning['activityTypes'] === $brokenForms, 'A damaged form is preserved for later manual repair.');
+    file_put_contents($root . '/routes/migration/activity-forms.php', $activityStep);
 
     $before = file_get_contents($root . '/state.json');
     [$code, $out, $err] = command([]);
@@ -100,7 +113,7 @@ try {
     [$code, $out, $err] = command([]);
     check($code === 1 && str_contains($err, 'Simulated migration failure'), 'A failed step reports an error on stderr with exit code 1.');
     check(json_decode(file_get_contents($root . '/state.json'), true) === ['version' => '2.2.0'], 'Failure does not advance version or last_update.');
-    check(file_get_contents($root . '/steps.log') === "languages\nlocalization\n", 'Later steps are not run after a failure.');
+    check(file_get_contents($root . '/steps.log') === "languages\nlocalization\nactivity-forms\n", 'Later steps are not run after a failure.');
     check(!str_contains($out, 'Migration completed successfully'), 'A failed run never prints success.');
 
     file_put_contents($root . '/routes/migration/project-forms.php', '<?php exit("Simulated legacy exit");');

@@ -204,7 +204,7 @@
                  </button>
              </form>
          <?php } else { ?>
-             <div class="alert warning">
+             <div class="alert signal">
                  <?= t('teaching.teaching_module_cannot_be_deleted_because_there_are_activities_connected_to') ?>
              </div>
          <?php } ?>

@@ -174,6 +174,7 @@ $activityOriginal = [
         ['id' => 'university', 'type' => 'field', 'props' => ['required' => false, 'label' => 'My university', 'label_de' => 'Meine Hochschule', 'width' => 6]],
     ]],
     ['_id' => 'custom-activity', 'id' => 'custom', 'modules' => [], 'fields' => [['id' => 'university', 'type' => 'custom', 'props' => []]]],
+    ['_id' => 'broken-activity', 'id' => 'broken', 'modules' => ['university', ['invalid']]],
 ];
 $osiris->adminTypes = new MigrationCollection($activityOriginal);
 $osiris->adminProjects = new MigrationCollection($original);
@@ -211,11 +212,12 @@ check($osiris->projects->writes === 1 && $osiris->proposals->writes === 1, 'Cont
 // getFields still sees precisely the same old configuration after migration.
 check($legacy->getFields('grant', 'proposed') === $legacyBefore, 'Legacy phase lookup and required flags remain unchanged.');
 $activityMigrated = $osiris->adminTypes->documents;
-check($activityMigrated[0]['modules'] === ['title*', 'publisher*'], 'Legacy activity module identifiers are renamed without losing required flags.');
+check(!isset($activityMigrated[0]['modules']), 'The migration does not recreate legacy module lists.');
 check($activityMigrated[0]['fields'][1] === ['id' => 'publisher', 'type' => 'field', 'props' => ['label' => 'University', 'label_de' => 'Universität', 'required' => true]], 'Activities with only modules get fields so the University label can be retained.');
 check($activityMigrated[1]['fields'][0] === $activityOriginal[1]['fields'][0], 'Activity layout elements remain unchanged.');
 check($activityMigrated[1]['fields'][1]['props']['label'] === 'My university' && $activityMigrated[1]['fields'][1]['props']['width'] === 6, 'Existing university label overrides and width are preserved.');
 check($activityMigrated[2] === $activityOriginal[2], 'A custom field named university is not renamed.');
+check($activityMigrated[3] === $activityOriginal[3], 'A damaged activity form is preserved and does not block the later project migration.');
 check($osiris->adminTypes->writes === 2, 'Activity migration is idempotent.');
 $upgraded = $migration->upgradeFields([
     ['type' => 'heading', 'props' => ['text' => 'Custom heading']],

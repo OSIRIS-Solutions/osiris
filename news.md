@@ -288,7 +288,7 @@ Projektpersonen werden außerhalb der Ablehnungsphase als Systemfeld eingebunden
 
 ### Hinweise zum Upgrade und Beta-Test
 
-**Migration über die Kommandozeile:** Nach Bereitstellung der neuen Programmdateien lässt sich das Datenbank-Upgrade mit `php bin/migrate.php` direkt auf dem Server ausführen. Dafür werden weder ein OSIRIS-Adminaccount noch das Cron-Secret benötigt. Der Befehl nutzt die lokale `CONFIG.php` und dieselben Migrationsschritte wie die Weboberfläche. `--status` prüft den Versionsstand ohne Datenänderungen, `--lang=de` liefert den Bericht auf Deutsch. Die Ausgabe lässt sich in eine Logdatei umleiten; Fehler liefern einen Exit-Code ungleich null.
+**Migration über die Kommandozeile:** Nach Bereitstellung der neuen Programmdateien lässt sich das Datenbank-Upgrade mit `php bin/migrate.php` direkt auf dem Server ausführen. Dafür werden weder ein OSIRIS-Adminaccount noch das Cron-Secret benötigt. Der Befehl nutzt die lokale `CONFIG.php` und dieselben Migrationsschritte wie die Weboberfläche. `--status` prüft den Versionsstand ohne Datenänderungen, Migrationsberichte werden ausschließlich auf Englisch ausgegeben. Die Ausgabe lässt sich in eine Logdatei umleiten; Fehler liefern einen Exit-Code ungleich null.
 
 **Neue Installationen** erhalten Standardformulare für einen Drittmittel-Projekttyp, Events, Deadlines, Initiativen und Infrastrukturen. Vorhandene institutionelle Formularkonfigurationen werden bei der Initialisierung nicht überschrieben. Beim Upgrade werden die bisherigen Projekt- und Infrastrukturkonfigurationen übernommen; Events und Deadlines erhalten die entsprechende Standarddefinition.
 
@@ -305,6 +305,8 @@ Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuor
 - OSIRIS wird im Footer als eingetragene Marke gekennzeichnet. Lizenzseite und README enthalten einen separaten Hinweis auf die Markenrechte der OSIRIS Solutions GmbH mit Verweis auf den Registereintrag. Die MIT-Lizenz der Software bleibt unverändert.
 
 ### Fehlerbehebungen
+
+- **Aktivitätsformulare:** Beim Upgrade auf Version 3 werden alte `modules`-Listen einmalig in `fields` überführt. Reihenfolge, Pflichtfelder und eigene Datenfelder bleiben erhalten. Bestehende Formularlayouts werden beibehalten; die Laufzeitunterstützung für alte Listen entfällt. Fehlt die Formularkonfiguration, weist die Administration mit einem Link auf die Migration hin.
 
 - Coins werden in Personenprofilen pro Person zwischengespeichert, sodass beim Wechsel zwischen Profilen kein fremder Punktestand angezeigt wird. Auch ein Stand von 0 wird korrekt zwischengespeichert.
 - Die Profilvorschau bleibt beim Wechsel zwischen aktuellem und vollständigem Forschungsspektrum erhalten.

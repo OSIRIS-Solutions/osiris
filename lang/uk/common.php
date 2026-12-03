@@ -660,8 +660,6 @@ return [
     'document_deleted_successfully' => 'Документ успішно видалено.',
     'no_changes_made_to_the_document' => 'Документ не зазнав жодних змін.',
     'document_updated_successfully' => 'Документ успішно оновлено.',
-    'creating_or_confirming_indexes_for_fast_journal_table' => 'Створення або підтвердження індексів для таблиці журналу швидкого пошуку',
-    'osiris_is_creating_or_confirming_the_indexes_required_for_fast_journal_tabl' => 'OSIRIS створює або підтверджує індекси, необхідні для швидкої таблиці журналів.',
     'unit_deleted_successfully' => 'Одиницю видалено успішно.',
     'unit_updated_successfully' => 'Одиниця оновлена успішно.',
     'you_do_not_have_permission_to_edit_this_activity' => 'Ви не маєте дозволу на редагування цього завдання.',

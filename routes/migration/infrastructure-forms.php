@@ -28,7 +28,7 @@ foreach ($osiris->infrastructures->find() as $original) {
     $updated++;
 }
 migrationCard(
-    t('admin.infrastructure_forms_prepared_and_content_localized'),
-    t('admin.infrastructure_forms_migration_description'),
+    'Infrastructure forms prepared and content localized',
+    'The form configuration is prepared. Names, subtitles and descriptions now use language maps. Existing settings and translations are preserved.',
     $updated
 );

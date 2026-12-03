@@ -637,7 +637,7 @@ foreach ($oa_distribution as $name => $counts) {
     </div>
 
     <?php if ($missing_links > 0) { ?>
-        <p class="alert warning my-20">
+        <p class="alert signal my-20">
             <?= t('journals.missing_links_publications_reference_a_journal_that_no_longer_exists', replace: ['missing_links' => $missing_links]) ?>
         </p>
     <?php } ?>

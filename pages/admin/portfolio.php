@@ -64,11 +64,7 @@
                 <?php 
                 $filter = [
                     'portfolio' => ['$in' => [1, true]], 
-                    '$or' => [
-                        ['fields.id' => 'date-range-ongoing'],
-                        ['modules' => 'date-range-ongoing'],
-                        ['modules' => 'date-range-ongoing*']
-                    ]
+                    'fields' => ['$elemMatch' => ['id' => 'date-range-ongoing', 'type' => 'field']]
                     ];
                 $activities = $osiris->adminTypes->find($filter, ['sort' => ['parent' => 1, 'order' => 1]]);
                 foreach ($activities as $key) { ?>

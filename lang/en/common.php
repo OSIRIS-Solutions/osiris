@@ -666,8 +666,6 @@ return [
     'document_deleted_successfully' => 'Document deleted successfully.',
     'no_changes_made_to_the_document' => 'No changes made to the document.',
     'document_updated_successfully' => 'Document updated successfully.',
-    'creating_or_confirming_indexes_for_fast_journal_table' => 'Creating or confirming indexes for fast journal table',
-    'osiris_is_creating_or_confirming_the_indexes_required_for_fast_journal_tabl' => 'OSIRIS is creating or confirming the indexes required for fast journal table.',
     'unit_deleted_successfully' => 'Unit deleted successfully.',
     'unit_updated_successfully' => 'Unit updated successfully.',
     'you_do_not_have_permission_to_edit_this_activity' => 'You do not have permission to edit this activity.',

@@ -212,7 +212,7 @@ $progressPercent = max(0, min(100, round($stepsDone / $stepsTotal * 100)));
             <?= t('projects.you_have_submitted_the_scope_information_the_abs_compliance_team_is_now_eva') ?>
         </div>
     <?php elseif ($nagoyaStatus === 'permits-pending'): ?>
-        <div class="alert warning mt-20" style="--icon: '\e198';">
+        <div class="alert signal mt-20" style="--icon: '\e198';">
             <?= t('projects.there_are_pending_permits_related_to_the_nagoya_protocol') ?>
             <br>
             <a href="<?= ROOTPATH ?>/proposals/nagoya-permits/<?= $proposal['_id'] ?>" class="btn warning mt-5">
@@ -240,7 +240,7 @@ $progressPercent = max(0, min(100, round($stepsDone / $stepsTotal * 100)));
             </a>
         </div>
     <?php elseif ($nagoyaStatus === 'permits-pending'): ?>
-        <div class="alert warning mt-20" style="--icon: '\e198';">
+        <div class="alert signal mt-20" style="--icon: '\e198';">
             <?= t('projects.there_are_pending_permits_related_to_the_nagoya_protocol_please_review_and') ?>
             <br>
             <a href="<?= ROOTPATH ?>/proposals/nagoya-permits/<?= $proposal['_id'] ?>" class="btn warning mt-5">

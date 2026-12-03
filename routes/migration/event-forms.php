@@ -12,6 +12,6 @@ $osiris->adminGeneral->updateOne(
     ['upsert' => true]
 );
 migrationCard(
-    t('admin.event_forms_prepared'),
-    t('admin.event_form_configuration_prepared_existing_field_settings_and_even')
+    'Event form prepared',
+    'Event form configuration prepared. Existing field settings and event data are preserved.'
 );

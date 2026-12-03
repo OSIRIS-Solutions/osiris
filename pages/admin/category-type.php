@@ -137,7 +137,7 @@ foreach ($templates as $template => $template_fields) {
                 <small class="badge info ml-20">COPY</small>
                 <input type="hidden" name="copy" value="<?= $copy ?>">
             <?php } ?>
-            
+
         </h4>
 
 
@@ -260,8 +260,9 @@ foreach ($templates as $template => $template_fields) {
 
                 <div id="data-fields">
                     <?php
-                    if (isset($type['fields'])) {
-                        foreach ($type['fields'] as $field) {
+                    $configuredActivityFields = DB::doc2Arr($type['fields'] ?? []);
+                    if (is_array($configuredActivityFields) && $configuredActivityFields) {
+                        foreach ($configuredActivityFields as $field) {
                             $field_type = $field['type'] ?? 'field';
                             $props = $field['props'] ?? array();
                             $icon = '';
@@ -306,23 +307,12 @@ foreach ($templates as $template => $template_fields) {
                             echo "<span class='badge' $tooltip><i class='ph $icon'></i> $name</span>";
                         }
                     } else {
-                        foreach ($type['modules'] ?? array() as $module) {
-                            $name = trim($module);
-                            if (str_ends_with($name, '*') || in_array($name, ['title', 'authors', 'date', 'date-range'])) {
-                                $name = str_replace('*', '', $name);
-                            }
-                            $tem = $fields_from_templates[$name] ?? array();
-                            if (!empty($tem)) {
-                                $available = array_merge($available, $tem);
-                            }
-
-                            $mod = $all_fields[$name] ?? array();
-                            if (!empty($mod)) {
-                                echo "<span class='badge'><i class='ph ph-database'></i> " . lang($mod['name'], $mod['name_de'] ?? null) . "</span>";
-                            } else {
-                                echo "<span class='badge'><i class='ph ph-textbox'></i> " . lang($name) . "</span>";
-                            }
-                        }
+                    ?>
+                        <div class="alert signal" role="alert">
+                            <p>This activity form has no usable migrated configuration. Run the activity form migration or configure the form below and save it. Existing activity data is preserved.</p>
+                            <a class="btn" href="<?= ROOTPATH ?>/migrate/activity-forms"><?= 'Migrate activity forms' ?></a>
+                        </div>
+                    <?php
                     }
 
                     ?>

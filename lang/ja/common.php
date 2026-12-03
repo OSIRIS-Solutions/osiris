@@ -660,8 +660,6 @@ return [
     'document_deleted_successfully' => 'ドキュメントが正常に削除されました。',
     'no_changes_made_to_the_document' => 'ドキュメントに変更は加えられませんでした。',
     'document_updated_successfully' => 'ドキュメントの更新に成功しました。',
-    'creating_or_confirming_indexes_for_fast_journal_table' => '高速ジャーナルテーブルのインデックスを作成または確認しています',
-    'osiris_is_creating_or_confirming_the_indexes_required_for_fast_journal_tabl' => 'OSIRIS 高速ジャーナルテーブルに必要なインデックスの作成または確認を行っています。',
     'unit_deleted_successfully' => 'ユニットが正常に削除されました。',
     'unit_updated_successfully' => 'ユニットの更新に成功しました。',
     'you_do_not_have_permission_to_edit_this_activity' => 'このアクティビティを編集する権限がありません。',

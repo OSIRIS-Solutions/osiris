@@ -295,7 +295,6 @@ Route::get('/activities/view/([a-zA-Z0-9]*)', function ($id) {
     $typeArr = $Format->typeArr;
     $upload_possible = $typeArr['upload'] ?? true;
     $subtypeArr = $Format->subtypeArr;
-    $typeModules = DB::doc2Arr($subtypeArr['modules'] ?? array());
     $typeFields = $Modules->getFields();
     $fields = array_keys($typeFields);
 

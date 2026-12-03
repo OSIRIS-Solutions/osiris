@@ -35,7 +35,7 @@ $editorialHiddenFields = static function (?string $outletId = null, string $scop
     <h2><i class="ph-duotone ph-pencil-line" aria-hidden="true"></i> <?= t('news.editorial_team') ?></h2>
         <a class="btn small" href="<?= ROOTPATH ?>/news/editorial"><i class="ph ph-arrow-left" aria-hidden="true"></i> <?= t('news.editorial_overview') ?></a>
     </div>
-    <div class="alert warning mt-10" id="news-unsaved-warning" role="alert" hidden>
+    <div class="alert signal mt-10" id="news-unsaved-warning" role="alert" hidden>
         <p><?= t('news.there_are_other_unsaved_changes_continuing_will_discard_those_chan') ?></p>
         <div class="btn-toolbar">
             <button type="button" class="btn" data-news-keep-editing><?= t('activities.continue_editing') ?></button>
@@ -44,7 +44,7 @@ $editorialHiddenFields = static function (?string $outletId = null, string $scop
     </div>
     <p class="text-muted"><?= t('news.prepare_an_individual_contribution_for_each_outlet_the_original_co') ?></p>
     <?php if ($editorialInternalOnly) { ?>
-        <div class="alert warning"><?= t('news.this_news_is_internal_only_editorial_outlet_work_is_unavailable_un') ?></div>
+        <div class="alert signal"><?= t('news.this_news_is_internal_only_editorial_outlet_work_is_unavailable_un') ?></div>
     <?php } ?>
 
     <?php include BASEPATH . '/pages/news/review-controls.php'; ?>

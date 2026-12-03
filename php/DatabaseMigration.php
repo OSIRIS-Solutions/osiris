@@ -9,7 +9,7 @@ function migrationCard(string $title, string $text, $count = null, ?string $labe
 
     $stats = $additionalStats;
     if ($count !== null) {
-        array_unshift($stats, ['count' => $count, 'label' => $label ?? t('admin.documents_updated')]);
+        array_unshift($stats, ['count' => $count, 'label' => $label ?? 'documents updated']);
     }
     if ($stats) {
         echo '<div class="migration-summary">';
@@ -53,30 +53,26 @@ function runDatabaseMigration(): bool
 
     echo '<div class="migration-report" id="migration-report">';
 
-    echo "<h1>" . t('admin.migrating_osiris_to_version_osiris_version', replace: ['osiris_version' => OSIRIS_VERSION]) . "</h1>";
+    echo "<h1>" . strtr('Migrating OSIRIS to Version <span class="version">{{osiris_version}}</span>', ['{{osiris_version}}' => OSIRIS_VERSION]) . "</h1>";
     flushMigrationOutput();
 
     if ($DBversion === OSIRIS_VERSION) {
         migrationCard(
-            t('admin.everything_is_up_to_date'),
-            t('admin.no_migration_steps_were_required_osiris_is_already_using_the_latest_databas')
+            'Everything is up to date',
+            'No migration steps were required. OSIRIS is already using the latest database schema and configuration.'
         );
         echo '</div>';
         return false;
     }
 
     ?>
-    <h2><?= t('admin.database_migration_report') ?></h2>
+    <h2>Database migration report</h2>
     <p class="migration-muted">
-        <?= t('admin.osiris_is_updating_required_database_structures_for_the_current_version_exi') ?>
+        OSIRIS is updating required database structures for the current version. Existing data is preserved and adapted where necessary.
     </p>
 <?php
 
-    echo '<p class="migration-muted">' . e(t('admin.migration_report_metadata', replace: [
-        'from' => $DBversion,
-        'to' => OSIRIS_VERSION,
-        'date' => date('c'),
-    ])) . '</p>';
+    echo '<p class="migration-muted">' . e(strtr('Migration from {{from}} to {{to}} · {{date}}', ['{{from}}' => $DBversion, '{{to}}' => OSIRIS_VERSION, '{{date}}' => date('c')])) . '</p>';
 
     $rerender = false;
 
@@ -191,6 +187,7 @@ function runDatabaseMigration(): bool
     if (version_compare($DBversion, '3.0.0', '<')) {
         require BASEPATH . "/routes/migration/languages.php";
         require BASEPATH . "/routes/migration/localization.php";
+        require BASEPATH . "/routes/migration/activity-forms.php";
         require BASEPATH . "/routes/migration/project-forms.php";
         require BASEPATH . "/routes/migration/event-forms.php";
         require BASEPATH . "/routes/migration/deadline-forms.php";
@@ -220,7 +217,7 @@ function runDatabaseMigration(): bool
         ['upsert' => true]
     );
 
-    migrationCard(t('admin.migration_completed_successfully'), t('admin.migration_version_saved'));
+    migrationCard('Migration completed successfully.', 'The database version and update date have been saved.');
     echo "</div>";
     return true;
 }

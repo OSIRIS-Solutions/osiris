@@ -660,8 +660,6 @@ return [
     'document_deleted_successfully' => 'Dokument został pomyślnie usunięty.',
     'no_changes_made_to_the_document' => 'W dokumencie nie wprowadzono żadnych zmian.',
     'document_updated_successfully' => 'Dokument został pomyślnie zaktualizowany.',
-    'creating_or_confirming_indexes_for_fast_journal_table' => 'Tworzenie lub potwierdzanie indeksów dla tabeli czasopism',
-    'osiris_is_creating_or_confirming_the_indexes_required_for_fast_journal_tabl' => 'OSIRIS tworzy lub potwierdza indeksy wymagane do szybkiego działania tabeli czasopism.',
     'unit_deleted_successfully' => 'Jednostka została pomyślnie usunięta.',
     'unit_updated_successfully' => 'Jednostka została pomyślnie zaktualizowana.',
     'you_do_not_have_permission_to_edit_this_activity' => 'Nie masz uprawnień do edycji tego zadania.',

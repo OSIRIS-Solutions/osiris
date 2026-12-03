@@ -37,24 +37,6 @@ Route::get('/data/social-media', function() {
     echo $json;
 });
 
-Route::get('/get-modules', function () {
-    include_once BASEPATH . "/php/init.php";
-    include_once BASEPATH . "/php/Modules.php";
-
-    $form = array();
-    if (isset($_GET['id']) && !empty($_GET['id'])) {
-        $mongoid = $DB->to_ObjectID($_GET['id']);
-        $form = $osiris->activities->findOne(['_id' => $mongoid]);
-    }
-
-    $Modules = new Modules($form, $_GET['copy'] ?? false);
-    if (isset($_GET['modules'])) {
-        $Modules->print_modules($_GET['modules']);
-    } else {
-        $Modules->print_all_modules();
-    }
-});
-
 Route::get('/get-form', function () {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Modules.php";

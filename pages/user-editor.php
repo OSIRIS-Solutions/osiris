@@ -844,7 +844,7 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
 
         <?php if ($Settings->hasPermission('admin.give-right')) { ?>
             <h5><?= t('people.functional_account') ?></h5>
-            <div class="alert warning mb-20">
+            <div class="alert signal mb-20">
                 <?= t('people.functional_account_consequences') ?>
             </div>
             <input type="hidden" name="values[is_functional]" value="0">
