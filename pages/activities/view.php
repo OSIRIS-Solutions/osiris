@@ -50,14 +50,14 @@
             } else {
                 $affiliation = $module['affiliation'] ?? null;
             }
-            $field['value'] = '<a class="font-weight-bold" href="' . ROOTPATH . '/teaching/view/' . ($module['_id'] ?? '#') . '">' . ($module['module'] ?? '-') . '</a>: ' . $module['title'] ?? '';
-            $field['value'] .= '<br><small>' . $affiliation . '</small>';
+            $field['value'] = '<a class="font-weight-bold" href="' . ROOTPATH . '/teaching/view/' . e($module['_id'] ?? '#') . '">' . e($module['module'] ?? '-') . '</a>: ' . RichText::sanitize(localized($module['title'] ?? ''));
+            $field['value'] .= '<br><small>' . e(localized($affiliation)) . '</small>';
         elseif ($field_id == 'journal' && isset($doc['journal_id'])) :
             $journal = $DB->getConnected('journal', $doc['journal_id']);
-            $field['value'] = '<a class="link font-weight-bold" href="' . ROOTPATH . '/journal/view/' . ($journal['_id'] ?? '#') . '">' . ($journal['journal'] ?? '-') . '</a>';
+            $field['value'] = '<a class="link font-weight-bold" href="' . ROOTPATH . '/journal/view/' . e($journal['_id'] ?? '#') . '">' . e(localized($journal['journal'] ?? '-')) . '</a>';
         elseif ($field_id == 'conference' && isset($doc['conference_id'])) :
             $conference = $DB->getConnected('conference', $doc['conference_id']);
-            $field['value'] = '<a class="link font-weight-bold" href="' . ROOTPATH . '/conferences/view/' . ($doc['conference_id'] ?? '#') . '">' . ($conference['title'] ?? '-') . '</a>';
+            $field['value'] = '<a class="link font-weight-bold" href="' . ROOTPATH . '/conferences/view/' . e($doc['conference_id'] ?? '#') . '">' . e(localized($conference['title'] ?? '-')) . '</a>';
         else :
             $field['value'] = $Format->get_field($field_id);
         endif;
@@ -382,13 +382,13 @@
 
                                 <div class="font-size-16 mt-10 mb-20">
                                     <?php if (!empty($doc['doi'])): ?>
-                                        <a href="https://doi.org/<?= $doc['doi']; ?>" target="_blank" class="identifier">
-                                            <span class="label"><?= t('activities.doi'); ?></span> <?= $doc['doi']; ?>
+                                        <a href="https://doi.org/<?= e($doc['doi']); ?>" target="_blank" class="identifier">
+                                            <span class="label"><?= t('activities.doi'); ?></span> <?= e($doc['doi']); ?>
                                         </a>
                                     <?php endif; ?>
                                     <?php if (!empty($doc['pubmed'])): ?>
-                                        <a href="https://pubmed.ncbi.nlm.nih.gov/<?= $doc['pubmed']; ?>" target="_blank" class="identifier">
-                                            <span class="label"><?= t('activities.pubmed'); ?></span> <?= $doc['pubmed']; ?>
+                                        <a href="https://pubmed.ncbi.nlm.nih.gov/<?= e($doc['pubmed']); ?>" target="_blank" class="identifier">
+                                            <span class="label"><?= t('activities.pubmed'); ?></span> <?= e($doc['pubmed']); ?>
                                         </a>
                                     <?php endif; ?>
                                     <?php if (!empty($doc['isbn'])): ?>
@@ -681,11 +681,11 @@
                                             <div class="connection">
                                                 <span class="badge project-badge"><i class="ph ph-tree-structure"></i> <?= t('common.project') ?></span>
                                                 <h5>
-                                                    <a href="<?= ROOTPATH ?>/projects/view/<?= $project['_id']; ?>"> <?= localized($project['name'] ?? ''); ?> </a>
+                                                    <a href="<?= ROOTPATH ?>/projects/view/<?= e($project['_id']); ?>"> <?= e(localized($project['name'] ?? '')); ?> </a>
                                                 </h5>
                                                 <ul class="horizontal">
-                                                    <li><?= $project['funding_organization'] ?? $project['funder'] ?? $project['scholarship'] ?? "" ?></li>
-                                                    <li><?= fromToDate($project['start'], $project['end']) ?></li>
+                                                    <li><?= e(localized($project['funding_organization'] ?? $project['funder'] ?? $project['scholarship'] ?? '')) ?></li>
+                                                    <li><?= fromToDate($project['start'] ?? [], $project['end'] ?? []) ?></li>
                                                 </ul>
                                             </div>
                                         <?php endforeach; ?>
@@ -697,7 +697,7 @@
                                             <div class="connection">
                                                 <span class="badge infrastructure-badge"><i class="ph ph-cube-transparent"></i> <?= t('common.infrastructure') ?></span>
                                                 <h5>
-                                                    <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id']; ?>"> <?= e(localized($infrastructure['name'])); ?> </a>
+                                                    <a href="<?= ROOTPATH ?>/infrastructures/view/<?= e($infrastructure['_id']); ?>"> <?= e(localized($infrastructure['name'])); ?> </a>
                                                 </h5>
                                                 <p><?= e(localized($infrastructure['subtitle'] ?? '')) ?></p>
                                             </div>
@@ -716,9 +716,9 @@
                                             $conLabel = $Format->getRelationshipLabel($con['relationship'], $reverse);
                                             ?>
                                             <div class="connection">
-                                                <span class="badge activity-badge"><?= $activity['rendered']['icon'] ?> <?= t('common.activity') ?></span>
-                                                <div><?= lang($conLabel['en'], $conLabel['de']) ?></div>
-                                                <?= $activity['rendered']['web'] ?? '' ?>
+                                                <span class="badge activity-badge"><i class="ph ph-folder" aria-hidden="true"></i> <?= t('common.activity') ?></span>
+                                                <div><?= e(lang($conLabel['en'], $conLabel['de'])) ?></div>
+                                                <?= RichText::sanitize($activity['rendered']['web'] ?? '') ?>
                                             </div>
                                         <?php } ?>
                                     <?php endif; ?>
@@ -728,12 +728,12 @@
                                             <div class="connection">
                                                 <span class="badge news-badge"><i class="ph ph-newspaper"></i> <?= t('common.news') ?></span>
                                                 <h5>
-                                                    <a href="<?= ROOTPATH ?>/news/view/<?= $news['_id']; ?>"> <?= $news['title']; ?> </a>
+                                                    <a href="<?= ROOTPATH ?>/news/view/<?= e($news['_id']); ?>"> <?= e(localized($news['title'] ?? '')); ?> </a>
                                                 </h5>
                                                 <ul class="horizontal">
                                                     <li><?= date('d.m.Y', strtotime($news['published'] ?? $news['created'] ?? 'now')) ?></li>
                                                 </ul>
-                                                <p><?= $news['teaser'] ?? '' ?></p>
+                                                <p><?= e(localized($news['teaser'] ?? '')) ?></p>
                                             </div>
                                         <?php } ?>
                                     <?php endif; ?>

@@ -25,8 +25,6 @@ const escapeHtml = (str) => {
 
 function togglePubType(type, callback = () => { }) {
     $('#submit-btn, #draft-btn').prop('disabled', true);
-    // }
-    console.log(type);
 
     $("#type").val(type);
     $("#type-description").empty();
