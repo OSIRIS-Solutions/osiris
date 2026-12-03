@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * The detail view of a topic
@@ -23,6 +24,7 @@ $group_filter = [
 ];
 $count_groups = $osiris->groups->count($group_filter);
 $person_filter = [
+    'is_functional' => ['$ne' => true],
     'topics' => $topic['id'],
     'is_active' => ['$ne' => false],
 ];
@@ -177,13 +179,13 @@ if ($Settings->featureEnabled('spectrum')) {
 <div id="upload-image" class="modal">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <h3 class="title"><?= lang('Upload Image', 'Bild hochladen') ?></h3>
+            <h3 class="title"><?= t('topics.upload_image') ?></h3>
             <form action="<?= ROOTPATH ?>/crud/topics/upload/<?= $topic['_id'] ?>" method="post" enctype="multipart/form-data">
                 <div class="custom-file">
-                    <input type="file" id="image" name="file" accept=".jpg,.png,.gif" data-default-value="<?= lang('No image uploaded', 'Kein Bild hochgeladen') ?>">
-                    <label for="image"><?= lang('Select image', 'Bild auswählen') ?></label>
+                    <input type="file" id="image" name="file" accept=".jpg,.png,.gif" data-default-value="<?= t('common.no_image_uploaded') ?>">
+                    <label for="image"><?= t('common.select_image') ?></label>
                 </div>
-                <button type="submit" class="btn"><?= lang('Upload', 'Hochladen') ?></button>
+                <button type="submit" class="btn"><?= t('action.upload') ?></button>
             </form>
         </div>
     </div>
@@ -205,7 +207,7 @@ if ($Settings->featureEnabled('spectrum')) {
     <?php if ($Settings->featureEnabled('portal')) { ?>
         <a class="btn float-md-right mb-10" href="<?= ROOTPATH ?>/preview/topic/<?= $topic['id'] ?>">
             <i class="ph ph-eye"></i>
-            <?= lang('Preview', 'Vorschau') ?>
+            <?= t('common.preview') ?>
         </a>
     <?php } ?>
 
@@ -218,7 +220,7 @@ if ($Settings->featureEnabled('spectrum')) {
     <h2 class="subtitle">
         <?= lang($topic['subtitle'] ?? '', $topic['subtitle_de'] ?? null) ?>
         <?php if ($topic['inactive'] ?? false) { ?>
-            <small class="badge danger"><?= lang('Inactive', 'Inaktiv') ?></small>
+            <small class="badge danger"><?= t('common.inactive') ?></small>
         <?php } ?>
     </h2>
 
@@ -227,7 +229,7 @@ if ($Settings->featureEnabled('spectrum')) {
     <?php if ($Settings->hasPermission('topics.edit')) { ?>
         <a href="<?= ROOTPATH ?>/topics/edit/<?= $topic['_id'] ?>">
             <i class="ph ph-edit"></i>
-            <?= lang('Edit', 'Bearbeiten') ?>
+            <?= t('action.edit') ?>
         </a>
     <?php } ?>
 </div>
@@ -235,14 +237,14 @@ if ($Settings->featureEnabled('spectrum')) {
 <nav class="pills mt-20 mb-0">
     <a onclick="navigate('general')" id="btn-general" class="btn  <?= $active_page == 'general' ? 'active' : '' ?>">
         <i class="ph ph-info" aria-hidden="true"></i>
-        <?= lang('General', 'Allgemein') ?>
+        <?= t('common.general') ?>
     </a>
 
     <?php
     if ($count_groups > 0) { ?>
         <a onclick="navigate('groups')" id="btn-groups" class="btn <?= $active_page == 'groups' ? 'active' : '' ?>">
             <i class="ph ph-users-three" aria-hidden="true"></i>
-            <?= lang('Groups', 'Gruppen') ?>
+            <?= t('topics.groups') ?>
             <span class="index"><?= $count_groups ?></span>
         </a>
     <?php } ?>
@@ -252,7 +254,7 @@ if ($Settings->featureEnabled('spectrum')) {
     if ($count_persons > 0) { ?>
         <a onclick="navigate('persons')" id="btn-persons" class="btn  <?= $active_page == 'persons' ? 'active' : '' ?>">
             <i class="ph ph-users" aria-hidden="true"></i>
-            <?= lang('Persons', 'Personen') ?>
+            <?= t('common.persons') ?>
             <span class="index"><?= $count_persons ?></span>
         </a>
     <?php } ?>
@@ -262,7 +264,7 @@ if ($Settings->featureEnabled('spectrum')) {
     if ($count_publications > 0) { ?>
         <a onclick="navigate('publications')" id="btn-publications" class="btn <?= $active_page == 'publications' ? 'active' : '' ?>">
             <i class="ph ph-books" aria-hidden="true"></i>
-            <?= lang('Publications', 'Publikationen')  ?>
+            <?= t('common.publications')  ?>
             <span class="index"><?= $count_publications ?></span>
         </a>
     <?php } ?>
@@ -272,7 +274,7 @@ if ($Settings->featureEnabled('spectrum')) {
     if ($count_activities > 0) { ?>
         <a onclick="navigate('activities')" id="btn-activities" class="btn  <?= $active_page == 'activities' ? 'active' : '' ?>">
             <i class="ph ph-folders" aria-hidden="true"></i>
-            <?= lang('Activities', 'Aktivitäten')  ?>
+            <?= t('common.activities')  ?>
             <span class="index"><?= $count_activities ?></span>
         </a>
     <?php } ?>
@@ -282,18 +284,18 @@ if ($Settings->featureEnabled('spectrum')) {
     if ($count_projects > 0) { ?>
         <a onclick="navigate('projects')" id="btn-projects" class="btn <?= $active_page == 'projects' ? 'active' : '' ?>">
             <i class="ph ph-tree-structure" aria-hidden="true"></i>
-            <?= lang('Projects', 'Projekte')  ?>
+            <?= t('common.projects')  ?>
             <span class="index"><?= $count_projects ?></span>
         </a>
     <?php } ?>
     <?php if ($count_publications > 0) { ?>
         <a onclick="navigate('graph')" id="btn-graph" class="btn">
             <i class="ph ph-graph" aria-hidden="true"></i>
-            <?= lang('Graph')  ?>
+            <?= t('common.graph')  ?>
         </a>
         <a onclick="navigate('wordcloud')" id="btn-wordcloud" class="btn">
             <i class="ph ph-cloud" aria-hidden="true"></i>
-            <?= lang('Word cloud')  ?>
+            <?= t('common.word_cloud')  ?>
         </a>
     <?php } ?>
 
@@ -301,9 +303,7 @@ if ($Settings->featureEnabled('spectrum')) {
 
 
 <section id="general" style="display: none;">
-    <p>
-        <?= lang($topic['description'], $topic['description_de'] ?? null) ?>
-    </p>
+    <?= RichText::render(lang($topic['description'] ?? '', $topic['description_de'] ?? null), shorten: true) ?>
 
     <?php
     if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
@@ -345,7 +345,7 @@ if ($Settings->featureEnabled('spectrum')) {
     ?>
         <div class="col-md">
             <h3>
-                <?= lang('Research Spectrum', 'Forschungs-Spektrum') ?>
+                <?= t('common.research_spectrum') ?>
             </h3>
             <?php
             if (!empty($spectrum)) :
@@ -353,7 +353,7 @@ if ($Settings->featureEnabled('spectrum')) {
                 Spectrum::render($spectrum, $count_spectrum, '', '{"topics":"' . $topic['id'] . '"}');
             else : ?>
                 <p>
-                    <?= lang('No Research Spectrum is assigned to this ' . $topicLabel . '.', 'Zu diesem ' . $topicLabel . ' ist kein Forschungs-Spektrum zugewiesen.') ?>
+                    <?= t('topics.no_research_spectrum_is_assigned_to_this_topiclabel', replace: ['topicLabel' => $topicLabel]) ?>
                 </p>
             <?php endif; ?>
         <?php } ?>
@@ -362,7 +362,7 @@ if ($Settings->featureEnabled('spectrum')) {
 
 <section id="persons" style="display: none;">
 
-    <h3><?= lang('Employees', 'Mitarbeitende Personen') ?></h3>
+    <h3><?= t('common.employees') ?></h3>
 
     <table class="table cards w-full" id="user-table">
         <thead>
@@ -377,7 +377,7 @@ if ($Settings->featureEnabled('spectrum')) {
 
 <section id="groups" style="display: none;">
 
-    <h3><?= lang('Organisational Units', 'Organisationseinheiten') ?></h3>
+    <h3><?= t('common.organisational_units') ?></h3>
 
     <table class="table cards w-full" id="group-table">
         <thead>
@@ -399,7 +399,7 @@ if ($Settings->featureEnabled('spectrum')) {
                         <span class="text-muted"><?= $group['unit'] ?></span>
                         <h5>
                             <a href="<?= ROOTPATH ?>/groups/view/<?= $group['id'] ?>" class="title">
-                                <?= lang($group['name'], $group['name_de'] ?? null) ?>
+                                <?= e(localized($group['name'])) ?>
                             </a>
                         </h5>
 
@@ -407,9 +407,8 @@ if ($Settings->featureEnabled('spectrum')) {
 
                             <div class="text-muted font-size-12">
                                 <?php
-                                $children = $Groups->getChildren($group['id']);
                                 ?>
-                                <?= $osiris->persons->count(['units.unit' => ['$in' => $children],  'is_active' => ['$ne' => false]]) ?> <?= lang('Coworkers', 'Mitarbeitende') ?>
+                                <?= $osiris->persons->count(['is_functional' => ['$ne' => true], 'current_units' => $group['id'],  'is_active' => ['$ne' => false]]) ?> <?= t('common.coworkers') ?>
                             </div>
                             <?php if (isset($group['head'])) {
                             ?>
@@ -420,7 +419,7 @@ if ($Settings->featureEnabled('spectrum')) {
                                     if (is_string($heads)) $heads = [$heads];
                                     $heads = array_map([$DB, 'getNameFromId'], $heads);
                                     ?>
-                                    <i class="ph ph-crown text-signal"></i>
+                                    <i class="ph ph-flag-banner text-signal"></i>
                                     <?= implode(', ', $heads) ?>
                                 </div>
                             <?php } ?>
@@ -436,14 +435,14 @@ if ($Settings->featureEnabled('spectrum')) {
 
 <section id="publications" style="display: none;">
 
-    <h2><?= lang('Publications', 'Publikationen') ?></h2>
+    <h2><?= t('common.publications') ?></h2>
 
     <div class="mt-20 w-full">
         <table class="table dataTable responsive" id="publication-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Activity', 'Aktivität') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.activity') ?></th>
                     <th></th>
                 </tr>
             </thead>
@@ -456,7 +455,7 @@ if ($Settings->featureEnabled('spectrum')) {
 
 
 <section id="activities" style="display: none;">
-    <h2><?= lang('Activities', 'Aktivitäten') ?></h2>
+    <h2><?= t('common.activities') ?></h2>
 
     <div class="btn-toolbar justify-content-between">
         <div id="event-selector"></div>
@@ -464,7 +463,7 @@ if ($Settings->featureEnabled('spectrum')) {
             <div class="input-group-prepend">
                 <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) - 1).change()"><i class="ph ph-caret-left"></i></button>
             </div>
-            <input type="number" class="form-control w-50" id="activity-year" placeholder="<?= lang('Year', 'Jahr') ?>" value="<?= date('Y') ?>" onchange="timelineChart({'topics': TOPIC})">
+            <input type="number" class="form-control w-50" id="activity-year" placeholder="<?= t('common.year') ?>" value="<?= date('Y') ?>" onchange="timelineChart({'topics': TOPIC})">
             <div class="input-group-append">
                 <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) + 1).change()"><i class="ph ph-caret-right"></i></button>
             </div>
@@ -476,8 +475,8 @@ if ($Settings->featureEnabled('spectrum')) {
         <table class="table dataTable responsive" id="activities-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Activity', 'Aktivität') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.activity') ?></th>
                     <th></th>
                 </tr>
             </thead>
@@ -511,7 +510,7 @@ if ($Settings->featureEnabled('spectrum')) {
             }
         ?>
             <?php if (!empty($ongoing)) { ?>
-                <h3><?= lang('Ongoing projects', 'Laufende Projekte') ?></h3>
+                <h3><?= t('common.ongoing_projects') ?></h3>
                 <div class="row row-eq-spacing my-0">
 
                     <?php foreach ($ongoing as $html) { ?>
@@ -523,7 +522,7 @@ if ($Settings->featureEnabled('spectrum')) {
             <?php } ?>
 
             <?php if (!empty($past)) { ?>
-                <h3><?= lang('Past projects', 'Vergangene Projekte') ?></h3>
+                <h3><?= t('common.past_projects') ?></h3>
                 <div class="row row-eq-spacing my-0">
 
                     <?php foreach ($past as $html) { ?>
@@ -540,10 +539,10 @@ if ($Settings->featureEnabled('spectrum')) {
 <?php } ?>
 
 <section id="wordcloud" style="display:none">
-    <h3 class=""><?= lang('Word cloud') ?></h3>
+    <h3 class=""><?= t('common.word_cloud') ?></h3>
 
     <p class="text-muted">
-        <?= lang('Based on the title and abstract (if available) of activities in OSIRIS.', 'Basierend auf dem Titel und Abstract (falls verfügbar) von Aktivitäten in OSIRIS.') ?>
+        <?= t('common.based_on_the_title_and_abstract_if_available_of_activities_in_osiris') ?>
     </p>
     <div id="wordcloud-chart" style="max-width: 80rem" ;></div>
 </section>
@@ -552,9 +551,9 @@ if ($Settings->featureEnabled('spectrum')) {
 
     <?php if ($level !== 0) { ?>
 
-        <h3><?= lang('Collaboration with other groups', 'Zusammenarbeit mit anderen Gruppen') ?></h3>
+        <h3><?= t('common.collaboration_with_other_groups') ?></h3>
         <p class="text-muted">
-            <?= lang('Based on publications within the past 5 years.', 'Basierend auf Publikationen aus den vergangenen 5 Jahren.') ?>
+            <?= t('common.based_on_publications_within_the_past_5_years') ?>
         </p>
         <div id="collab-chart" style="max-width: 60rem"></div>
 
@@ -566,10 +565,10 @@ if ($Settings->featureEnabled('spectrum')) {
 
 
 <section id="graph" style="display:none">
-    <h3><?= lang('Graph', 'Graph') ?></h3>
+    <h3><?= t('common.graph') ?></h3>
 
     <p class="text-muted m-0">
-        <?= lang('Based on publications with associated affiliations.', 'Basierend auf affiliierten Publikationen.') ?>
+        <?= t('common.based_on_publications_with_associated_affiliations') ?>
     </p>
     <div id="collabGraph" class="mw-full w-800"></div>
 

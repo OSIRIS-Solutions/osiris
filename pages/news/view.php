@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * News view page
@@ -15,10 +16,12 @@
  * @author		Julia Koblitz <julia.koblitz@osiris-solutions.de>
  * @license     MIT
  */
+require_once BASEPATH . '/php/NewsEditorial.php';
+require_once BASEPATH . '/php/NewsReview.php';
 include_once BASEPATH . "/php/Vocabulary.php";
 $Vocabulary = new Vocabulary();
 $news = DB::doc2Arr($news);
-
+$authorPendingReview = $Settings->featureEnabled('news-editorial') && NewsEditorial::isAuthor($news) ? NewsReview::pending($news) : null;
 $featuredCard = null;
 $featured = DB::doc2Arr($news['featured'] ?? []);
 if (!empty($featured['type']) && !empty($featured['id'])) {
@@ -39,7 +42,7 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
                 ? $osiris->persons->findOne(['_id' => DB::to_ObjectID($featuredId)])
                 : null;
             if ($entity) {
-                $featuredCard['type_label'] = lang('Person', 'Person');
+                $featuredCard['type_label'] = t('common.person');
                 $featuredCard['icon'] = 'ph-user';
                 $featuredCard['title'] = $entity['displayname'] ?? '';
                 if (!empty($entity['username'])) {
@@ -50,9 +53,9 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
         case 'activity':
             $entity = $DB->getActivity($featuredId);
             if ($entity) {
-                $featuredCard['type_label'] = lang('Research activity', 'Forschungsaktivität');
+                $featuredCard['type_label'] = t('news.research_activity');
                 $featuredCard['icon'] = 'ph-article';
-                $featuredCard['title'] = strip_tags($entity['rendered']['plain'] ?? $entity['title'] ?? '');
+                $featuredCard['title'] = strip_tags($entity['rendered']['plain'] ?? localized($entity['title'] ?? ''));
                 $featuredCard['url'] = ROOTPATH . '/activities/view/' . $featuredId;
             }
             break;
@@ -61,10 +64,10 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
                 ? $osiris->projects->findOne(['_id' => DB::to_ObjectID($featuredId)])
                 : null;
             if ($entity) {
-                $featuredCard['type_label'] = lang('Project', 'Projekt');
+                $featuredCard['type_label'] = t('common.project');
                 $featuredCard['icon'] = 'ph-briefcase';
-                $featuredCard['title'] = (!empty($entity['acronym']) ? $entity['acronym'] . ' – ' : '') . ($entity['name'] ?? '');
-                $featuredCard['subtitle'] = lang($entity['title'] ?? null, $entity['title_de'] ?? null);
+                $featuredCard['title'] = (!empty($entity['acronym']) ? $entity['acronym'] . ' – ' : '') . localized($entity['name'] ?? '');
+                $featuredCard['subtitle'] = localized($entity['title'] ?? '');
                 $featuredCard['url'] = ROOTPATH . '/projects/view/' . $featuredId;
             }
             break;
@@ -73,7 +76,7 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
                 ? $osiris->conferences->findOne(['_id' => DB::to_ObjectID($featuredId)])
                 : null;
             if ($entity) {
-                $featuredCard['type_label'] = lang('Event', 'Veranstaltung');
+                $featuredCard['type_label'] = t('common.event');
                 $featuredCard['icon'] = 'ph-calendar-blank';
                 $featuredCard['title'] = $entity['title'] ?? '';
                 $eventDetails = [];
@@ -88,8 +91,8 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
             if ($entity) {
                 $featuredCard['type_label'] = $Settings->infrastructureLabel();
                 $featuredCard['icon'] = 'ph-microscope';
-                $featuredCard['title'] = $entity['name'] ?? '';
-                $featuredCard['subtitle'] = $entity['subtitle'] ?? '';
+                $featuredCard['title'] = localized($entity['name'] ?? '');
+                $featuredCard['subtitle'] = localized($entity['subtitle'] ?? '');
                 $featuredCard['url'] = ROOTPATH . '/infrastructures/view/' . ($entity['_id'] ?? $featuredId);
             }
             break;
@@ -100,6 +103,8 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
     }
 }
 ?>
+<link rel="stylesheet" href="<?= ROOTPATH ?>/css/news-workflow.css?v=<?= OSIRIS_BUILD ?>">
+
 
 <link rel="stylesheet" href="<?= ROOTPATH ?>/css/activity.css">
 
@@ -107,6 +112,11 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
     .news-content {
         margin-bottom: 1.5rem;
         font-size: 1.6rem;
+    }
+
+    /* Preserve text wrapping around the featured entity beside the article. */
+    .news-content .rich-text-content {
+        display: block;
     }
 
     .news-teaser {
@@ -229,7 +239,7 @@ if (!empty($featured['type']) && !empty($featured['id'])) {
 </style>
 
 <?php
-if ($Settings->hasPermission('news.edit')) { ?>
+if (NewsEditorial::canEdit($news, $Settings)) { ?>
     <!-- Modal for updating the profile picture -->
     <div class="modal modal-lg" id="change-picture" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
@@ -239,18 +249,19 @@ if ($Settings->hasPermission('news.edit')) { ?>
                 </a>
 
                 <h2 class="title">
-                    <?= lang('Change news image', 'Nachrichtenbild ändern') ?>
+                    <?= t('news.change_news_image') ?>
                 </h2>
 
                 <p>
-                    <?= lang('The image should ideally be 800 x 300 pixels. The maximum file size is 2 MB.', 'Das Bild sollte idealerweise 800 x 300 Pixel groß sein. Die maximale Dateigröße beträgt 2 MB.') ?>
+                    <?= t('news.the_image_should_ideally_be_800_x_300_pixels_the_maximum_file_size_is_2_mb') ?>
                 </p>
 
                 <form action="<?= ROOTPATH ?>/crud/news/upload-picture/<?= $id ?>" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token('news')) ?>">
                     <input type="hidden" class="hidden" name="redirect" value="<?= $_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?>">
                     <div class="custom-file mb-20" id="file-input-div">
-                        <input type="file" id="profile-input" name="file" data-default-value="<?= lang("No file chosen", "Keine Datei ausgewählt") ?>" accept="image/*" required>
-                        <label for="profile-input"><?= lang('Select new image', 'Wähle ein neues Bild') ?></label>
+                        <input type="file" id="profile-input" name="file" data-default-value="<?= t('common.no_file_chosen') ?>" accept="image/*" required>
+                        <label for="profile-input"><?= t('news.select_new_image') ?></label>
                         <br><small class="text-danger">Max. 2 MB.</small>
                     </div>
 
@@ -259,23 +270,24 @@ if ($Settings->hasPermission('news.edit')) { ?>
 
                         uploadField.onchange = function() {
                             if (this.files[0].size > 2097152) {
-                                toastError(lang("File is too large! Max. 2MB is supported!", "Die Datei ist zu groß! Max. 2MB werden unterstützt."));
+                                toastError(<?= je(t('common.file_is_too_large_max_2mb_is_supported')) ?>);
                                 this.value = "";
                             };
                         };
                     </script>
                     <button class="btn primary">
                         <i class="ph ph-upload"></i>
-                        <?= lang('Upload', 'Hochladen') ?>
+                        <?= t('action.upload') ?>
                     </button>
                 </form>
 
                 <hr>
                 <form action="<?= ROOTPATH ?>/crud/news/upload-picture/<?= $id ?>" method="post">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token('news')) ?>">
                     <input type="hidden" name="delete" value="true">
                     <button class="btn danger">
                         <i class="ph ph-trash"></i>
-                        <?= lang('Delete current picture', 'Aktuelles Bild löschen') ?>
+                        <?= t('common.delete_current_picture') ?>
                     </button>
                 </form>
             </div>
@@ -285,26 +297,32 @@ if ($Settings->hasPermission('news.edit')) { ?>
 
 
 
-<div class="container w-800 mw-full">
+<div class="container w-800 mw-full news-workflow">
     <div class="btn-toolbar pb-20">
         <span class="badge type <?= $news['type'] ?? 'other' ?> mr-10"><?= $Vocabulary->getValue('news-category', $news['type'] ?? 'other') ?></span>
 
-        <?php if ($Settings->hasPermission('news.edit')) { ?>
+        <?php if (NewsEditorial::canEdit($news, $Settings)) { ?>
             <a href="<?= ROOTPATH ?>/news/edit/<?= e($news['_id']) ?>" class="btn">
                 <i class="ph ph-pencil"></i>
-                <?= lang('Edit', 'Bearbeiten') ?>
+                <?= t('action.edit') ?>
             </a>
             <a href="#change-picture" class="btn">
                 <i class="ph ph-image"></i>
-                <?= lang('Change image', 'Bild ändern') ?>
+                <?= t('news.change_image') ?>
             </a>
         <?php } ?>
+        <?php if ($authorPendingReview !== null) { ?>
+            <a class="btn primary" href="#author-review-<?= e($authorPendingReview['id']) ?>"><i class="ph ph-check-circle" aria-hidden="true"></i> <?= t('news.review_contributions') ?></a>
+        <?php } ?>
+        <?php if ($Settings->featureEnabled('news-editorial') && $Settings->hasPermission('news.editorial')) { ?>
+            <a class="btn" href="#news-editorial"><i class="ph ph-pencil-line" aria-hidden="true"></i> <?= t('news.editorial_team') ?></a>
+        <?php } ?>
         <?php if ($Settings->hasPermission('news.delete')) { ?>
-            <form action="<?= ROOTPATH ?>/crud/news/delete" method="post" onsubmit="return confirm('<?= lang('Are you sure you want to delete this news item?', 'Sind Sie sicher, dass Sie diese Nachricht löschen möchten?') ?>');" class="d-inline ml-auto">
+            <form action="<?= ROOTPATH ?>/crud/news/delete" method="post" onsubmit="return confirm('<?= t('news.are_you_sure_you_want_to_delete_this_news_item') ?>');" class="d-inline ml-auto">
                 <input type="hidden" name="id" value="<?= e($news['_id']) ?>">
                 <button type="submit" class="btn text-danger">
                     <i class="ph ph-trash"></i>
-                    <?= lang('Delete', 'Löschen') ?>
+                    <?= t('action.delete') ?>
                 </button>
             </form>
         <?php } ?>
@@ -359,13 +377,21 @@ if ($Settings->hasPermission('news.edit')) { ?>
 
 
     <div class="news-content">
-        <?= lang($news['content'] ?? '', $news['content_de'] ?? null) ?>
+        <?= RichText::render(lang($news['content'] ?? '', $news['content_de'] ?? null)) ?>
     </div>
 
 
+    <?php if (NewsEditorial::isAuthor($news) || $Settings->hasPermission('news.editorial') || NewsEditorial::canEdit($news, $Settings)) {
+        $outletSelectionMode = 'view';
+        include BASEPATH . '/pages/news/outlets.php';
+        if (!empty($news['original_updated_at'])) { ?>
+            <p class="text-muted"><?= t('news.original_last_updated') ?> <?= e(date('d.m.Y H:i', strtotime($news['original_updated_at']))) ?></p>
+        <?php }
+    } ?>
+
     <h4>
         <i class="ph-duotone ph-link-simple"></i>
-        <?= lang('Connected Information', 'Verknüpfte Informationen') ?>
+        <?= t('news.connected_information') ?>
     </h4>
     <div class="connections">
         <?php
@@ -373,7 +399,7 @@ if ($Settings->hasPermission('news.edit')) { ?>
         if (!empty($news['persons'] ?? null)) {
             $personIds = DB::to_ObjectIDs($news['persons']);
             $persons = $osiris->persons->find(['_id' => ['$in' => $personIds]], [
-                'projection' => ['_id' => 1, 'displayname' => 1, 'username' => 1, 'position' => 1, 'position_de' => 1],
+                'projection' => ['_id' => 1, 'displayname' => 1, 'username' => 1, 'position' => 1],
                 'sort' => ['displayname' => 1]
             ])->toArray();
         }
@@ -412,18 +438,18 @@ if ($Settings->hasPermission('news.edit')) { ?>
         }
 
         if (empty($persons) && empty($projects) && empty($infrastructures) && empty($activities) && empty($events)) {
-            echo "<p>" . lang("No connected information found.", "Keine verknüpften Informationen gefunden.") . "</p>";
+            echo "<p>" . t('news.no_connected_information_found') . "</p>";
         }
         ?>
 
         <?php if (!empty($persons)) : ?>
             <?php foreach ($persons as $person) { ?>
                 <div class="connection">
-                    <span class="badge person-badge"><i class="ph ph-user"></i> <?= lang("People", "Personen") ?></span>
+                    <span class="badge person-badge"><i class="ph ph-user"></i> <?= t('common.people') ?></span>
                     <h5>
                         <a href="<?= ROOTPATH ?>/profile/<?= $person['_id']; ?>"> <?= $person['displayname']; ?> </a>
                     </h5>
-                    <p><?= lang($person['position'] ?? '', $person['position_de'] ?? null) ?></p>
+                    <p><?= e(localized($person['position'] ?? '')) ?></p>
                 </div>
             <?php } ?>
         <?php endif; ?>
@@ -431,9 +457,9 @@ if ($Settings->hasPermission('news.edit')) { ?>
         <?php if (!empty($projects)): ?>
             <?php foreach ($projects as $project): ?>
                 <div class="connection">
-                    <span class="badge project-badge"><i class="ph ph-tree-structure"></i> <?= lang("Project", "Projekt") ?></span>
+                    <span class="badge project-badge"><i class="ph ph-tree-structure"></i> <?= t('common.project') ?></span>
                     <h5>
-                        <a href="<?= ROOTPATH ?>/projects/view/<?= $project['_id']; ?>"> <?= $project['name']; ?> </a>
+                        <a href="<?= ROOTPATH ?>/projects/view/<?= $project['_id']; ?>"> <?= localized($project['name'] ?? ''); ?> </a>
                     </h5>
                     <ul class="horizontal">
                         <li><?= $project['funder'] ?? $project['scholarship'] ?? "" ?></li>
@@ -447,11 +473,11 @@ if ($Settings->hasPermission('news.edit')) { ?>
         <?php if (!empty($infrastructures)): ?>
             <?php foreach ($infrastructures as $infrastructure): ?>
                 <div class="connection">
-                    <span class="badge infrastructure-badge"><i class="ph ph-cube-transparent"></i> <?= lang("Infrastructure", "Infrastruktur") ?></span>
+                    <span class="badge infrastructure-badge"><i class="ph ph-cube-transparent"></i> <?= t('common.infrastructure') ?></span>
                     <h5>
-                        <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id']; ?>"> <?= $infrastructure['name']; ?> </a>
+                        <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id']; ?>"> <?= e(localized($infrastructure['name'])); ?> </a>
                     </h5>
-                    <p><?= $infrastructure['subtitle'] ?? '' ?></p>
+                    <p><?= e(localized($infrastructure['subtitle'] ?? '')) ?></p>
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>
@@ -459,7 +485,7 @@ if ($Settings->hasPermission('news.edit')) { ?>
         <?php if (!empty($activities)) : ?>
             <?php foreach ($activities as $con) { ?>
                 <div class="connection">
-                    <span class="badge activity-badge"><?= $con['rendered']['icon'] ?> <?= lang("Activity", "Aktivität") ?></span>
+                    <span class="badge activity-badge"><?= $con['rendered']['icon'] ?> <?= t('common.activity') ?></span>
                     <p><?= $con['rendered']['web'] ?? '' ?></p>
                 </div>
             <?php } ?>
@@ -468,7 +494,7 @@ if ($Settings->hasPermission('news.edit')) { ?>
         <?php if (!empty($events)) : ?>
             <?php foreach ($events as $event) { ?>
                 <div class="connection">
-                    <span class="badge event-badge"><i class="ph ph-calendar-blank"></i> <?= lang("Event", "Veranstaltung") ?></span>
+                    <span class="badge event-badge"><i class="ph ph-calendar-blank"></i> <?= t('common.event') ?></span>
                     <h5>
                         <a href="<?= ROOTPATH ?>/conferences/view/<?= $event['_id']; ?>"> <?= $event['title']; ?> </a>
                     </h5>
@@ -481,41 +507,40 @@ if ($Settings->hasPermission('news.edit')) { ?>
 
     <div class="metadata">
         <div>
-            <?= lang('Published on', 'Veröffentlicht am') ?>
+            <?= t('news.published_on') ?>
             <?= date('d.m.Y', strtotime($news['date'])) ?>
         </div>
         <?php if (isset($news['created_by'])) { ?>
             <div>
-                <?= lang('Created by', 'Erstellt von') ?>
+                <?= t('common.created_by_view') ?>
                 <a href="<?= ROOTPATH ?>/profile/<?= e($news['created_by']) ?>"><?= e($DB->getNameFromId($news['created_by'])) ?></a>
-                <?= lang('on', 'am') ?>
+                <?= t('common.on') ?>
                 <?= date('d.m.Y', strtotime($news['created'])) ?>
             </div>
         <?php } ?>
 
         <?php if (isset($news['updated_by'])) { ?>
             <div>
-                <?= lang('Last updated by', 'Aktualisiert von') ?>
+                <?= t('news.last_updated_by') ?>
                 <a href="<?= ROOTPATH ?>/profile/<?= e($news['updated_by']) ?>"><?= e($DB->getNameFromId($news['updated_by'])) ?></a>
-                <?= lang('on', 'am') ?>
+                <?= t('common.on') ?>
                 <?= date('d.m.Y', strtotime($news['updated'])) ?>
             </div>
         <?php } ?>
 
-        <?php if (($news['visibility'] ?? '') === 'public') { ?>
+        <?php if (!NewsEditorial::workflowAvailable($Settings->getNewsOutlets(), $news)) { ?>
             <div>
-                <?= lang('Public', 'Öffentlich') ?>
-            </div>
-        <?php } else { ?>
-            <div>
-                <?= lang('Internal', 'Intern') ?>
+                <?= ($news['visibility'] ?? '') === 'public' ? t('common.public') : t('common.internal') ?>
             </div>
         <?php } ?>
 
     </div>
 
 
-    <?php if (isset($_GET['verbose'])) {
+    <?php include BASEPATH . '/pages/news/review.php'; ?>
+    <?php if ($Settings->featureEnabled('news-editorial') && $Settings->hasPermission('news.editorial')) include BASEPATH . '/pages/news/editorial.php'; ?>
+
+    <?php if ($Settings->featureEnabled('news-editorial') && isset($_GET['verbose']) && $Settings->hasPermission('news.editorial')) {
         dump($news);
     } ?>
 

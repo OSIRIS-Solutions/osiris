@@ -19,10 +19,10 @@ Route::get('/api/dashboard/timeline', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    // if (!apikey_check($_GET['apikey'] ?? null)) {
-    //     echo return_permission_denied();
-    //     die;
-    // }
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
+        echo return_permission_denied();
+        die;
+    }
 
     $filter = ['year' => CURRENTYEAR];
     if (isset($_GET['filter'])) {
@@ -88,6 +88,11 @@ Route::get('/api/dashboard/event-timeline', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
+        echo return_permission_denied();
+        die;
+    }
+
     $filter = ['year' => CURRENTYEAR];
     if (isset($_GET['filter'])) {
         $filter = $_GET['filter'];
@@ -143,6 +148,11 @@ Route::get('/api/dashboard/event-timeline', function () {
 Route::get('/api/dashboard/deadline-timeline', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
+
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
+        echo return_permission_denied();
+        die;
+    }
 
     $filter = ['year' => CURRENTYEAR];
     if (isset($_GET['filter'])) {
@@ -202,6 +212,11 @@ Route::get('/api/dashboard/deadline-timeline', function () {
 Route::get('/api/dashboard/upcoming-events', function () {
     error_reporting(E_ERROR | E_PARSE);
     include BASEPATH . '/php/init.php';
+
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
+        echo return_permission_denied();
+        die;
+    }
     include_once BASEPATH . '/php/Vocabulary.php';
     $Vocabulary = new Vocabulary();
 
@@ -292,7 +307,7 @@ Route::get('/api/dashboard/oa-status', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -333,7 +348,7 @@ Route::get('/api/dashboard/collaborators', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -346,7 +361,7 @@ Route::get('/api/dashboard/collaborators', function () {
             $mongo_id = $DB->to_ObjectID($id);
             $project = $osiris->projects->findOne(['_id' => $mongo_id]);
         } else {
-            $project = $osiris->projects->findOne(['name' => $id]);
+            $project = $osiris->projects->findOne(['name.en' => $id]);
             $id = strval($project['_id'] ?? '');
         }
         if (empty($project)) {
@@ -407,8 +422,7 @@ Route::get('/api/dashboard/collaborators', function () {
             // only for portal
             $dept = $_GET['dept'];
 
-            $child_ids = $Groups->getChildren($dept);
-            $persons = $osiris->persons->find(['units.unit' => ['$in' => $child_ids], 'is_active' => ['$ne' => false]], ['sort' => ['last' => 1]])->toArray();
+            $persons = $osiris->persons->find(['is_functional' => ['$ne' => true], 'current_units' => $dept, 'is_active' => ['$ne' => false]], ['sort' => ['last' => 1]])->toArray();
             $users = array_column($persons, 'username');
             $filter = [
                 'persons.user' => ['$in' => $users],
@@ -487,7 +501,7 @@ Route::get('/api/dashboard/organizations', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -512,7 +526,7 @@ Route::get('/api/dashboard/author-role', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -525,7 +539,7 @@ Route::get('/api/dashboard/author-role', function () {
     $filter = ['year' => ['$gte' => $Settings->get('startyear')], 'type' => 'publication'];
     if (isset($_GET['user'])) {
         $user = $_GET['user'];
-        $filter['authors.user'] = $user;
+        $filter['rendered.users'] = $user;
 
         $data = $osiris->activities->aggregate([
             ['$match' => $filter],
@@ -559,27 +573,27 @@ Route::get('/api/dashboard/author-role', function () {
     foreach ($data as $el) {
         switch ($el['x']) {
             case 'first':
-                $label = lang("First author", "Erstautor:in");
+                $label = t('common.first_author');
                 $color = '#006EB799';
                 break;
             case 'last':
-                $label = lang("Last author", "Letztautor:in");
+                $label = t('common.last_author');
                 $color = '#004d8099';
                 break;
             case 'middle':
-                $label = lang("Middle author", "Mittelautor:in");
+                $label = t('common.middle_author');
                 $color = '#cce2f099';
                 break;
             case 'editor':
-                $label = lang("Editorship", "Editorenschaft");
+                $label = t('dashboard.editorship');
                 $color = '#002c4999';
                 break;
             case 'corresponding':
-                $label = lang("Corresponding", "Korrespondierend");
+                $label = t('dashboard.corresponding');
                 $color = '#4c99cc99';
                 break;
             case 'supervisor':
-                $label = lang("Supervisorship", "Betreuerschaft");
+                $label = t('dashboard.supervisorship');
                 $color = '#99336699';
                 break;
             default:
@@ -601,7 +615,7 @@ Route::get('/api/dashboard/impact-factor-hist', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -656,7 +670,7 @@ Route::get('/api/dashboard/activity-chart', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -730,22 +744,26 @@ Route::get('/api/dashboard/project-timeline', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
 
-    $filter = [];
+    $aggregation = [
+        ['$unwind' => '$persons'],
+        ['$sort' => ['start' => 1]]
+    ];
     if (isset($_GET['user'])) {
-        $filter['persons.user'] = $_GET['user'];
+        $filter = ['persons.user' => $_GET['user']];
+        $aggregation = [
+            ['$match' => $filter],
+            ['$unwind' => '$persons'],
+            ['$match' => $filter],
+            ['$sort' => ['start' => 1]]
+        ];
     }
 
-    $result = $osiris->projects->aggregate([
-        ['$match' => $filter],
-        ['$unwind' => '$persons'],
-        ['$match' => $filter],
-        ['$sort' => ['start' => 1]]
-    ])->toArray();
+    $result = $osiris->projects->aggregate($aggregation)->toArray();
     echo return_rest($result, count($result));
 });
 
@@ -754,7 +772,7 @@ Route::get('/api/dashboard/wordcloud', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -800,10 +818,10 @@ Route::get('/api/dashboard/wordcloud', function () {
     $text = "";
     foreach ($result as $a) {
 
-        if (isset($a['title']) && is_string($a['title']))
-            $text .= " " . $a['title'];
-        if (isset($a['abstract']) && is_string($a['abstract']))
-            $text .= " " . $a['abstract'];
+        if (isset($a['title']))
+            $text .= " " . localized($a['title']);
+        if (isset($a['abstract']))
+            $text .= " " . localized($a['abstract']);
     }
     $text = strip_tags($text);
     $pattern = "~\b\w+\b~u";
@@ -853,7 +871,7 @@ Route::get('/api/dashboard/department-network', function () {
     if (empty($focus_id) && $entity === 'units')  $focus_id = $_GET['dept'] ?? null;
     if (empty($focus_id) && $entity === 'topics') $focus_id = $_GET['topic'] ?? null;
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1046,10 +1064,10 @@ Route::get('/api/dashboard/department-network', function () {
             // Topics meta: adapt to your project
             $g = ($Topics[$id] ?? null);
         }
+        $name = $g['name'] ?? $id;
         $labels[] = [
             'id'      => $id,
-            'name'    => $g['name'] ?? $id,
-            'name_de' => $g['name_de'] ?? ($g['name'] ?? $id),
+            'name'    => $entity === 'units' ? apiLocalized($name) : $name,
             'color'   => $g['color'] ?? '#999999',
             'count'   => $soloById[$id] ?? 0,
             'totalCount' => $totalById[$id] ?? 0,
@@ -1099,14 +1117,14 @@ Route::get('/api/dashboard/author-network', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
 
     $scientist = $_GET['user'] ?? $_SESSION['username'] ?? '';
     $selectedUser = $osiris->persons->findone(['username' => $scientist]);
-    $userUnits = array_column(DB::doc2Arr($selectedUser['units']), 'unit');
+    $userUnits = DB::doc2Arr($selectedUser['current_units'] ?? []);
     // generate graph json
     $labels = [];
     $combinations = [];
@@ -1161,8 +1179,7 @@ Route::get('/api/dashboard/author-network', function () {
                     if (!empty($p)) {
                         $units[] = [
                             'id' => $p['id'],
-                            'name' => $p['name'],
-                            'name_de' => $p['name_de'],
+                            'name' => apiLocalized($p['name']),
                             'color' => $p['color']
                         ];
                         break;
@@ -1235,14 +1252,14 @@ Route::get('/api/dashboard/author-network', function () {
 });
 
 
-Route::get('/api/dashboard/activity-(contributors|authors|editors|supervisors)', function ($type) {
+Route::get('/api/dashboard/activity-(contributors|authors|editors|supervisors|persons)', function ($type) {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    // if (!apikey_check($_GET['apikey'] ?? null)) {
-    //     echo return_permission_denied();
-    //     die;
-    // }
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
+        echo return_permission_denied();
+        die;
+    }
 
     if (!isset($_GET['activity'])) return [];
 
@@ -1257,9 +1274,12 @@ Route::get('/api/dashboard/activity-(contributors|authors|editors|supervisors)',
     $contributors = [];
     switch ($type) {
         case 'contributors':
-            foreach (['authors', 'editors', 'supervisors'] as $role) {
+            foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
                 $contributors = array_merge($contributors, DB::doc2Arr($doc[$role] ?? []));
             }
+            break;
+        case 'persons':
+            $contributors = DB::doc2Arr($doc['persons'] ?? []);
             break;
         case 'authors':
             $contributors = DB::doc2Arr($doc['authors'] ?? []);
@@ -1313,14 +1333,14 @@ Route::get('/api/dashboard/activity-(contributors|authors|editors|supervisors)',
     $colors = [];
     foreach ($depts as $key => $value) {
         if ($key == 'external' && $value > 0) {
-            $labels[] = lang('External partners', 'Externe Personen');
+            $labels[] = t('dashboard.external_partners');
             $colors[] = '#ececec95';
         } elseif ($key == 'unknown' && $value > 0) {
-            $labels[] = lang('Unknown unit', 'Unbekannte Einheit');
+            $labels[] = t('dashboard.unknown_unit');
             $colors[] = '#cccccc95';
         } else {
             $group = $Groups->getGroup($key);
-            $labels[] = lang($group['name'], $group['name_de'] ?? null);
+            $labels[] = localized($group['name']);
             $colors[] = $group['color'] . 'aa';
         }
         $y[] = $value;
@@ -1338,13 +1358,13 @@ Route::get('/api/dashboard/department-graph', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
     $group = $Groups->getGroup($_GET['dept']);
     $children = $Groups->getChildren($group['id']);
-    $persons = $Groups->getAllPersons($children);
+    $persons = $Groups->getAllPersons($group['id'], null, true);
     $users = array_column($persons, 'username');
     $nodes = [];
     $links = [];
@@ -1443,33 +1463,33 @@ Route::get('/api/dashboard/spectrum-search', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
 
     if (!isset($_GET['spectrum'])) return return_rest([], 0);
     $name = $_GET['spectrum'];
-    $active_users = $osiris->persons->distinct('username', ['is_active' => ['$ne' => false]]);
+    $active_users = $osiris->persons->distinct('username', ['is_functional' => ['$ne' => true], 'is_active' => ['$ne' => false]]);
     $spectrum = $osiris->activities->aggregate(
         [
             ['$match' => ['spectrum.display_name' => $name]],
-            ['$project' => ['authors' => 1, 'spectrum' => 1]],
+            ['$project' => ['rendered.users' => 1, 'spectrum' => 1]],
             ['$unwind' => '$spectrum'],
             ['$match' => ['spectrum.display_name' => $name]],
-            ['$unwind' => '$authors'],
-            ['$match' => ['authors.user' => ['$in' => $active_users]]],
+            ['$unwind' => '$rendered.users'],
+            ['$match' => ['rendered.users' => ['$in' => $active_users]]],
             [
                 '$group' => [
-                    '_id' => '$authors.user',
+                    '_id' => '$rendered.users',
                     'total' => ['$sum' => 1],
                     'totalScore' => ['$sum' => '$spectrum.score'],
-                    'author' => ['$first' => '$authors']
                 ]
             ],
             // ['$project' => ['score' => ['$divide' =>], 'spectrum' => 1]],
             ['$match' => ['totalScore' => ['$gte' => 1]]],
-            ['$sort' => ['author.last' => 1]],
+            ['$lookup' => ['from' => 'persons', 'localField' => '_id', 'foreignField' => 'username', 'as' => 'person']],
+            ['$sort' => ['person.last' => 1, 'person.first' => 1]],
         ]
     )->toArray();
 
@@ -1508,12 +1528,22 @@ Route::get('/api/groups', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'catalogs.read')) {
         echo return_permission_denied();
         die;
     }
 
     $data = $osiris->groups->find()->toArray();
+    foreach ($data as &$group) {
+        $group = apiLocalizedFields(DB::doc2Arr($group), ['name', 'description']);
+        if (!empty($group['research'])) {
+            foreach ($group['research'] as &$research) {
+                $research = apiLocalizedFields(DB::doc2Arr($research), ['title', 'subtitle', 'info']);
+            }
+            unset($research);
+        }
+    }
+    unset($group);
 
     echo return_rest($data, count($data));
 });
@@ -1524,7 +1554,7 @@ Route::get('/api/activities-suggest/(.*)', function ($term) {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1571,12 +1601,21 @@ Route::get('/api/groups/tree', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'catalogs.read')) {
         echo return_permission_denied();
         die;
     }
 
-    $tree = $Groups->tree;
+    $localizeTree = function (array $nodes) use (&$localizeTree, $Groups): array {
+        foreach ($nodes as &$node) {
+            $group = $Groups->getGroup($node['id']);
+            $node['name'] = apiLocalized($group['name'] ?? $node['name']);
+            $node['children'] = $localizeTree($node['children'] ?? []);
+        }
+        unset($node);
+        return $nodes;
+    };
+    $tree = $localizeTree($Groups->tree);
     echo return_rest($tree, count($tree));
 });
 
@@ -1585,7 +1624,7 @@ Route::get('/api/calendar', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'events.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1607,8 +1646,7 @@ Route::get('/api/calendar', function () {
     $users = [$_SESSION['username']];
     if (isset($_GET['unit'])) {
         // get all people associated with this unit rn
-        $units = $Groups->getChildren($_GET['unit']);
-        $users = $Groups->getAllPersons($units);
+        $users = $Groups->getAllPersons($_GET['unit'], null, true);
         $users = array_column($users, 'username');
     }
     $filter['participants'] = ['$in' => $users];
@@ -1687,7 +1725,7 @@ Route::get('/api/pivot-data', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1742,6 +1780,10 @@ Route::get('/api/pivot-data', function () {
 Route::get('/api/command-palette', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
+    if (!apikey_check($_GET['apikey'] ?? null, 'catalogs.read')) {
+        echo return_permission_denied();
+        die;
+    }
     require_once BASEPATH . "/php/CommandPalette.php";
     $Palette = new CommandPalette($Settings);
 
@@ -1760,6 +1802,11 @@ Route::get('/api/command-palette', function () {
 Route::get('/api/command-palette/search', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
+
+    if (!apikey_check($_GET['apikey'] ?? null, 'catalogs.read')) {
+        echo return_permission_denied();
+        die;
+    }
 
     header('Content-Type: application/json; charset=utf-8');
 
@@ -1784,12 +1831,119 @@ Route::get('/api/command-palette/search', function () {
 
     $groups = [];
 
+    // --- Initiatives and objectives
+    if ($Settings->featureEnabled('initiatives') && ($Settings->hasPermission('initiatives.view') || $Settings->hasPermission('initiatives.edit'))) {
+        require_once BASEPATH . '/php/Initiatives.php';
+        $viewer = $osiris->persons->findOne(['username' => $_SESSION['username'] ?? '']);
+        $initiativeFields = Initiatives::visibleFields(Initiatives::fields($osiris), DB::doc2Arr($viewer['roles'] ?? []));
+        $initiativeSearchFields = ['name'];
+        if (array_intersect(['title', 'title-loc'], array_column($initiativeFields, 'id'))) $initiativeSearchFields[] = 'title';
+        $languages = array_unique(array_merge([OSIRIS_BASE_LANGUAGE], $Settings->contentLanguages()));
+        foreach (['initiatives' => $initiativeSearchFields, 'objectives' => ['code', 'name']] as $collection => $fields) {
+            $matches = [];
+            $prefixes = [];
+            foreach ($fields as $field) {
+                $paths = [$field];
+                if ($field !== 'code') foreach ($languages as $language) $paths[] = $field . '.' . $language;
+                foreach ($paths as $path) {
+                    $matches[] = [$path => ['$regex' => $rxContain, '$options' => 'i']];
+                    $prefixes[] = ['$cond' => [
+                        ['$regexMatch' => ['input' => ['$convert' => ['input' => '$' . $path, 'to' => 'string', 'onError' => '', 'onNull' => '']], 'regex' => $rxPrefix, 'options' => 'i']],
+                        $field === 'code' ? 60 : ($field === 'name' ? 40 : 20), 0,
+                    ]];
+                }
+            }
+            $pipeline = [
+                ['$match' => ['$or' => $matches]],
+                ['$addFields' => ['_cp_score' => ['$max' => $prefixes]]],
+                ['$sort' => ['_cp_score' => -1, 'inactive' => 1, 'name' => 1]],
+                ['$limit' => 6],
+                ['$project' => ['_id' => 1, 'name' => 1, 'code' => 1, '_cp_score' => 1]],
+            ];
+            $items = [];
+            $objective = $collection === 'objectives';
+            foreach ($osiris->$collection->aggregate($pipeline) as $record) {
+                $record = DB::doc2Arr($record);
+                $id = (string) $record['_id'];
+                $label = trim(strip_tags(localized($record['name'] ?? ''))) ?: $id;
+                if ($objective && !empty($record['code'])) $label = $record['code'] . ': ' . $label;
+                $items[] = [
+                    'id' => ($objective ? 'objective:' : 'initiative:') . $id,
+                    'type' => t('common.entity'), 'entity' => $objective ? 'objective' : 'initiative',
+                    'label' => $label, 'url' => '/initiatives/' . ($objective ? 'objectives/' : '') . 'view/' . $id,
+                    'icon' => $objective ? 'target' : 'compass', 'priority' => (int) $record['_cp_score'],
+                ];
+            }
+            if ($items) $groups[] = ['id' => $collection, 'label' => t($objective ? 'initiatives.objectives' : 'common.initiatives'), 'items' => $items];
+        }
+    }
+
+    // --- Central documents
+    if ($Settings->hasPermission('documents.central') || $Settings->hasPermission('documents.manage')) {
+        $cursor = $osiris->uploads->find(
+            [
+                'type' => 'central',
+                '$or' => [
+                    ['name' => ['$regex' => $rxContain, '$options' => 'i']],
+                    ['description' => ['$regex' => $rxContain, '$options' => 'i']],
+                    ['category' => ['$regex' => $rxContain, '$options' => 'i']],
+                    ['tags' => ['$regex' => $rxContain, '$options' => 'i']],
+                    ['filename' => ['$regex' => $rxContain, '$options' => 'i']],
+                ],
+            ],
+            [
+                'projection' => [
+                    '_id' => 1,
+                    'name' => 1,
+                    'description' => 1,
+                    'category' => 1,
+                    'filename' => 1,
+                    'extension' => 1,
+                ],
+                'sort' => ['uploaded' => -1],
+                'limit' => 8,
+            ]
+        );
+        $items = [];
+
+        foreach ($cursor as $document) {
+            $id = (string) $document->_id;
+            $filename = trim((string) ($document->filename ?? ''));
+            $label = trim((string) ($document->name ?? '')) ?: $filename;
+            $description = trim((string) ($document->description ?? ''));
+            if (mb_strlen($description) > 180) $description = mb_substr($description, 0, 177) . '…';
+            $category = trim((string) ($document->category ?? ''));
+            $extension = strtolower(trim((string) ($document->extension ?? '')));
+            $meta = array_values(array_filter([$category, $description]));
+
+            $items[] = [
+                'id' => 'central-document:' . $id,
+                'type' => t('common.central_document'),
+                'entity' => 'central-document',
+                'label' => $label ?: t('common.untitled_document'),
+                'description' => implode(' · ', $meta),
+                'url' => '/documents/central?document=' . rawurlencode($id),
+                'icon' => getFileIcon($extension),
+                'priority' => 45,
+            ];
+        }
+
+        if ($items) {
+            $groups[] = [
+                'id' => 'central-documents',
+                'label' => t('common.central_documents'),
+                'items' => $items,
+            ];
+        }
+    }
+
     // --- Projects
     if ($Settings->featureEnabled('projects') && $Settings->hasPermission('projects.view')) {
 
         // Aggregation pipeline to rank prefix matches higher than contains matches.
         // Fields: acronym, name (as you said)
         $pipeline = [
+            ['$set' => ['name' => '$name.en']],
             [
                 '$match' => [
                     '$or' => [
@@ -1853,7 +2007,7 @@ Route::get('/api/command-palette/search', function () {
 
             $items[] = [
                 'id' => 'project:' . $id,
-                'type' => lang('Entity', 'Entität'),
+                'type' => t('common.entity'),
                 'entity' => 'project',
                 'label' => $label,
                 'url' => '/projects/view/' . $id,
@@ -1865,7 +2019,7 @@ Route::get('/api/command-palette/search', function () {
         if (!empty($items)) {
             $groups[] = [
                 'id' => 'projects',
-                'label' => lang('Projects', 'Projekte'),
+                'label' => t('common.projects'),
                 'items' => $items
             ];
         }
@@ -1877,6 +2031,7 @@ Route::get('/api/command-palette/search', function () {
         // Aggregation pipeline to rank prefix matches higher than contains matches.
         // Fields: acronym, name (as you said)
         $pipeline = [
+            ['$set' => ['name' => '$name.en']],
             [
                 '$match' => [
                     '$or' => [
@@ -1940,7 +2095,7 @@ Route::get('/api/command-palette/search', function () {
 
             $items[] = [
                 'id' => 'proposal:' . $id,
-                'type' => lang('Entity', 'Entität'),
+                'type' => t('common.entity'),
                 'entity' => 'proposal',
                 'label' => $label,
                 'url' => '/proposals/view/' . $id,
@@ -1952,7 +2107,7 @@ Route::get('/api/command-palette/search', function () {
         if (!empty($items)) {
             $groups[] = [
                 'id' => 'proposals',
-                'label' => lang('Project Proposals', 'Projektanträge'),
+                'label' => t('common.project_proposals'),
                 'items' => $items
             ];
         }
@@ -1997,7 +2152,7 @@ Route::get('/api/command-palette/search', function () {
         ]
     ];
 
-    $cursor = $osiris->persons->aggregate($pipeline);
+    $cursor = $osiris->persons->aggregate(array_merge([['$match' => ['is_functional' => ['$ne' => true]]]], $pipeline));
     $items = [];
 
     foreach ($cursor as $doc) {
@@ -2005,7 +2160,7 @@ Route::get('/api/command-palette/search', function () {
 
         $items[] = [
             'id' => 'person:' . $id,
-            'type' => lang('Entity', 'Entität'),
+            'type' => t('common.entity'),
             'entity' => 'person',
             'label' => (string)($doc->displayname ?? $id),
             'url' => '/profile/' . $id,
@@ -2017,7 +2172,7 @@ Route::get('/api/command-palette/search', function () {
     if (!empty($items)) {
         $groups[] = [
             'id' => 'persons',
-            'label' => lang('People', 'Personen'),
+            'label' => t('common.people'),
             'items' => $items
         ];
     }
@@ -2032,21 +2187,21 @@ Route::get('/api/command-palette/search', function () {
             [
                 '$match' => [
                     '$or' => [
-                        ['name'    => ['$regex' => $rxContain, '$options' => 'i']],
-                        ['name_de' => ['$regex' => $rxContain, '$options' => 'i']],
+                        ['name.en' => ['$regex' => $rxContain, '$options' => 'i']],
+                        ['name.de' => ['$regex' => $rxContain, '$options' => 'i']],
                     ]
                 ]
             ],
             [
                 '$addFields' => [
                     '_cp_prefix_name' => [
-                        '$cond' => [['$regexMatch' => ['input' => '$name', 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
+                        '$cond' => [['$regexMatch' => ['input' => ['$ifNull' => ['$name.en', '']], 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
                     ],
                     '_cp_prefix_name_de' => [
-                        '$cond' => [['$regexMatch' => ['input' => '$name_de', 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
+                        '$cond' => [['$regexMatch' => ['input' => ['$ifNull' => ['$name.de', '']], 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
                     ],
                     '_cp_contain_name' => [
-                        '$cond' => [['$regexMatch' => ['input' => '$name', 'regex' => $rxContain, 'options' => 'i']], 1, 0]
+                        '$cond' => [['$regexMatch' => ['input' => ['$ifNull' => ['$name.en', '']], 'regex' => $rxContain, 'options' => 'i']], 1, 0]
                     ],
                 ]
             ],
@@ -2061,7 +2216,7 @@ Route::get('/api/command-palette/search', function () {
                     ]
                 ]
             ],
-            ['$sort' => ['_cp_score' => -1, 'name' => 1]],
+            ['$sort' => ['_cp_score' => -1, 'name.en' => 1]],
             ['$limit' => 6],
             ['$project' => ['_id' => 1, 'name' => 1, '_cp_score' => 1]]
         ];
@@ -2074,9 +2229,9 @@ Route::get('/api/command-palette/search', function () {
 
             $items[] = [
                 'id' => 'infrastructure:' . $id,
-                'type' => lang('Entity', 'Entität'),
+                'type' => t('common.entity'),
                 'entity' => 'infrastructure',
-                'label' => $doc->name ?? $id,
+                'label' => localized($doc->name ?? $id),
                 'url' => '/infrastructures/view/' . $id,
                 'icon' => 'cube-transparent',
                 'priority' => (int)$doc->_cp_score,
@@ -2086,7 +2241,7 @@ Route::get('/api/command-palette/search', function () {
         if ($items) {
             $groups[] = [
                 'id' => 'infrastructures',
-                'label' => lang('Infrastructures', 'Infrastrukturen'),
+                'label' => t('common.infrastructures'),
                 'items' => $items
             ];
         }
@@ -2137,7 +2292,7 @@ Route::get('/api/command-palette/search', function () {
 
             $items[] = [
                 'id' => 'event:' . $id,
-                'type' => lang('Entity', 'Entität'),
+                'type' => t('common.entity'),
                 'entity' => 'event',
                 'label' => $doc->title ?? $id,
                 'url' => '/conferences/view/' . $id,
@@ -2149,7 +2304,7 @@ Route::get('/api/command-palette/search', function () {
         if ($items) {
             $groups[] = [
                 'id' => 'events',
-                'label' => lang('Events', 'Veranstaltungen'),
+                'label' => t('common.events'),
                 'items' => $items
             ];
         }
@@ -2197,7 +2352,7 @@ Route::get('/api/command-palette/search', function () {
 
             $items[] = [
                 'id' => 'deadline:' . $id,
-                'type' => lang('Entity', 'Entität'),
+                'type' => t('common.entity'),
                 'entity' => 'deadline',
                 'label' => $doc->title ?? $id,
                 'url' => '/deadlines/view/' . $id,
@@ -2209,7 +2364,7 @@ Route::get('/api/command-palette/search', function () {
         if ($items) {
             $groups[] = [
                 'id' => 'deadlines',
-                'label' => lang('Deadlines', 'Fristen'),
+                'label' => t('dashboard.deadlines'),
                 'items' => $items
             ];
         }
@@ -2221,8 +2376,8 @@ Route::get('/api/command-palette/search', function () {
             '$match' => [
                 '$or' => [
                     ['id'      => ['$regex' => $rxContain, '$options' => 'i']],
-                    ['name'    => ['$regex' => $rxContain, '$options' => 'i']],
-                    ['name_de' => ['$regex' => $rxContain, '$options' => 'i']],
+                    ['name.en' => ['$regex' => $rxContain, '$options' => 'i']],
+                    ['name.de' => ['$regex' => $rxContain, '$options' => 'i']],
                 ]
             ]
         ],
@@ -2232,13 +2387,13 @@ Route::get('/api/command-palette/search', function () {
                     '$cond' => [['$regexMatch' => ['input' => '$id', 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
                 ],
                 '_cp_prefix_name' => [
-                    '$cond' => [['$regexMatch' => ['input' => '$name', 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
+                    '$cond' => [['$regexMatch' => ['input' => ['$ifNull' => ['$name.en', '']], 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
                 ],
                 '_cp_prefix_name_de' => [
-                    '$cond' => [['$regexMatch' => ['input' => '$name_de', 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
+                    '$cond' => [['$regexMatch' => ['input' => ['$ifNull' => ['$name.de', '']], 'regex' => $rxPrefix, 'options' => 'i']], 1, 0]
                 ],
                 '_cp_contain_name' => [
-                    '$cond' => [['$regexMatch' => ['input' => '$name', 'regex' => $rxContain, 'options' => 'i']], 1, 0]
+                    '$cond' => [['$regexMatch' => ['input' => ['$ifNull' => ['$name.en', '']], 'regex' => $rxContain, 'options' => 'i']], 1, 0]
                 ],
             ]
         ],
@@ -2254,7 +2409,7 @@ Route::get('/api/command-palette/search', function () {
                 ]
             ]
         ],
-        ['$sort' => ['_cp_score' => -1, 'name' => 1, 'id' => 1]],
+        ['$sort' => ['_cp_score' => -1, 'name.en' => 1, 'id' => 1]],
         ['$limit' => 6],
         ['$project' => ['_id' => 1, 'id' => 1, 'name' => 1, '_cp_score' => 1]]
     ];
@@ -2264,11 +2419,11 @@ Route::get('/api/command-palette/search', function () {
 
     foreach ($cursor as $doc) {
         $mongoId = (string)$doc->_id;
-        $label = (string)($doc->name ?? $doc->id ?? $mongoId);
+        $label = localized(DB::doc2Arr($doc->name ?? [])) ?: (string)($doc->id ?? $mongoId);
 
         $items[] = [
             'id' => 'unit:' . $mongoId,
-            'type' => lang('Entity', 'Entität'),
+            'type' => t('common.entity'),
             'entity' => 'unit',
             'label' => $label,
             'url' => '/groups/view/' . $mongoId,
@@ -2280,7 +2435,7 @@ Route::get('/api/command-palette/search', function () {
     if ($items) {
         $groups[] = [
             'id' => 'units',
-            'label' => lang('Units', 'Einheiten'),
+            'label' => t('common.units'),
             'items' => $items
         ];
     }
@@ -2327,7 +2482,7 @@ Route::get('/api/command-palette/search', function () {
         $id = (string)$doc->_id;
         $items[] = [
             'id' => 'org:' . $id,
-            'type' => lang('Entity', 'Entität'),
+            'type' => t('common.entity'),
             'entity' => 'organization',
             'label' => (string)($doc->name ?? $id),
             'url' => '/organizations/view/' . $id,
@@ -2339,7 +2494,7 @@ Route::get('/api/command-palette/search', function () {
     if ($items) {
         $groups[] = [
             'id' => 'organizations',
-            'label' => lang('Organizations', 'Organisationen'),
+            'label' => t('common.organizations'),
             'items' => $items
         ];
     }
@@ -2394,7 +2549,7 @@ Route::get('/api/command-palette/search', function () {
 
             $items[] = [
                 'id' => 'journal:' . $id,
-                'type' => lang('Entity', 'Entität'),
+                'type' => t('common.entity'),
                 'entity' => 'journal',
                 'label' => $doc->journal ?? $id,
                 'url' => '/journal/view/' . $id,
@@ -2406,7 +2561,7 @@ Route::get('/api/command-palette/search', function () {
         if ($items) {
             $groups[] = [
                 'id' => 'journals',
-                'label' => lang('Journals', 'Journale'),
+                'label' => t('dashboard.journals'),
                 'items' => $items
             ];
         }

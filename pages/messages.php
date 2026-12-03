@@ -26,6 +26,16 @@ usort($messages, function ($a, $b) {
 });
 
 $types = [
+    'event-invitation' => [
+        'en' => 'Event invitation',
+        'de' => 'Event-Einladung',
+        'icon' => 'calendar-plus'
+    ],
+    'news' => [
+        'en' => 'News',
+        'de' => 'News',
+        'icon' => 'newspaper'
+    ],
     'project' => [
         'en' => 'Project',
         'de' => 'Projekt',
@@ -59,18 +69,18 @@ $types = [
 
 <h1>
     <i class="ph-duotone ph-chat-circle-text"></i>
-    <?= lang('Messages', 'Nachrichten') ?>
+    <?= t('common.messages') ?>
 </h1>
 
 <?php if (!empty($messages)) { ?>
     <div class="btn-toolbar">
         <button class="btn primary small" type="button" onclick="markAllAsRead()">
             <i class="ph ph-eye-closed"></i>
-            <?= lang('Mark all as read', 'Alle als gelesen markieren') ?>
+            <?= t('news.mark_all_as_read') ?>
         </button>
         <button class="btn danger small" type="button" onclick="deleteAllMessages()">
             <i class="ph ph-trash"></i>
-            <?= lang('Delete all', 'Alle löschen') ?>
+            <?= t('news.delete_all') ?>
         </button>
     </div>
 <?php } ?>
@@ -78,8 +88,8 @@ $types = [
 
 <div id="no-messages" class="text-center" style="<?= empty($messages) ? '' : 'display:none;' ?>">
     <img src="<?= ROOTPATH ?>/img/sophie/sophie-no-messages.png" alt="" class="sophie-img w-400">
-    <h2 class="mt-0"><?= lang('No messages', 'Keine Nachrichten') ?></h2>
-    <p><?= lang('You have no messages at the moment.', 'Du hast momentan keine Nachrichten.') ?></p>
+    <h2 class="mt-0"><?= t('news.no_messages') ?></h2>
+    <p><?= t('news.you_have_no_messages_at_the_moment') ?></p>
 </div>
 
 <?php if (!empty($messages)) { ?>
@@ -112,19 +122,19 @@ $types = [
                         <?php if (isset($message['link'])) { ?>
                             <a href="<?= ROOTPATH . $message['link'] ?>" class="btn primary small">
                                 <i class="ph ph-link"></i>
-                                <?= lang('View', 'Anzeigen') ?>
+                                <?= ($message['type'] ?? '') === 'event-invitation' ? t('events.view_event') : t('common.view') ?>
                             </a>
                         <?php } ?>
 
                         <span>
                             <!-- mark as read -->
                             <?php if (!$message['read']) { ?>
-                                <button class="btn primary small mark-as-read" type="button" onclick="markAsRead('<?= $message['id'] ?>')" data-toggle="tooltip" data-title="<?= lang('Mark as read', 'Als gelesen markieren') ?>">
+                                <button class="btn primary small mark-as-read" type="button" onclick="markAsRead('<?= $message['id'] ?>')" data-toggle="tooltip" data-title="<?= t('news.mark_as_read') ?>">
                                     <i class="ph ph-eye-closed"></i>
                                 </button>
                             <?php } ?>
                             <!-- delete message -->
-                            <button class="btn danger small" type="button" onclick="deleteMessage('<?= $message['id'] ?>')" data-toggle="tooltip" data-title="<?= lang('Delete', 'Löschen') ?>">
+                            <button class="btn danger small" type="button" onclick="deleteMessage('<?= $message['id'] ?>')" data-toggle="tooltip" data-title="<?= t('action.delete') ?>">
                                 <i class="ph ph-trash"></i>
                             </button>
                         </span>
@@ -152,7 +162,7 @@ $types = [
                 msg.addClass('read');
                 msg.find('.read').remove();
             } else {
-                toastError(lang('Error marking message as read', 'Fehler beim Markieren der Nachricht als gelesen'));
+                toastError(<?= je(t('news.error_marking_message_as_read')) ?>);
             }
         }, 'json');
     }
@@ -163,7 +173,7 @@ $types = [
                 $('#messages-table tbody tr').addClass('read');
                 $('#messages-table tbody .mark-as-read').remove();
             } else {
-                toastError(lang('Error marking all messages as read', 'Fehler beim Markieren aller Nachrichten als gelesen'));
+                toastError(<?= je(t('news.error_marking_all_messages_as_read')) ?>);
             }
         }, 'json');
     }
@@ -173,7 +183,7 @@ $types = [
             if (data.success) {
                 $('#message-' + id).remove();
             } else {
-                toastError(lang('Error deleting message', 'Fehler beim Löschen der Nachricht'));
+                toastError(<?= je(t('news.error_deleting_message')) ?>);
             }
             if ($('#messages-table tbody tr').length == 0) {
                 $('#messages-table').hide();
@@ -190,7 +200,7 @@ $types = [
                 $('.btn-toolbar').hide();
                 $('#no-messages').show();
             } else {
-                toastError(lang('Error deleting all messages', 'Fehler beim Löschen aller Nachrichten'));
+                toastError(<?= je(t('news.error_deleting_all_messages')) ?>);
             }
         }, 'json');
     }

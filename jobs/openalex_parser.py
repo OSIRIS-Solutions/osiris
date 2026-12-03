@@ -81,11 +81,11 @@ class OpenAlexParser():
 
     def getUserId(self, name, orcid=None):
         if orcid:
-            user = self.osiris['persons'].find_one({'orcid': orcid})
+            user = self.osiris['persons'].find_one({'orcid': orcid, 'is_functional': {'$ne': True}})
             if user:
                 return user['username']
         user = self.osiris['persons'].find_one(
-            {'$or': [
+            {'is_functional': {'$ne': True}, '$or': [
                 {'last': name.last, 'first': {'$regex': '^'+name.first+'.*'}},
                 {'names': f'{name.last}, {name.first}'}
             ]}

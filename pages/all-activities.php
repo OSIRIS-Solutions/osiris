@@ -24,21 +24,22 @@ $keywords = DB::doc2Arr($Settings->get('tags', []));
 $tagsEnabled = $Settings->featureEnabled('tags') && count($keywords) > 0;
 
 $cart = readCart();
+$serverActivityTable = $page === 'activities' && !isset($_GET['user']);
 ?>
 
 
 <h1 class='m-0'>
     <?php if (isset($_GET['user'])) { ?>
         <i class="ph-duotone ph-folder-user"></i>
-        <?= lang("Activities of ", "Aktivitäten von ") ?>
+        <?= t('activities.activities_of') ?>
         <a href="<?= ROOTPATH ?>/profile/<?= $user ?>"><?= $DB->getNameFromId($user) ?></a>
     <?php } elseif ($page == 'activities' || !$Settings->hasPermission('scientist')) { ?>
         <i class="ph-duotone ph-book-open"></i>
-        <?= lang("All activities", "Alle Aktivitäten") ?>
+        <?= t('common.all_activities') ?>
     <?php
     } elseif ($page == 'my-activities') { ?>
         <i class="ph-duotone ph-folder-user"></i>
-        <?= lang("My activities", "Meine Aktivitäten") ?>
+        <?= t('activities.my_activities') ?>
     <?php } ?>
 </h1>
 
@@ -48,31 +49,31 @@ $cart = readCart();
     <?php if (isset($_GET['user']) || $page == 'my-activities') { ?>
         <a href="<?= ROOTPATH ?>/activities" class="btn" id="user-btn">
             <i class="ph ph-book-open"></i>
-            <?= lang('Show all activities', "Zeige alle Aktivitäten") ?>
+            <?= t('activities.show_all_activities') ?>
         </a>
     <?php } else if ($Settings->hasPermission('scientist')) { ?>
         <a href="<?= ROOTPATH ?>/my-activities" class="btn" id="user-btn">
             <i class="ph ph-folder-user"></i>
-            <?= lang('Show my activities', "Zeige meine Aktivitäten") ?>
+            <?= t('activities.show_my_activities') ?>
         </a>
     <?php } ?>
     <a href="<?= ROOTPATH ?>/activities/statistics" class="btn">
         <i class="ph ph-chart-line-up"></i>
-        <?= lang('Statistics', 'Statistiken') ?>
+        <?= t('common.statistics') ?>
     </a>
     <a href="<?= ROOTPATH ?>/activities/search" class="btn">
         <i class="ph ph-magnifying-glass-plus"></i>
-        <?= lang('Advanced search', 'Erweiterte Suche') ?>
+        <?= t('navigation.advanced_search') ?>
     </a>
     <?php if ($Settings->hasPermission('activities.lock')) { ?>
         <a href="<?= ROOTPATH ?>/activities/locking" class="btn">
             <i class="ph ph-lock"></i>
-            <?= lang('Locking', 'Sperren') ?>
+            <?= t('activities.locking') ?>
         </a>
     <?php } ?>
     <a href="<?= ROOTPATH ?>/add-activity">
         <i class="ph ph-plus"></i>
-        <?= lang('Add activity', 'Aktivität hinzufügen') ?>
+        <?= t('activities.add_activity') ?>
     </a>
 </div>
 
@@ -91,22 +92,22 @@ $cart = readCart();
         <table class="table dataTable" id="result-table" style="width:100%">
             <thead>
                 <tr>
-                    <th><?= lang('Quarter', 'Quartal') ?></th>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Activity', 'Aktivität') ?></th>
+                    <th><?= t('common.quarter') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.activity') ?></th>
                     <th>Links</th>
-                    <th><?= lang('Print', 'Print') ?></th>
+                    <th><?= t('activities.print') ?></th>
                     <th>Start</th>
-                    <th><?= lang('End', 'Ende') ?></th>
-                    <th><?= lang('Units', 'Einheiten') ?></th>
-                    <th><?= lang('Online ahead of print') ?></th>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Subtype', 'Subtyp') ?></th>
-                    <th><?= lang('Title', 'Titel') ?></th>
-                    <th><?= lang('Authors', 'Autoren') ?></th>
-                    <th><?= lang('Year', 'Jahr') ?></th>
+                    <th><?= t('common.end') ?></th>
+                    <th><?= t('common.units') ?></th>
+                    <th><?= t('activities.online_ahead_of_print') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('activities.subtype') ?></th>
+                    <th><?= t('common.title') ?></th>
+                    <th><?= t('common.authors_all_activities') ?></th>
+                    <th><?= t('common.year') ?></th>
                     <th><?= $Settings->topicLabel() ?></th>
-                    <th><?= lang('Affiliated', 'Affiliiert') ?></th>
+                    <th><?= t('common.affiliated') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -127,7 +128,7 @@ $cart = readCart();
 
             <h6>
                 <a onclick="filterToggle(this, 'filter-type')"><i class="ph ph-caret-down"></i></a>
-                <?= lang('Type', 'Typ') ?>
+                <?= t('common.type') ?>
                 <a class="float-right" onclick="filterActivities('#filter-type .active', null, 7)"><i class="ph ph-x"></i></a>
             </h6>
             <style>
@@ -198,7 +199,7 @@ $cart = readCart();
 
             <h6>
                 <a onclick="filterToggle(this, 'filter-affiliated')"><i class="ph ph-caret-down"></i></a>
-                <?= lang('Affiliation', 'Zugehörigkeit') ?>
+                <?= t('activities.affiliation') ?>
                 <a class="float-right" onclick="filterActivities('#filter-affiliated .active', null, 15)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -208,7 +209,7 @@ $cart = readCart();
                             <a data-type="yes" onclick="filterActivities(this, 'yes', 15)" class="item" id="yes-affiliated-btn">
                                 <span class="text-success">
                                     <span class="mr-5"><i class="ph ph-push-pin"></i></span>
-                                    <?= lang('Affiliated', 'Affiliiert') ?>
+                                    <?= t('common.affiliated') ?>
                                 </span>
                             </a>
                         </td>
@@ -218,7 +219,7 @@ $cart = readCart();
                             <a data-type="no" onclick="filterActivities(this, 'no', 15)" class="item" id="no-affiliated-btn">
                                 <span class="text-danger">
                                     <span class="mr-5"><i class="ph ph-push-pin-slash"></i></span>
-                                    <?= lang('Not affiliated', 'Nicht affiliiert') ?>
+                                    <?= t('common.not_affiliated') ?>
                                 </span>
                             </a>
                         </td>
@@ -255,7 +256,7 @@ $cart = readCart();
             <?php if ($workflowsEnabled) { ?>
                 <h6>
                     <a onclick="filterToggle(this, 'filter-workflows')"><i class="ph ph-caret-down"></i></a>
-                    <?= lang('Workflow status', 'Workflow Status') ?>
+                    <?= t('activities.workflow_status') ?>
                 </h6>
 
                 <div class="filter">
@@ -264,7 +265,7 @@ $cart = readCart();
                             <td>
                                 <a data-type="verified" onclick="filterActivities(this, 'verified', 16)" class="item" id="verified-btn">
                                     <span style="color: var(--highlight-color)">
-                                        <?= lang('Only verified', 'Nur verifiziert') ?>
+                                        <?= t('activities.only_verified') ?>
                                     </span>
                                 </a>
                             </td>
@@ -273,7 +274,7 @@ $cart = readCart();
                             <td>
                                 <a data-type="verif" onclick="filterActivities(this, 'verif', 16)" class="item" id="verified-empty-btn">
                                     <span style="color: var(--highlight-color)">
-                                        <?= lang('Verified or no workflow', 'Verifiziert oder kein Workflow') ?>
+                                        <?= t('activities.verified_or_no_workflow') ?>
                                     </span>
                                 </a>
                             </td>
@@ -285,7 +286,7 @@ $cart = readCart();
 
             <h6>
                 <a onclick="filterToggle(this, 'filter-unit')"><i class="ph ph-caret-down"></i></a>
-                <?= lang('Organisational unit', 'Organisationseinheit') ?>
+                <?= t('activities.organisational_unit') ?>
                 <a class="float-right" onclick="filterActivities('#filter-unit .active', null, 7)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -329,29 +330,29 @@ $cart = readCart();
 
             <h6>
                 <a onclick="filterToggle(this, 'filter-time')"><i class="ph ph-caret-down"></i></a>
-                <?= lang('Time', 'Zeitraum') ?>
+                <?= t('activities.time') ?>
                 <a class="float-right" onclick="resetTime()"><i class="ph ph-x"></i></a>
             </h6>
 
             <div id="filter-time" class="filter border-0 bg-transparent p-0 shadow-none">
                 <div class="input-group">
                     <div class="input-group-prepend">
-                        <label for="filter-from" class="input-group-text w-50"><?= lang('From', 'Von') ?></label>
+                        <label for="filter-from" class="input-group-text w-50"><?= t('common.from') ?></label>
                     </div>
                     <input type="date" name="from" id="filter-from" class="form-control">
                 </div>
                 <div class="input-group mt-10">
                     <div class="input-group-prepend">
-                        <label for="filter-to" class="input-group-text w-50"><?= lang('To', 'Bis') ?></label>
+                        <label for="filter-to" class="input-group-text w-50"><?= t('common.to_list') ?></label>
                     </div>
                     <input type="date" name="to" id="filter-to" class="form-control">
                 </div>
             </div>
 
-            <h6><?= lang('More', 'Weiteres') ?></h6>
+            <h6><?= t('activities.more') ?></h6>
             <div class="custom-switch">
                 <input type="checkbox" id="epub-switch" value="" onchange="filterEpub(this)">
-                <label for="epub-switch"><?= lang('without Online ahead of print', 'ohne <em>Online ahead of print</em>') ?></label>
+                <label for="epub-switch"><?= t('activities.without_online_ahead_of_print') ?></label>
             </div>
 
         </div>
@@ -359,8 +360,12 @@ $cart = readCart();
 </div>
 <!-- </div> -->
 
+<?php if ($serverActivityTable) { ?>
+<script src="<?= ROOTPATH ?>/js/all-activities-table.js?v=<?= OSIRIS_BUILD ?>"></script>
+<?php } ?>
 <script>
     var dataTable;
+    const serverActivityTable = <?= $serverActivityTable ? 'true' : 'false' ?>;
     var topicsEnabled = <?= $topicsEnabled ? 'true' : 'false' ?>;
     var workflowsEnabled = <?= $workflowsEnabled ? 'true' : 'false' ?>;
 
@@ -369,15 +374,15 @@ $cart = readCart();
 
     const activeFilters = $('#active-filters')
     const headers = [{
-            title: lang('Quarter', 'Quartal'),
+            title: <?= je(t('common.quarter')) ?>,
             'key': 'quarter'
         },
         {
-            title: lang('Type', 'Typ'),
+            title: <?= je(t('common.type')) ?>,
             'key': 'type'
         },
         {
-            title: lang('Activity', 'Aktivität'),
+            title: <?= je(t('common.activity')) ?>,
             'key': 'activity'
         },
         {
@@ -385,63 +390,63 @@ $cart = readCart();
             'key': 'links'
         },
         {
-            title: lang('Print', 'Print'),
+            title: <?= je(t('activities.print')) ?>,
             'key': 'search-text'
         },
         {
-            title: lang('Start', 'Start'),
+            title: <?= je(t('common.start')) ?>,
             'key': 'start'
         },
         {
-            title: lang('End', 'Ende'),
+            title: <?= je(t('common.end')) ?>,
             'key': 'end'
         },
         {
-            title: lang('Units', 'Einheiten'),
+            title: <?= je(t('common.units')) ?>,
             'key': 'unit'
         },
         {
-            title: lang('Online ahead of print'),
+            title: <?= je(t('activities.online_ahead_of_print')) ?>,
             'key': 'epub'
         },
         {
-            title: lang('Type', 'Typ'),
+            title: <?= je(t('common.type')) ?>,
             'key': 'type'
         },
         {
-            title: lang('Subtype', 'Subtyp'),
+            title: <?= je(t('activities.subtype')) ?>,
             'key': 'subtype'
         },
         {
-            title: lang('Title', 'Titel'),
+            title: <?= je(t('common.title')) ?>,
             'key': 'title'
         },
         {
-            title: lang('Authors', 'Autoren'),
+            title: <?= je(t('common.authors_all_activities')) ?>,
             'key': 'authors'
         },
         {
-            title: lang('Year', 'Jahr'),
+            title: <?= je(t('common.year')) ?>,
             'key': 'year'
         },
         {
-            title: '<?= $Settings->topicLabel() ?>',
+            title: <?= je($Settings->topicLabel()) ?>,
             'key': 'topics'
         },
         {
-            title: lang('Affiliated', 'Affiliiert'),
+            title: <?= je(t('common.affiliated')) ?>,
             'key': 'affiliated'
         },
         {
-            title: lang('Workflow status', 'Workflow Status'),
+            title: <?= je(t('activities.workflow_status')) ?>,
             'key': 'workflow'
         },
         {
-            title: '<?= $Settings->tagLabel() ?>',
+            title: <?= je($Settings->tagLabel()) ?>,
             'key': 'tags'
         }
     ]
-    let cart = JSON.parse('<?= json_encode($cart) ?>') || [];
+    let cart = <?= je($cart) ?> || [];
 
     function filterToggle(element, id) {
         if (id) {
@@ -454,7 +459,7 @@ $cart = readCart();
     }
 
     $(document).ready(function() {
-        dataTable = $('#result-table').DataTable({
+        const tableOptions = {
             "ajax": {
                 "url": ROOTPATH + '/api/all-activities',
                 "data": {
@@ -479,7 +484,7 @@ $cart = readCart();
             buttons: [{
                     extend: 'colvis',
                     className: 'btn small',
-                    text: '<i class="ph ph-columns"></i> <?= lang('Columns', 'Spalten') ?>',
+                    text: '<i class="ph ph-columns"></i> <?= t('common.columns') ?>',
                     title: null,
                     columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15]
                 },
@@ -489,7 +494,7 @@ $cart = readCart();
                         columns: [4]
                     },
                     className: 'btn small',
-                    text: '<i class="ph ph-clipboard"></i> <?= lang('Copy', 'Kopieren') ?>',
+                    text: '<i class="ph ph-clipboard"></i> <?= t('activities.copy') ?>',
                     title: null,
                 },
                 {
@@ -507,7 +512,7 @@ $cart = readCart();
                         if (filters.length == 0) return "OSIRIS All Activities";
                         return 'OSIRIS ' + filters.join('_')
                     },
-                    text: '<i class="ph ph-file-xls"></i> <?= lang('Excel', 'Excel') ?>',
+                    text: '<i class="ph ph-file-xls"></i> <?= t('activities.excel') ?>',
                     title: null,
                 },
                 {
@@ -526,28 +531,10 @@ $cart = readCart();
                         if (filters.length == 0) return "OSIRIS All Activities";
                         return 'OSIRIS ' + filters.join('_')
                     },
-                    text: '<i class="ph ph-file-csv"></i> <?= lang('CSV', 'CSV') ?>',
+                    text: '<i class="ph ph-file-csv"></i> <?= t('activities.csv') ?>',
                     title: null,
                 },
-                // {
-                //     extend: 'pdfHtml5',
-                //     exportOptions: {
-                //         columns: [4]
-                //     },
-                //     className: 'btn small pdf-btn',
-                //     title: lang('OSIRIS All Activities', 'OSIRIS Alle Aktivitäten'),
-                //     text: '<i class="ph ph-file-pdf"></i> PDF',
-                //     customize: function(doc) {
-                //         // doc.defaultStyle = doc.defaultStyle || {};
-                //         // doc.defaultStyle.fontSize = 8; // PDF body font size
-                //         // doc.styles = doc.styles || {};
-                //         // doc.styles.tableHeader = doc.styles.tableHeader || {};
-                //         // doc.styles.tableHeader.fontSize = 9; // header font size
-                //     }
-                // }
             ],
-            // dom: 'fBrtip',
-            // dom: '<"dtsp-dataTable"frtip>',
             columnDefs: [{
                     targets: 0,
                     data: "quarter",
@@ -557,11 +544,11 @@ $cart = readCart();
                     render: function(data, type, row) {
                         if (workflowsEnabled) {
                             if (row.workflow && row.workflow == 'in_progress') {
-                                return `${data} <i class="ph ph-seal text-muted" title="<?= lang('In workflow', 'Im Workflow') ?>"></i>`;
+                                return `${data} <i class="ph ph-seal text-muted" title="<?= t('activities.in_workflow') ?>"></i>`;
                             } else if (row.workflow && row.workflow == 'rejected') {
-                                return `${data} <i class="ph ph-x-circle text-danger" title="<?= lang('Rejected in workflow', 'Im Workflow abgelehnt') ?>"></i>`;
+                                return `${data} <i class="ph ph-x-circle text-danger" title="<?= t('activities.rejected_in_workflow') ?>"></i>`;
                             } else if (row.workflow && row.workflow == 'verified') {
-                                return `${data} <i class="ph ph-seal-check text-success" title="<?= lang('Verified in workflow', 'Im Workflow verifiziert') ?>"></i>`;
+                                return `${data} <i class="ph ph-seal-check text-success" title="<?= t('activities.verified_in_workflow') ?>"></i>`;
                             }
                         }
                         return data;
@@ -570,19 +557,15 @@ $cart = readCart();
                 {
                     targets: 1,
                     data: 'icon',
-                    // className: 'w-50',
                     defaultContent: '',
                     sortable: false,
-                    // render: function(data, type, row) {
-                    //     var text = data + '<small class="d-block">' + row.subtype + '</small>';
-                    //     return text;
-                    // },
                 },
                 {
                     targets: 2,
                     data: 'activity',
                     defaultContent: 'Please contact admin or rerender to correctly see this activity.',
                     render: function(data, type, row) {
+                        if (serverActivityTable && type !== 'display') return row['search-text'] || '';
                         var text = data;
                         if (topicsEnabled && row.topics && row.topics.length > 0) {
                             text = '<span class="topic-icons">'
@@ -592,10 +575,10 @@ $cart = readCart();
                             text += '</span>' + data
                         }
                         if (row.start == '') {
-                            text += ' <i class="ph ph-warning text-danger" title="' + lang('no date', 'kein Datum') + '"></i>';
+                            text += ' <i class="ph ph-warning text-danger" title="' + <?= je(t('activities.no_date')) ?> + '"></i>';
                         }
                         if (row.authors == '' && row.editor == '') {
-                            text += ' <i class="ph ph-warning text-danger" title="' + lang('no persons', 'keine Personen') + '"></i>';
+                            text += ' <i class="ph ph-warning text-danger" title="' + <?= je(t('activities.no_persons')) ?> + '"></i>';
                         }
                         return text;
                     }
@@ -606,10 +589,10 @@ $cart = readCart();
                     sortable: false,
                     className: 'unbreakable',
                     render: function(data, type, row) {
-                        var links = `<a class='btn link square' href='${ROOTPATH}/activities/view/${data}' title='<?= lang("View activity", "Aktivität ansehen") ?>'>
+                        var links = `<a class='btn link square' href='${ROOTPATH}/activities/view/${data}' title='<?= t('common.view_activity') ?>'>
                                 <i class='ph ph-arrow-fat-line-right'></i>
                             </a>
-                            <button class='btn link square' onclick='addToCart(this, "${data}")' title='<?= lang("Add to collection", "In Sammlung ablegen") ?>'>
+                            <button class='btn link square' onclick='addToCart(this, "${data}")' title='<?= t('activities.add_to_collection') ?>'>
                                 <i class='${cart.includes(data) ? 'ph-duotone ph-basket ph-basket-plus text-success' : 'ph ph-basket ph-basket-plus'}'></i>
                             </button>`;
                         return links;
@@ -618,7 +601,7 @@ $cart = readCart();
                 {
                     targets: 4,
                     data: 'search-text',
-                    title: '<?= lang('Print', 'Print') ?>',
+                    title: '<?= t('activities.print') ?>',
                     searchable: true,
                     visible: false,
                     searchPanes: {
@@ -657,22 +640,12 @@ $cart = readCart();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    // searchPanes: {
-                    //     name: 'units',
-                    //     header: lang('Organizational Units', 'Organisationseinheiten'),
-                    //     orthogonal: 'sp'
-                    // }
                 },
                 {
                     targets: 8,
                     data: 'epub',
                     visible: false,
                     defaultContent: false,
-                    // searchPanes: {
-                    //     name: 'epub',
-                    //     header: 'Online ahead of print',
-                    //     initCollapsed: true
-                    // }
                 },
                 {
                     targets: 9,
@@ -703,22 +676,16 @@ $cart = readCart();
                     data: 'year',
                     searchable: true,
                     visible: false,
-                    // searchPanes: {
-                    //     show: true,
-                    //     name: 'year',
-                    //     header: lang('Year', 'Jahr')
-                    // },
                 },
                 {
                     targets: 14,
                     data: 'topics',
-                    title: '<?= $Settings->topicLabel() ?>',
+                    title: <?= je($Settings->topicLabel()) ?>,
                     searchable: true,
                     visible: false,
                     render: function(data, type, row) {
                         if (data.length == 0 || !topicsEnabled) return ''
                         return data.join(', ')
-                        // return `<a href="<?= ROOTPATH ?>/topics/view/${row.topics}">${data}</a>`
                     }
                 },
                 {
@@ -753,12 +720,22 @@ $cart = readCart();
                 [5, 'desc'],
                 [1, 'asc']
             ],
-            <?php if (isset($_GET['q'])) { ?> "oSearch": {
+            <?php if (isset($_GET['q']) && !$serverActivityTable) { ?> "oSearch": {
                     "sSearch": "<?= $_GET['q'] ?>"
                 }
             <?php } ?>
 
-        });
+        };
+        const controller = serverActivityTable ? setupAllActivitiesTable(tableOptions, {
+            account: <?= je($_SESSION['username']) ?>,
+            type: <?= je($_GET['type'] ?? '') ?>,
+            search: <?= je($_GET['q'] ?? '') ?>,
+            resetLabel: <?= je(t('action.reset')) ?>,
+            removeLabel: <?= je(t('action.delete')) ?>,
+            exportError: <?= je(t('action.export_error')) ?>
+        }) : null;
+        dataTable = $('#result-table').DataTable(tableOptions);
+        if (controller) { controller.bind(dataTable); return; }
 
         function parseLocalYMD(ymd) {
             const [year, month, day] = ymd.split('-').map(Number);
@@ -985,6 +962,7 @@ $cart = readCart();
 
     // Changes to the inputs will trigger a redraw to update the table
     minEl.addEventListener('input', function() {
+        if (serverActivityTable) return;
         dataTable.draw();
         writeHash({
             start: minEl.value
@@ -1005,6 +983,7 @@ $cart = readCart();
         }
     });
     maxEl.addEventListener('input', function() {
+        if (serverActivityTable) return;
         dataTable.draw();
         writeHash({
             end: maxEl.value

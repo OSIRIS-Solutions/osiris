@@ -52,9 +52,9 @@ $topicLabel = $Settings->topicLabel();
 <h3 class="title">
     <?php
     if (empty($form) || !isset($form['_id'])) {
-        echo lang('New ' . $topicLabel, 'Neuer ' . $topicLabel);
+        echo t('topics.new_topiclabel', replace: ['topicLabel' => $topicLabel]);
     } else {
-        echo lang('Edit ' . $topicLabel, $topicLabel . ' bearbeiten');
+        echo t('topics.edit_topiclabel', replace: ['topicLabel' => $topicLabel]);
     }
     ?>
 </h3>
@@ -68,14 +68,14 @@ $topicLabel = $Settings->topicLabel();
                 <input type="text" id="id" class="form-control" name="values[id]" required value="<?= uniqid() ?>" placeholder="ID is a required field">
                 <label for="id" class="required">ID</label>
                 <small class="text-muted">
-                    <?= lang('It it recommended to choose something short you can recognize.', 'Es wird empfohlen, etwas Kurzes, Wiedererkennbares zu nehmen.') ?>
+                    <?= t('common.it_it_recommended_to_choose_something_short_you_can_recognize') ?>
                 </small>
             <?php } else { ?>
                 <p class="mt-0">
                     ID: <code class="code"><?= $form['id'] ?></code>
                 </p>
                 <small class="text-muted d-block">
-                    <?= lang('ID cannot be changed.', 'Die ID kann nicht geändert werden.') ?>
+                    <?= t('topics.id_cannot_be_changed') ?>
                 </small>
             <?php } ?>
         </div>
@@ -88,29 +88,29 @@ $topicLabel = $Settings->topicLabel();
         </div> -->
         <div class="col-md-6 floating-form">
             <input type="color" id="color" class="form-control" name="values[color]" value="<?= $form['color'] ?? '' ?>" placeholder="color">
-            <label for="color"><?= lang('Color', 'Farbe') ?></label>
+            <label for="color"><?= t('common.color') ?></label>
         </div>
     </div>
     <div class="row row-eq-spacing mb-0">
         <div class="col-md-6">
             <fieldset>
-                <legend class="d-flex"><?= lang('English', 'Englisch') ?> <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></legend>
+                <legend class="d-flex"><?= t('common.english') ?> <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></legend>
                 <div class="form-group">
                     <label for="name" class="required">
-                        <?= lang('Title', 'Titel') ?> (EN)
+                        <?= t('common.title') ?> (EN)
                     </label>
                     <input type="text" class="form-control large" name="values[name]" id="name" required value="<?= $form['name'] ?? '' ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="subtitle">
-                        <?= lang('Subtitle', 'Untertitel') ?> (EN)
+                        <?= t('common.subtitle') ?> (EN)
                     </label>
                     <input type="text" class="form-control" name="values[subtitle]" id="subtitle" value="<?= $form['subtitle'] ?? ''  ?>">
                 </div>
 
                 <label for="description">
-                    <?= lang('Description', 'Beschreibung') ?>
+                    <?= t('common.description') ?>
                 </label>
                 <div class="form-group">
                     <div id="description-quill"><?= $form['description'] ?? '' ?></div>
@@ -123,24 +123,24 @@ $topicLabel = $Settings->topicLabel();
         </div>
         <div class="col-md-6">
             <fieldset>
-                <legend class="d-flex"><?= lang('German', 'Deutsch') ?> <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></legend>
+                <legend class="d-flex"><?= t('common.german') ?> <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></legend>
                 <div class="form-group">
                     <label for="name_de">
-                        <?= lang('Title', 'Titel') ?> (DE)
+                        <?= t('common.title') ?> (DE)
                     </label>
                     <input type="text" class="form-control large" name="values[name_de]" id="name_de" value="<?= $form['name_de'] ?? '' ?>">
                 </div>
 
                 <div class="form-group">
                     <label for="name_de">
-                        <?= lang('Subtitle', 'Untertitel') ?> (DE)
+                        <?= t('common.subtitle') ?> (DE)
                     </label>
                     <input type="text" class="form-control" name="values[subtitle_de]" id="subtitle_de" value="<?= $form['subtitle_de'] ?? '' ?>">
                 </div>
 
 
                 <label for="description_de">
-                    <?= lang('Description', 'Beschreibung') ?>
+                    <?= t('common.description') ?>
                 </label>
                 <div class="form-group">
                     <div id="description_de-quill"><?= $form['description_de'] ?? '' ?></div>
@@ -160,12 +160,12 @@ $topicLabel = $Settings->topicLabel();
         <div class="custom-switch">
             <input type="checkbox" id="inactive-check" <?= val('inactive') ? 'checked' : '' ?> name="values[inactive]" value="true">
             <label for="inactive-check">
-                <?= lang('Mark as inactive', 'Als inaktiv markieren') ?>
+                <?= t('topics.mark_as_inactive') ?>
             </label>
         </div>
     </div>
 
-    <button type="submit" class="btn secondary"><?= lang('Save', 'Speichern') ?></button>
+    <button type="submit" class="btn secondary"><?= t('action.save') ?></button>
 </form>
 
 
@@ -174,19 +174,16 @@ $topicLabel = $Settings->topicLabel();
     <br>
     <div class="alert danger mt-20">
         <a onclick="$('#delete').slideToggle()">
-            <?= lang('Delete', 'Löschen') ?>
+            <?= t('action.delete') ?>
             <i class="ph ph-caret-down"></i>
         </a>
 
         <div id="delete" style="display: none;">
             <form action="<?= ROOTPATH ?>/crud/topics/delete/<?= $topic['_id'] ?>" method="post">
                 <p>
-                    <?= lang(
-                        'Do you really want to delete this ' . $topicLabel . '? If you delete, it will be removed from all connected persons, activities and projects.',
-                        'Möchten Sie diesen ' . $topicLabel . ' wirklich löschen? Falls du löscht wird er von allen verknüpften Elementen (Aktivitäten, Personen, Projekten) ebenfalls entfernt.'
-                    ) ?>
+                    <?= t('topics.do_you_really_want_to_delete_this_topiclabel_if_you_delete_it_will_be_remov', replace: ['topicLabel' => $topicLabel]) ?>
                 </p>
-                <button type="submit" class="btn danger"><?= lang('Delete', 'Löschen') ?></button>
+                <button type="submit" class="btn danger"><?= t('action.delete') ?></button>
             </form>
         </div>
     </div>

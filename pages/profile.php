@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * Page to see scientists profile
@@ -38,6 +39,7 @@ if (!isset($scientist['is_active'])) {
     // update in database because it leads to problems in the frontend otherwise
     $osiris->persons->updateOne(['username' => $user], ['$set' => ['is_active' => true]]);
 }
+include BASEPATH . '/pages/profile-affiliations-data.php';
 $full_spectrum = $_GET['fullspectrum'] ?? false;
 ?>
 
@@ -53,12 +55,12 @@ $full_spectrum = $_GET['fullspectrum'] ?? false;
 <!-- all variables for this page -->
 <script>
     const CURRENT_USER = '<?= $user ?>';
-    // const HIGHTLIGHTS = <?= json_encode($scientist['highlighted'] ?? []) ?>;
+    // const HIGHTLIGHTS = <?= je($scientist['highlighted'] ?? []) ?>;
 </script>
 <script src="<?= ROOTPATH ?>/js/profile.js?v=<?= OSIRIS_BUILD ?>"></script>
 
 
-<link rel="stylesheet" href="<?= ROOTPATH ?>/css/achievements.css?<?= filemtime(BASEPATH . '/css/achievements.css') ?>">
+<link rel="stylesheet" href="<?= ROOTPATH ?>/css/achievements.css?v=<?= OSIRIS_BUILD ?>">
 
 <style>
     .box.h-full {
@@ -99,7 +101,17 @@ if ($Q < 1) {
 }
 $lastquarter = $Y . "Q" . $Q;
 
-$currentuser = $user == $_SESSION['username'];
+$isOwnProfile = $user == $_SESSION['username'];
+$isPreview = !empty($_GET['preview']);
+// Hide the owner view in preview; keep the signed-in user's permissions.
+$currentuser = $isOwnProfile && !$isPreview;
+if ($isPreview) {
+?>
+    <div class="text-center font-weight-bold d-block">
+        <a class="btn danger" href="<?= ROOTPATH ?>/profile/<?= (string) $scientist['_id'] ?>"><i class="ph ph-eye-slash"></i> <?= t('people.end-preview') ?></a>
+    </div>
+<?php
+}
 
 // Check for new achievements
 
@@ -129,13 +141,13 @@ if (!$Settings->featureEnabled('coins')) {
 }
 
 if ($showcoins) {
-    if (!isset($_SESSION['coins']) || empty($_SESSION['coins'])) {
+    if (!isset($_SESSION['profile_coins'][$user])) {
         include_once BASEPATH . "/php/Coins.php";
         $Coins = new Coins();
         $coins = $Coins->getCoins($user);
-        $_SESSION['coins'] = $coins;
+        $_SESSION['profile_coins'][$user] = $coins;
     } else {
-        $coins = $_SESSION['coins'];
+        $coins = $_SESSION['profile_coins'][$user];
     }
 }
 
@@ -170,26 +182,26 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                 </a>
 
                 <h2 class="title">
-                    <?= lang('Change profile picture', 'Profilbild ändern') ?>
+                    <?= t('people.change_profile_picture') ?>
                 </h2>
 
                 <form action="<?= ROOTPATH ?>/crud/users/profile-picture/<?= $user ?>" method="post" enctype="multipart/form-data">
                     <input type="hidden" class="hidden" name="redirect" value="<?= $_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?>">
                     <div class="custom-file mb-20" id="file-input-div">
-                        <input type="file" id="profile-input" name="file" data-default-value="<?= lang("No file chosen", "Keine Datei ausgewählt") ?>">
-                        <label for="profile-input"><?= lang('Upload new profile image', 'Lade ein neues Profilbild hoch') ?></label>
+                        <input type="file" id="profile-input" name="file" data-default-value="<?= t('common.no_file_chosen') ?>">
+                        <label for="profile-input"><?= t('people.upload_new_profile_image') ?></label>
                         <br><small class="text-danger">Max. 2 MB.</small>
                     </div>
 
                     <p>
-                        <?= lang('Please note that your profile picture will be visible to all users of OSIRIS.', 'Bitte beachte, dass dein Profilbild für alle OSIRIS-Personen sichtbar sein wird.') ?>
+                        <?= t('people.please_note_that_your_profile_picture_will_be_visible_to_all_users_of_osiri') ?>
                     </p>
                     <script>
                         var uploadField = document.getElementById("profile-input");
 
                         uploadField.onchange = function() {
                             if (this.files[0].size > 2097152) {
-                                toastError(lang("File is too large! Max. 2MB is supported!", "Die Datei ist zu groß! Max. 2MB werden unterstützt."));
+                                toastError(<?= je(t('common.file_is_too_large_max_2mb_is_supported')) ?>);
                                 this.value = "";
                             };
                         };
@@ -206,7 +218,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         <input type="hidden" name="delete" value="true">
                         <button class="btn danger">
                             <i class="ph ph-trash"></i>
-                            <?= lang('Delete current picture', 'Aktuelles Bild löschen') ?>
+                            <?= t('common.delete_current_picture') ?>
                         </button>
                     </form>
                 <?php } ?>
@@ -230,20 +242,27 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         <div class="text-muted"><?= $scientist['academic_title'] ?? '' ?></div>
         <h1 class="mt-0"><?= $name ?></h1>
         <h5 class="subtitle">
-            <?= lang($scientist['position'] ?? '', $scientist['position_de'] ?? null) ?>
+            <?= e(localized($scientist['position'] ?? '')) ?>
             <?php if ($scientist['hide'] ?? false) { ?>
-                <small class="badge danger" data-toggle="tooltip" data-title="<?= lang('This person does not wish to be found in Portfolio', 'Diese Person möchte nicht in OSIRIS Portfolio gefunden werden.') ?>">
+                <small class="badge danger" data-toggle="tooltip" data-title="<?= t('people.this_person_does_not_wish_to_be_found_in_portfolio') ?>">
                     <i class="ph ph-globe-x m-0"></i>
                 </small>
             <?php } ?>
         </h5>
 
+        <?php if (!empty($scientist['is_functional'])) { ?>
+            <span class="badge signal" data-toggle="tooltip" data-title="<?= e(t('people.functional_account_profile')) ?>">
+                <i class="ph ph-gear" aria-hidden="true"></i>
+                <?= t('people.functional_account') ?>
+            </span>
+        <?php } ?>
+
         <?php if (!($scientist['is_active'] ?? true)) { ?>
             <span class="text-danger badge">
-                <?= lang('Former Employee', 'Ehemalige Beschäftigte') ?>
+                <?= t('people.former_employee') ?>
                 <?php if (isset($scientist['inactivated'])) { ?>
                     <small>
-                        <?= lang('since', 'seit') ?>
+                        <?= t('people.since') ?>
                         <?= date('d.m.Y', strtotime($scientist['inactivated'])) ?>
                     </small>
                 <?php } ?>
@@ -258,14 +277,14 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             $guestState = $osiris->guests->findOne(['username' => $user]);
             if (!empty($guestState)) { ?>
                 <span class="badge">
-                    <?= lang('Guest:', 'Gast:') ?>
+                    <?= t('people.guest') ?>
                     <?= fromToDate($guestState['start'], $guestState['end'] ?? null) ?>
                 </span>
             <?php }
         }
         if ($scientist['is_guest'] ?? false) { ?>
             <span class="badge signal">
-                <?= lang('Guest Account', 'Gast-Account') ?>
+                <?= t('people.guest_account') ?>
             </span>
         <?php }
         ?>
@@ -279,7 +298,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
     <div id="units">
         <h5 class="mt-0">
-            <?= lang('Organisational Unit(s)', 'Organisationseinheit(en)') ?>
+            <?= t('people.organisational_unit_s') ?>
 
             <?php if ($currentuser || $Settings->hasPermission('user.edit')) { ?>
                 <a href="<?= ROOTPATH ?>/user/units/<?= $user ?>" class="font-size-14 ml-5">
@@ -288,12 +307,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <?php } ?>
         </h5>
         <?php
-        $units = DB::doc2Arr($scientist['units'] ?? []);
-        // filter units from the past
-        $units = array_filter($units, function ($unit) {
-            return !isset($unit['end']) || strtotime($unit['end']) > time();
-        });
-        $unit_ids = array_column($units, 'unit');
+        $unit_ids = DB::doc2Arr($scientist['current_units'] ?? []);
         ?>
         <table class="table unit-table">
             <tbody>
@@ -313,8 +327,8 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                                         <?= lang($row['name_en'], $row['name_de'] ?? null) ?>
                                     </a>
                                     <?php if ($head) { ?>
-                                        <span data-toggle="tooltip" data-title="<?= lang('The person is leading this unit.', 'Die Person leitet diese Einheit.') ?>">
-                                            <i class="ph ph-crown-simple text-signal"></i>
+                                        <span data-toggle="tooltip" data-title="<?= t('people.the_person_is_leading_this_unit') ?>">
+                                            <i class="ph ph-flag-banner text-signal"></i>
                                         </span>
                                     <?php } ?>
                                 </td>
@@ -330,7 +344,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                 } else { ?>
                     <tr>
                         <td>
-                            <?= lang('No organisational unit selected', 'Keine Organisationseinheit ausgewählt') ?>
+                            <?= t('people.no_organisational_unit_selected') ?>
                         </td>
                     </tr>
                 <?php }
@@ -373,10 +387,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         <!-- print message to change password -->
         <div class="alert danger mt-10">
             <a class="link text-danger" href='<?= ROOTPATH ?>/user/edit/<?= $scientist['_id'] ?>#section-account'>
-                <?= lang(
-                    "You have not yet set a password. Please change your password now.",
-                    "Du hast noch kein Passwort gesetzt. Bitte ändere jetzt dein Passwort."
-                ) ?>
+                <?= t('people.you_have_not_yet_set_a_password_please_change_your_password_now') ?>
             </a>
         </div>
     <?php  } ?>
@@ -388,16 +399,13 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <div class="d-flex align-items-center">
                 <div class="flex-grow-1">
                     <b>
-                        <?= lang("You can now approve the past quarter", "Du kannst jetzt das vergangene Quartal freigeben") ?>
+                        <?= t('common.you_can_now_approve_the_past_quarter') ?>
                     </b>
                     <p class="text-muted my-5 font-size-12">
-                        <?= lang(
-                            'To complete the quarterly review, please confirm that all activities from the previous quarter have been entered and are up to date.',
-                            'Für den Quartalsabschluss brauchen wir seine Bestätigung, dass alle Aktivitäten aus dem vergangenen Quartal erfasst und aktuell sind.'
-                        ) ?>
+                        <?= t('common.to_complete_the_quarterly_review_please_confirm_that_all_activities_from_th') ?>
                     </p>
                     <a class="btn success filled" href="<?= ROOTPATH ?>/my-year/<?= $_SESSION['username'] ?>?quarter=<?= $quarter ?>">
-                        <?= lang('Review & Approve', 'Überprüfen & Freigeben') ?>
+                        <?= t('common.review_approve') ?>
                     </a>
                 </div>
 
@@ -409,35 +417,30 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
     <div class="btn-toolbar">
 
         <div class="btn-group btn-group-lg">
-            <a href="<?= ROOTPATH ?>/my-activities" class="btn primary outline" data-toggle="tooltip" data-title="<?= lang('My activities', 'Meine Aktivitäten ') ?>">
+            <a href="<?= ROOTPATH ?>/my-activities" class="btn primary outline" data-toggle="tooltip" data-title="<?= t('common.my_activities') ?>">
                 <i class="ph-duotone ph-folder-user ph-fw"></i>
             </a>
-            <a class="btn primary outline" href="<?= ROOTPATH ?>/my-year/<?= $user ?>" data-toggle="tooltip" data-title="<?= lang('My Year', 'Mein Jahr') ?>">
+            <a class="btn primary outline" href="<?= ROOTPATH ?>/my-year/<?= $user ?>" data-toggle="tooltip" data-title="<?= t('common.my_year') ?>">
                 <i class="ph-duotone ph-calendar ph-fw"></i>
             </a>
 
-            <?php if ($Settings->featureEnabled('portal')) { ?>
-                <a class="btn primary outline" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= lang('Preview', 'Vorschau') ?>">
-                    <i class="ph-duotone ph-eye ph-fw"></i>
-                </a>
-            <?php } ?>
         </div>
         <div class="btn-group btn-group-lg">
             <?php if ($show_achievements) { ?>
-                <a class="btn primary outline" href="<?= ROOTPATH ?>/achievements" data-toggle="tooltip" data-title="<?= lang('My Achievements', 'Meine Errungenschaften') ?>">
+                <a class="btn primary outline" href="<?= ROOTPATH ?>/achievements" data-toggle="tooltip" data-title="<?= t('people.my_achievements') ?>">
                     <i class="ph-duotone ph-trophy ph-fw"></i>
                 </a>
             <?php } ?>
         </div>
 
         <div class="btn-group btn-group-lg">
-            <a class="btn primary outline" href="<?= ROOTPATH ?>/user/edit/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= lang('Edit user profile', 'Bearbeite Profil') ?>">
+            <a class="btn primary outline" href="<?= ROOTPATH ?>/user/edit/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= t('people.edit_user_profile') ?>">
                 <i class="ph-duotone ph-note-pencil ph-fw"></i>
-                <!-- <?= lang('Edit user profile', 'Bearbeite Profil') ?> -->
+                <!-- <?= t('people.edit_user_profile') ?> -->
             </a>
-            <a href="<?= ROOTPATH ?>/claim" class="btn primary outline" data-toggle="tooltip" data-title="<?= lang('Claim activities', 'Aktivitäten beanspruchen') ?>">
+            <a href="<?= ROOTPATH ?>/claim" class="btn primary outline" data-toggle="tooltip" data-title="<?= t('common.claim_activities') ?>">
                 <i class="ph-duotone ph-hand ph-fw"></i>
-                <!-- <?= lang('Claim activities', 'Aktivitäten beanspruchen') ?> -->
+                <!-- <?= t('common.claim_activities') ?> -->
             </a>
         </div>
 
@@ -447,32 +450,34 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <input type="hidden" name="format" value="word">
             <input type="hidden" name="type" value="cv">
 
-            <button class="btn primary outline large mr-10" data-toggle="tooltip" data-title="<?= lang('Export CV', 'CV exportieren') ?>">
+            <button class="btn primary outline large mr-10" data-toggle="tooltip" data-title="<?= t('people.export_cv') ?>">
                 <i class="ph-duotone ph-identification-card text-primary ph-fw"></i>
             </button>
         </form>
 
         <?php
         // Import buttons for ORCID, Google Scholar and OpenAlex
-        $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+        // Temporarily disabled: Google returns a session verification page instead of publication data.
+        // $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+        $googlescholar = false;
         // $openalex = $Settings->featureEnabled('openalex', true);
         $openalex = false; // currently not suppoted here
         $orcid = $Settings->featureEnabled('orcid')  && ($scientist['orcid_validated'] ?? false);
         if ($googlescholar || $openalex || $orcid) { ?>
             <div class="btn-group btn-group-lg">
                 <?php if ($orcid) { ?>
-                    <a class="btn primary outline d-flex align-items-center" href="<?= ROOTPATH ?>/orcid/import" data-toggle="tooltip" data-title="<?= lang('Import from ORCID', 'Importiere aus ORCID') ?>">
+                    <a class="btn primary outline d-flex align-items-center" href="<?= ROOTPATH ?>/orcid/import" data-toggle="tooltip" data-title="<?= t('common.import_from_orcid') ?>">
                         <img src="<?= ROOTPATH ?>/img/orcid.svg" alt="ORCID iD" width="24" height="24">
                     </a>
                 <?php } ?>
                 <?php if ($openalex) { ?>
-                    <a class="btn primary outline" href="<?= ROOTPATH ?>/openalex/<?= $user ?>" data-toggle="tooltip" data-title="<?= lang('Import from OpenAlex', 'Importiere aus OpenAlex') ?>">
+                    <a class="btn primary outline" href="<?= ROOTPATH ?>/openalex/<?= $user ?>" data-toggle="tooltip" data-title="<?= t('common.import_from_openalex') ?>">
                         <i class="ph-duotone ph-globe-hemisphere-west ph-fw"></i>
                     </a>
                 <?php } ?>
                 <?php if ($googlescholar) { ?>
                     <form action="<?= ROOTPATH ?>/import/googlescholar/<?= $scientist['google_scholar'] ?>" method="get">
-                        <button type="submit" class="btn primary outline d-flex align-items-center large" data-toggle="tooltip" data-title="<?= lang('Import from Google Scholar', 'Importiere von Google Scholar') ?>" style="<?= (($openalex || $orcid) ? 'border-top-left-radius: 0;border-bottom-left-radius: 0;' : '') ?>height:4rem;">
+                        <button type="submit" class="btn primary outline d-flex align-items-center large" data-toggle="tooltip" data-title="<?= t('common.import_from_google_scholar') ?>" style="<?= (($openalex || $orcid) ? 'border-top-left-radius: 0;border-bottom-left-radius: 0;' : '') ?>height:4rem;">
                             <img src="<?= ROOTPATH ?>/img/google-scholar.svg" alt="Google Scholar" width="24" height="24">
                         </button>
                     </form>
@@ -480,9 +485,26 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             </div>
         <?php } ?>
 
+
+        <div class="dropdown with-arrow">
+            <button class="btn large square text-primary border-primary" data-toggle="dropdown" type="button" id="user-options" aria-haspopup="true" aria-expanded="false" title="<?= t('people.more_options') ?>">
+                <i class="ph ph-dots-three-vertical ph-fw text-primary" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-center" aria-labelledby="user-options">
+                <a class="item" href="<?= ROOTPATH ?>/profile/<?= (string) $scientist['_id'] ?>?preview=1">
+                    <i class="ph ph-eye ph-fw"></i>
+                    <?= t('people.preview-other-user') ?>
+                </a>
+                
+            <?php if ($Settings->featureEnabled('portal')) { ?>
+                <a class="item" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>">
+                    <i class="ph ph-globe ph-fw"></i>
+                    <?= t('people.preview-portfolio') ?>
+                </a>
+            <?php } ?>
+            </div>
+        </div>
     </div>
-
-
 
 
     <?php
@@ -492,7 +514,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         if (!empty($new)) {
             $notification = true;
             echo '<div class="mt-20">';
-            echo '<h5 class="title font-size-16">' . lang('Congratulation, you achieved something new: ', 'Glückwunsch, du hast neue Errungenschaften erlangt:') . '</h5>';
+            echo '<h5 class="title font-size-16">' . t('common.congratulation_you_achieved_something_new') . '</h5>';
             foreach ($new as $i => $n) {
                 $Achievement->snack($n);
             }
@@ -504,27 +526,59 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
 <?php } else { ?>
     <div class="btn-toolbar">
+
+        <!-- Contact button -->
+        <?php
+        $contactMethods = $Settings->featureEnabled('contact-button') && ($scientist['contact-button'] ?? true)
+            ? getProfileContactMethods($scientist, DB::doc2Arr($Settings->get('contact-button', []))) : [];
+        if ($contactMethods) {
+            $preferredContact = $scientist['contact-button-type'] ?? 'mail';
+            if (!isset($contactMethods[$preferredContact])) $preferredContact = array_key_first($contactMethods);
+            $contactLabels = ['mail' => 'E-Mail', 'slack' => 'Slack', 'teams' => 'Teams', 'matrix' => 'Matrix'];
+        ?>
+            <div class="dropdown with-arrow btn-group btn-group-lg d-inline-flex">
+                <a class="btn secondary outline d-flex align-items-center gap-5" href="<?= e($contactMethods[$preferredContact]) ?>" target="_blank" rel="noopener noreferrer" data-toggle="tooltip" data-title="<?= e(t('people.contact_via') . $contactLabels[$preferredContact]) ?>">
+                    <i class="ph <?= socialLogo($preferredContact) ?>" aria-hidden="true"></i>
+                    <b class="font-size-14"><?= t('people.contact') ?> <?= $scientist['first'] ?? t('people.now') ?></b>
+                </a>
+                <?php if (count($contactMethods) > 1) { ?>
+                    <button class="btn secondary outline px-10" type="button" id="contact-methods" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="<?= t('people.other_contact_methods') ?>">
+                        <i class="ph ph-caret-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="contact-methods">
+                        <?php foreach ($contactMethods as $type => $contactURL) {
+                            if ($type === $preferredContact) continue; ?>
+                            <a class="item" href="<?= e($contactURL) ?>" target="_blank" rel="noopener noreferrer">
+                                <i class="ph <?= socialLogo($type) ?>" aria-hidden="true"></i>
+                                <?= e($contactLabels[$type]) ?>
+                            </a>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
+            </div>
+        <?php } ?>
+
         <div class="btn-group btn-group-lg">
-            <a class="btn primary outline" href="<?= ROOTPATH ?>/my-year/<?= $user ?>" data-toggle="tooltip" data-title="<?= lang('The year of ', 'Das Jahr von ') . $scientist['first'] ?> ">
+            <a class="btn primary outline" href="<?= ROOTPATH ?>/my-year/<?= $user ?>" data-toggle="tooltip" data-title="<?= t('people.the_year_of') . $scientist['first'] ?> ">
                 <i class="ph ph-calendar ph-fw"></i>
             </a>
-            <a href="<?= ROOTPATH ?>/my-activities?user=<?= $user ?>" class="btn primary outline" data-toggle="tooltip" data-title="<?= lang('All activities of ', 'Alle Aktivitäten von ') . $scientist['first'] ?>">
+            <a href="<?= ROOTPATH ?>/my-activities?user=<?= $user ?>" class="btn primary outline" data-toggle="tooltip" data-title="<?= t('people.all_activities_of') . $scientist['first'] ?>">
                 <i class="ph ph-folder-user ph-fw"></i>
             </a>
             <?php if ($show_achievements) { ?>
-                <a class="btn primary outline" href="<?= ROOTPATH ?>/achievements/<?= $user ?>" data-toggle="tooltip" data-title="<?= lang('Achievements of ', 'Errungenschaften von ') . $scientist['first'] ?>">
+                <a class="btn primary outline" href="<?= ROOTPATH ?>/achievements/<?= $user ?>" data-toggle="tooltip" data-title="<?= t('people.achievements_of') . $scientist['first'] ?>">
                     <i class="ph ph-trophy ph-fw"></i>
                 </a>
             <?php } ?>
             <?php if ($Settings->featureEnabled('portal')) { ?>
-                <a class="btn primary outline" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= lang('Preview', 'Vorschau') ?>">
+                <a class="btn primary outline" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= t('common.preview') ?>">
                     <i class="ph ph-eye ph-fw"></i>
                 </a>
             <?php } ?>
         </div>
 
         <?php if ($Settings->hasPermission('user.edit')) { ?>
-            <a class="btn large text-primary border-primary" href="<?= ROOTPATH ?>/user/edit/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= lang('Edit user profile', 'Bearbeite Profil') ?>">
+            <a class="btn large text-primary border-primary" href="<?= ROOTPATH ?>/user/edit/<?= $scientist['_id'] ?>" data-toggle="tooltip" data-title="<?= t('people.edit_user_profile') ?>">
                 <i class="ph ph-edit ph-fw"></i>
             </a>
         <?php } ?>
@@ -534,49 +588,46 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         if ($is_admin) {
         ?>
             <div class="dropdown with-arrow">
-                <button class="btn large square text-primary border-primary" data-toggle="dropdown" type="button" id="user-options" aria-haspopup="true" aria-expanded="false" title="<?= lang('More options', 'Weitere Optionen') ?>">
+                <button class="btn large square text-primary border-primary" data-toggle="dropdown" type="button" id="user-options" aria-haspopup="true" aria-expanded="false" title="<?= t('people.more_options') ?>">
                     <i class="ph ph-dots-three-vertical ph-fw text-primary" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-center" aria-labelledby="user-options">
                     <?php if ($currentuser || $Settings->hasPermission('user.edit')) { ?>
                         <a href="<?= ROOTPATH ?>/user/units/<?= $user ?>" class="item">
                             <i class="ph ph-users-three ph-fw text-primary"></i>
-                            <?= lang('Edit org. units', 'Einheiten bearbeiten') ?>
+                            <?= t('people.edit_org_units') ?>
                         </a>
                     <?php } ?>
                     <?php if (strtoupper(USER_MANAGEMENT) == 'AUTH' && $Settings->hasPermission('user.password-reset')) { ?>
                         <a class="item" href="<?= ROOTPATH ?>/user/password-reset/<?= $scientist['_id'] ?>">
                             <i class="ph ph-key ph-fw text-primary"></i>
-                            <?= lang('Reset password', 'Passwort zurücksetzen') ?>
+                            <?= t('auth.password_reset') ?>
                         </a>
                     <?php } ?>
                     <?php if ($Settings->hasPermission('user.inactive')) { ?>
                         <?php if (($scientist['is_active'] ?? true)) { ?>
                             <a class="item" href="<?= ROOTPATH ?>/user/inactivate/<?= $user ?>">
                                 <i class="ph ph-user-circle-dashed ph-fw text-danger"></i>
-                                <?= lang('Inactivate user', 'Nutzer:in inaktivieren') ?>
+                                <?= t('people.inactivate_user') ?>
                             </a>
                         <?php } elseif ($Settings->hasPermission('user.edit')) { ?>
                             <a class="item" href="<?= ROOTPATH ?>/user/edit/<?= $user ?>#section-account">
                                 <i class="ph ph-user-circle-plus ph-fw text-success"></i>
-                                <?= lang('Re-activate user', 'Nutzer:in reaktivieren') ?>
+                                <?= t('people.re_activate_user') ?>
                             </a>
                         <?php } ?>
                     <?php } ?>
                     <?php if ($Settings->hasPermission('user.delete')) { ?>
                         <a class="item" href="<?= ROOTPATH ?>/user/delete/<?= $user ?>">
                             <i class="ph ph-trash ph-fw text-danger"></i>
-                            <?= lang('Delete user', 'Nutzer:in löschen') ?>
+                            <?= t('people.delete_user') ?>
                         </a>
                     <?php } ?>
 
                 </div>
             </div>
         <?php } ?>
-
-
     </div>
-
 <?php } ?>
 
 
@@ -588,8 +639,15 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
     <a onclick="navigate('general')" id="btn-general" class="btn active">
         <i class="ph ph-info" aria-hidden="true"></i>
-        <?= lang('General', 'Allgemein') ?>
+        <?= t('common.general') ?>
     </a>
+
+    <?php if ($hasAffiliations): ?>
+        <a onclick="navigate('affiliations')" href="#section-affiliations" id="btn-affiliations" class="btn">
+            <i class="ph ph-handshake" aria-hidden="true"></i>
+            <?= t('people.affiliations') ?>
+        </a>
+    <?php endif; ?>
 
     <?php
     $publication_filter = [
@@ -601,7 +659,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
     if ($count_publications > 0) { ?>
         <a onclick="navigate('publications')" id="btn-publications" class="btn">
             <i class="ph ph-books" aria-hidden="true"></i>
-            <?= lang('Publications', 'Publikationen')  ?>
+            <?= t('common.publications')  ?>
             <span class="index"><?= $count_publications ?></span>
         </a>
     <?php } ?>
@@ -622,7 +680,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
     if ($count_coauthors > 3) { ?>
         <a onclick="navigate('coauthors')" id="btn-coauthors" class="btn">
             <i class="ph ph-users" aria-hidden="true"></i>
-            <?= lang('Coauthors', 'Koautoren')  ?>
+            <?= t('common.coauthors')  ?>
             <span class="index"><?= $count_coauthors ?></span>
         </a>
     <?php } ?>
@@ -637,7 +695,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
     if ($count_activities > 0) { ?>
         <a onclick="navigate('activities')" id="btn-activities" class="btn">
             <i class="ph ph-briefcase" aria-hidden="true"></i>
-            <?= lang('Activities', 'Aktivitäten')  ?>
+            <?= t('common.activities')  ?>
             <span class="index"><?= $count_activities ?></span>
         </a>
     <?php } ?>
@@ -661,7 +719,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
     ?>
         <a onclick="navigate('memberships')" id="btn-memberships" class="btn">
             <i class="ph ph-user-list" aria-hidden="true"></i>
-            <?= lang('Ongoing activities', 'Laufende Aktivitäten')  ?>
+            <?= t('people.ongoing_activities_profile')  ?>
             <span class="index"><?= $count_memberships_ongoing ?></span>
         </a>
     <?php } ?>
@@ -683,7 +741,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         if ($count_projects > 0) { ?>
             <a onclick="navigate('projects')" id="btn-projects" class="btn">
                 <i class="ph ph-tree-structure" aria-hidden="true"></i>
-                <?= lang('Projects', 'Projekte')  ?>
+                <?= t('common.projects')  ?>
                 <span class="index"><?= $count_projects ?></span>
             </a>
         <?php } ?>
@@ -710,6 +768,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             'rendered.users' => $user,
             'module_id' => ['$ne' => null]
         ]],
+        ['$sort' => ['start_date' => -1]],
         [
             '$group' => [
                 '_id' => '$module_id',
@@ -724,7 +783,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
     if ($count_teaching > 0) { ?>
         <a onclick="navigate('teaching')" id="btn-teaching" class="btn">
             <i class="ph ph-graduation-cap" aria-hidden="true"></i>
-            <?= lang('Teaching', 'Lehre')  ?>
+            <?= t('people.teaching')  ?>
             <span class="index"><?= $count_teaching ?></span>
         </a>
     <?php } ?>
@@ -742,7 +801,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         if ($count_spectrum > 0) { ?>
             <a onclick="navigate('spectrum')" id="btn-spectrum" class="btn">
                 <i class="ph ph-lightbulb" aria-hidden="true"></i>
-                <?= lang('Research Spectrum', 'Forschungs-Spektrum')  ?>
+                <?= t('common.research_spectrum')  ?>
             </a>
     <?php }
     } ?>
@@ -754,7 +813,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         if ($count_wordcloud > 0) { ?>
             <a onclick="navigate('wordcloud')" id="btn-wordcloud" class="btn">
                 <i class="ph ph-cloud" aria-hidden="true"></i>
-                <?= lang('Word cloud')  ?>
+                <?= t('common.word_cloud')  ?>
             </a>
         <?php } ?>
     <?php } ?>
@@ -763,7 +822,136 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
 
 
+<?php
+if (isset($_GET['verbose'])) {
+    dump($scientist, true);
+}
+?>
 
+
+<?php if ($hasAffiliations) { ?>
+    <section id="affiliations" class="profile-affiliations" style="display:none">
+        <link rel="stylesheet" href="<?= ROOTPATH ?>/css/profile-affiliations.css?v=<?= OSIRIS_BUILD ?>">
+        <div class="affiliation-intro">
+            <h2><?= t('people.affiliations') ?></h2>
+        </div>
+
+        <?php if ($affiliationTopics): ?>
+            <div class="affiliation-block">
+                <div class="affiliation-heading">
+                    <h3><i class="ph-duotone ph-puzzle-piece" aria-hidden="true"></i> <?= e($Settings->topicLabel()) ?></h3>
+                    <?php if ($currentuser || $Settings->hasPermission('user.edit')): ?>
+                        <a class="btn small ml-auto" href="<?= ROOTPATH ?>/user/edit/<?= e($user) ?>#section-research" aria-label="<?= e(t('action.edit')) ?>"><i class="ph ph-note-pencil" aria-hidden="true"></i></a>
+                    <?php endif; ?>
+                </div>
+                <div class="mt-20"><?= $Settings->printTopics($affiliationTopics, '', false) ?></div>
+            </div>
+        <?php endif; ?>
+
+        <?php if (array_filter($affiliationUnits)): ?>
+            <div class="affiliation-block">
+                <div class="affiliation-heading">
+                    <h3>
+                        <i class="ph-duotone ph-users-three" aria-hidden="true"></i>
+                        <?= t('people.organisational_unit_s') ?>
+                    </h3>
+                    <?php if ($currentuser || $Settings->hasPermission('user.edit')): ?>
+                        <a class="btn small ml-auto" href="<?= ROOTPATH ?>/user/units/<?= e($user) ?>" aria-label="<?= e(t('action.edit')) ?>"><i class="ph ph-note-pencil" aria-hidden="true"></i></a>
+                    <?php endif; ?>
+                </div>
+                <?php foreach ($affiliationUnits as $state => $entries): if (!$entries) continue; ?>
+                    <?php if ($state === 'past'): ?><details class="collapse-panel affiliation-history">
+                            <summary class="collapse-header"><?= t('people.affiliations_past') ?> <span class="badge"><?= count($entries) ?></span></summary>
+                            <div class="collapse-content"><?php else: ?><h4 class="affiliation-subheading"><?= t('people.affiliations_' . $state) ?></h4><?php endif; ?>
+                            <div class="affiliation-grid">
+                                <?php foreach ($entries as $entry): ?>
+                                    <article class="box affiliation-card affiliation-unit-card <?= $state === 'past' ? 'affiliation-card-past' : '' ?>" style="--affiliation-accent: <?= e($entry['color']) ?>">
+                                        <div class="content">
+                                            <?php if ($entry['parents']): ?><div class="affiliation-parent"><?= e(implode(' / ', $entry['parents'])) ?></div><?php endif; ?>
+                                            <h4><a href="<?= ROOTPATH ?>/groups/view/<?= e($entry['id']) ?>"><?= e($entry['name']) ?></a></h4>
+                                            <div class="affiliation-period">
+                                                <?php if ($entry['implicit']): ?>
+                                                    <i class="ph ph-tree-structure" aria-hidden="true"></i> <?= t('people.affiliation_implicit') ?>
+                                                <?php else: ?>
+                                                    <i class="ph ph-calendar-blank" aria-hidden="true"></i> <?= $entry['start'] || $entry['end'] ? ($entry['start'] ? format_date($entry['start']) : t('common.unknown')) . ' – ' . ($entry['end'] ? format_date($entry['end']) : t('common.open_end')) : t('people.affiliation_dates_unknown') ?>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="affiliation-badges">
+                                                <?php if ($entry['lead']): ?><span class="badge primary"><i class="ph ph-flag-banner" aria-hidden="true"></i> <?= t('people.affiliation_unit_lead') ?></span><?php endif; ?>
+                                                <?php if ($entry['scientific']): ?><span class="badge"><?= t('common.scientific') ?></span><?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php if ($state === 'past'): ?>
+                            </div>
+                        </details><?php endif; ?>
+                <?php endforeach; ?>
+
+                <?php if ($affiliationTimeline && count($affiliationDates) > 1):
+                    $axisSpan = $affiliationAxisEnd - $affiliationAxisStart;
+                    $todayPosition = round(100 * (strtotime($affiliationToday) - $affiliationAxisStart) / $axisSpan, 3);
+                ?>
+                    <details class="collapse-panel affiliation-history" open>
+                        <summary class="collapse-header"><?= t('people.affiliation_timeline') ?></summary>
+                        <div class="collapse-content">
+                            <p class="text-muted font-size-12"><?= t('people.affiliation_timeline_hint') ?> <span class="affiliation-today-legend"><?= t('common.today') ?></span></p>
+                            <div class="affiliation-timeline" style="--affiliation-today: <?= $todayPosition ?>%">
+                                <div class="affiliation-timeline-axis"><span></span>
+                                    <div><span><?= date('Y', $affiliationAxisStart) ?></span><span><?= date('Y', $affiliationAxisEnd) ?></span></div>
+                                </div>
+                                <?php foreach ($affiliationTimeline as $entry): ?>
+                                    <div class="affiliation-timeline-row" data-affiliation-state="<?= $entry['state'] ?>" style="--affiliation-accent: <?= e($entry['color']) ?>">
+                                        <a href="<?= ROOTPATH ?>/groups/view/<?= e($entry['id']) ?>"><?= e($entry['name']) ?></a>
+                                        <?php if ($entry['from'] !== null):
+                                            $left = min(99, round(100 * ($entry['from'] - $affiliationAxisStart) / $axisSpan, 3));
+                                            $width = max(1, round(100 * ($entry['to'] - $entry['from']) / $axisSpan, 3));
+                                        ?>
+                                            <div class="affiliation-track" aria-hidden="true"><span class="affiliation-bar affiliation-bar-<?= $entry['state'] ?><?= $entry['start'] === '' ? ' affiliation-bar-end' : '' ?>" style="left:<?= $left ?>%;width:<?= min(100 - $left, $width) ?>%"></span></div>
+                                        <?php endif; ?>
+                                        <small class="text-muted"><?php if ($entry['implicit']): ?><?= t('people.affiliation_implicit') ?><?php elseif ($entry['start'] || $entry['end']): ?><?= $entry['start'] ? format_date($entry['start']) : t('common.unknown') ?> – <?= $entry['end'] ? format_date($entry['end']) : t('common.open_end') ?><?php else: ?><?= t('people.affiliation_dates_unknown') ?><?php endif; ?></small>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </details>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (array_filter($affiliationInitiatives)): ?>
+            <div class="affiliation-block">
+                <div class="affiliation-heading">
+                    <h3>
+                        <i class="ph-duotone ph-compass" aria-hidden="true"></i>
+                        <?= t('common.initiatives') ?>
+                    </h3>
+                </div>
+                <?php foreach ($affiliationInitiatives as $state => $entries): if (!$entries) continue; ?>
+                    <?php if ($state === 'past'): ?><details class="collapse-panel affiliation-history">
+                            <summary class="collapse-header"><?= t('people.affiliations_past') ?> <span class="badge"><?= count($entries) ?></span></summary>
+                            <div class="collapse-content"><?php else: ?><h4 class="affiliation-subheading"><?= t('people.affiliations_' . $state) ?></h4><?php endif; ?>
+                            <div class="affiliation-grid">
+                                <?php foreach ($entries as $initiative): ?>
+                                    <article class="box affiliation-card <?= $state === 'past' ? 'affiliation-card-past' : '' ?>">
+                                        <div class="content">
+                                            <h4><a href="<?= ROOTPATH ?>/initiatives/view/<?= e($initiative['_id']) ?>"><?= e(Initiatives::text($initiative['name'] ?? '')) ?></a></h4>
+                                            <?php if ($initiative['affiliation_title'] !== ''): ?><p class="affiliation-parent"><?= e($initiative['affiliation_title']) ?></p><?php endif; ?>
+                                            <div class="affiliation-period"><i class="ph ph-calendar-blank" aria-hidden="true"></i> <?= e(Initiatives::period($initiative)) ?></div>
+                                            <div class="affiliation-badges"><?php foreach ($initiative['affiliation_roles'] as $role): ?><span class="badge primary"><?= e($role) ?></span><?php endforeach; ?><?php if (!empty($initiative['inactive'])): ?><span class="badge muted"><?= t('initiatives.archived') ?></span><?php endif; ?></div>
+                                        </div>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php if ($state === 'past'): ?>
+                            </div>
+                        </details><?php endif; ?>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php } ?>
 
 <section id="general">
 
@@ -772,7 +960,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <div class="box h-full">
                 <div class="content">
                     <h4 class="title">
-                        <?= lang('Details') ?>
+                        <?= t('common.details') ?>
                         <?php if ($currentuser) { ?>
                             <a class="font-size-14 ml-10" href="<?= ROOTPATH ?>/user/edit/<?= $user ?>">
                                 <i class="ph ph-note-pencil ph-lg"></i>
@@ -784,14 +972,14 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                     <tbody>
                         <tr>
                             <td>
-                                <span class="key"><?= lang('Username', 'Benutzername') ?></span>
+                                <span class="key"><?= t('common.username') ?></span>
                                 <?= $user ?>
                             </td>
                         </tr>
                         <?php if ($Settings->hasPermission('raw-data')) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('OSIRIS-ID', 'OSIRIS-ID') ?></span>
+                                    <span class="key"><?= t('people.osiris_id') ?></span>
                                     <?= $scientist['_id'] ?>
                                 </td>
                             </tr>
@@ -799,27 +987,27 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         <?php if ($active('internal_id') && isset($scientist['internal_id'])) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Internal ID', 'Interne ID') ?></span>
+                                    <span class="key"><?= t('common.internal_id') ?></span>
                                     <?= $scientist['internal_id'] ?>
                                 </td>
                             </tr>
                         <?php } ?>
                         <tr>
                             <td>
-                                <span class="key"><?= lang('Last name', 'Nachname') ?></span>
+                                <span class="key"><?= t('common.name_last') ?></span>
                                 <?= $scientist['last'] ?? '' ?>
                             </td>
                         </tr>
                         <tr>
                             <td>
-                                <span class="key"><?= lang('First name', 'Vorname') ?></span>
+                                <span class="key"><?= t('common.name_first') ?></span>
                                 <?= $scientist['first'] ?? '' ?>
                             </td>
                         </tr>
                         <?php if (isset($scientist['academic_title'])) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Academic title', 'Akademischer Titel') ?></span>
+                                    <span class="key"><?= t('people.academic_title_profile') ?></span>
                                     <?= $scientist['academic_title'] ?? '' ?>
                                 </td>
                             </tr>
@@ -827,7 +1015,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
                         <tr>
                             <td>
-                                <span class="key"><?= lang('Roles', 'Rollen') ?></span>
+                                <span class="key"><?= t('common.roles') ?></span>
 
                                 <?php foreach (($scientist['roles'] ?? []) as $role) { ?>
                                     <span class="badge">
@@ -841,7 +1029,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                             $approvedQ = DB::doc2Arr($scientist['approved']);
                             sort($approvedQ);
                             echo "<tr><td>";
-                            echo "<span class='key'>" . lang('Quarters approved', 'Bestätigte Quartale') . ":</span>";
+                            echo "<span class='key'>" . t('people.quarters_approved') . ":</span>";
                             foreach ($approvedQ as $appr) {
                                 $Q = explode('Q', $appr);
                                 echo "<a href='" . ROOTPATH . "/my-year/$user?year=$Q[0]&quarter=$Q[1]' class='badge success mr-5 mb-5'>$appr</a>";
@@ -849,20 +1037,19 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                             echo "</td></tr>";
                         } ?>
                         <?php
-                        // check if user has custom fields
-                        $custom_fields = $osiris->adminFields->find()->toArray();
-                        if (!empty($custom_fields)) {
-                            foreach ($custom_fields as $field) {
-                                if ($active($field['id']) && isset($scientist[$field['id']])) { ?>
-                                    <tr>
-                                        <td>
-                                            <span class="key"><?= lang($field['name'], $field['name_de'] ?? null) ?></span>
-                                            <?= $scientist[$field['id']] ?>
-                                        </td>
-                                    </tr>
-                        <?php }
-                            }
-                        } ?>
+                        require_once BASEPATH . '/php/CustomFields.php';
+                        $CustomFields = new CustomFields($scientist);
+                        foreach ($CustomFields->fields as $field) {
+                            if (!$active($field['id']) || !isset($scientist[$field['id']])) continue;
+                        ?>
+                            <tr>
+                                <td>
+                                    <span class="key"><?= $CustomFields->name($field['id']) ?></span>
+                                    <?php $value = $CustomFields->value($field['id'], '-'); ?>
+                                    <?= ($field['format'] ?? '') === 'text-format' ? RichText::render((string) $value, shorten: true) : $value ?>
+                                </td>
+                            </tr>
+                        <?php } ?>
                         <?php if (isset($scientist['mail'])) { ?>
                             <tr>
                                 <td>
@@ -874,7 +1061,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         <?php if ($active('telephone') && isset($scientist['telephone'])) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Telephone', 'Telefon') ?></span>
+                                    <span class="key"><?= t('common.telephone') ?></span>
                                     <a href="tel:<?= $scientist['telephone'] ?>"><?= $scientist['telephone'] ?></a>
                                 </td>
                             </tr>
@@ -882,7 +1069,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         <?php if ($active('mobile') && isset($scientist['mobile'])) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Mobile', 'Mobil') ?></span>
+                                    <span class="key"><?= t('common.mobile') ?></span>
                                     <a href="tel:<?= $scientist['mobile'] ?>"><?= $scientist['mobile'] ?></a>
                                 </td>
                             </tr>
@@ -891,7 +1078,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         <?php if ($active('room') && isset($scientist['room'])) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Room', 'Raum') ?></span>
+                                    <span class="key"><?= t('common.room') ?></span>
                                     <?= $scientist['room'] ?>
                                 </td>
                             </tr>
@@ -902,7 +1089,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                                 <td>
                                     <span class="key">ORCID</span>
 
-                                    <a href="http://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
+                                    <a href="https://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
                                         <img src="<?= ROOTPATH ?>/img/orcid.svg" alt="ORCID iD" width="16" height="16" />
                                         <?= $scientist['orcid'] ?>
                                     </a>
@@ -913,11 +1100,12 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                                 <td>
                                     <span class="key">ORCID</span>
 
-                                    <a href="http://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
-                                    <img src="/img/orcid_unauth.svg" alt="ORCID iD" width="16" height="16" />
-                                    <?= $scientist['orcid'] ?>
+                                    <a href="https://orcid.org/<?= $scientist['orcid'] ?>" target="_blank" rel="noopener noreferrer">
+                                        <img src="<?= ROOTPATH ?>/img/orcid_unauth.svg" alt="ORCID iD" width="16" height="16" />
+                                        <?= $scientist['orcid'] ?>
+                                    </a>
                                     <?php if ($Settings->featureEnabled('orcid')) { ?>
-                                        </a><?= lang('(unauthenticated)', '(nicht authentifiziert)') ?>
+                                        <?= t('people.unauthenticated') ?>
                                     <?php } ?>
                                 </td>
                             </tr>
@@ -936,7 +1124,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         <?php if ($active('socials') && isset($scientist['socials'])) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Social media') ?></span>
+                                    <span class="key"><?= t('people.social_media') ?></span>
                                     <?php
                                     foreach ($scientist['socials'] as $key => $val) { ?>
                                         <a class="btn primary" href="<?= $val ?>" target="_blank" rel="noopener noreferrer"> <i class="ph <?= socialLogo($key) ?>"></i></a>
@@ -947,7 +1135,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         <?php if ($active('expertise') && ($currentuser || !empty($scientist['expertise'] ?? array()))) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Expertise') ?></span>
+                                    <span class="key"><?= t('common.expertise') ?></span>
                                     <?php foreach ($scientist['expertise'] ?? array() as $key) { ?><a href="<?= ROOTPATH ?>/expertise?search=<?= $key ?>" class="badge primary mr-5 mb-5"><?= $key ?></a><?php } ?>
                                     <?php if ($currentuser) { ?> <a href="<?= ROOTPATH ?>/user/edit/<?= $user ?>#section-research" class=""><i class="ph ph-edit"></i></a> <?php } ?>
                                 </td>
@@ -979,7 +1167,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                     <div class="content">
 
                         <h4 class="title">
-                            <?= lang('Research interest', 'Forschungsinteressen') ?>
+                            <?= t('common.research_interests') ?>
                             <?php if ($currentuser || $Settings->hasPermission('user.edit')) { ?>
                                 <a class="font-size-14 ml-10" href="<?= ROOTPATH ?>/user/edit/<?= $user ?>#section-research">
                                     <i class="ph ph-note-pencil ph-lg"></i>
@@ -988,26 +1176,22 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                         </h4>
 
                         <?php if (isset($scientist['research']) && !empty($scientist['research'])) {
-                            $scientist['research_de'] = array_map(
-                                fn($val1, $val2) => empty($val1) ? $val2 : $val1,
-                                DB::doc2Arr($scientist['research_de'] ?? $scientist['research']),
-                                DB::doc2Arr($scientist['research'])
-                            );
+                            $research = DB::doc2Arr($scientist['research']);
                         ?>
                             <ul class="list">
-                                <?php foreach ($scientist['research'] as $key => $val) { ?>
-                                    <li><?= lang($val, $scientist['research_de'][$key] ?? null) ?></li>
+                                <?php foreach ($research as $key) { ?>
+                                    <li><?= e(localized($key)) ?></li>
                                 <?php } ?>
                             </ul>
                         <?php } else { ?>
-                            <p><?= lang('No research interests stated.', 'Keine Forschungsinteressen angegeben.') ?></p>
+                            <p><?= t('people.no_research_interests_stated') ?></p>
                         <?php } ?>
 
-                        <?php if (isset($scientist['research_profile'])) { ?>
+                        <?php if (!empty(localized($scientist['research_profile'] ?? []))) { ?>
                             <h6 class="title">
-                                <?= lang('Research profile', 'Forschungsprofil') ?>
+                                <?= t('people.research_profile') ?>
                             </h6>
-                            <?= lang($scientist['research_profile'], $scientist['research_profile_de'] ?? null); ?>
+                            <?= RichText::render(localized($scientist['research_profile']), shorten: true) ?>
                         <?php } ?>
 
                     </div>
@@ -1018,7 +1202,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                 <?php if (isset($scientist['highlighted'])) { ?>
                     <div class="content">
                         <h4 class="title">
-                            <?= lang('Highlighted Research', 'Hervorgehobene Forschung') ?>
+                            <?= t('people.highlighted_research') ?>
                         </h4>
                         <table class="table simple">
                             <?php
@@ -1039,7 +1223,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
                         <?php if ($currentuser || $Settings->hasPermission('user.edit')) { ?>
                             <p class="text-muted font-size-12">
-                                <i class="ph ph-edit"></i> <?= lang('You can highlight/unhighlight publications by clicking on them and changing the "Displayed in your profile" option.', 'Du kannst Publikationen hervorheben/entfernen, indem du sie anklickst und die Option "Darstellung in deinem Profil" änderst.') ?>
+                                <i class="ph ph-edit"></i> <?= t('people.you_can_highlight_unhighlight_publications_by_clicking_on_them_and_changing') ?>
                             </p>
                         <?php } ?>
                     </div>
@@ -1050,7 +1234,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
                     <?php if ($active('cv')) { ?>
                         <h4 class="title">
-                            <?= lang('Curriculum Vitae') ?>
+                            <?= t('common.curriculum_vitae') ?>
                             <?php if ($currentuser || $Settings->hasPermission('user.edit')) { ?>
                                 <a class="font-size-14 ml-10" href="<?= ROOTPATH ?>/user/edit/<?= $user ?>#section-biography">
                                     <i class="ph ph-note-pencil ph-lg"></i>
@@ -1071,26 +1255,26 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                                 <?php } ?>
                             </div>
                         <?php } else { ?>
-                            <p><?= lang('No CV given.', 'Kein CV angegeben.') ?></p>
+                            <p><?= t('people.no_cv_given') ?></p>
                         <?php } ?>
                     <?php } ?>
 
 
                     <?php if ($active('biography')) { ?>
-                        <?php if (isset($scientist['biography']) && !empty($scientist['biography'])) { ?>
+                        <?php if (!empty(localized($scientist['biography'] ?? []))) { ?>
                             <h6 class="title">
-                                <?= lang('Biography', 'Biografie') ?>
+                                <?= t('common.biography') ?>
                             </h6>
-                            <p><?= lang($scientist['biography'], $scientist['biography_de'] ?? null); ?></p>
+                            <div class="biography"><?= RichText::render(localized($scientist['biography']), shorten: true) ?></div>
                         <?php } ?>
                     <?php } ?>
 
                     <?php if ($active('education')) { ?>
-                        <?php if (isset($scientist['education']) && !empty($scientist['education'])) { ?>
+                        <?php if (!empty(localized($scientist['education'] ?? []))) { ?>
                             <h6 class="title">
-                                <?= lang('Education', 'Ausbildung') ?>
+                                <?= t('common.education_profile') ?>
                             </h6>
-                            <p><?= lang($scientist['education'], $scientist['education_de'] ?? null); ?></p>
+                            <div class="biography"><?= RichText::render(localized($scientist['education']), shorten: true) ?></div>
                         <?php } ?>
                     <?php } ?>
 
@@ -1104,14 +1288,14 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
 <section id="publications" style="display:none">
 
-    <h2><?= lang('Publications', 'Publikationen') ?></h2>
+    <h2><?= t('common.publications') ?></h2>
 
     <div class="mt-20 w-full">
         <table class="table dataTable responsive" id="publication-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Activity', 'Aktivität') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.activity') ?></th>
                     <th></th>
                 </tr>
             </thead>
@@ -1130,9 +1314,9 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                     <div class="chart content">
                         <h4 class="title mb-0">
                             <?= $Settings->impactLabel() ?>
-                            <?= lang('histogram', 'Histogramm') ?>
+                            <?= t('people.histogram') ?>
                         </h4>
-                        <p class="text-muted mt-0"><?= lang('since', 'seit') . " " . $Settings->get('startyear') ?></p>
+                        <p class="text-muted mt-0"><?= t('people.since') . " " . $Settings->get('startyear') ?></p>
                         <canvas id="chart-impact-canvas" style="max-height: 30rem;"></canvas>
                     </div>
                 </div>
@@ -1148,9 +1332,9 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                 <div class="box h-full">
                     <div class="chart content">
                         <h4 class="title mb-0">
-                            <?= lang('Role in publications', 'Rolle in Publikationen') ?>
+                            <?= t('people.role_in_publications') ?>
                         </h4>
-                        <p class="text-muted mt-0"><?= lang('since', 'seit') . " " . $Settings->get('startyear') ?></p>
+                        <p class="text-muted mt-0"><?= t('people.since') . " " . $Settings->get('startyear') ?></p>
 
                         <canvas id="chart-authors-canvas" style="max-height: 30rem;"></canvas>
 
@@ -1165,14 +1349,14 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 <section id="activities" style="display:none">
 
 
-    <h2><?= lang('Other activities', 'Andere Aktivitäten') ?></h2>
+    <h2><?= t('common.other_activities') ?></h2>
 
     <div class="mt-20 w-full">
         <table class="table dataTable responsive" id="activities-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Activity', 'Aktivität') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.activity') ?></th>
                     <th></th>
                 </tr>
             </thead>
@@ -1187,14 +1371,14 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <div class="box">
                 <div class="chart content">
                     <h4 class="title mb-0">
-                        <?= lang('All activities', 'Alle Aktivitäten') ?>
+                        <?= t('common.all_activities') ?>
                     </h4>
-                    <p class="text-muted mt-0"><?= lang('in which ' . $scientist['first'] . ' was involved', 'an denen ' . $scientist['first'] . ' beteiligt war') ?></p>
+                    <p class="text-muted mt-0"><?= t('people.in_which_scientist_was_involved', replace: ['scientist' => $scientist['first']]) ?></p>
 
                     <canvas id="chart-activities-canvas" style="max-height: 35rem;"></canvas>
 
                     <small class="text-muted">
-                        <?= lang('For multi-year activities, only the start date is relevant.', 'Bei mehrjährigen Aktivitäten wird nur das Startdatum gezählt.') ?>
+                        <?= t('people.for_multi_year_activities_only_the_start_date_is_relevant') ?>
                     </small>
                 </div>
             </div>
@@ -1230,7 +1414,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <?php if (!empty($ongoing)) { ?>
                 <div class="box">
                     <div class="content">
-                        <h4 class="title"><?= lang('Ongoing activities', 'Laufende Aktivitäten') ?></h4>
+                        <h4 class="title"><?= t('people.ongoing_activities_profile') ?></h4>
                     </div>
                     <table class="table simple">
                         <tbody>
@@ -1258,7 +1442,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <?php if (!empty($past)) { ?>
                 <details class="collapse-panel">
                     <summary class="collapse-header">
-                        <h4 class="m-0"><?= lang('Past activities', 'Vergangene Tätigkeiten') ?></h4>
+                        <h4 class="m-0"><?= t('people.past_activities') ?></h4>
                     </summary>
                     <div class="collapse-content p-0 pb-5">
                         <table class="table simple">
@@ -1303,7 +1487,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 ?>
     <section id="projects" style="display:none">
         <h3 class="title">
-            <?= lang('Timeline of all approved projects', 'Zeitstrahl aller bewilligten Projekte') ?>
+            <?= t('common.timeline_of_all_approved_projects') ?>
         </h3>
         <div class="box">
             <div class="content">
@@ -1330,7 +1514,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             $i = 0;
         ?>
             <?php if (!empty($ongoing)) { ?>
-                <h2><?= lang('Ongoing projects', 'Laufende Projekte') ?></h2>
+                <h2><?= t('common.ongoing_projects') ?></h2>
 
                 <div class="row row-eq-spacing my-0">
                     <?php foreach ($ongoing as $html) { ?>
@@ -1347,7 +1531,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                 if (!empty($proposals)) {
             ?>
 
-                    <h2><?= lang('Proposed projects', 'Beantragte Projekte') ?></h2>
+                    <h2><?= t('people.proposed_projects') ?></h2>
 
                     <div class="row row-eq-spacing my-0">
                         <?php foreach ($proposals as $proposal) {
@@ -1360,15 +1544,15 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                     </div>
 
                     <p class="text-muted font-size-12">
-                        <?= lang('Others can not see your proposals on your profile page.', 'Andere Nutzende können Projektanträge nicht auf deiner Profilseite sehen.') ?>
-                        <a href="<?= ROOTPATH ?>/proposals" class="link"><?= lang('See all proposals', 'Zeige alle Anträge') ?></a>
+                        <?= t('people.others_can_not_see_your_proposals_on_your_profile_page') ?>
+                        <a href="<?= ROOTPATH ?>/proposals" class="link"><?= t('people.see_all_proposals') ?></a>
                     </p>
                 <?php } ?>
             <?php } ?>
 
 
             <?php if (!empty($past)) { ?>
-                <h2><?= lang('Past projects', 'Vergangene Projekte') ?></h2>
+                <h2><?= t('common.past_projects') ?></h2>
 
                 <div class="row row-eq-spacing my-0">
                     <?php foreach ($past as $html) { ?>
@@ -1409,22 +1593,22 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                             <td>
                                 <h6 class="m-0">
                                     <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infra['_id'] ?>" class="link">
-                                        <?= lang($infra['name'], $infra['name_de'] ?? null) ?>
+                                        <?= e(localized($infra['name'])) ?>
                                     </a>
                                     <br>
                                 </h6>
 
                                 <div class="text-muted mb-5">
-                                    <?php if (!empty($infra['subtitle'])) { ?>
-                                        <?= lang($infra['subtitle'], $infra['subtitle_de'] ?? null) ?>
+                                    <?php if (!empty(localized($infra['subtitle'] ?? ''))) { ?>
+                                        <?= e(localized($infra['subtitle'])) ?>
                                     <?php } else { ?>
-                                        <?= get_preview(lang($infra['description'], $infra['description_de'] ?? null), 300) ?>
+                                        <?= get_preview(localized($infra['description'] ?? ''), 300) ?>
                                     <?php } ?>
                                 </div>
                                 <div>
-                                    <?= lang('Active as', 'Aktiv als') ?>
+                                    <?= t('people.active_as') ?>
                                     <b class="text-primary"><?= $Infra->getRole($person_role['role']) ?></b>
-                                    <?= lang('from', 'von') ?>
+                                    <?= t('common.from') ?>
                                     <?= fromToYear($person_role['start'], $person_role['end'] ?? null, true) ?>
                                 </div>
                             </td>
@@ -1433,7 +1617,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             </table>
 
         <?php } else { ?>
-            <?= lang('No infrastructures connected.', 'Noch keine Infrastrukturen verknüpft.') ?>
+            <?= t('common.no_infrastructures_connected') ?>
         <?php } ?>
 
 
@@ -1444,13 +1628,13 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 <section id="coauthors" style="display:none">
     <h2>
         <i class="ph ph-graph" aria-hidden="true"></i>
-        <?= lang('Coauthor network of', 'Koautoren-Netzwerk von') ?> <?= $scientist['displayname'] ?>
+        <?= t('people.coauthor_network_of') ?> <?= $scientist['displayname'] ?>
     </h2>
     <p class="text-muted" id="coauthor-network-info-5">
-        <?= lang('Based on publications within the past 5 years.', 'Basierend auf Publikationen aus den vergangenen 5 Jahren.') ?>
+        <?= t('common.based_on_publications_within_the_past_5_years') ?>
     </p>
     <p class="text-muted" id="coauthor-network-info-all" style="display:none">
-        <?= lang('Based on all publications.', 'Basierend auf allen Publikationen.') ?>
+        <?= t('people.based_on_all_publications') ?>
     </p>
     <div class="box">
         <div class="row">
@@ -1460,10 +1644,10 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             <div class="col-md-4">
                 <div class="btn-group mt-20">
                     <button class="btn small" id="toggle-show-5" disabled>
-                        <?= lang('Last 5 years', 'Letzte 5 Jahre') ?>
+                        <?= t('people.last_5_years') ?>
                     </button>
                     <button class="btn small" id="toggle-show-all">
-                        <?= lang('All years', 'Alle Jahre') ?>
+                        <?= t('people.all_years') ?>
                     </button>
                 </div>
                 <div id="legend"></div>
@@ -1476,7 +1660,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 <?php if ($count_teaching > 0) { ?>
     <section id="teaching" style="display: none;">
 
-        <h2><?= lang('Teaching activities', 'Lehrtätigkeiten') ?></h2>
+        <h2><?= t('people.teaching_activities') ?></h2>
 
         <div class="collapse-group">
             <?php foreach ($teaching as $t) {
@@ -1519,7 +1703,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
                         <?php } else { ?>
 
-                            <?= lang('No activities connected.', 'Keine Aktivitäten verknüpft.') ?>
+                            <?= t('common.no_activities_connected') ?>
 
                         <?php } ?>
                     </div>
@@ -1533,7 +1717,7 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 <?php if ($Settings->featureEnabled('spectrum')) { ?>
     <section id="spectrum" style="display:none">
         <h2>
-            <?= lang('Research spectrum of', 'Forschungsspektrum von') ?> <?= $scientist['displayname'] ?>
+            <?= t('people.research_spectrum_of') ?> <?= $scientist['displayname'] ?>
         </h2>
         <?php
         $show_link = true;
@@ -1591,25 +1775,29 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
             ['$sort' => ['weight' => -1]],
             ['$limit' => 25]
         ])->toArray();
+        // Keep preview and other query parameters when switching the spectrum period.
+        $recentSpectrumQuery = $_GET;
+        unset($recentSpectrumQuery['fullspectrum']);
+        $fullSpectrumQuery = array_replace($recentSpectrumQuery, ['fullspectrum' => 1]);
         if (!empty($spectrum)) :
         ?>
             <?php if ($show_link) { ?>
                 <p class="text-muted mb-0">
                     <?php if (!$full_spectrum && $count_spectrum > 10) { ?>
-                        <?= lang('Based on publications within the past 5 years.', 'Basierend auf Publikationen aus den vergangenen 5 Jahren.') ?>
-                        <a href="?fullspectrum=1#section-spectrum"><?= lang('View full spectrum', 'Vollständiges Spektrum anzeigen') ?></a>
+                        <?= t('common.based_on_publications_within_the_past_5_years') ?>
+                        <a href="?<?= e(http_build_query($fullSpectrumQuery)) ?>#section-spectrum"><?= t('people.view_full_spectrum') ?></a>
                     <?php } elseif ($full_spectrum) { ?>
-                        <?= lang('Based on all publications in OSIRIS.', 'Basierend auf allen Publikationen in OSIRIS.') ?>
-                        <a href="?#section-spectrum"><?= lang('View recent spectrum', 'Aktuelles Spektrum anzeigen') ?></a>
+                        <?= t('people.based_on_all_publications_in_osiris') ?>
+                        <a href="?<?= e(http_build_query($recentSpectrumQuery)) ?>#section-spectrum"><?= t('people.view_recent_spectrum') ?></a>
                     <?php } ?>
                 </p>
             <?php } ?>
         <?php
             include_once BASEPATH . "/php/Spectrum.php";
-            Spectrum::render($spectrum, $count_spectrum, '', '{"rendered.users":"'.$user.'"}');
+            Spectrum::render($spectrum, $count_spectrum, '', '{"rendered.users":"' . $user . '"}');
         else : ?>
             <p>
-                <?= lang('We do not have enough data to display a research spectrum for this scientist yet. This could be because there are not enough publications in OSIRIS, or because the publications are not well covered by OpenAlex data.', 'Wir haben noch nicht genügend Daten, um ein Forschungsspektrum für diese Person anzuzeigen. Das könnte daran liegen, dass es noch nicht genügend Publikationen in OSIRIS gibt oder dass die Publikationen nicht gut von OpenAlex abgedeckt sind.') ?>
+                <?= t('people.we_do_not_have_enough_data_to_display_a_research_spectrum_for_this_scientis') ?>
             </p>
         <?php endif; ?>
     </section>
@@ -1618,27 +1806,19 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
 
 <?php if ($Settings->featureEnabled('wordcloud')) { ?>
     <section id="wordcloud" style="display:none">
-        <h3 class=""><?= lang('Word cloud') ?></h3>
+        <h3 class=""><?= t('common.word_cloud') ?></h3>
 
         <p class="text-muted">
-            <?= lang('Based on the title and abstract (if available) of activities in OSIRIS.', 'Basierend auf dem Titel und Abstract (falls verfügbar) von Aktivitäten in OSIRIS.') ?>
+            <?= t('common.based_on_the_title_and_abstract_if_available_of_activities_in_osiris') ?>
         </p>
         <div class="btn-group mt-20">
             <button class="btn small" id="toggle-wordcloud-activities" disabled>
-                <?= lang('All activities', 'Alle Aktivitäten') ?>
+                <?= t('common.all_activities') ?>
             </button>
             <button class="btn small" id="toggle-wordcloud-publications">
-                <?= lang('Only publications', 'Nur Publikationen') ?>
+                <?= t('people.only_publications') ?>
             </button>
         </div>
         <div id="wordcloud-chart" style="max-width: 80rem" ;></div>
     </section>
 <?php } ?>
-
-
-
-<?php
-if (isset($_GET['verbose'])) {
-    dump($scientist, true);
-}
-?>

@@ -17,7 +17,7 @@
 include_once BASEPATH . '/php/Project.php';
 $Project = new Project();
 
-$phrase = lang('in the reporting year', 'im Reportjahr');
+$phrase = t('common.in_the_reporting_year');
 $time_frame = '';
 
 // today is the default reportyear
@@ -26,20 +26,20 @@ if (isset($_GET['reportdate']) && !empty($_GET['reportdate'])) {
     $reportyear = date('Y', strtotime($reportdate));
     $reportstart = date('Y-m-d', strtotime($reportdate));
     $reportend = date('Y-m-d', strtotime($reportdate));
-    $phrase = lang('on the reporting date', 'am Stichtag');
-    $time_frame = lang('Reporting date', 'Stichtag') . ': ' . $reportdate;
+    $phrase = t('common.on_the_reporting_date');
+    $time_frame = t('projects.reporting_date') . ': ' . $reportdate;
 } else if (isset($_GET['reportyear']) && !empty($_GET['reportyear'])) {
     $reportyear = intval($_GET['reportyear']);
     $reportstart = $reportyear . '-01-01';
     $reportend = $reportyear . '-12-31';
     $reportdate = date('Y-m-d');
-    $time_frame = lang('Reporting year', 'Reportjahr') . ': ' . $reportyear;
+    $time_frame = t('common.reporting_year') . ': ' . $reportyear;
 } else {
     $reportyear = CURRENTYEAR;
     $reportstart = $reportyear . '-01-01';
     $reportend = $reportyear . '-12-31';
     $reportdate = date('Y-m-d');
-    $time_frame = lang('Reporting year', 'Reportjahr') . ': ' . $reportyear;
+    $time_frame = t('common.reporting_year') . ': ' . $reportyear;
 }
 
 // get all projects that are active in the reporting year
@@ -80,40 +80,40 @@ $all = $osiris->projects->count();
 
 <h1>
     <i class="ph-duotone ph-chart-line-up" aria-hidden="true"></i>
-    <?= lang('Statistics', 'Statistiken') ?>
+    <?= t('common.statistics') ?>
 </h1>
 
 
 <div class="btn-toolbar">
     <a href="<?= ROOTPATH ?>/projects">
         <i class="ph ph-arrow-left"></i>
-        <?= lang('Back to projects', 'Zurück zu Projekten') ?>
+        <?= t('projects.back_to_projects') ?>
     </a>
 </div>
 
 
 <div class="alert signal">
     <i class="ph ph-warning text-signal"></i>
-    <?= lang('All of the following statistics are based on the selected reporting time.', 'Alle unten aufgeführten Statistiken basieren auf dem angegebenen Zeitraum/punkt.') ?>
+    <?= t('projects.all_of_the_following_statistics_are_based_on_the_selected_reporting_time') ?>
 
     <div class="row position-relative mt-10">
         <div class="col-sm p-10">
 
             <form action="<?= ROOTPATH ?>/projects/statistics" method="get" class="d-flex align-items-baseline" style="grid-gap: 1rem;">
-                <h6 class="mb-0 mt-5"><?= lang('Change Reporting Year', 'Reportjahr ändern') ?>:</h6>
+                <h6 class="mb-0 mt-5"><?= t('common.change_reporting_year') ?>:</h6>
                 <input type="number" name="reportyear" value="<?= $reportyear ?>" class="form-control w-auto d-inline-block" step="1" min="1900" max="<?= CURRENTYEAR + 2 ?>" required />
-                <button class="btn signal filled" type="submit"><?= lang('Update', 'Ändern') ?></button>
+                <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
             </form>
         </div>
 
-        <div class="text-divider"><?= lang('OR', 'ODER') ?></div>
+        <div class="text-divider"><?= t('common.or') ?></div>
 
         <div class="col-sm p-10">
 
             <form action="<?= ROOTPATH ?>/projects/statistics" method="get" class="d-flex align-items-baseline ml-20" style="grid-gap: 1rem;">
-                <h6 class="mb-0 mt-5"><?= lang('Change Reporting Date', 'Stichtag ändern') ?>:</h6>
+                <h6 class="mb-0 mt-5"><?= t('common.change_reporting_date') ?>:</h6>
                 <input type="date" name="reportdate" value="<?= $reportdate ?>" class="form-control w-auto d-inline-block" required />
-                <button class="btn signal filled" type="submit"><?= lang('Update', 'Ändern') ?></button>
+                <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
             </form>
         </div>
     </div>
@@ -128,13 +128,13 @@ $all = $osiris->projects->count();
     </h2>
 
     <p class="lead">
-        <?= lang('Number of projects', 'Anzahl der Projekte') ?> <?= $phrase ?>:
+        <?= t('projects.number_of_projects') ?> <?= $phrase ?>:
         <b class="badge signal"><?= count($projects) ?></b>
-        <span class="text-muted">(<?= $all ?> <?= lang('total', 'gesamt') ?>)</span>
+        <span class="text-muted">(<?= $all ?> <?= t('common.total') ?>)</span>
     </p>
 
     <h2>
-        <?= lang('Number of projects', 'Anzahl der Projekte') ?> <?= $phrase ?>:
+        <?= t('projects.number_of_projects') ?> <?= $phrase ?>:
     </h2>
 
     <?php
@@ -177,9 +177,9 @@ $all = $osiris->projects->count();
     <table class="table w-auto" id="projects-by-type-table">
         <thead>
             <tr>
-                <th><?= lang('Type', 'Typ') ?></th>
-                <th><?= lang('Count', 'Anzahl') ?></th>
-                <th><?= lang('Created in time frame', 'Erstellt im Zeitraum') ?></th>
+                <th><?= t('common.type') ?></th>
+                <th><?= t('common.count') ?></th>
+                <th><?= t('projects.created_in_time_frame') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -194,7 +194,7 @@ $all = $osiris->projects->count();
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="1"><?= lang('Total', 'Gesamt') ?></th>
+                <th colspan="1"><?= t('common.total') ?></th>
                 <th><?= count($projects) ?></th>
                 <th><?= array_sum($projects_created) ?></th>
             </tr>
@@ -206,7 +206,7 @@ $all = $osiris->projects->count();
 
 
     <h2>
-        <?= lang('Number of proposals', 'Anzahl der Anträge') ?> <?= $phrase ?>:
+        <?= t('projects.number_of_proposals') ?> <?= $phrase ?>:
     </h2>
 
     <?php
@@ -259,10 +259,10 @@ $all = $osiris->projects->count();
     <table class="table w-auto" id="proposals-by-type-table">
         <thead>
             <tr>
-                <th><?= lang('Type', 'Typ') ?></th>
-                <th><?= lang('Submitted', 'Eingereicht') ?></th>
-                <th><?= lang('Approved', 'Genehmigt') ?></th>
-                <th><?= lang('Rejected', 'Abgelehnt') ?></th>
+                <th><?= t('common.type') ?></th>
+                <th><?= t('projects.submitted') ?></th>
+                <th><?= t('projects.approved_statistics') ?></th>
+                <th><?= t('common.rejected') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -277,7 +277,7 @@ $all = $osiris->projects->count();
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="1"><?= lang('Total', 'Gesamt') ?></th>
+                <th colspan="1"><?= t('common.total') ?></th>
                 <th><?= array_sum(array_column($table, 'submitted')) ?></th>
                 <th><?= array_sum(array_column($table, 'approved')) ?></th>
                 <th><?= array_sum(array_column($table, 'rejected')) ?></th>
@@ -286,7 +286,7 @@ $all = $osiris->projects->count();
 
     <p class="text-muted">
         <i class="ph ph-info"></i>
-        <?= lang('The list shows the applications that had the respective status timestamp in the report period. For example, "Submitted" includes all applications that were submitted during the reporting period, regardless of whether they have already been approved or rejected. If they were approved or rejected in the period, they are also listed in the respective column.', 'In der Aufstellung sind jeweils die Anträge zu sehen, die den jeweiligen Status-Zeitstempel im Reportzeitraum hatten. Beispielsweise sind "Eingereicht" alle Anträge, die im Reportzeitraum eingereicht wurden, unabhängig davon, ob sie bereits genehmigt oder abgelehnt wurden. Wenn sie im Zeitraum genehmigt oder abgelehnt wurden, sind sie in der jeweiligen Spalte ebenfalls aufgeführt.') ?>
+        <?= t('projects.the_list_shows_the_applications_that_had_the_respective_status_timestamp_in') ?>
     </p>
 
     <br>
@@ -315,7 +315,7 @@ $all = $osiris->projects->count();
             'type' => ['$first' => '$collaborators.type'],
             'location' => ['$first' => '$collaborators.location'],
             'count' => ['$sum' => 1],
-            'projects' => ['$push' => '$name']
+            'projects' => ['$push' => '$name.en']
         ]],
         ['$sort' => ['name' => 1]]
     ])->toArray();
@@ -323,17 +323,17 @@ $all = $osiris->projects->count();
     ?>
 
     <h2>
-        <?= lang('Cooperation partners', 'Kooperationspartner') ?>
+        <?= t('common.cooperation_partners') ?>
         (<?= $count_collab ?>)
     </h2>
 
     <table class="table" id="collaborative-partners">
         <thead>
             <tr>
-                <th><?= lang('Name', 'Name') ?></th>
-                <th><?= lang('Type', 'Typ') ?></th>
-                <th><?= lang('Location', 'Standort') ?></th>
-                <th><?= lang('Number of projects', 'Anzahl der Projekte') ?></th>
+                <th><?= t('common.name') ?></th>
+                <th><?= t('common.type') ?></th>
+                <th><?= t('common.location_edit') ?></th>
+                <th><?= t('projects.number_of_projects') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -362,7 +362,7 @@ $all = $osiris->projects->count();
     </table>
 
     <h3>
-        <?= lang('Cooperation partners by type', 'Kooperationspartner nach Typ') ?>
+        <?= t('projects.cooperation_partners_by_type') ?>
     </h3>
 
     <?php
@@ -407,8 +407,8 @@ $all = $osiris->projects->count();
             <table class="table" id="collaborative-partners-by-type">
                 <thead>
                     <tr>
-                        <th><?= lang('Type', 'Typ') ?></th>
-                        <th><?= lang('Number of partners', 'Anzahl der Partner') ?></th>
+                        <th><?= t('common.type') ?></th>
+                        <th><?= t('projects.number_of_partners') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -428,7 +428,7 @@ $all = $osiris->projects->count();
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th><?= lang('Total', 'Gesamt') ?></th>
+                        <th><?= t('common.total') ?></th>
                         <th><?= $count_collab ?></th>
                     </tr>
                 </tfoot>
@@ -440,7 +440,7 @@ $all = $osiris->projects->count();
 
             <script>
                 $(document).ready(function() {
-                    var rows = <?= json_encode($collaborations_by_type) ?>;
+                    var rows = <?= je($collaborations_by_type) ?>;
                     var data = [{
                         type: 'pie',
                         values: rows.map(row => row.count),
@@ -457,7 +457,7 @@ $all = $osiris->projects->count();
 
                     var layout = {
                         title: {
-                            text: lang('Cooperation partners by type', 'Kooperationspartner nach Typ'),
+                            text: <?= je(t('projects.cooperation_partners_by_type')) ?>,
                             font: {
                                 size: 20
                             }
@@ -475,7 +475,7 @@ $all = $osiris->projects->count();
 
 
     <h3>
-        <?= lang('Cooperation partners by country', 'Kooperationspartner nach Land') ?>
+        <?= t('projects.cooperation_partners_by_country') ?>
     </h3>
 
     <?php
@@ -524,8 +524,8 @@ $all = $osiris->projects->count();
             <table class="table" id="collaborative-partners-by-country">
                 <thead>
                     <tr>
-                        <th><?= lang('Country', 'Land') ?></th>
-                        <th><?= lang('Number of partners', 'Anzahl der Partner') ?></th>
+                        <th><?= t('common.country') ?></th>
+                        <th><?= t('projects.number_of_partners') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -543,7 +543,7 @@ $all = $osiris->projects->count();
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th><?= lang('Total', 'Gesamt') ?></th>
+                        <th><?= t('common.total') ?></th>
                         <th><?= $count_collab ?></th>
                     </tr>
                 </tfoot>
@@ -563,7 +563,7 @@ $all = $osiris->projects->count();
 
         var layout = {
             title: {
-                text: lang('Cooperation partners by country', 'Kooperationspartner nach Land'),
+                text: <?= je(t('projects.cooperation_partners_by_country')) ?>,
             },
             geo: {
                 projection: {
@@ -604,7 +604,7 @@ $all = $osiris->projects->count();
             initDownloadTable('#collaborative-partners-by-type', 'Collaboration partners by type, <?= $time_frame ?>');
 
 
-            var collaboratorRows = <?= json_encode($collaborations_by_country) ?>;
+            var collaboratorRows = <?= je($collaborations_by_country) ?>;
             console.log(collaboratorRows);
             var data = [{
                 type: 'choropleth',
@@ -619,7 +619,7 @@ $all = $osiris->projects->count();
                 ],
                 colorbar: {
                     len: 0.5,
-                    title: lang('Number of<br>partners', 'Anzahl der<br>Partner')
+                    title: <?= je(t('projects.number_ofpartners')) ?>
                 },
             }];
 
@@ -656,7 +656,7 @@ $all = $osiris->projects->count();
     if ($osiris->projects->count($filter_countries) > 0) { ?>
 
         <h3>
-            <?= lang('Research in and about countries', 'Forschung in und über Länder') ?>
+            <?= t('projects.research_in_and_about_countries') ?>
         </h3>
 
         <?php
@@ -695,9 +695,9 @@ $all = $osiris->projects->count();
                 <table class="table" id="research-countries-table">
                     <thead>
                         <tr>
-                            <th><?= lang('Country', 'Land') ?></th>
-                            <th><?= lang('Research in the country', 'Forschung in dem Land') ?></th>
-                            <th><?= lang('Research about the country', 'Forschung über das Land') ?></th>
+                            <th><?= t('common.country') ?></th>
+                            <th><?= t('projects.research_in_the_country') ?></th>
+                            <th><?= t('projects.research_about_the_country') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -721,7 +721,7 @@ $all = $osiris->projects->count();
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th><?= lang('Total', 'Gesamt') ?></th>
+                            <th><?= t('common.total') ?></th>
                             <th><?= $counts_in ?></th>
                             <th><?= $counts_about ?></th>
                         </tr>
@@ -732,11 +732,11 @@ $all = $osiris->projects->count();
                 <div class="btn-toolbar">
                     <button class="btn" onclick="updateResearchMap('research_in');">
                         <i class="ph ph-globe"></i>
-                        <?= lang('Research in countries', 'Forschung in Ländern') ?>
+                        <?= t('projects.research_in_countries') ?>
                     </button>
                     <button class="btn" onclick="updateResearchMap('research_about');">
                         <i class="ph ph-globe"></i>
-                        <?= lang('Research about countries', 'Forschung über Länder') ?>
+                        <?= t('projects.research_about_countries') ?>
                     </button>
                 </div>
                 <div id="map-research" class="box p-5 m-0"></div>
@@ -744,7 +744,7 @@ $all = $osiris->projects->count();
         </div>
 
         <script>
-            let researchCountries = <?= json_encode($research_countries) ?>;
+            let researchCountries = <?= je($research_countries) ?>;
             $(document).ready(function() {
                 // research map
                 var data = [{
@@ -759,12 +759,12 @@ $all = $osiris->projects->count();
                         ['1.0', '#008084']
                     ],
                     colorbar: {
-                        title: lang('Research in', 'Forschung in'),
+                        title: <?= je(t('projects.research_in')) ?>,
                         len: 0.5
                     }
                 }];
                 layout.title = {
-                    text: lang('Research in and about countries', 'Forschung in und über Länder'),
+                    text: <?= je(t('projects.research_in_and_about_countries')) ?>,
                 };
 
                 Plotly.newPlot("map-research", data, layout, {
@@ -774,7 +774,7 @@ $all = $osiris->projects->count();
 
             function updateResearchMap(mode) {
                 var z = unpack(researchCountries, mode);
-                var label = (mode === 'research_in') ? lang('Research in', 'Forschung in') : lang('Research about', 'Forschung über');
+                var label = (mode === 'research_in') ? <?= je(t('projects.research_in')) ?> : <?= je(t('projects.research_about')) ?>;
                 console.log(mode);
                 Plotly.update("map-research", {
                     z: [z],

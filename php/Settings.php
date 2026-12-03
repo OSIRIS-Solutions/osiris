@@ -19,12 +19,15 @@ class Settings
     public $activityCategories = [];
     public $sidebarFavorites = [];
     private $dismissedAnnouncement = false;
+    private $languages = ['en', 'de'];
 
     function __construct($user = array())
     {
         // construct database object 
         $DB = new DB;
         $this->osiris = $DB->db;
+
+        $this->languages = DB::doc2arr($this->get('languages', ['en', 'de']));
 
         // set user roles
         if (isset($user['roles'])) {
@@ -46,6 +49,10 @@ class Settings
             $this->roles[] = 'admin';
         }
         $this->roles = array_values(array_unique($this->roles));
+        if ($this->hasPermission('admin.see') && !in_array('keys', $this->languages, true)) {
+            // Admins can switch to raw translation keys for interface debugging.
+            $this->languages[] = 'keys';
+        }
 
         $catFilter = ['$or' => [
             ['visible_role' => ['$exists' => false]],
@@ -79,6 +86,23 @@ class Settings
         }
     }
 
+    public function languages()
+    {
+        return $this->languages;
+    }
+
+    /**
+     * Languages available for localized content fields.
+     * The admin-only "keys" language is only used for interface debugging.
+     */
+    public function contentLanguages(): array
+    {
+        return array_values(array_filter(
+            $this->languages,
+            fn($language) => $language !== 'keys'
+        ));
+    }
+
     /**
      * Get the filter for activities based on the provided filter and user.
      *
@@ -88,6 +112,8 @@ class Settings
      */
     function getActivityFilter($filter, $user = null, $reduced = false)
     {
+        require_once __DIR__ . '/CustomFields.php';
+        $filter = CustomFields::filterPaths($filter, CustomFields::queryPaths($this->osiris));
         $user = $user ?? ($_SESSION['username']);
         // check if allowed types are actually all types
         $all_types = $this->osiris->adminCategories->distinct('id', []);
@@ -117,6 +143,49 @@ class Settings
         ];
     }
 
+    
+    static function convertToBytes($size)
+    {
+        $unit = strtolower(substr($size, -1));
+        $bytes = (int)$size;
+        switch ($unit) {
+            case 'g':
+                $bytes *= 1024;
+            case 'm':
+                $bytes *= 1024;
+            case 'k':
+                $bytes *= 1024;
+        }
+        return $bytes;
+    }
+
+    /** 
+     * Get the maximum file size allowed for uploads, including php ini limits.
+     * @param string $size The default size to return if no limit is set.
+     * @return array An array containing the maximum file size in bytes and a human-readable string.
+     */
+    static function getMaxFileSize($size = '16M')
+    {
+        $limits = [
+            Settings::convertToBytes($size),
+            Settings::convertToBytes(ini_get('upload_max_filesize')),
+            Settings::convertToBytes(ini_get('post_max_size')),
+        ];
+        $limits = array_filter($limits, static fn($bytes) => $bytes > 0);
+        $sizeBytes = empty($limits) ? 0 : min($limits);
+
+        if ($sizeBytes >= 1024 * 1024) {
+            $human = round($sizeBytes / (1024 * 1024), 1) . ' MB';
+        } elseif ($sizeBytes >= 1024) {
+            $human = round($sizeBytes / 1024, 1) . ' KB';
+        } else {
+            $human = $sizeBytes . ' B';
+        }
+
+        return ['bytes' => $sizeBytes, 'human' => $human];
+    }
+
+
     function getQueueCount()
     {
         return $this->osiris->queue->count(['declined' => ['$ne' => true]]);
@@ -134,13 +203,8 @@ class Settings
             case 'startyear':
                 $req = $this->osiris->adminGeneral->findOne(['key' => 'startyear']);
                 return intval($req['value'] ?? 2020);
-            case 'departments':
-                dump("DEPARTMENTS sollten nicht mehr hierüber abgefragt werden.");
-                return '';
             case 'activities':
                 return $this->getActivities();
-                // case 'general':
-                //     return $s['general'];
             case 'features':
                 return $this->features;
             default:
@@ -149,6 +213,20 @@ class Settings
                 return $default;
         }
     }
+    /** News outlet definitions, including the independent original contribution. */
+    function getNewsOutlets(): array
+    {
+        require_once __DIR__ . '/NewsOutlets.php';
+        return ['enabled' => $this->featureEnabled('news-editorial')] + NewsOutlets::read($this->get('news-outlets', []));
+    }
+
+    /** Include enabled originals and news with released Portfolio outlet contributions. */
+    function getNewsPortfolioFilter(array $filter): array
+    {
+        require_once __DIR__ . '/Portfolio.php';
+        return Portfolio::newsFilter($filter, $this->getNewsOutlets());
+    }
+
     function set($key, $value)
     {
         $this->osiris->adminGeneral->updateOne(
@@ -700,48 +778,70 @@ class Settings
 
     function infrastructureLabel()
     {
-        if (!$this->featureEnabled('infrastructures')) return '';
-        $settings = $this->get('infrastructures_label');
-        if (empty($settings) || !isset($settings['en'])) return lang('Infrastructures', 'Infrastrukturen');
-        return lang($settings['en'], $settings['de'] ?? null);
+        // if (!$this->featureEnabled('infrastructures')) return '';
+        // $settings = $this->get('infrastructures_label');
+        // if (empty($settings) || !isset($settings['en'])) return lang('common.infrastructures');
+        // return lang($settings['en'], $settings['de'] ?? null);
+        return t('common.infrastructures');
     }
 
     function topicLabel()
     {
-        if (!$this->featureEnabled('topics')) return '';
-        $settings = $this->get('topics_label');
-        if (empty($settings) || !isset($settings['en'])) return lang('Research Topics', 'Forschungsbereiche');
-        return lang($settings['en'], $settings['de'] ?? null);
+        // if (!$this->featureEnabled('topics')) return '';
+        // $settings = $this->get('topics_label');
+        // if (empty($settings) || !isset($settings['en'])) return lang('Research Topics', 'Forschungsbereiche');
+        // return lang($settings['en'], $settings['de'] ?? null);
+        return t('common.research_topics');
     }
 
     function tagLabel()
     {
-        if (!$this->featureEnabled('tags')) return '';
-        $settings = $this->get('tags_label');
-        if (empty($settings) || !isset($settings['en'])) return lang('Tags', 'Schlagwörter');
-        return lang($settings['en'], $settings['de'] ?? null);
+        // if (!$this->featureEnabled('tags')) return '';
+        // $settings = $this->get('tags_label');
+        // if (empty($settings) || !isset($settings['en'])) return lang('common.tags');
+        // return lang($settings['en'], $settings['de'] ?? null);
+        return t('common.tags');
     }
 
     function journalLabel()
     {
-        $settings = $this->get('journals_label');
-        if (empty($settings) || !isset($settings['en'])) return lang('Journals', 'Journale');
-        return lang($settings['en'], $settings['de'] ?? null);
+        // $settings = $this->get('journals_label');
+        // if (empty($settings) || !isset($settings['en'])) return lang('Journals', 'Journale');
+        // return lang($settings['en'], $settings['de'] ?? null);
+        return t('common.journals');
     }
 
     function impactLabel()
     {
-        $settings = $this->get('impact_label');
-        if (empty($settings) || !isset($settings['en'])) return lang('Cite factor', 'Cite Factor');
-        return lang($settings['en'], $settings['de'] ?? null);
+        // $settings = $this->get('impact_label');
+        // if (empty($settings) || !isset($settings['en'])) return lang('Cite factor', 'Cite Factor');
+        // return lang($settings['en'], $settings['de'] ?? null);
+        return t('common.cite_factor');
+    }
+
+    function resourceHubLabel(){
+        if (!$this->featureEnabled('resource-hub')) return '';
+        $rh = $this->get('resource-hub');
+        $label = $rh['label'] ?? [];
+        if (empty($label) || !isset($label['en'])) return t('common.resource_hub');
+        return lang($label['en'], $label['de'] ?? null);
+        return t('common.resource_hub');
     }
 
     function tripLabel()
     {
         if (!$this->featureEnabled('trips')) return '';
         $arr = $this->osiris->adminTypes->findOne(['id' => 'travel']);
-        if (empty($arr) || !isset($arr['name'])) return lang('Research trips', 'Forschungsreisen');
+        if (empty($arr) || !isset($arr['name'])) return t('common.research_trips');
         return lang($arr['name'], $arr['name_de'] ?? null);
+    }
+
+
+    function resourceHubIcon(): string
+    {
+        $rh = $this->get('resource-hub');
+        $icon = trim((string) ($rh['icon'] ?? 'link'));
+        return preg_match('/^[a-z0-9-]+$/', $icon) ? $icon : 'link';
     }
 
 
@@ -768,7 +868,7 @@ class Settings
     }
 
 
-    function topicChooser($selected = [], $key = 'values[topics]')
+    function topicChooser($selected = [], $key = 'values[topics]', ?string $label = null)
     {
         if (!$this->featureEnabled('topics')) return '';
 
@@ -778,7 +878,7 @@ class Settings
         $selected = DB::doc2Arr($selected);
 ?>
         <div class="form-group" id="topic-widget">
-            <h5><?= $this->topicLabel() ?></h5>
+            <h5><?= $label === null ? $this->topicLabel() : e($label) ?></h5>
             <!-- make suire that an empty value is submitted in case no checkbox is ticked -->
             <input type="hidden" name="<?= $key ?>" value="">
             <div>
@@ -859,8 +959,8 @@ class Settings
             </select>
             <script>
                 $('#tag-select').multiSelect({
-                    noneText: '<?= lang('No ' . $tagName . ' selected', 'Keine ' . $tagName . ' ausgewählt') ?>',
-                    allText: '<?= lang('All ' . $tagName . 's', 'Alle ' . $tagName . 's') ?>',
+                    noneText: <?= json_encode(t('admin.no_tag_selected', ['tag' => $tagName]), JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?>,
+                    allText: <?= json_encode(t('admin.all_tags', ['tags' => $tagName . 's']), JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?>,
                 });
             </script>
         </div>
@@ -955,17 +1055,17 @@ class Settings
     public static function getHistoryType($type)
     {
         $mapping = [
-            'created' => lang('Created by ', 'Erstellt von '),
-            'edited' => lang('Edited by ', 'Bearbeitet von '),
-            'imported' => lang('Imported by ', 'Importiert von '),
-            'workflow-reset' => lang('Workflow reset by ', 'Workflow zurückgesetzt von '),
-            'workflow-approve' => lang('Workflow step approved by ', 'Workflow-Schritt genehmigt von '),
-            'workflow-reject' => lang('Workflow step rejected by ', 'Workflow-Schritt abgelehnt von '),
-            'workflow-reply' => lang('Workflow rejection commented by ', 'Workflow-Ablehnung kommentiert von '),
-            'modified-spectrum' => lang('Spectrum modified by ', 'Spektrum bearbeitet von '),
-            'restored-spectrum' => lang('Spectrum restored by ', 'Spektrum wiederhergestellt von '),
+            'created' => t('common.created_by'),
+            'edited' => t('common.edited_by'),
+            'imported' => t('common.imported_by'),
+            'workflow-reset' => t('admin.workflow_reset_by'),
+            'workflow-approve' => t('admin.workflow_step_approved_by'),
+            'workflow-reject' => t('admin.workflow_step_rejected_by'),
+            'workflow-reply' => t('admin.workflow_rejection_commented_by'),
+            'modified-spectrum' => t('admin.spectrum_modified_by'),
+            'restored-spectrum' => t('admin.spectrum_restored_by'),
         ];
-        return $mapping[$type] ?? ucfirst($type) . lang(' by ', ' von ');
+        return $mapping[$type] ?? ucfirst($type) . t('common.by');
     }
 
     public function getDOImappings()

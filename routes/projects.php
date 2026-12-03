@@ -19,7 +19,7 @@ Route::get('/(projects|proposals)', function ($collection) {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => $collection == 'projects' ? lang('Projects', 'Projekte') : lang('Project proposals', 'Projektanträge')]
+        ['name' => $collection == 'projects' ? t('common.projects') : t('common.project_proposals')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/$collection/list.php";
@@ -28,10 +28,11 @@ Route::get('/(projects|proposals)', function ($collection) {
 
 Route::get('/(projects|proposals)/new', function ($collection) {
     include_once BASEPATH . "/php/init.php";
+    include_once BASEPATH . "/php/Modules.php";
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => $collection == 'projects' ? lang('Projects', 'Projekte') : lang('Project proposals', 'Projektanträge'), 'path' => "/$collection"],
-        ['name' => lang("New", "Neu")]
+        ['name' => $collection == 'projects' ? t('common.projects') : t('common.project_proposals'), 'path' => "/$collection"],
+        ['name' => t('common.new')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/proposals/edit.php";
@@ -40,17 +41,18 @@ Route::get('/(projects|proposals)/new', function ($collection) {
 
 Route::get('/projects/create-from-proposal/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
+    include_once BASEPATH . "/php/Modules.php";
     $user = $_SESSION['username'];
     $collection = 'projects';
     $breadcrumb = [
-        ['name' => lang('Projects', 'Projekte'), 'path' => "/projects"],
-        ['name' => lang("New", "Neu")]
+        ['name' => t('common.projects'), 'path' => "/projects"],
+        ['name' => t('common.new')]
     ];
     if (DB::is_ObjectID($id)) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->proposals->findOne(['name' => $id]);
+        $project = $osiris->proposals->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
 
@@ -67,8 +69,8 @@ Route::get('/(projects|proposals)/statistics', function ($collection) {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => $collection == 'projects' ? lang('Projects', 'Projekte') : lang('Project proposals', 'Projektanträge'), 'path' => "/$collection"],
-        ['name' => lang("Statistics", "Statistik")]
+        ['name' => $collection == 'projects' ? t('common.projects') : t('common.project_proposals'), 'path' => "/$collection"],
+        ['name' => t('projects.statistics')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/projects/statistics.php";
@@ -78,8 +80,8 @@ Route::get('/(projects|proposals)/statistics', function ($collection) {
 Route::get('/proposals/finances', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('Project proposals', 'Projektanträge'), 'path' => "/proposals"],
-        ['name' => lang("Finances overview", "Finanzübersicht")]
+        ['name' => t('common.project_proposals'), 'path' => "/proposals"],
+        ['name' => t('projects.finances_overview')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/proposals/finance-statistics.php";
@@ -95,15 +97,15 @@ Route::get('/(projects|proposals)/view/(.*)', function ($collection, $id) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->$collection->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->$collection->findOne(['name' => $id]);
+        $project = $osiris->$collection->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     if (empty($project)) {
-        abortwith(404, $collection == 'projects' ? lang('Project', 'Projekt') : lang('Project proposal', 'Projektantrag'), "/$collection");
+        abortwith(404, $collection == 'projects' ? t('common.project') : t('projects.project_proposal'), "/$collection");
     }
     $breadcrumb = [
-        ['name' => $collection == 'projects' ? lang('Projects', 'Projekte') : lang('Project proposals', 'Projektanträge'), 'path' => "/$collection"],
-        ['name' => $project['acronym'] ?? $project['name']]
+        ['name' => $collection == 'projects' ? t('common.projects') : t('common.project_proposals'), 'path' => "/$collection"],
+        ['name' => $project['acronym'] ?? localized($project['name'] ?? '')]
     ];
 
     include BASEPATH . "/header.php";
@@ -115,40 +117,46 @@ Route::get('/(projects|proposals)/view/(.*)', function ($collection, $id) {
 Route::get('/(projects|proposals)/(edit|collaborators|finance|persons)/([a-zA-Z0-9]*)', function ($collection, $page, $id) {
     include_once BASEPATH . "/php/init.php";
     require_once BASEPATH . "/php/Project.php";
+    include_once BASEPATH . "/php/Modules.php";
 
     $user = $_SESSION['username'];
 
     $mongo_id = $DB->to_ObjectID($id);
     $project = $osiris->$collection->findOne(['_id' => $mongo_id]);
     if (empty($project)) {
-        abortwith(404, $collection == 'projects' ? lang('Project', 'Projekt') : lang('Project proposal', 'Projektantrag'), "/$collection");
+        abortwith(404, $collection == 'projects' ? t('common.project') : t('projects.project_proposal'), "/$collection");
     }
     $Project = new Project($project);
 
     $user_project = in_array($user, array_column(DB::doc2Arr($project['persons'] ?? []), 'user'));
     $edit_perm = ($project['created_by'] == $_SESSION['username'] || $Settings->hasPermission($collection . '.edit') || ($Settings->hasPermission($collection . '.edit-own') && $user_project));
+    if ($collection === 'proposals' && $page === 'edit') {
+        require_once BASEPATH . '/php/ProjectForms.php';
+        $requestedPhase = $_GET['edit_phase'] ?? $_GET['phase'] ?? $project['status'] ?? 'proposed';
+        $edit_perm = is_string($requestedPhase) && ProjectForms::canEditPhase($project, $requestedPhase, $Settings, $user, isset($_GET['edit_phase']));
+    }
     if (!$edit_perm) {
-        abortwith(403, lang('You do not have permission to edit this project.', 'Du hast keine Berechtigung, dieses Projekt zu bearbeiten.'), "/$collection/view/$id", lang('Go back to project', 'Zurück zum Projekt'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_edit_this_project'), "/$collection/view/$id", t('projects.go_back_to_project'));
     }
 
     switch ($page) {
         case 'collaborators':
-            $name = lang("Collaborators", "Kooperationspartner");
+            $name = t('common.collaborators');
             break;
         case 'finance':
-            $name = lang("Finance", "Finanzen");
+            $name = t('common.finance');
             break;
         case 'persons':
-            $name = lang("Persons", "Personen");
+            $name = t('common.persons');
             break;
         default:
-            $name = lang("Edit", "Bearbeiten");
+            $name = t('action.edit');
             break;
     }
 
     $breadcrumb = [
-        ['name' => $collection == 'projects' ? lang('Projects', 'Projekte') : lang('Project proposals', 'Projektanträge'), 'path' => "/$collection"],
-        ['name' =>  $project['acronym'] ?? $project['name'], 'path' => "/$collection/view/$id"],
+        ['name' => $collection == 'projects' ? t('common.projects') : t('common.project_proposals'), 'path' => "/$collection"],
+        ['name' =>  $project['acronym'] ?? localized($project['name'] ?? ''), 'path' => "/$collection/view/$id"],
         ['name' => $name]
     ];
 
@@ -179,26 +187,26 @@ Route::get('/projects/subproject/(.*)', function ($id) {
     $user = $_SESSION['username'];
 
     if (!$Settings->hasPermission('projects.add-subprojects')) {
-        abortwith(403, lang('You do not have permission to add subprojects.', 'Du hast keine Berechtigung, Teilprojekte hinzuzufügen.'), "/projects/view/$id", lang('Go back to project', 'Zurück zum Projekt'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_add_subprojects_projects'), "/projects/view/$id", t('projects.go_back_to_project'));
     }
     // get project
     if (DB::is_ObjectID($id)) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->projects->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->projects->findOne(['name' => $id]);
+        $project = $osiris->projects->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     // check if project exists
     if (empty($project)) {
-        abortwith(404, lang('Project', 'Projekt'), "/projects");
+        abortwith(404, t('common.project'), "/projects");
     }
 
     // set breadcrumb
     $breadcrumb = [
-        ['name' => lang('Projects', 'Projekte'), 'path' => "/projects"],
-        ['name' => $project['acronym'] ?? $project['name'], 'path' => "/projects/view/$id"],
-        ['name' => lang("Add subproject", "Teilprojekt hinzufügen")]
+        ['name' => t('common.projects'), 'path' => "/projects"],
+        ['name' => $project['acronym'] ?? localized($project['name'] ?? ''), 'path' => "/projects/view/$id"],
+        ['name' => t('projects.add_subproject_projects')]
     ];
 
     // create new form
@@ -213,11 +221,11 @@ Route::get('/projects/subproject/(.*)', function ($id) {
     }
 
     // add suffix to project name
-    $form['name'] = $form['name'] . "-" . $suffix;
+    $form['name']['en'] = localized($form['name'] ?? '', 'en') . "-" . $suffix;
     // check if name is unique
-    $project_exist = $osiris->projects->findOne(['name' => $form['name']]);
+    $project_exist = $osiris->projects->findOne(['name.en' => $form['name']['en']]);
     if (!empty($project_exist)) {
-        $form['name'] = $form['name'] . "-" . uniqid();
+        $form['name']['en'] .= "-" . uniqid();
     }
     // delete stuff that should not be inherited
     $delete = [
@@ -237,7 +245,7 @@ Route::get('/projects/subproject/(.*)', function ($id) {
     }
 
     // add parent project
-    $form['parent'] = $project['name'];
+    $form['parent'] = localized($project['name'] ?? '');
     $form['parent_id'] = strval($project['_id']);
     $form['type'] = $project['type'];
 
@@ -280,12 +288,12 @@ Route::post('/proposals/download/(.*)', function ($id) {
     $mongo_id = $DB->to_ObjectID($id);
     $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     if (empty($project)) {
-        abortwith(404, lang('Project proposal', 'Projektantrag'), "/proposals");
+        abortwith(404, t('projects.project_proposal'), "/proposals");
     }
     $project = DB::doc2Arr($project);
     $Project = new Project($project);
 
-    $filename = $project['name'];
+    $filename = localized($project['name'] ?? '');
 
     if ($format == 'json') {
         $filename .= ".json";
@@ -299,14 +307,14 @@ Route::post('/proposals/download/(.*)', function ($id) {
     $filename .= ".docx";
 
     $templateProcessor = new \PhpOffice\PhpWord\TemplateProcessor($templatePath);
-    $abstract = clean_comment_export(strip_tags($project['abstract'] ?? 'NA'), false);
+    $abstract = clean_comment_export(strip_tags(localized($project['abstract'] ?? '')), false);
     $res = $project['ressources'] ?? [];
     $persons = [];
     foreach ($project['persons'] as $p) {
         $persons[] = $p['name'];
     }
     $persons = implode(', ', $persons);
-    // dump($project['abstract']);
+    // dump(localized($project['abstract'] ?? ''));
     $funding_organization = $project['funding_organization'] ?? $project['funder'] ?? null;
     if (DB::is_ObjectID($funding_organization)) {
         $org = $osiris->organizations->findOne(['_id' => $DB->to_ObjectID($funding_organization)]);
@@ -323,8 +331,8 @@ Route::post('/proposals/download/(.*)', function ($id) {
     }
     $contacts = implode(', ', $contacts);
 
-    $clean_name = clean_comment_export(strip_tags($project['name'] ?? 'NA'), false);
-    $clean_title = clean_comment_export(strip_tags($project['title'] ?? 'NA'), false);
+    $clean_name = clean_comment_export(strip_tags(localized($project['name'] ?? '')), false);
+    $clean_title = clean_comment_export(strip_tags(localized($project['title'] ?? '')), false);
 
     $projectValues = [
         "contact" => $contacts,
@@ -334,7 +342,7 @@ Route::post('/proposals/download/(.*)', function ($id) {
         "funder" => $project['funder'],
         "funding_organization" => $funding_organization,
         "role" => $Project->getRoleRaw(),
-        "duration" => $Project->getDuration() . lang(" months", " Monate"),
+        "duration" => $Project->getDuration() . t('projects.months'),
         "start" => $Project->getStartDate(),
         "end" => $Project->getEndDate(),
         "grant_sum_proposed" => $project['grant_sum_proposed'] ?? 0,
@@ -343,14 +351,14 @@ Route::post('/proposals/download/(.*)', function ($id) {
         "personnel" => $project['personnel'] ?? 'NA',
         "countries" => isset($project['countries']) ? implode(', ', $project['countries']) : 'NA',
         "in-kind" => $project['in-kind'] ?? 'NA',
-        "public" => $project['public'] ? lang("Yes", "Ja") : lang("No", "Nein"),
-        "res:material" => ($res['material'] == 'yes' ? lang("Yes", "Ja") : lang("No", "Nein")),
+        "public" => $project['public'] ? t('common.yes') : t('common.no'),
+        "res:material" => ($res['material'] == 'yes' ? t('common.yes') : t('common.no')),
         "res:material_details" => $res['material_details'] ?? 'NA',
-        "res:personnel" => ($res['personnel'] == 'yes' ? lang("Yes", "Ja") : lang("No", "Nein")),
+        "res:personnel" => ($res['personnel'] == 'yes' ? t('common.yes') : t('common.no')),
         "res:personnel_details" => $res['personnel_details'] ?? 'NA',
-        "res:room" => ($res['room'] == 'yes' ? lang("Yes", "Ja") : lang("No", "Nein")),
+        "res:room" => ($res['room'] == 'yes' ? t('common.yes') : t('common.no')),
         "res:room_details" => $res['room_details'] ?? 'NA',
-        "res:other" => ($res['other'] == 'yes' ? lang("Yes", "Ja") : lang("No", "Nein")),
+        "res:other" => ($res['other'] == 'yes' ? t('common.yes') : t('common.no')),
         "res:other_details" => $res['other_details'] ?? 'NA',
         "coordinator" => $project['coordinator'] ?? 'NA',
         "purpose" => $project['purpose'] ?? 'NA',
@@ -385,12 +393,16 @@ Route::post('/proposals/download/(.*)', function ($id) {
 Route::post('/crud/(projects|proposals)/create', function ($collection) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Project.php";
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
 
-    $values = validateValues($_POST['values'], $DB);
+    $values = validateValues($_POST['values'], $DB, $collection);
+    foreach (['name', 'title', 'abstract'] as $field) {
+        if (!array_key_exists($field, $values)) continue;
+        if (!is_array($values[$field])) $values[$field] = ['en' => $values[$field]];
+    }
     if (!isset($values['type']) || !isset($values['name'])) {
-        $_SESSION['msg'] = lang("Missing required parameters.", "Fehlende erforderliche Parameter.");
+        $_SESSION['msg'] = t('projects.missing_required_parameters');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/$collection/new");
         die();
@@ -405,44 +417,47 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
     $values['end-delay'] = endOfCurrentQuarter(true);
     $values['created_by'] = $_SESSION['username'];
 
-    // add persons
-    $persons = [];
-    foreach (['contact', 'scholar', 'supervisor'] as $key) {
-        if (!isset($values[$key]) || empty($values[$key])) continue;
-        $user = $values[$key];
-        $persons[] = [
-            'user' => $user,
-            'role' => ($key == 'contact' ? 'applicant' : $key),
-            'name' => $DB->getNameFromId($user),
-            'units' => $Groups->getPersonUnit($user)
-        ];
-    }
-    if (isset($values['applicants'])) foreach ($values['applicants'] as $user) {
-        $persons[] = [
-            'user' => $user,
-            'role' => 'applicant',
-            'name' => $DB->getNameFromId($user),
-            'units' => $Groups->getPersonUnit($user)
-        ];
-    }
-    if (!empty($persons)) {
-        $values['persons'] = $persons;
-    } else {
-        // add current user as applicant
-        // $values['persons'] = [
-        //     [
-        //         'user' => $_SESSION['username'],
-        //         'role' => 'applicant',
-        //         'name' => $DB->getNameFromId($_SESSION['username'])
-        //     ]
-        // ];
+    $personsSubmitted = array_key_exists('persons', $values);
+    if (!$personsSubmitted) {
+        // add persons
+        $persons = [];
+        foreach (['contact', 'scholar', 'supervisor'] as $key) {
+            if (!isset($values[$key]) || empty($values[$key])) continue;
+            $user = $values[$key];
+            $persons[] = [
+                'user' => $user,
+                'role' => ($key == 'contact' ? 'applicant' : $key),
+                'name' => $DB->getNameFromId($user),
+                'units' => $Groups->getPersonUnit($user)
+            ];
+        }
+        if (isset($values['applicants'])) foreach ($values['applicants'] as $user) {
+            $persons[] = [
+                'user' => $user,
+                'role' => 'applicant',
+                'name' => $DB->getNameFromId($user),
+                'units' => $Groups->getPersonUnit($user)
+            ];
+        }
+        if (!empty($persons)) {
+            $values['persons'] = $persons;
+        } else {
+            // add current user as applicant
+            // $values['persons'] = [
+            //     [
+            //         'user' => $_SESSION['username'],
+            //         'role' => 'applicant',
+            //         'name' => $DB->getNameFromId($_SESSION['username'])
+            //     ]
+            // ];
+        }
     }
     if (isset($values['parent_id'])) {
         $values['parent_id'] = $DB->to_ObjectID($values['parent_id']);
         $values['subproject'] = true;
         $parent = $osiris->projects->findOne(['_id' => $values['parent_id']]);
         if (!empty($parent)) {
-            $values['parent'] = $parent['name'];
+            $values['parent'] = localized($parent['name'] ?? '');
             // inherit persons
             $values['persons'] = $parent['persons'];
         } else {
@@ -474,14 +489,18 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
         }
     }
 
+    if (array_key_exists('persons', $values)) {
+        $values['applicants'] = array_values(array_unique(array_column(array_filter(DB::doc2Arr($values['persons']), fn($person) => ($person['role'] ?? '') === 'applicant'), 'user')));
+    }
+
     if (isset($values['public'])) {
         $values['public'] = boolval($values['public']);
     }
 
-    if (isset($values['nagoya']) && $collection == 'proposals') {
+    if (isset($values['nagoya'])) {
         $nagoya = ($values['nagoya'] == 'yes');
         $countries = [];
-        foreach ($values['nagoya_countries'] as $iso) {
+        foreach ($values['nagoya_countries'] ?? [] as $iso) {
             $countries[] = [
                 'id' => uniqid(),
                 'code' => $iso,
@@ -533,16 +552,16 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
         if ($collection == 'projects') {
             $DB->addMessages(
                 $type['notification_created'],
-                'New project has been created by ' . $creator . ': <b>' . $values['name'] . '</b>',
-                'Ein neues Projekt wurde erstellt von ' . $creator . ': <b>' . $values['name'] . '</b>',
+                'New project has been created by ' . $creator . ': <b>' . localized($values['name'] ?? '') . '</b>',
+                'Ein neues Projekt wurde erstellt von ' . $creator . ': <b>' . localized($values['name'] ?? '') . '</b>',
                 'project',
                 "/$collection/view/" . $id,
             );
         } else {
             $DB->addMessages(
                 $type['notification_created'],
-                'New project proposal has been created by ' . $creator . ': <b>' . $values['name'] . '</b>',
-                'Ein neuer Projektantrag wurde erstellt von ' . $creator . ': <b>' . $values['name'] . '</b>',
+                'New project proposal has been created by ' . $creator . ': <b>' . localized($values['name'] ?? '') . '</b>',
+                'Ein neuer Projektantrag wurde erstellt von ' . $creator . ': <b>' . localized($values['name'] ?? '') . '</b>',
                 'proposal',
                 "/$collection/view/" . $id,
             );
@@ -565,8 +584,8 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
                 $html = '
                 <h3>Details:</h3>
                 <ul>
-                    <li><b>Short title:</b> ' . $values['name'] . '</li>
-                    <li><b>Full title:</b> ' . $values['title'] . '</li>
+                    <li><b>Short title:</b> ' . localized($values['name'] ?? '') . '</li>
+                    <li><b>Full title:</b> ' . localized($values['title'] ?? '') . '</li>
                     <li><b>Created by:</b> ' . $creator . '</li>
                     <li><b>Created on:</b> ' . date('d.m.Y') . '</li>
                 </ul>
@@ -587,11 +606,11 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
             if ($_SESSION['username'] == $applicant) continue; // do not send message to self
             $creator = ($USER['first'] ?? '') . " " . $USER['last'];
             $tag = $collection == 'projects' ? 'project' : 'proposal';
-            $typeOfP = $collection == 'projects' ? lang('the project', 'das Projekt') : lang('the proposal', 'den Projektantrag');
+            $typeOfP = $collection == 'projects' ? t('projects.the_project') : t('projects.the_proposal');
             $DB->addMessage(
                 $applicant,
-                $creator . ' has created ' . $typeOfP . ' <b>' . $values['name'] . '</b> for which you are entered as applicant.',
-                $creator . ' hat ' . $typeOfP . ' <b>' . $values['name'] . '</b> erstellt, bei dem du als Antragstellende Person angegeben wirst.',
+                $creator . ' has created ' . $typeOfP . ' <b>' . localized($values['name'] ?? '') . '</b> for which you are entered as applicant.',
+                $creator . ' hat ' . $typeOfP . ' <b>' . localized($values['name'] ?? '') . '</b> erstellt, bei dem du als Antragstellende Person angegeben wirst.',
                 $tag,
                 "/$collection/view/" . $id . '#section-history',
             );
@@ -602,8 +621,8 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
     if (isset($values['nagoya']) && $values['nagoya']['enabled'] == true) {
         $DB->addMessages(
             'right:nagoya.view',
-            'A new project proposal with Nagoya protocol compliance has been created: <b>' . $values['name'] . '</b>',
-            'Ein neuer Projektantrag mit Nagoya-Protokoll-Konformität wurde erstellt: <b>' . $values['name'] . '</b>',
+            'Nagoya protocol information has been recorded for: <b>' . localized($values['name'] ?? '') . '</b>',
+            'Nagoya-Protokoll-Informationen wurden erfasst für: <b>' . localized($values['name'] ?? '') . '</b>',
             'nagoya',
             "/$collection/view/" . $id,
         );
@@ -621,14 +640,14 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
 
         // check if project/proposal contains persons, else redirect to edit page and promt user to add persons
         if (empty($values['persons'] ?? [])) {
-            $_SESSION['msg'] = lang("Project created successfully. Please add at least one person to the project.", "Projekt erfolgreich erstellt. Bitte füge mindestens eine Person zum Projekt hinzu.");
+            $_SESSION['msg'] = t('projects.project_created_successfully_please_add_at_least_one_person_to_the_project');
             $_SESSION['msg_type'] = "success";
             header("Location: " . ROOTPATH . "/" . $collection . "/persons/" . $id . "?new");
             die();
         }
 
         $red = str_replace("*", $id, $_POST['redirect']);
-        $_SESSION['msg'] = lang("Project created successfully.", "Projekt erfolgreich erstellt.");
+        $_SESSION['msg'] = t('projects.project_created_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $red);
         die();
@@ -644,7 +663,7 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
 Route::post('/crud/(proposals)/finance/([A-Za-z0-9]*)', function ($collection, $id) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Project.php";
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
     /**
      * Combine values[grant_years] && values[grant_amounts] to associative array
@@ -681,7 +700,7 @@ Route::post('/crud/(proposals)/finance/([A-Za-z0-9]*)', function ($collection, $
     );
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Finances updated successfully.", "Finanzen erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('projects.finances_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -696,17 +715,54 @@ Route::post('/crud/(proposals)/finance/([A-Za-z0-9]*)', function ($collection, $
 Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($collection, $id) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Project.php";
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
     $project = $osiris->$collection->findOne(['_id' => $DB->to_ObjectID($id)]);
     if (empty($project)) {
-        abortwith(404, $collection == 'projects' ? lang('Project', 'Projekt') : lang('Project proposal', 'Projektantrag'), "/$collection");
+        abortwith(404, $collection == 'projects' ? t('common.project') : t('projects.project_proposal'), "/$collection");
     }
 
-    $values = validateValues($_POST['values'], $DB);
+    require_once BASEPATH . '/php/ProjectForms.php';
+    $input = $_POST['values'];
+    if (!is_array($input)) abortwith(400);
+    $pastPhase = null;
+    if (isset($_POST['edit_phase']) && $collection !== 'proposals') abortwith(403);
+    if ($collection === 'proposals') {
+        $correction = isset($_POST['edit_phase']);
+        $phase = $correction ? $_POST['edit_phase'] : ($input['status'] ?? $project['status'] ?? 'proposed');
+        if (!is_string($phase) || !ProjectForms::canEditPhase($project, $phase, $Settings, $_SESSION['username'], $correction)) {
+            abortwith(403, t('projects.phase_edit_denied'));
+        }
+        if ($correction) {
+            require_once BASEPATH . '/php/Modules.php';
+            $Project = new Project($project);
+            $projectType = $Project->getProjectType($project['type']);
+            $fields = ProjectForms::fields($projectType, $phase, $Project->FIELDS);
+            $modules = new Modules(DB::doc2Arr($project));
+            $person = $DB->getPerson($_SESSION['username']);
+            $input = ProjectForms::correctionValues($input, $fields, $modules->all_modules, DB::doc2Arr($person['roles'] ?? []), $Settings);
+            $input['type'] = $project['type'];
+            $input['status'] = $project['status'];
+            $pastPhase = $phase;
+        }
+    }
+    $values = validateValues($input, $DB, $collection);
+    foreach (['name', 'title', 'abstract'] as $field) {
+        if (!array_key_exists($field, $values)) continue;
+        $translations = is_array($values[$field]) ? $values[$field] : ['en' => $values[$field]];
+        $values[$field] = array_replace(DB::doc2Arr($project[$field] ?? []), $translations);
+    }
     // add information on creating process
     $values['updated'] = date('Y-m-d');
     $values['updated_by'] = $_SESSION['username'];
+
+    if (array_key_exists('persons', $values)) {
+        if (Project::sameValue(ProjectPersons::normalize($project['persons'] ?? [], $DB), $values['persons'])) {
+            unset($values['persons']);
+        } else {
+            $values['applicants'] = array_values(array_unique(array_column(array_filter(DB::doc2Arr($values['persons']), fn($person) => ($person['role'] ?? '') === 'applicant'), 'user')));
+        }
+    }
 
     if (isset($values['public'])) {
         $values['public'] = boolval($values['public']);
@@ -721,7 +777,7 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
             $values['funding_number'] = strval($values['funding_number']);
         }
         $values['funding_number'] = explode(',', $values['funding_number']);
-        $values['funding_number'] = array_map('trim', $values['funding_number']);
+        $values['funding_number'] = array_values(array_filter(array_map('trim', $values['funding_number']), fn($number) => $number !== ''));
     }
 
     if (isset($values['funding_organization']) && DB::is_ObjectID($values['funding_organization'])) {
@@ -733,6 +789,7 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
     if (isset($values['research-countries']) && is_array($values['research-countries'])) {
         $countries = [];
         foreach ($values['research-countries'] as $country) {
+            if (is_array($country)) { $countries[] = $country; continue; }
             $country = explode(';', $country, 2);
             $countries[] = [
                 'iso' => $country[0],
@@ -742,23 +799,25 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
         $values['research-countries'] = $countries;
     }
 
-    if (isset($values['abstract'])) {
-        $abstract_en = $values['abstract'];
-        $abstract_de = $values['abstract_de'] ?? $abstract_en;
+    if (isset($values['abstract']) && !Project::sameValue($project['abstract'] ?? null, $values['abstract'])) {
+        $abstract_en = localized($values['abstract'] ?? '', 'en');
+        $abstract_de = localized($values['abstract'] ?? '', 'de');
 
         $values['teaser_en'] = get_preview($abstract_en);
         $values['teaser_de'] = get_preview($abstract_de);
     }
 
-    // nagoya only for proposals and if it was disabled before
-    if ($collection == 'proposals' && isset($values['nagoya'])) {
-        if (!is_string($project['nagoya']) && isset($project['nagoya']['enabled']) && $project['nagoya']['enabled'] == true && !empty($project['nagoya']['countries'])) {
+    // Preserve existing Nagoya case details when editing a project or proposal.
+    if (isset($values['nagoya'])) {
+        $unchangedNagoya = ($values['nagoya'] === 'yes') === (bool) ($project['nagoya']['enabled'] ?? false)
+            && empty($values['nagoya_countries']);
+        if ($unchangedNagoya || !is_string($project['nagoya'] ?? null) && isset($project['nagoya']['enabled']) && $project['nagoya']['enabled'] == true && !empty($project['nagoya']['countries'])) {
             // nagoya was already enabled before, do not change anything
             unset($values['nagoya']);
         } else {
             $nagoya = ($values['nagoya'] == 'yes');
             $countries = [];
-            foreach ($values['nagoya_countries'] as $iso) {
+            foreach ($values['nagoya_countries'] ?? [] as $iso) {
                 $countries[] = [
                     'id' => uniqid(),
                     'code' => $iso,
@@ -775,8 +834,8 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
                 // send notification to admins about nagoya being enabled
                 $DB->addMessages(
                     'right:nagoya.view',
-                    'Nagoya-relevant information has been shared for the following proposal: <b>' . $project['name'] . '</b>',
-                    'Für folgenden Antrag wurden Nagoya-relevante Informationen hinzugefügt: <b>' . $project['name'] . '</b>',
+                    'Nagoya-relevant information has been shared for: <b>' . localized($project['name'] ?? '') . '</b>',
+                    'Nagoya-relevante Informationen wurden hinzugefügt für: <b>' . localized($project['name'] ?? '') . '</b>',
                     'nagoya',
                     "/$collection/view/" . $id,
                 );
@@ -790,19 +849,28 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
         if ($nagoyaRelevant) {
             $DB->addMessages(
                 'right:nagoya.view',
-                'A project proposal with Nagoya protocol compliance has been approved: <b>' . $project['name'] . '</b>',
-                'Ein Projektantrag mit Nagoya-Protokoll-Relevanz wurde genehmigt: <b>' . $project['name'] . '</b>',
+                'A project proposal with Nagoya protocol compliance has been approved: <b>' . localized($project['name'] ?? '') . '</b>',
+                'Ein Projektantrag mit Nagoya-Protokoll-Relevanz wurde genehmigt: <b>' . localized($project['name'] ?? '') . '</b>',
                 'nagoya',
                 "/proposals/view/" . $id,
             );
         }
     }
 
+    foreach ($values as $key => $value) {
+        if (!Project::sameValue($project[$key] ?? null, $value)) continue;
+        if (array_key_exists($key, DB::doc2Arr($project))) {
+            $values[$key] = $project[$key];
+        } else {
+            unset($values[$key]);
+        }
+    }
+
     $Project = new Project();
-    $type = $Project->getProjectType($values['type']);
+    $type = $Project->getProjectType($values['type'] ?? $project['type']);
 
     // get history of project
-    $values = $Project->updateHistory($values, $id, $collection);
+    $values = $Project->updateHistory($values, $id, $collection, $pastPhase);
 
     // check for notifications on create
     if (!empty($type['notification_changed'] ?? null)) {
@@ -810,8 +878,8 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
         $tag = $collection == 'projects' ? 'project' : 'proposal';
         $DB->addMessages(
             $type['notification_changed'],
-            'Project has been changed by ' . $creator . ': <b>' . $values['name'] . '</b>',
-            'Projekt wurde geändert von ' . $creator . ': <b>' . $values['name'] . '</b>',
+            'Project has been changed by ' . $creator . ': <b>' . localized($values['name'] ?? $project['name'] ?? '') . '</b>',
+            'Projekt wurde geändert von ' . $creator . ': <b>' . localized($values['name'] ?? $project['name'] ?? '') . '</b>',
             $tag,
             "/$collection/view/" . $id . '#section-history',
         );
@@ -833,8 +901,8 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
                 $html = '
                 <h3>Details:</h3>
                 <ul>
-                    <li><b>Short title:</b> ' . $values['name'] . '</li>
-                    <li><b>Full title:</b> ' . $values['title'] . '</li>
+                    <li><b>Short title:</b> ' . localized($values['name'] ?? $project['name'] ?? '') . '</li>
+                    <li><b>Full title:</b> ' . localized($values['title'] ?? $project['title'] ?? '') . '</li>
                     <li><b>Edited by:</b> ' . $creator . '</li>
                     <li><b>Edited on:</b> ' . date('d.m.Y') . '</li>
                     <li><b>Status:</b> ' . ($values['status'] ?? 'proposed') . '</li>
@@ -859,8 +927,8 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
             $tag = $collection == 'projects' ? 'project' : 'proposal';
             $DB->addMessage(
                 $applicant,
-                'Your project <b>' . $values['name'] . '</b> has been changed by ' . $creator . '',
-                'Dein Projekt <b>' . $values['name'] . '</b> wurde aktualisiert von ' . $creator . '',
+                'Your project <b>' . localized($values['name'] ?? $project['name'] ?? '') . '</b> has been changed by ' . $creator . '',
+                'Dein Projekt <b>' . localized($values['name'] ?? $project['name'] ?? '') . '</b> wurde aktualisiert von ' . $creator . '',
                 $tag,
                 "/$collection/view/" . $id . '#section-history',
             );
@@ -871,7 +939,7 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
 
     $id = $DB->to_ObjectID($id);
     include_once BASEPATH . "/php/Render.php";
-    $values = renderProject($values, $id);
+    $values = renderProject($values, $collection, $id);
 
     $updateResult = $osiris->$collection->updateOne(
         ['_id' => $id],
@@ -879,7 +947,7 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
     );
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Project has been updated successfully.", "Projekt wurde erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('projects.project_has_been_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -911,14 +979,14 @@ Route::post('/crud/(projects|proposals)/delete/([A-Za-z0-9]*)', function ($colle
 
     // if user has no permission: redirect to project view
     if (!$edit_perm) {
-        abortwith(403, lang('You do not have permission to delete this project.', 'Du hast keine Berechtigung, dieses Projekt zu löschen.'), "/$collection/view/$id", lang('Go back to project', 'Zurück zum Projekt'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_delete_this_project'), "/$collection/view/$id", t('projects.go_back_to_project'));
     }
 
     if ($collection == 'projects') {
         // remove project name from activities
         $osiris->activities->updateMany(
-            ['projects' => $project['name']],
-            ['$pull' => ['projects' => $project['name']]]
+            ['projects' => localized($project['name'] ?? '', 'en')],
+            ['$pull' => ['projects' => localized($project['name'] ?? '', 'en')]]
         );
     }
 
@@ -926,7 +994,7 @@ Route::post('/crud/(projects|proposals)/delete/([A-Za-z0-9]*)', function ($colle
         // check if a project with the same ID exists
         $existing_project = $osiris->projects->findOne(['_id' => $DB->to_ObjectID($id)]);
         if (!empty($existing_project)) {
-            $_SESSION['msg'] = lang("This proposal cannot be deleted because it has already been converted to a project.", "Dieser Antrag kann nicht gelöscht werden, da er bereits in ein Projekt umgewandelt wurde.");
+            $_SESSION['msg'] = t('projects.this_proposal_cannot_be_deleted_because_it_has_already_been_converted_to_a');
             $_SESSION['msg_type'] = "error";
             header("Location: " . ROOTPATH . "/proposals/view/" . $id);
             die();
@@ -951,7 +1019,7 @@ Route::post('/crud/(projects|proposals)/delete/([A-Za-z0-9]*)', function ($colle
         ['_id' => $DB->to_ObjectID($id)]
     );
 
-    $_SESSION['msg'] = lang("Element has been deleted successfully.", "Element wurde erfolgreich gelöscht.");
+    $_SESSION['msg'] = t('projects.element_has_been_deleted_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/$collection");
 });
@@ -986,8 +1054,8 @@ Route::post('/crud/(projects|proposals)/update-persons/([A-Za-z0-9]*)', function
         $tag = $collection == 'projects' ? 'project' : 'proposal';
         $DB->addMessages(
             $type['notification_changed'],
-            'Persons of a project have been changed by ' . $creator . ': <b>' . $project['name'] . '</b>',
-            'Die Personen im Projekt wurden geändert von ' . $creator . ': <b>' . $project['name'] . '</b>',
+            'Persons of a project have been changed by ' . $creator . ': <b>' . localized($project['name'] ?? '') . '</b>',
+            'Die Personen im Projekt wurden geändert von ' . $creator . ': <b>' . localized($project['name'] ?? '') . '</b>',
             $tag,
             "/$collection/view/" . $id . '#section-history',
         );
@@ -1010,8 +1078,8 @@ Route::post('/crud/(projects|proposals)/update-persons/([A-Za-z0-9]*)', function
                 $html = '
                 <h3>Details:</h3>
                 <ul>
-                    <li><b>Short title:</b> ' . $project['name'] . '</li>
-                    <li><b>Full title:</b> ' . $project['title'] . '</li>
+                    <li><b>Short title:</b> ' . localized($project['name'] ?? '') . '</li>
+                    <li><b>Full title:</b> ' . localized($project['title'] ?? '') . '</li>
                     <li><b>Edited by:</b> ' . $creator . '</li>
                     <li><b>Edited on:</b> ' . date('d.m.Y') . '</li>
                 </ul>
@@ -1031,7 +1099,7 @@ Route::post('/crud/(projects|proposals)/update-persons/([A-Za-z0-9]*)', function
         ['$set' => $values]
     );
 
-    $_SESSION['msg'] = lang("Persons for this project have been updated successfully.", "Personen für dieses Projekt wurden erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('projects.persons_for_this_project_have_been_updated_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/$collection/view/$id");
 });
@@ -1045,7 +1113,7 @@ Route::post('/crud/projects/update-collaborators/([A-Za-z0-9]*)', function ($id)
     // get project
     $project = $osiris->projects->findOne(['_id' => $DB->to_ObjectID($id)]);
     if (empty($project)) {
-        abortwith(404, lang('Project', 'Projekt'), "/projects");
+        abortwith(404, t('common.project'), "/projects");
     }
     $Project = new Project();
 
@@ -1064,7 +1132,7 @@ Route::post('/crud/projects/update-collaborators/([A-Za-z0-9]*)', function ($id)
         ['$set' => ["collaborators" => $collaborators]]
     );
 
-    $_SESSION['msg'] = lang("Collaborators for this project have been updated successfully.", "Partner für dieses Projekt wurden erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('projects.collaborators_for_this_project_have_been_updated_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/projects/view/$id");
 });
@@ -1090,22 +1158,22 @@ Route::post('/crud/projects/image/([A-Za-z0-9]*)', function ($id) {
 
         if ($_FILES['file']['error'] != UPLOAD_ERR_OK) {
             $errorMsg = match ($_FILES['file']['error']) {
-                1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-                2 => lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt."),
-                3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-                4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-                6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-                7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-                8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-                default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+                1 => t('error.file_upload_exceeds_limit'),
+                2 => t('error.file_upload_too_large', replace:['max' => '16 MB']),
+                3 => t('error.file_partially_uploaded'),
+                4 => t('error.no_file_uploaded'),
+                6 => t('error.file_upload_missing_temp'),
+                7 => t('error.file_upload_write_failed'),
+                8 => t('error.file_upload_stopped'),
+                default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
             };
             $_SESSION['msg'] = $errorMsg;
             $_SESSION['msg_type'] = "error";
         } else if ($filesize > 16000000) {
-            $_SESSION['msg'] = lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt.");
+            $_SESSION['msg'] = t('error.file_upload_too_large', replace:['max' => '16 MB']);
             $_SESSION['msg_type'] = "error";
         } else if (move_uploaded_file($_FILES["file"]["tmp_name"], $target_dir . '/' . $filename)) {
-            $_SESSION['msg'] = lang("The file $filename has been uploaded.", "Die Datei <q>$filename</q> wurde hochgeladen.");
+            $_SESSION['msg'] = t('common.the_file_filename_has_been_uploaded', replace: ['filename' => $filename]);
             $_SESSION['msg_type'] = "success";
             // update project with new image
             $osiris->projects->updateOne(
@@ -1113,7 +1181,7 @@ Route::post('/crud/projects/image/([A-Za-z0-9]*)', function ($id) {
                 ['$set' => ["image" => "projects/" . $filename]]
             );
         } else {
-            $_SESSION['msg'] = lang("Sorry, there was an error uploading your file.", "Entschuldigung, aber es gab einen Fehler beim Dateiupload.");
+            $_SESSION['msg'] = t('error.file_upload_generic');
             $_SESSION['msg_type'] = "error";
         }
     } else if (isset($_POST['delete'])) {
@@ -1121,10 +1189,10 @@ Route::post('/crud/projects/image/([A-Za-z0-9]*)', function ($id) {
         if (file_exists($target_dir . '/' . $filename)) {
             // Use unlink() function to delete a file
             if (!unlink($target_dir . '/' . $filename)) {
-                $_SESSION['msg'] = lang("$filename cannot be deleted due to an error.", "$filename kann nicht gelöscht werden, da ein Fehler aufgetreten ist.");
+                $_SESSION['msg'] = t('common.filename_cannot_be_deleted_due_to_an_error', replace: ['filename' => $filename]);
                 $_SESSION['msg_type'] = "error";
             } else {
-                $_SESSION['msg'] = lang("$filename has been deleted.", "$filename wurde gelöscht.");
+                $_SESSION['msg'] = t('common.filename_has_been_deleted', replace: ['filename' => $filename]);
                 $_SESSION['msg_type'] = "success";
             }
         }
@@ -1134,7 +1202,7 @@ Route::post('/crud/projects/image/([A-Za-z0-9]*)', function ($id) {
             ['$set' => ["image" => null]]
         );
     } else {
-        $_SESSION['msg'] = lang("No file was uploaded.", "Es wurde keine Datei hochgeladen.");
+        $_SESSION['msg'] = t('error.no_file_uploaded');
         $_SESSION['msg_type'] = "info";
     }
 
@@ -1147,13 +1215,13 @@ Route::post('/crud/projects/connect-activities', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!isset($_POST['project']) || empty($_POST['project'])) {
-        $_SESSION['msg'] = lang("No project was given.", "Es wurde kein Projekt angegeben.");
+        $_SESSION['msg'] = t('projects.no_project_was_given');
         $_SESSION['msg_type'] = "error";
         header("Location: " . $_POST['redirect']);
         die;
     }
     if (!isset($_POST['activity']) || empty($_POST['activity'])) {
-        $_SESSION['msg'] = lang("No activity was given.", "Es wurde keine Aktivität angegeben.");
+        $_SESSION['msg'] = t('projects.no_activity_was_given');
         $_SESSION['msg_type'] = "error";
         header("Location: " . $_POST['redirect']);
         die;
@@ -1167,7 +1235,7 @@ Route::post('/crud/projects/connect-activities', function () {
             ['_id' => $activity],
             ['$pull' => ["projects" => $project]]
         );
-        $_SESSION['msg'] = lang("The activity has been disconnected from the project.", "Die Aktivität wurde vom Projekt getrennt.");
+        $_SESSION['msg'] = t('projects.the_activity_has_been_disconnected_from_the_project');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect'] . "#add-activity");
         die;
@@ -1177,7 +1245,7 @@ Route::post('/crud/projects/connect-activities', function () {
         ['_id' => $activity],
         ['$push' => ["projects" => $project]]
     );
-    $_SESSION['msg'] = lang("The activity has been connected to the project.", "Die Aktivität wurde mit dem Projekt verbunden.");
+    $_SESSION['msg'] = t('projects.the_activity_has_been_connected_to_the_project');
     $_SESSION['msg_type'] = "success";
 
     header("Location: " . $_POST['redirect'] . "#add-activity");

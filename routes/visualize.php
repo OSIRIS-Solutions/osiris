@@ -16,7 +16,7 @@
 Route::get('/visualize', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('Visualisation', 'Visualisierung')]
+        ['name' => t('search.visualisation')]
     ];
     // include_once BASEPATH . "/php/init.php";
     include BASEPATH . "/header.php";
@@ -26,18 +26,17 @@ Route::get('/visualize', function () {
 
 Route::get('/visualize/(\w*)', function ($page) {
     $names = [
-        "coauthors" => lang('Coauthor network', 'Koautoren-Netzwerk'),
-        "sunburst" => lang('Department overview', 'Abteilungs-Übersicht'),
-        "departments" => lang('Department network', 'Abteilungs-netzwerk'),
-        "openaccess" => lang('Open Access'),
-        "wordcloud" => lang('Word cloud'),
-        "map" => lang('Map', 'Karte'),
+        "coauthors" => t('common.coauthor_network'),
+        "departments" => t('search.department_network'),
+        "openaccess" => t('journals.open_access'),
+        "wordcloud" => t('common.word_cloud'),
+        "map" => t('common.map'),
     ];
     if (!array_key_exists($page, $names)) {
-        die("404");
+        abortwith(404, lang("Visualisation", "Visualisierung"));
     }
     $breadcrumb = [
-        ['name' => lang('Visualisation', 'Visualisierung'), 'path' => "/visualize"],
+        ['name' => t('search.visualisation'), 'path' => "/visualize"],
         ['name' => $names[$page]]
     ];
     include_once BASEPATH . "/php/init.php";
@@ -49,7 +48,7 @@ Route::get('/visualize/(\w*)', function ($page) {
 
 Route::get('/dashboard', function () {
     $breadcrumb = [
-        ['name' => lang('Dashboard')]
+        ['name' => t('common.dashboard')]
     ];
     include_once BASEPATH . "/php/init.php";
     include BASEPATH . "/header.php";
@@ -62,7 +61,7 @@ Route::get('/dashboard', function () {
         include BASEPATH . "/pages/dashboard-controlling.php";
         include BASEPATH . "/pages/dashboard-scientist.php";
     } else {
-        echo '<h1 class="m-0">' . lang('Scientist', 'Wissenschaftler') . '-Dashboard</h1>';
+        echo '<h1 class="m-0">' . t('search.scientist') . '-Dashboard</h1>';
         include BASEPATH . "/pages/dashboard-scientist.php";
     }
     include BASEPATH . "/footer.php";
@@ -72,7 +71,7 @@ Route::get('/dashboard', function () {
 Route::get('/pivot', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('Pivot Table', 'Pivot-Tabelle')]
+        ['name' => t('search.pivot_table')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/pivot.php";

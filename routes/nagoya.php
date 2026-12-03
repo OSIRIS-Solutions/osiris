@@ -6,10 +6,10 @@ Route::get('/nagoya', function () {
     include_once BASEPATH . "/php/Nagoya.php";
 
     if (!$Settings->hasPermission('nagoya.view')) {
-        abortwith(403, lang('You do not have permission to access the Nagoya area.', 'Du hast keine Berechtigung, den Nagoya-Bereich zu sehen.'), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_access_the_nagoya_area'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
     $breadcrumb = [
-        ['name' => lang('Nagoya Protocol', 'Nagoya-Protokoll')]
+        ['name' => t('common.nagoya_protocol')]
     ];
 
     // alle Projekte mit nagoya.enabled = true
@@ -134,11 +134,11 @@ Route::get('/nagoya/country/([A-Za-z0-9_-]*)', function ($code) {
     include_once BASEPATH . "/php/Nagoya.php";
 
     if (!$Settings->hasPermission('nagoya.view')) {
-        abortwith(403, lang('You do not have permission to access the Nagoya area.', 'Du hast keine Berechtigung, den Nagoya-Bereich zu sehen.'), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_access_the_nagoya_area'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
     $breadcrumb = [
-        ['name' => lang('Nagoya Protocol', 'Nagoya-Protokoll'), 'path' => '/nagoya'],
-        ['name' => lang('Country Overview', 'Länderübersicht')]
+        ['name' => t('common.nagoya_protocol'), 'path' => '/nagoya'],
+        ['name' => t('projects.country_overview')]
     ];
 
     $code = strtoupper(trim($code));
@@ -224,7 +224,7 @@ Route::get('/nagoya/country/([A-Za-z0-9_-]*)', function ($code) {
     }
     $permitStats['docs'] = $docsTotal;
 
-    $countryName = $DB->getCountry($code, lang('name', 'name_de'));
+    $countryName = $DB->getCountry($code, t('common.field_name_language'));
 
     // hand off to view
     include BASEPATH . "/header.php";
@@ -236,22 +236,22 @@ Route::get('/nagoya/country/([A-Za-z0-9_-]*)', function ($code) {
 Route::get('/proposals/nagoya-countries/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('nagoya.view')) {
-        abortwith(403, lang('You do not have permission to access the Nagoya area.', 'Du hast keine Berechtigung, den Nagoya-Bereich zu sehen.'), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_access_the_nagoya_area'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
     if (DB::is_ObjectID($id)) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->proposals->findOne(['name' => $id]);
+        $project = $osiris->proposals->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     if (empty($project)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals");
+        abortwith(404, t('common.proposal'), "/proposals");
     }
     $breadcrumb = [
-        ['name' => lang('Project proposals', 'Projektanträge'), 'path' => "/proposals"],
-        ['name' => $project['name'], 'path' => "/proposals/view/$id"],
-        ['name' => lang('Nagoya Review', 'Nagoya Bewertung')]
+        ['name' => t('common.project_proposals'), 'path' => "/proposals"],
+        ['name' => localized($project['name'] ?? ''), 'path' => "/proposals/view/$id"],
+        ['name' => t('projects.nagoya_review')]
     ];
 
     include BASEPATH . "/header.php";
@@ -268,16 +268,16 @@ Route::get('/proposals/nagoya-countries-edit/([A-Za-z0-9]*)', function ($id) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->proposals->findOne(['name' => $id]);
+        $project = $osiris->proposals->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     if (empty($project)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals");
+        abortwith(404, t('common.proposal'), "/proposals");
     }
     $breadcrumb = [
-        ['name' => lang('Project proposals', 'Projektanträge'), 'path' => "/proposals"],
-        ['name' => $project['name'], 'path' => "/proposals/view/$id"],
-        ['name' => lang('Edit Nagoya Countries', 'Nagoya-Länder bearbeiten')]
+        ['name' => t('common.project_proposals'), 'path' => "/proposals"],
+        ['name' => localized($project['name'] ?? ''), 'path' => "/proposals/view/$id"],
+        ['name' => t('projects.edit_nagoya_countries')]
     ];
 
     include BASEPATH . "/header.php";
@@ -294,16 +294,16 @@ Route::get('/proposals/nagoya-scope/([A-Za-z0-9]*)', function ($id) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->proposals->findOne(['name' => $id]);
+        $project = $osiris->proposals->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     if (empty($project)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals");
+        abortwith(404, t('common.proposal'), "/proposals");
     }
     $breadcrumb = [
-        ['name' => lang('Project proposals', 'Projektanträge'), 'path' => "/proposals"],
-        ['name' => $project['name'], 'path' => "/proposals/view/$id"],
-        ['name' => lang('Nagoya Protocol', 'Nagoya-Protokoll')]
+        ['name' => t('common.project_proposals'), 'path' => "/proposals"],
+        ['name' => localized($project['name'] ?? ''), 'path' => "/proposals/view/$id"],
+        ['name' => t('common.nagoya_protocol')]
     ];
 
     include BASEPATH . "/header.php";
@@ -318,23 +318,23 @@ Route::get('/proposals/nagoya-evaluation/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/Nagoya.php";
 
     if (!$Settings->hasPermission('nagoya.view')) {
-        abortwith(403, lang('You do not have permission to view this Nagoya evaluation.', 'Du hast keine Berechtigung, diese Nagoya-Bewertung zu sehen.'), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_view_this_nagoya_evaluation'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
 
     if (DB::is_ObjectID($id)) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->proposals->findOne(['name' => $id]);
+        $project = $osiris->proposals->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     if (empty($project)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals");
+        abortwith(404, t('common.proposal'), "/proposals");
     }
     $breadcrumb = [
-        ['name' => lang('Project proposals', 'Projektanträge'), 'path' => "/proposals"],
-        ['name' => $project['name'], 'path' => "/proposals/view/$id"],
-        ['name' => lang('Nagoya Evaluation', 'Nagoya-Bewertung')]
+        ['name' => t('common.project_proposals'), 'path' => "/proposals"],
+        ['name' => localized($project['name'] ?? ''), 'path' => "/proposals/view/$id"],
+        ['name' => t('common.nagoya_evaluation')]
     ];
 
     include BASEPATH . "/header.php";
@@ -352,16 +352,16 @@ Route::get('/proposals/nagoya-permits/([A-Za-z0-9]*)', function ($id) {
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->proposals->findOne(['name' => $id]);
+        $project = $osiris->proposals->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     if (empty($project)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals");
+        abortwith(404, t('common.proposal'), "/proposals");
     }
     $breadcrumb = [
-        ['name' => lang('Project proposals', 'Projektanträge'), 'path' => "/proposals"],
-        ['name' => $project['name'], 'path' => "/proposals/view/$id"],
-        ['name' => lang('Nagoya Permits', 'Nagoya-Genehmigungen')]
+        ['name' => t('common.project_proposals'), 'path' => "/proposals"],
+        ['name' => localized($project['name'] ?? ''), 'path' => "/proposals/view/$id"],
+        ['name' => t('projects.nagoya_permits')]
     ];
 
     include BASEPATH . "/header.php";
@@ -379,11 +379,11 @@ Route::get('/proposals/nagoya-permits/([A-Za-z0-9]*)/([A-Za-z0-9]*)', function (
         $mongo_id = $DB->to_ObjectID($id);
         $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     } else {
-        $project = $osiris->proposals->findOne(['name' => $id]);
+        $project = $osiris->proposals->findOne(['name.en' => $id]);
         $id = strval($project['_id'] ?? '');
     }
     if (empty($project)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals");
+        abortwith(404, t('common.proposal'), "/proposals");
     }
     $nagoya = DB::doc2Arr($project['nagoya'] ?? []);
     $countries = DB::doc2Arr($nagoya['countries'] ?? []);
@@ -397,14 +397,14 @@ Route::get('/proposals/nagoya-permits/([A-Za-z0-9]*)/([A-Za-z0-9]*)', function (
         }
     }
     if (!$found) {
-        abortwith(404, lang("Country", "Land"), "/proposals/nagoya-permits/$id");
+        abortwith(404, t('common.country'), "/proposals/nagoya-permits/$id");
     }
 
     $breadcrumb = [
-        ['name' => lang('Project proposals', 'Projektanträge'), 'path' => "/proposals"],
-        ['name' => $project['name'], 'path' => "/proposals/view/$id"],
-        ['name' => lang('Nagoya Permits', 'Nagoya-Genehmigungen'), 'path' => "/proposals/nagoya-permits/$id"],
-        ['name' => $DB->getCountry($country['code'], lang('name', 'name_de'))]
+        ['name' => t('common.project_proposals'), 'path' => "/proposals"],
+        ['name' => localized($project['name'] ?? ''), 'path' => "/proposals/view/$id"],
+        ['name' => t('projects.nagoya_permits'), 'path' => "/proposals/nagoya-permits/$id"],
+        ['name' => $DB->getCountry($country['code'], t('common.field_name_language'))]
     ];
 
     include BASEPATH . "/header.php";
@@ -424,7 +424,7 @@ Route::post('/crud/nagoya/remove-country/([A-Za-z0-9]*)', function ($id) {
     $mongo_id = $DB->to_ObjectID($id);
     $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     if (empty($project) || empty($project['nagoya']['countries'] ?? null)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(404, t('common.proposal'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
 
     $countries = DB::doc2Arr($project['nagoya']['countries'] ?? []);
@@ -440,7 +440,7 @@ Route::post('/crud/nagoya/remove-country/([A-Za-z0-9]*)', function ($id) {
         $newCountries[] = $c;
     }
     if (!$found) {
-        abortwith(404, lang("Country", "Land"), "/proposals/nagoya-countries-edit/$id");
+        abortwith(404, t('common.country'), "/proposals/nagoya-countries-edit/$id");
     }
 
     // save
@@ -458,7 +458,7 @@ Route::post('/crud/nagoya/remove-country/([A-Za-z0-9]*)', function ($id) {
     ];
 
     $osiris->proposals->updateOne(['_id' => $project['_id']], ['$set' => ['nagoya' => $nagoya, 'history' => $history]]);
-    $_SESSION['msg'] = lang("Country removed from Nagoya review.", "Land aus Nagoya-Bewertung entfernt.");
+    $_SESSION['msg'] = t('projects.country_removed_from_nagoya_review');
     $_SESSION['msg_type'] = 'success';
 
     header("Location: " . ROOTPATH . "/proposals/nagoya-countries-edit/$id");
@@ -469,7 +469,7 @@ Route::post('/crud/nagoya/add-country/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/Nagoya.php";
     $countryCode = $_POST['countryCode'] ?? '';
     if ($countryCode === '') {
-        $_SESSION['msg'] = lang("No country code provided.", "Kein Ländercode angegeben.");
+        $_SESSION['msg'] = t('projects.no_country_code_provided');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/proposals/nagoya-countries-edit/$id");
         die;
@@ -479,14 +479,14 @@ Route::post('/crud/nagoya/add-country/([A-Za-z0-9]*)', function ($id) {
     $mongo_id = $DB->to_ObjectID($id);
     $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     if (empty($project) || empty($project['nagoya']['countries'] ?? null)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(404, t('common.proposal'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
 
     $countries = DB::doc2Arr($project['nagoya']['countries'] ?? []);
     // check if already exists
     foreach ($countries as $c) {
         if (($c['code'] ?? '') === $countryCode) {
-            $_SESSION['msg'] = lang("Country is already added to Nagoya review.", "Land ist bereits zur Nagoya-Bewertung hinzugefügt.");
+            $_SESSION['msg'] = t('projects.country_is_already_added_to_nagoya_review');
             $_SESSION['msg_type'] = 'error';
             header("Location: " . ROOTPATH . "/proposals/nagoya-countries/$id");
             die;
@@ -517,7 +517,7 @@ Route::post('/crud/nagoya/add-country/([A-Za-z0-9]*)', function ($id) {
     ];
 
     $osiris->proposals->updateOne(['_id' => $project['_id']], ['$set' => ['nagoya' => $nagoya, 'history' => $history]]);
-    $_SESSION['msg'] = lang("Country added to Nagoya review.", "Land zur Nagoya-Bewertung hinzugefügt.");
+    $_SESSION['msg'] = t('projects.country_added_to_nagoya_review');
     $_SESSION['msg_type'] = 'success';
 
     header("Location: " . ROOTPATH . "/proposals/nagoya-countries-edit/$id");
@@ -528,7 +528,7 @@ Route::post('/crud/nagoya/review-abs-countries/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Nagoya.php";
     if (!$Settings->hasPermission('nagoya.view')) {
-        abortwith(403, lang('You do not have permission to access the Nagoya area.', 'Du hast keine Berechtigung, den Nagoya-Bereich zu sehen.'), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(403, t('projects.you_do_not_have_permission_to_access_the_nagoya_area'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
     $ids      = $_POST['id'] ?? [];
     $nagoyaParty   = $_POST['nagoyaParty'] ?? [];
@@ -540,7 +540,7 @@ Route::post('/crud/nagoya/review-abs-countries/([A-Za-z0-9]*)', function ($id) {
     $mongo_id = $DB->to_ObjectID($id);
     $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     if (empty($project) || empty($project['nagoya']['countries'] ?? null)) {
-        $_SESSION['msg'] = lang("Project not found or no Nagoya countries defined.", "Projekt nicht gefunden oder keine Nagoya-Länder definiert.");
+        $_SESSION['msg'] = t('projects.project_not_found_or_no_nagoya_countries_defined');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/projects/view/$id");
         die;
@@ -587,7 +587,7 @@ Route::post('/crud/nagoya/review-abs-countries/([A-Za-z0-9]*)', function ($id) {
         ];
 
         $osiris->proposals->updateOne(['_id' => $project['_id']], ['$set' => ['nagoya' => $nagoya, 'history' => $history]]);
-        $_SESSION['msg'] = lang("Nagoya review saved.", "Nagoya-Bewertung gespeichert.");
+        $_SESSION['msg'] = t('projects.nagoya_review_saved');
         $_SESSION['msg_type'] = 'success';
     } else {
         $_SESSION['msg'] = implode("; ", $errors);
@@ -604,13 +604,13 @@ Route::post('/crud/nagoya/notify-researchers', function () {
     $mongo_id = $DB->to_ObjectID($project_id);
     $project = $osiris->proposals->findOne(['_id' => $mongo_id]);
     if (empty($project) || empty($project['nagoya'] ?? null)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals/view/$project_id");
+        abortwith(404, t('common.proposal'), "/proposals/view/$project_id");
         die;
     }
 
     $nagoya = DB::doc2Arr($project['nagoya']);
     if (($nagoya['status'] ?? 'unknown') !== 'researcher-input' || ($nagoya['review']['researcher-notified'] ?? false)) {
-        $_SESSION['msg'] = lang("Nagoya status is not valid for researcher notification.", "Der Nagoya-Status ist für die Benachrichtigung der Forschenden nicht gültig.");
+        $_SESSION['msg'] = t('projects.nagoya_status_is_not_valid_for_researcher_notification');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/proposals/view/$project_id");
         die;
@@ -625,8 +625,8 @@ Route::post('/crud/nagoya/notify-researchers', function () {
     foreach ($applicants as $user) {
         $DB->addMessage(
             $user,
-            "The Nagoya Protocol review for your project proposal '" . ($project['name'] ?? '') . "' has been completed. Please view the results and take any necessary actions regarding ABS compliance.",
-            "Die Nagoya-Bewertung für deinen Projektantrag '" . ($project['name'] ?? '') . "' wurde abgeschlossen. Bitte schau dir die Ergebnisse an und ergreife gegebenenfalls erforderliche Maßnahmen zur ABS-Compliance.",
+            "The Nagoya Protocol review for your project proposal '" . (localized($project['name'] ?? '')) . "' has been completed. Please view the results and take any necessary actions regarding ABS compliance.",
+            "Die Nagoya-Bewertung für deinen Projektantrag '" . (localized($project['name'] ?? '')) . "' wurde abgeschlossen. Bitte schau dir die Ergebnisse an und ergreife gegebenenfalls erforderliche Maßnahmen zur ABS-Compliance.",
             'nagoya',
             "/proposals/view/$project_id"
         );
@@ -636,7 +636,7 @@ Route::post('/crud/nagoya/notify-researchers', function () {
     $nagoya['review']['researcher-notified'] = true;
     $osiris->proposals->updateOne(['_id' => $project['_id']], ['$set' => ['nagoya' => $nagoya]]);
 
-    $_SESSION['msg'] = lang("Researchers have been notified about the completed ABS review.", "Antragstellende wurden über die abgeschlossene ABS-Bewertung benachrichtigt.");
+    $_SESSION['msg'] = t('projects.researchers_have_been_notified_about_the_completed_abs_review');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/proposals/view/$project_id");
 });
@@ -649,7 +649,7 @@ Route::post('/crud/nagoya/add-abs-scope/([A-Za-z0-9]*)', function ($id) {
     $project  = $osiris->proposals->findOne(['_id' => $mongo_id]);
 
     if (empty($project) || empty($project['nagoya'] ?? null)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(404, t('common.proposal'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
 
     $nagoya        = DB::doc2Arr($project['nagoya']);
@@ -770,16 +770,13 @@ Route::post('/crud/nagoya/add-abs-scope/([A-Za-z0-9]*)', function ($id) {
             // send messages to nagoya team
             $DB->addMessages(
                 'right:nagoya.view',
-                "The ABS scope for the project proposal '" . ($project['name'] ?? $id) . "' has been submitted for review.",
-                "Der ABS-Scope für den Projektantrag '" . ($project['name'] ?? $id) . "' wurde zur Prüfung eingereicht.",
+                "The ABS scope for the project proposal '" . (localized($project['name'] ?? '')) . "' has been submitted for review.",
+                "Der ABS-Scope für den Projektantrag '" . (localized($project['name'] ?? '')) . "' wurde zur Prüfung eingereicht.",
                 'nagoya',
                 "/proposals/nagoya-evaluation/" . $id,
             );
         } else {
-            $_SESSION['msg'] = lang(
-                'Scope is not complete yet. Please fill all required fields before submitting.',
-                'Der Scope ist noch nicht vollständig. Bitte alle Pflichtfelder ausfüllen, bevor Sie einreichen.'
-            );
+            $_SESSION['msg'] = t('projects.scope_is_not_complete_yet_please_fill_all_required_fields_before_submitting');
             $_SESSION['msg_type'] = 'error';
             header("Location: " . ROOTPATH . "/proposals/nagoya-scope/$id");
             exit;
@@ -817,7 +814,7 @@ Route::post('/crud/nagoya/add-abs-scope/([A-Za-z0-9]*)', function ($id) {
         ['$set' => ['nagoya' => $nagoya, 'history' => $history]]
     );
 
-    $_SESSION['msg'] = lang('Scope information saved.', 'Scope-Informationen gespeichert.');
+    $_SESSION['msg'] = t('projects.scope_information_saved');
     $_SESSION['msg_type'] = 'success';
 
     header("Location: " . ROOTPATH . "/proposals/nagoya-scope/$id#nagoya");
@@ -831,7 +828,7 @@ Route::post('/crud/nagoya/evaluate-abs/([A-Za-z0-9]*)', function ($id) {
 
     // Optional: Permission check
     if (!$Settings->hasPermission('nagoya.view')) {
-        $_SESSION['msg'] = lang('You are not allowed to edit ABS evaluations.', 'Du darfst ABS-Bewertungen nicht bearbeiten.');
+        $_SESSION['msg'] = t('projects.you_are_not_allowed_to_edit_abs_evaluations');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/proposals/view/$id#nagoya");
         exit;
@@ -841,7 +838,7 @@ Route::post('/crud/nagoya/evaluate-abs/([A-Za-z0-9]*)', function ($id) {
     $project  = $osiris->proposals->findOne(['_id' => $mongo_id]);
 
     if (empty($project) || empty($project['nagoya'] ?? null)) {
-        abortwith(404, lang("Proposal", "Antrag"), "/proposals/view/$id", lang('Go back to proposal', 'Zurück zum Antrag'));
+        abortwith(404, t('common.proposal'), "/proposals/view/$id", t('projects.go_back_to_proposal'));
     }
 
     $nagoya      = DB::doc2Arr($project['nagoya']);
@@ -948,7 +945,7 @@ Route::post('/crud/nagoya/evaluate-abs/([A-Za-z0-9]*)', function ($id) {
         ['$set' => ['nagoya' => $nagoya, 'history' => $history]]
     );
 
-    $_SESSION['msg'] = lang('ABS evaluation saved.', 'ABS-Bewertung gespeichert.');
+    $_SESSION['msg'] = t('projects.abs_evaluation_saved');
     $_SESSION['msg_type'] = 'success';
 
     header("Location: " . ROOTPATH . "/proposals/nagoya-evaluation/$id");
@@ -964,7 +961,7 @@ Route::post('/crud/nagoya/add-permit-note/([A-Za-z0-9]*)', function ($id) {
     $project  = $osiris->proposals->findOne(['_id' => $mongo_id]);
 
     if (empty($project) || empty($project['nagoya'] ?? null)) {
-        $_SESSION['msg'] = lang('Proposalor nAntrag', 'Projekt nicht gefunden oder keine Nagoya-Informationen.');
+        $_SESSION['msg'] = t('projects.proposalor_nantrag');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/proposals/view/$id");
         exit;
@@ -973,7 +970,7 @@ Route::post('/crud/nagoya/add-permit-note/([A-Za-z0-9]*)', function ($id) {
     $message   = trim($_POST['message'] ?? '');
 
     if ($message === '') {
-        $_SESSION['msg'] = lang('Note is empty.', 'Notiz ist leer.');
+        $_SESSION['msg'] = t('projects.note_is_empty');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/proposals/nagoya-permits/$id?country=" . urlencode($countryId));
         exit;
@@ -1002,7 +999,7 @@ Route::post('/crud/nagoya/add-permit-note/([A-Za-z0-9]*)', function ($id) {
         ['$set' => ['nagoya' => $nagoya]]
     );
 
-    $_SESSION['msg'] = lang('Note added.', 'Notiz hinzugefügt.');
+    $_SESSION['msg'] = t('projects.note_added');
     $_SESSION['msg_type'] = 'success';
 
     header("Location: " . ROOTPATH . "/proposals/nagoya-permits/$id/" . urlencode($countryId));
@@ -1020,7 +1017,7 @@ Route::post('/crud/nagoya/update-permits/([A-Za-z0-9]*)', function ($id) {
     $project  = $osiris->proposals->findOne(['_id' => $mongo_id]);
 
     if (empty($project) || empty($project['nagoya'] ?? null) || !$countryId) {
-        $_SESSION['msg'] = lang('Project or country not found.', 'Projekt oder Land nicht gefunden.');
+        $_SESSION['msg'] = t('projects.project_or_country_not_found');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/proposals/view/$id");
         exit;
@@ -1044,7 +1041,7 @@ Route::post('/crud/nagoya/update-permits/([A-Za-z0-9]*)', function ($id) {
     }
 
     if ($countryIndex === null) {
-        $_SESSION['msg'] = lang('Country not found for this project.', 'Land wurde für dieses Projekt nicht gefunden.');
+        $_SESSION['msg'] = t('projects.nagoya_country_not_found_for_this_project');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/proposals/view/$id");
         exit;
@@ -1141,7 +1138,7 @@ Route::post('/crud/nagoya/update-permits/([A-Za-z0-9]*)', function ($id) {
         ['$set' => ['nagoya' => $nagoya, 'history' => $history]]
     );
 
-    $_SESSION['msg'] = lang('Permit information saved.', 'Genehmigungsinformationen gespeichert.');
+    $_SESSION['msg'] = t('projects.permit_information_saved');
     $_SESSION['msg_type'] = 'success';
 
     header("Location: " . ROOTPATH . "/proposals/nagoya-permits/$id/" . urlencode($countryId));

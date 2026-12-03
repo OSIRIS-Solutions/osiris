@@ -7,6 +7,7 @@
 
 $aggregate_filter = fn($f) => !empty($f['module_of']) && in_array('aggregate', $f['usage']);
 $sort_filter = fn($f) => !in_array($f['type'], ['boolean', 'list']) && !str_contains($f['id'], '.') && !empty($f['module_of']) && in_array('filter', $f['usage']);
+$additional_filter = fn($f) => $sort_filter($f) || (!empty($f['module_of']) && in_array($f['id'], ['initiatives', 'objectives'], true) && in_array('columns', $f['usage']));
 
 $data_fields = [];
 
@@ -14,10 +15,10 @@ include_once BASEPATH . "/php/activity_fields.php";
 $FIELDS = new ActivityFields();
 $data_fields['activities']['aggregate'] = array_filter($FIELDS->fields, $aggregate_filter);
 $data_fields['activities']['sort'] = array_filter($FIELDS->fields, $sort_filter);
-$data_fields['activities']['add'] = array_filter($data_fields['activities']['sort'], $sort_filter);
+$data_fields['activities']['add'] = array_filter($FIELDS->fields, $additional_filter);
 $data_fields['activities']['sort'][] = [
     'id' => 'rendered.plain',
-    'label' => lang('Alphabetically', 'Alphabetisch'),
+    'label' => t('reports.alphabetically'),
     'type' => 'string'
 ];
 
@@ -35,7 +36,7 @@ if ($Settings->featureEnabled('projects')) {
 
         $data_fields[$collection]['aggregate'] = array_filter($FIELDS->fields, $aggregate_filter);
         $data_fields[$collection]['sort'] = array_filter($FIELDS->fields, $sort_filter);
-        $data_fields[$collection]['add'] = array_filter($data_fields[$collection]['sort'], $sort_filter);
+        $data_fields[$collection]['add'] = array_filter($FIELDS->fields, $additional_filter);
     }
 }
 
@@ -45,7 +46,7 @@ if ($Settings->featureEnabled('events')) {
 
     $data_fields['conferences']['aggregate'] = array_filter($FIELDS->fields, $aggregate_filter);
     $data_fields['conferences']['sort'] = array_filter($FIELDS->fields, $sort_filter);
-    $data_fields['conferences']['add'] = array_filter($data_fields['conferences']['sort'], $sort_filter);
+    $data_fields['conferences']['add'] = array_filter($FIELDS->fields, $additional_filter);
 }
 
 // convert all into arrays for easier access in js
@@ -60,15 +61,15 @@ $report_id = $report['_id'] ?? null;
 
 
 $collections = [
-    'activities' => lang('Activities', 'Aktivitäten'),
-    // 'persons' => lang('Persons', 'Personen')
+    'activities' => t('common.activities'),
+    // 'persons' => lang('common.persons')
 ];
 if ($Settings->featureEnabled('events')) {
-    $collections['conferences'] = lang('Events', 'Ereignisse');
+    $collections['conferences'] = t('reports.events');
 }
 if ($Settings->featureEnabled('projects')) {
-    $collections['projects'] = lang('Projects', 'Projekte');
-    $collections['proposals'] = lang('Proposals', 'Anträge');
+    $collections['projects'] = t('common.projects');
+    $collections['proposals'] = t('common.proposals');
 }
 ?>
 
@@ -288,9 +289,9 @@ if ($Settings->featureEnabled('projects')) {
 <?php if (!empty($report) && isset($report_id)) { ?>
     <div class="btn-toolbox  float-right">
         <!-- Help -->
-        <a href="https://wiki.osiris-app.de/users/reporting/" class="btn tour" target="_blank">
+        <a href="<?= e(wikiUrl('users/reporting/')) ?>" class="btn tour" target="_blank" rel="noopener noreferrer">
             <i class="ph ph-question"></i>
-            <?= lang('Help', 'Hilfe') ?>
+            <?= t('reports.help') ?>
         </a>
     </div>
 <?php } ?>
@@ -298,11 +299,11 @@ if ($Settings->featureEnabled('projects')) {
 <div style="margin-left: 2.5rem;">
 
     <div class="eyebrow">
-        <?= lang('Report Builder', 'Berichtseditor') ?>
+        <?= t('reports.report_builder') ?>
     </div>
     <h1>
         <i class="ph-duotone ph-clipboard-text"></i>
-        <?= $report['title'] ?? lang('Untitled Report', 'Unbenannter Bericht') ?>
+        <?= $report['title'] ?? t('common.untitled_report') ?>
     </h1>
 
 </div>
@@ -318,47 +319,47 @@ if ($Settings->featureEnabled('projects')) {
             <?php if (isset($report['title'])) { ?>
                 <button type="button" class="btn" onclick="$('#report-settings').slideToggle()">
                     <i class="ph ph-edit"></i>
-                    <?= lang('Edit report settings', 'Berichtseinstellungen bearbeiten') ?>
+                    <?= t('reports.edit_report_settings') ?>
                 </button>
             <?php } ?>
             <a href="#variables" class="btn" data-toggle="modal">
                 <i class="ph ph-code-block"></i>
-                <?= lang('Variables', 'Variablen') ?>
+                <?= t('reports.variables') ?>
             </a>
 
             <!-- collapse all -->
             <button type="button" class="btn ml-auto" onclick="$('#report .step').addClass('is-collapsed')">
                 <i class="ph ph-arrows-in-line-vertical"></i>
-                <?= lang('Collapse all', 'Alle einklappen') ?>
+                <?= t('reports.collapse_all') ?>
             </button>
             <button type="button" class="btn" onclick="$('#report .step').removeClass('is-collapsed')">
                 <i class="ph ph-arrows-out-line-vertical"></i>
-                <?= lang('Expand all', 'Alle ausklappen') ?>
+                <?= t('reports.expand_all') ?>
             </button>
         </div>
 
 
         <div style="<?= isset($report['title']) ? 'display:none;' : '' ?>" id="report-settings" class="box padded mt-0">
             <h2 class="title">
-                <?= lang('Report settings', 'Berichtseinstellungen') ?>
+                <?= t('reports.report_settings') ?>
             </h2>
             <div class="form-group">
-                <label for="title" class="required"><?= lang('Name of the report', 'Name des Berichts') ?></label>
+                <label for="title" class="required"><?= t('reports.name_of_the_report') ?></label>
                 <input type="text" class="form-control" name="title" value="<?= $report['title'] ?? '' ?>" required>
             </div>
             <div class="form-group">
-                <label for="description"><?= lang('Description', 'Beschreibung') ?></label>
+                <label for="description"><?= t('common.description') ?></label>
                 <textarea type="text" class="form-control" name="description"><?= $report['description'] ?? '' ?></textarea>
             </div>
 
             <!-- start month and duration -->
             <div class="form-row row-eq-spacing">
                 <div class="col-sm">
-                    <label for="start" class="required"><?= lang('Start month', 'Startmonat') ?></label>
+                    <label for="start" class="required"><?= t('common.start_month') ?></label>
                     <input type="number" class="form-control" name="start" id="start" value="<?= $report['start'] ?? '' ?>" required>
                 </div>
                 <div class="col-sm">
-                    <label for="duration" class="required"><?= lang('Duration in months', 'Dauer in Monaten') ?></label>
+                    <label for="duration" class="required"><?= t('reports.duration_in_months') ?></label>
                     <input type="number" class="form-control" name="duration" id="duration" value="<?= $report['duration'] ?? '' ?>" required>
                 </div>
             </div>
@@ -372,13 +373,10 @@ if ($Settings->featureEnabled('projects')) {
                     <a href="#close-modal" class="close" role="button" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </a>
-                    <h5 class="title"><?= lang('Parameters (Variables)', 'Parameter (Variablen)') ?></h5>
+                    <h5 class="title"><?= t('reports.parameters_variables') ?></h5>
 
                     <div id="vars-help" class="text-muted small mb-10">
-                        <?= lang(
-                            'Define variables here and use them anywhere in your template using {{vars.KEY}}. In filters: quote strings, do not quote numbers/booleans.',
-                            'Definiere hier Variablen und nutze sie im Template mit {{vars.KEY}}. In Filtern: Strings in Anführungszeichen, Zahlen/Booleans ohne.'
-                        ) ?>
+                        <?= t('reports.define_variables_here_and_use_them_anywhere_in_your_template_using_vars_key') ?>
                         <button type="button" class="btn link small" onclick="$('#vars-cheatsheet').toggle();">Cheatsheet</button>
                     </div>
 
@@ -394,10 +392,10 @@ if ($Settings->featureEnabled('projects')) {
                     <table class="table mb-20" id="vars-table">
                         <thead>
                             <tr>
-                                <th style="width:18%"><?= lang('Key', 'Key') ?></th>
-                                <th style="width:18%"><?= lang('Type', 'Typ') ?></th>
-                                <th><?= lang('Label', 'Bezeichnung') ?></th>
-                                <th style="width:22%"><?= lang('Default value', 'Standardwert') ?></th>
+                                <th style="width:18%"><?= t('reports.key') ?></th>
+                                <th style="width:18%"><?= t('common.type') ?></th>
+                                <th><?= t('common.label') ?></th>
+                                <th style="width:22%"><?= t('reports.default_value') ?></th>
                                 <th style="width:10%"></th>
                             </tr>
                         </thead>
@@ -406,7 +404,7 @@ if ($Settings->featureEnabled('projects')) {
                             <tr>
                                 <td colspan="5">
                                     <button type="button" class="btn" onclick="addVarRow();">
-                                        <i class="ph ph-plus"></i> <?= lang('Add variable', 'Variable hinzufügen') ?>
+                                        <i class="ph ph-plus"></i> <?= t('reports.add_variable') ?>
                                     </button>
                                 </td>
                             </tr>
@@ -425,30 +423,30 @@ if ($Settings->featureEnabled('projects')) {
                     </style>
 
                     <p class="font-size-12">
-                        <b><?= lang('Tip', 'Tipp') ?>:</b>
-                        <?= lang('You can use the following built-in variables for the reporting period:', 'Du kannst folgende vordefinierte Variablen für den Berichtszeitraum verwenden:') ?><br>
-                        <span class="copy-to-clipboard">{{vars.startyear}}</span>: <?= lang('Start year of the reporting period', 'Startjahr des Berichtszeitraums') ?><br>
-                        <span class="copy-to-clipboard">{{vars.endyear}}</span>: <?= lang('End year of the reporting period', 'Endjahr des Berichtszeitraums') ?><br>
-                        <span class="copy-to-clipboard">{{vars.startmonth}}</span>: <?= lang('Start month of the reporting period (1-12)', 'Startmonat des Berichtszeitraums (1-12)') ?><br>
-                        <span class="copy-to-clipboard">{{vars.endmonth}}</span>: <?= lang('End month of the reporting period (1-12)', 'Endmonat des Berichtszeitraums (1-12)') ?><br>
+                        <b><?= t('reports.tip') ?>:</b>
+                        <?= t('reports.you_can_use_the_following_built_in_variables_for_the_reporting_period') ?><br>
+                        <span class="copy-to-clipboard">{{vars.startyear}}</span>: <?= t('reports.start_year_of_the_reporting_period') ?><br>
+                        <span class="copy-to-clipboard">{{vars.endyear}}</span>: <?= t('reports.end_year_of_the_reporting_period') ?><br>
+                        <span class="copy-to-clipboard">{{vars.startmonth}}</span>: <?= t('reports.start_month_of_the_reporting_period_1_12') ?><br>
+                        <span class="copy-to-clipboard">{{vars.endmonth}}</span>: <?= t('reports.end_month_of_the_reporting_period_1_12') ?><br>
                     </p>
 
                     <script>
                         $('.copy-to-clipboard').on('click', function() {
                             const text = $(this).text();
                             navigator.clipboard.writeText(text).then(function() {
-                                toastSuccess('<?= lang('Copied to clipboard', 'In die Zwischenablage kopiert') ?>: ' + text);
+                                toastSuccess('<?= t('reports.copied_to_clipboard') ?>: ' + text);
                             }, function(err) {
-                                toastError('<?= lang('Could not copy text: ', 'Konnte Text nicht kopieren: ') ?>' + err);
+                                toastError('<?= t('reports.could_not_copy_text') ?>' + err);
                             });
                         });
                     </script>
 
                     <div class="modal-footer">
                         <!-- save -->
-                        <button type="submit" class="btn success"><?= lang('Save', 'Speichern') ?></button>
+                        <button type="submit" class="btn success"><?= t('action.save') ?></button>
 
-                        <a href="#close-modal" class="btn mr-5" role="button"><?= lang('Close', 'Schließen') ?></a>
+                        <a href="#close-modal" class="btn mr-5" role="button"><?= t('action.close') ?></a>
                     </div>
                 </div>
             </div>
@@ -467,40 +465,40 @@ if ($Settings->featureEnabled('projects')) {
         <div class="dropdown dropup">
             <button class="btn primary dropdown-toggle mr-20" type="button" id="addNewRowButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="ph ph-plus"></i>
-                <?= lang('Add new block', 'Neuen Baustein hinzufügen') ?>
+                <?= t('reports.add_new_block') ?>
             </button>
             <div class="dropdown-menu" aria-labelledby="addNewRowButton">
                 <a class="item" onclick="addRow('text')">
-                    <b class="text-primary d-block"><?= lang('Text', 'Text') ?></b>
-                    <small class="text-muted"><?= lang('A block that contains headings or paragraphs', 'Ein Block, der Überschriften oder Absätze enthält') ?></small>
+                    <b class="text-primary d-block"><?= t('reports.text') ?></b>
+                    <small class="text-muted"><?= t('reports.a_block_that_contains_headings_or_paragraphs') ?></small>
                 </a>
                 <a class="item" onclick="addRow('list')">
-                    <b class="text-primary d-block"><?= lang('List', 'Liste') ?></b>
-                    <small class="text-muted"><?= lang('A block that contains a list of items of different types', 'Ein Block, der eine Liste von Elementen unterschiedlicher Typen enthält') ?></small>
+                    <b class="text-primary d-block"><?= t('reports.list') ?></b>
+                    <small class="text-muted"><?= t('reports.a_block_that_contains_a_list_of_items_of_different_types') ?></small>
                 </a>
                 <a class="item" onclick="addRow('table')">
-                    <b class="text-primary d-block"><?= lang('Table', 'Tabelle') ?></b>
-                    <small class="text-muted"><?= lang('Aggregate information as a table containing number of items', 'Aggregiere Informationen in einer Tabelle, die die Anzahl der Elemente enthält') ?></small>
+                    <b class="text-primary d-block"><?= t('reports.table') ?></b>
+                    <small class="text-muted"><?= t('reports.aggregate_information_as_a_table_containing_number_of_items') ?></small>
                 </a>
                 <a class="item" onclick="addRow('toc')">
-                    <b class="text-primary d-block"><?= lang('Table of contents', 'Inhaltsverzeichnis') ?></b>
-                    <small class="text-muted"><?= lang('A block that automatically generates a table of contents based on the headings in the report', 'Ein Block, der automatisch ein Inhaltsverzeichnis basierend auf den Überschriften im Bericht generiert') ?></small>
+                    <b class="text-primary d-block"><?= t('reports.table_of_contents') ?></b>
+                    <small class="text-muted"><?= t('reports.a_block_that_automatically_generates_a_table_of_contents_based_on_the_headi') ?></small>
                 </a>
                 <a class="item" onclick="addRow('line')">
-                    <b class="text-primary d-block"><?= lang('Line', 'Linie') ?></b>
-                    <small class="text-muted"><?= lang('A simple line to divide content', 'Eine einfache Linie zur Trennung von Inhalten') ?></small>
+                    <b class="text-primary d-block"><?= t('reports.line') ?></b>
+                    <small class="text-muted"><?= t('reports.a_simple_line_to_divide_content') ?></small>
                 </a>
             </div>
         </div>
 
         <button class="btn success" type="submit">
             <i class="ph ph-floppy-disk"></i>
-            <?= lang('Save', 'Speichern') ?>
+            <?= t('action.save') ?>
         </button>
 
         <a href="<?= ROOTPATH ?>/admin/reports/preview/<?= $report_id ?>" class="btn" target="_blank">
             <i class="ph ph-eye"></i>
-            <?= lang('Preview', 'Vorschau') ?>
+            <?= t('common.preview') ?>
         </a>
     </div>
 </form>
@@ -535,7 +533,7 @@ if ($Settings->featureEnabled('projects')) {
             <i class="ph ph-dots-six-vertical text-muted handle"></i>
 
             <div class="preview-content" onclick="openTextEditor(this)">
-                <p><?= lang('Text block without content', 'Textblock ohne Inhalt') ?></p>
+                <p><?= t('reports.text_block_without_content') ?></p>
             </div>
             <a data-toggle="modal" onclick="openTextEditor(this)">
                 <i class="ph ph-pencil-simple-line"></i>
@@ -547,11 +545,11 @@ if ($Settings->featureEnabled('projects')) {
                 <i class="ph ph-text-t ph-fw text-secondary"></i>
 
                 <select name="values[*][level]" class="form-control small w-auto step-level" required>
-                    <option value="h1"><?= lang('Heading 1', 'Überschrift 1') ?></option>
-                    <option value="h2"><?= lang('Heading 2', 'Überschrift 2') ?></option>
-                    <option value="h3"><?= lang('Heading 3', 'Überschrift 3') ?></option>
-                    <option value="h4"><?= lang('Heading 4', 'Überschrift 4') ?></option>
-                    <option value="p"><?= lang('Paragraph', 'Absatz') ?></option>
+                    <option value="h1"><?= t('reports.heading_1') ?></option>
+                    <option value="h2"><?= t('reports.heading_2') ?></option>
+                    <option value="h3"><?= t('reports.heading_3') ?></option>
+                    <option value="h4"><?= t('reports.heading_4') ?></option>
+                    <option value="p"><?= t('common.paragraph') ?></option>
                 </select>
 
                 <button type="button" class="btn small link text-danger ml-auto" onclick="$(this).closest('.step-container').remove()" title="Delete">
@@ -562,7 +560,7 @@ if ($Settings->featureEnabled('projects')) {
                 <input type="hidden" class="hidden" name="values[*][type]" value="text">
 
 
-                <div class="form-group lang-<?= lang('en', 'de') ?> mb-0">
+                <div class="form-group lang-<?= t('common.this_language') ?> mb-0">
                     <div class="title-editor form-group"></div>
                     <input type="text" class="form-control step-text hidden" name="values[*][text]" id="title" required value="">
                 </div>
@@ -575,7 +573,7 @@ if ($Settings->featureEnabled('projects')) {
         <div class="step-header">
             <i class="ph ph-dots-six-vertical text-muted handle"></i>
             <a onclick="toggleStep(this)"><i class="ph ph-article ph-fw text-secondary"></i></a>
-            <input type="text" name="values[*][title]" class="form-control small step-name" value="" placeholder="<?= lang('List of items', 'Liste von Elementen') ?>">
+            <input type="text" name="values[*][title]" class="form-control small step-name" value="" placeholder="<?= t('reports.list_of_items') ?>">
             <button type="button" class="btn link btn-icon collapse-btn" onclick="toggleStep(this)" title="Collapse/Expand">
                 <i class="ph ph-arrows-in-line-vertical"></i>
             </button>
@@ -603,24 +601,24 @@ if ($Settings->featureEnabled('projects')) {
             <input type="hidden" class="hidden" name="values[*][type]" value="list">
             <label for="filter" class="label">Filter <a onclick="$(this).parent().next().toggle()" class="btn link small"><i class="ph ph-question"></i></a></label>
             <small style="display:none;">
-                <?= lang('Find filters in the <a href="' . ROOTPATH . '/activities/search" target="_blank">advanced search</a> and copy from "Show filter".', 'Filter findest du in der <a href="' . ROOTPATH . '/activities/search" target="_blank">erweiterten Suche</a> und kannst sie im Fenster "Zeige Filter" kopieren.') ?>
+                <?= t('reports.find_filters_in_the_advanced_search_and_copy_from_show_filter', replace: ['rootpath' => ROOTPATH]) ?>
             </small>
             <textarea type="text" class="form-control step-filter" name="values[*][filter]" placeholder="Filter" required>{}</textarea>
 
             <div class="mt-10">
                 <input type="checkbox" name="values[*][timelimit]" value="1" checked class="step-timelimit">
-                <label for="timelimit"><?= lang('Limit to reporting time', 'Auf den Berichtszeitraum beschränken') ?></label>
+                <label for="timelimit"><?= t('reports.limit_to_reporting_time') ?></label>
             </div>
             <div class="row row-eq-spacing my-0">
                 <div class="col-sm">
-                    <label class="label"><?= lang('Additional fields', 'Zusätzliche Felder') ?></label>
+                    <label class="label"><?= t('reports.additional_fields') ?></label>
                     <div class="additional-fields" data-name="values[*][field]"><!-- rows injected by JS --></div>
-                    <button type="button" class="btn small" onclick="addAdditionalField(this)"><?= lang('Add field', '+ Feld') ?></button>
+                    <button type="button" class="btn small" onclick="addAdditionalField(this)"><?= t('reports.add_field') ?></button>
                 </div>
                 <div class="col-sm">
-                    <label class="label"><?= lang('Sorting', 'Sortierung') ?></label>
+                    <label class="label"><?= t('reports.sorting') ?></label>
                     <div class="sort-rows" data-name="values[*][sort]"><!-- rows injected by JS --></div>
-                    <button type="button" class="btn small" onclick="addSortRow(this)"><?= lang('Add criterion', '+ Kriterium') ?></button>
+                    <button type="button" class="btn small" onclick="addSortRow(this)"><?= t('reports.add_criterion') ?></button>
                 </div>
             </div>
         </div>
@@ -631,7 +629,7 @@ if ($Settings->featureEnabled('projects')) {
         <div class="step-header">
             <i class="ph ph-dots-six-vertical text-muted handle"></i>
             <a onclick="toggleStep(this)"><i class="ph ph-article ph-fw text-secondary"></i></a>
-            <span class="step-title"><?= lang('Activities', 'Aktivitäten') ?></span>
+            <span class="step-title"><?= t('common.activities') ?></span>
             <button type="button" class="btn link btn-icon collapse-btn" onclick="toggleStep(this)" title="Collapse/Expand">
                 <i class="ph ph-arrows-in-line-vertical"></i>
             </button>
@@ -646,16 +644,16 @@ if ($Settings->featureEnabled('projects')) {
             <input type="hidden" class="hidden" name="values[*][type]" value="activities">
             <textarea type="text" class="form-control step-filter" name="values[*][filter]" placeholder="Filter" required>{}</textarea>
             <small>
-                <?= lang('Find filters in the <a href="' . ROOTPATH . '/activities/search" target="_blank">advanced search</a> and copy from "Show filter".', 'Filter findest du in der <a href="' . ROOTPATH . '/activities/search" target="_blank">erweiterten Suche</a> und kannst sie von "Zeige Filter" kopieren.') ?>
+                <?= t('reports.find_filters_in_the_advanced_search_and_copy_from_show_filte_report_builder', replace: ['rootpath' => ROOTPATH]) ?>
             </small>
             <div class="mt-10">
                 <input type="checkbox" name="values[*][timelimit]" value="1" checked class="step-timelimit">
-                <label for="timelimit"><?= lang('Limit to reporting time', 'Auf den Berichtszeitraum beschränken') ?></label>
+                <label for="timelimit"><?= t('reports.limit_to_reporting_time') ?></label>
             </div>
             <div class="mt-10">
-                <label class="d-block mb-5"><?= lang('Sorting', 'Sortierung') ?></label>
+                <label class="d-block mb-5"><?= t('reports.sorting') ?></label>
                 <div class="sort-rows" data-name="values[*][sort]"><!-- rows injected by JS --></div>
-                <button type="button" class="btn small" onclick="addSortRow(this)"><?= lang('Add criterion', '+ Kriterium') ?></button>
+                <button type="button" class="btn small" onclick="addSortRow(this)"><?= t('reports.add_criterion') ?></button>
             </div>
         </div>
     </div>
@@ -664,7 +662,7 @@ if ($Settings->featureEnabled('projects')) {
         <div class="step-header">
             <i class="ph ph-dots-six-vertical text-muted handle"></i>
             <a onclick="toggleStep(this)"><i class="ph ph-columns-plus-right ph-fw text-secondary"></i></a>
-            <span class="step-title"><?= lang('Activities (incl. additional Field)', 'Aktivitäten (mit weiterem Feld)') ?></span>
+            <span class="step-title"><?= t('reports.activities_incl_additional_field') ?></span>
             <button type="button" class="btn link btn-icon collapse-btn" onclick="toggleStep(this)" title="Collapse/Expand">
                 <i class="ph ph-arrows-in-line-vertical"></i>
             </button>
@@ -679,10 +677,10 @@ if ($Settings->featureEnabled('projects')) {
             <input type="hidden" class="hidden" name="values[*][type]" value="activities-field">
             <textarea type="text" class="form-control step-filter" name="values[*][filter]" placeholder="Filter" required>{}</textarea>
             <small>
-                <?= lang('Find filters in the <a href="' . ROOTPATH . '/activities/search" target="_blank">advanced search</a> and copy from "Show filter".', 'Filter findest du in der <a href="' . ROOTPATH . '/activities/search" target="_blank">erweiterten Suche</a> und kannst sie von "Zeige Filter" kopieren.') ?>
+                <?= t('reports.find_filters_in_the_advanced_search_and_copy_from_show_filte_report_builder', replace: ['rootpath' => ROOTPATH]) ?>
             </small>
             <div class="form-group">
-                <label for="field"><?= lang('Additional field', 'Weiteres Feld') ?></label>
+                <label for="field"><?= t('reports.additional_field') ?></label>
                 <select name="values[*][field]" required class="form-control step-field">
                     <?php
                     foreach ($data_fields['activities']['add'] as $f) { ?>
@@ -692,12 +690,12 @@ if ($Settings->featureEnabled('projects')) {
             </div>
             <div class="mt-10">
                 <input type="checkbox" name="values[*][timelimit]" value="1" checked class="step-timelimit">
-                <label for="timelimit"><?= lang('Limit to reporting time', 'Auf den Berichtszeitraum beschränken') ?></label>
+                <label for="timelimit"><?= t('reports.limit_to_reporting_time') ?></label>
             </div>
             <div class="mt-10">
-                <label class="d-block mb-5"><?= lang('Sorting', 'Sortierung') ?></label>
+                <label class="d-block mb-5"><?= t('reports.sorting') ?></label>
                 <div class="sort-rows" data-name="values[*][sort]"><!-- rows injected by JS --></div>
-                <button type="button" class="btn small" onclick="addSortRow(this)"><?= lang('Add criterion', '+ Kriterium') ?></button>
+                <button type="button" class="btn small" onclick="addSortRow(this)"><?= t('reports.add_criterion') ?></button>
             </div>
         </div>
     </div>
@@ -707,7 +705,7 @@ if ($Settings->featureEnabled('projects')) {
         <div class="step-header">
             <i class="ph ph-dots-six-vertical text-muted handle"></i>
             <a onclick="toggleStep(this)"><i class="ph ph-table ph-fw text-secondary"></i></a>
-            <input type="text" name="values[*][title]" class="form-control small step-name" value="" placeholder="<?= lang('Table', 'Tabelle') ?>">
+            <input type="text" name="values[*][title]" class="form-control small step-name" value="" placeholder="<?= t('reports.table') ?>">
             <button type="button" class="btn link btn-icon collapse-btn" onclick="toggleStep(this)" title="Collapse/Expand">
                 <i class="ph ph-arrows-in-line-vertical"></i>
             </button>
@@ -736,16 +734,16 @@ if ($Settings->featureEnabled('projects')) {
 
             <div class="form-row row-eq-spacing mt-10">
                 <div class="col">
-                    <label for="aggregate" class="label"><i class="ph ph-columns-plus-left"></i> <?= lang('Rows', 'Zeilen') ?></label>
+                    <label for="aggregate" class="label"><i class="ph ph-columns-plus-left"></i> <?= t('reports.rows') ?></label>
                     <select name="values[*][aggregate]" required class="form-control step-aggregate">
-                        <option value=""><?= lang('Select field for the left column', 'Feld für die linke Spalte auswählen') ?></option>
+                        <option value=""><?= t('reports.select_field_for_the_left_column') ?></option>
                         <!-- options injected by JS -->
                     </select>
                 </div>
                 <div class="col">
-                    <label for="aggregate2" class="label"><i class="ph ph-rows-plus-top"></i> <?= lang('Columns', 'Spalten (optional)') ?></label>
+                    <label for="aggregate2" class="label"><i class="ph ph-rows-plus-top"></i> <?= t('reports.columns') ?></label>
                     <select name="values[*][aggregate2]" class="form-control step-aggregate2">
-                        <option value=""><?= lang('Choose field for the column header (optional)', 'Feld für die Spaltenüberschrift auswählen (optional)') ?></option>
+                        <option value=""><?= t('reports.choose_field_for_the_column_header_optional') ?></option>
                         <!-- options injected by JS -->
                     </select>
                 </div>
@@ -753,16 +751,16 @@ if ($Settings->featureEnabled('projects')) {
             <div class="form-row row-eq-spacing mt-10">
                 <div class="col">
                     <input type="checkbox" name="values[*][timelimit]" value="1" checked class="step-timelimit">
-                    <label for="timelimit"><?= lang('Limit to reporting time', 'Auf den Berichtszeitraum beschränken') ?></label>
+                    <label for="timelimit"><?= t('reports.limit_to_reporting_time') ?></label>
                 </div>
                 <div class="col">
                     <!-- table_sort -->
-                    <label for="field" class="d-inline-block"><?= lang('Sort by', 'Sortieren nach') ?>: </label>
+                    <label for="field" class="d-inline-block"><?= t('common.sort_by') ?>: </label>
                     <select name="values[*][table_sort]" required class="form-control step-select small d-inline-block w-auto">
-                        <option value="count-desc"><?= lang('Count descending', 'Anzahl absteigend') ?></option>
-                        <option value="count-asc"><?= lang('Count ascending', 'Anzahl aufsteigend') ?></option>
-                        <option value="aggregation-asc"><?= lang('Name of aggregation asc', 'Zeilenbezeichnung aufsteigend') ?></option>
-                        <option value="aggregation-desc"><?= lang('Name of aggregation desc', 'Zeilenbezeichnung absteigend') ?></option>
+                        <option value="count-desc"><?= t('reports.count_descending') ?></option>
+                        <option value="count-asc"><?= t('reports.count_ascending') ?></option>
+                        <option value="aggregation-asc"><?= t('reports.name_of_aggregation_asc') ?></option>
+                        <option value="aggregation-desc"><?= t('reports.name_of_aggregation_desc') ?></option>
                     </select>
                 </div>
             </div>
@@ -785,14 +783,14 @@ if ($Settings->featureEnabled('projects')) {
         <i class="ph ph-dots-six-vertical text-muted handle"></i>
         <div class="d-flex d-align-center gap-10">
         <i class="ph ph-list ph-fw text-secondary"></i>
-        <span class="step-title"><?= lang('Table of contents', 'Inhaltsverzeichnis') ?></span>
+        <span class="step-title"><?= t('reports.table_of_contents') ?></span>
 
         <button type="button" class="btn small link text-danger" onclick="$(this).closest('.step').remove()" title="Delete">
             <i class="ph ph-trash" aria-label="Delete"></i>
         </button>
     </div>
     <small class="text-muted">
-    <?= lang('Automatically generates a table of contents based on the headings in the report. You might be asked by Word to update the fields when opening the report. Just confirm with "Yes" and the table of contents will be updated.', 'Generiert automatisch ein Inhaltsverzeichnis basierend auf den Überschriften im Bericht. Beim Öffnen des Berichts könnte Word fragen, ob die Felder aktualisiert werden sollen. Einfach mit "Ja" bestätigen, dann wird das Inhaltsverzeichnis aktualisiert.') ?>
+    <?= t('reports.automatically_generates_a_table_of_contents_based_on_the_headings_in_the_re') ?>
     </small>
         <input type="hidden" class="hidden" name="values[*][type]" value="toc">
     </div>
@@ -814,11 +812,11 @@ if ($Settings->featureEnabled('projects')) {
                 </select>
             </td>
             <td>
-                <input class="form-control" name="variables[*][label]" placeholder="<?= lang('Department ID', 'Abteilungs-ID') ?>">
+                <input class="form-control" name="variables[*][label]" placeholder="<?= t('reports.department_id') ?>">
             </td>
             <td>
                 <input class="form-control var-default" name="variables[*][default]" placeholder="">
-                <small class="text-muted copy-token" style="cursor:pointer" title="<?= lang('Copy token', 'Token kopieren') ?>">
+                <small class="text-muted copy-token" style="cursor:pointer" title="<?= t('reports.copy_token') ?>">
                     <i class="ph ph-copy"></i> <span class="token-text">{{vars.*}}</span>
                 </small>
             </td>
@@ -1021,11 +1019,11 @@ if ($Settings->featureEnabled('projects')) {
         const row = $(`
     <div class="sort-row d-flex align-items-center gap-5 mb-5">
       <select class="form-control small w-200 flex-grow-0" placeholder="field" name="${namePrefix}[${idx}][field]" required>
-        <option value="" disabled selected><?= lang('Select field', 'Feld wählen') ?></option>
+        <option value="" disabled selected><?= t('reports.select_field') ?></option>
         ${options}
       </select>
       <select class="form-control small w-150 flex-grow-0" name="${namePrefix}[${idx}][dir]" required>
-        <option value="asc">${lang('Ascending', 'Aufsteigend')}</option><option value="desc">${lang('Descending', 'Absteigend')}</option>
+        <option value="asc">${<?= je(t('reports.ascending')) ?>}</option><option value="desc">${<?= je(t('reports.descending')) ?>}</option>
       </select>
       <button type="button" class="btn small link text-danger" title="Remove" onclick="$(this).closest('.sort-row').remove()">
         <i class="ph ph-x"></i>
@@ -1056,7 +1054,7 @@ if ($Settings->featureEnabled('projects')) {
         const row = $(`
     <div class="additional-field-row d-flex align-items-center gap-5 mb-5">
       <select class="form-control small w-200 flex-grow-0" placeholder="field" name="${namePrefix}[${idx}]" required>
-        <option value="" disabled selected><?= lang('Select field', 'Feld wählen') ?></option>
+        <option value="" disabled selected><?= t('reports.select_field') ?></option>
         ${options}
       </select>
       <button type="button" class="btn small link text-danger" title="Remove" onclick="$(this).closest('.additional-field-row').remove()">
@@ -1117,7 +1115,7 @@ if ($Settings->featureEnabled('projects')) {
 
 
     $(document).ready(function() {
-        var steps = <?= json_encode($steps ?? []) ?>;
+        var steps = <?= je($steps ?? []) ?>;
         // load existing steps
         steps.forEach(step => addRow(step.type, step));
 
@@ -1137,7 +1135,7 @@ if ($Settings->featureEnabled('projects')) {
 
     // Load existing variables from PHP
     // $(function() {
-    const existing = <?= json_encode($report['variables'] ?? []) ?>;
+    const existing = <?= je($report['variables'] ?? []) ?>;
     if (existing.length) {
         existing.forEach(v => addVarRow(v));
     }
@@ -1178,7 +1176,7 @@ if ($Settings->featureEnabled('projects')) {
         const hasAggregations = $step.find('.step-aggregate').val() || $step.find('.step-aggregate2').val();
         console.log(hasAggregations);
         if (hasSort || hasFields || hasAggregations) {
-            if (!confirm(lang('Changing the collection will remove any additional fields, sorting criteria, and aggregations you have set up. Do you want to continue?', 'Wenn du die Sammlung änderst, werden alle zusätzlichen Felder, Sortierkriterien und Aggregationen entfernt, die du eingerichtet hast. Möchtest du fortfahren?'))) {
+            if (!confirm(<?= je(t('reports.changing_the_collection_will_remove_any_additional_fields_sorting_criteria')) ?>)) {
                 // make sure radio button does not change
                 event.preventDefault();
                 return;
@@ -1204,7 +1202,7 @@ if ($Settings->featureEnabled('projects')) {
 
 
     function buildOptions(collection, subset = 'add', selected = '') {
-        const FIELDS = <?= json_encode($data_fields) ?>;
+        const FIELDS = <?= je($data_fields) ?>;
         if (!FIELDS[collection]) return '';
         return FIELDS[collection][subset].map(f => `<option value="${f.id}" ${f.id === selected ? 'selected' : ''}>${f.label}</option>`).join('');
     }

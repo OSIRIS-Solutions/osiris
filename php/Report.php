@@ -1,8 +1,9 @@
 <?php
-require_once "init.php";
-include_once "activity_fields.php";
-include_once "project_fields.php";
-include_once "event_fields.php";
+require_once __DIR__ . "/init.php";
+require_once __DIR__ . '/CustomFields.php';
+include_once __DIR__ . "/activity_fields.php";
+include_once __DIR__ . "/project_fields.php";
+include_once __DIR__ . "/event_fields.php";
 
 use Amenadiel\JpGraph\Graph;
 use Amenadiel\JpGraph\Plot;
@@ -241,7 +242,7 @@ class Report
     public function formatTOC()
     {
         $toc = $this->getTOC();
-        $html = "<div class='report-toc'><h2>" . lang('Table of contents', 'Inhaltsverzeichnis') . "</h2><ul>";
+        $html = "<div class='report-toc'><h2>" . t('reports.table_of_contents') . "</h2><ul>";
         $previousLevel = 1;
         foreach ($toc as $item) {
             if ($item['level'] > $previousLevel) {
@@ -388,7 +389,7 @@ class Report
             }
 
             $options['collation'] = [
-                'locale' => lang('en', 'de'),     // je nach gewünschter Sprache
+                'locale' => t('common.this_language'),     // je nach gewünschter Sprache
                 'strength' => 1,
                 'numericOrdering' => true  // optional: "10" > "2"
             ];
@@ -398,6 +399,15 @@ class Report
             $options['projection'][$field] = 1;
         }
 
+        $customPaths = CustomFields::queryPaths($this->DB->db);
+        $filter = CustomFields::filterPaths($filter, $customPaths);
+        $sort = [];
+        foreach ($options['sort'] as $key => $direction) $sort[$customPaths[$key] ?? $key] = $direction;
+        $options['sort'] = $sort;
+        foreach ($options['projection'] as $key => &$expression) {
+            if (isset($customPaths[$key])) $expression = '$' . $customPaths[$key];
+        }
+        unset($expression);
         $data = $this->DB->db->activities->find($filter, $options);
 
         if ($field) {
@@ -496,7 +506,7 @@ class Report
             }
 
             $options['collation'] = [
-                'locale' => lang('en', 'de'),     // je nach gewünschter Sprache
+                'locale' => t('common.this_language'),     // je nach gewünschter Sprache
                 'strength' => 1,
                 'numericOrdering' => true  // optional: "10" > "2"
             ];
@@ -508,6 +518,22 @@ class Report
             }
         }
 
+        if (in_array($collection, ['projects', 'proposals'], true)) {
+            $filter = ProjectFields::filterPaths($filter);
+            $options['sort'] = array_combine(array_map([ProjectFields::class, 'fieldPath'], array_keys($options['sort'])), array_values($options['sort']));
+            $options['projection']['defaultField'] = '$' . ProjectFields::fieldPath($defaultProjection);
+            foreach (($item['field'] ?? []) ?: [] as $field) $options['projection'][$field] = '$' . ProjectFields::fieldPath($field);
+        }
+        $customPaths = CustomFields::queryPaths($this->DB->db);
+        $filter = CustomFields::filterPaths($filter, $customPaths);
+        $sort = [];
+        foreach ($options['sort'] as $key => $direction) $sort[$customPaths[$key] ?? $key] = $direction;
+        $options['sort'] = $sort;
+        foreach ($options['projection'] as $key => &$expression) {
+            if (isset($customPaths[$key])) $expression = '$' . $customPaths[$key];
+        }
+        unset($expression);
+        if ($collection === 'persons') $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
         $data = $this->DB->db->$collection->find($filter, $options)->toArray();
 
         if ($item['field'] ?? false) {
@@ -539,7 +565,7 @@ class Report
                 $formats[$n] = $fieldsInfo[$field]['type'] ?? 'text';
                 $transforms[$n] = $fieldsInfo[$field]['values'] ?? null;
                 if ($field == 'country' || $field == 'countries') {
-                    $transforms[$n] = $this->DB->getCountries(lang('name', 'name_de'));
+                    $transforms[$n] = $this->DB->getCountries(t('common.field_name_language'));
                 }
             }
         }
@@ -558,10 +584,8 @@ class Report
                     if ($f == 'datetime' && !empty($cell)) {
                         $cell = date('d.m.Y', strtotime($cell));
                     } elseif ($f == 'boolean') {
-                        $cell = $cell ? lang('Yes', 'Ja') : lang('No', 'Nein');
-                    } elseif ($f == 'list' && is_array($cell)) {
-                        $cell = implode(', ', $cell);
-                    } elseif ($f == 'list' && $cell instanceof MongoDB\Model\BSONArray) {
+                        $cell = $cell ? t('common.yes') : t('common.no');
+                    } elseif ($f == 'list' && (is_array($cell) || $cell instanceof MongoDB\Model\BSONArray)) {
                         $cell = DB::doc2Arr($cell);
                         if ($t) {
                             $cell = array_map(function ($v) use ($t) {
@@ -588,7 +612,7 @@ class Report
         $html = "";
         $list = $this->prepareList($item);
         if (count($list) == 0) {
-            return "<p><em>" . lang('No data available for the selected criteria.', 'Keine Daten für die ausgewählten Kriterien verfügbar.') . "</em></p>";
+            return "<p><em>" . t('reports.no_data_available_for_the_selected_criteria') . "</em></p>";
         }
         if (count($list[0]) > 1) {
             $html .= "<table class='table my-20'><thead><tr>";
@@ -683,7 +707,7 @@ class Report
             if (isset($f['values']) && is_array($f['values']) && array_keys($f['values']) !== range(0, count($f['values']) - 1)) {
                 $transform = $f['values'];
             } elseif ($f['id'] == 'country' || $f['id'] == 'countries') {
-                $transform = $this->DB->getCountries(lang('name', 'name_de'));
+                $transform = $this->DB->getCountries(t('common.field_name_language'));
             }
             if ($f['type'] == 'list') {
                 $unwind = true;
@@ -706,6 +730,18 @@ class Report
             $filter = $this->addTimeFilter($filter, $collection);
 
 
+        if (in_array($collection, ['projects', 'proposals'], true)) {
+            $filter = ProjectFields::filterPaths($filter);
+            $group = ProjectFields::fieldPath($group);
+            if ($group2) $group2 = ProjectFields::fieldPath($group2);
+        }
+
+        $customPaths = CustomFields::queryPaths($this->DB->db);
+        $filter = CustomFields::filterPaths($filter, $customPaths);
+        $group = $customPaths[$group] ?? $group;
+        if ($group2) $group2 = $customPaths[$group2] ?? $group2;
+
+        if ($collection === 'persons') $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
         $aggregate = [
             ['$match' => $filter],
         ];
@@ -749,7 +785,7 @@ class Report
                     $activity = implode(', ', $activity);
                 }
                 if (empty($activity)) {
-                    $activity = '<em>' . lang('Empty', 'Leer') . '</em>';
+                    $activity = '<em>' . t('reports.empty') . '</em>';
                 } elseif ($transform && isset($transform[$activity])) {
                     $activity = $transform[$activity];
                 }
@@ -771,7 +807,7 @@ class Report
                 if (!array_key_exists($g2, $header)) {
                     $name = $g2;
                     if (empty($g2)) {
-                        $name = '<em>' . lang('Empty', 'Leer') . '</em>';
+                        $name = '<em>' . t('reports.empty') . '</em>';
                     } elseif ($transform2 && isset($transform2[$g2])) {
                         $name = $transform2[$g2];
                     }
@@ -785,7 +821,7 @@ class Report
             $table[] = array_merge([$label], array_values($header));
             foreach ($activities as $activity => $counts) {
                 if (empty($activity)) {
-                    $activity = '<em>' . lang('Empty', 'Leer') . '</em>';
+                    $activity = '<em>' . t('reports.empty') . '</em>';
                 } elseif ($transform && isset($transform[$activity])) {
                     $activity = $transform[$activity];
                 }

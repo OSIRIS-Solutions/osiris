@@ -9,6 +9,7 @@ class PersonFields extends Fields
         $DB = new DB();
         $osiris = $DB->db;
         $Settings = new Settings();
+        $contentLanguage = currentLanguage() === 'keys' ? OSIRIS_BASE_LANGUAGE : currentLanguage();
 
         $data = $Settings->get('person-data');
         $data = DB::doc2Arr($data);
@@ -20,6 +21,7 @@ class PersonFields extends Fields
             'mail',
             'orcid',
             'is_active',
+            'is_functional',
             'created',
             'updated',
             'roles'
@@ -30,7 +32,7 @@ class PersonFields extends Fields
         $FIELDS = [
             [
                 'id' => "username",
-                'label' => lang('Username', 'Kürzel'),
+                'label' => t('people.username'),
                 'module_of' => $typeModules['username'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -42,7 +44,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => "first",
-                'label' => lang('First name', 'Vorname'),
+                'label' => t('common.name_first'),
                 'module_of' => $typeModules['first'] ?? [],
                 'usage' => [
                     'filter',
@@ -53,7 +55,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => "last",
-                'label' => lang('Last name', 'Nachname'),
+                'label' => t('common.name_last'),
                 'module_of' => $typeModules['last'] ?? [],
                 'usage' => [
                     'filter',
@@ -64,7 +66,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => "academic_title",
-                'label' => lang('Acad. title', 'Akad. Titel'),
+                'label' => t('people.acad_title'),
                 'module_of' => $typeModules['academic_title'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -74,7 +76,7 @@ class PersonFields extends Fields
                 'type' => 'string',
                 'input' => 'select',
                 'values' => [
-                    '' => lang('none', 'keiner'),
+                    '' => t('people.none'),
                     'Dr.' => 'Dr.',
                     'Prof.' => 'Prof.',
                     'Prof. Dr.' => 'Prof. Dr.'
@@ -82,7 +84,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => "mail",
-                'label' => lang('Mail', 'Email'),
+                'label' => t('people.mail'),
                 'module_of' => $typeModules['mail'] ?? [],
                 'usage' => [
                     'filter',
@@ -93,7 +95,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => "orcid",
-                'label' => lang('ORCID', 'ORCID'),
+                'label' => t('common.orcid'),
                 'module_of' => $typeModules['orcid'] ?? [],
                 'usage' => [
                     'filter',
@@ -104,7 +106,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => 'is_active',
-                'label' => lang('Is active', 'Ist aktiv'),
+                'label' => t('people.is_active'),
                 'module_of' => $typeModules['is_active'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -113,15 +115,32 @@ class PersonFields extends Fields
                 ],
                 'type' => 'boolean',
                 'values' => [
-                    'true' => lang('yes', 'ja'),
-                    'false' => lang('no', 'nein')
+                    'true' => t('common.yes'),
+                    'false' => t('common.no')
                 ],
                 'input' => 'radio',
                 'default_value' => true
             ],
             [
+                'id' => 'is_functional',
+                'label' => t('people.is_functional'),
+                'module_of' => $typeModules['is_functional'] ?? [],
+                'usage' => [
+                    'aggregate',
+                    'filter',
+                    'columns'
+                ],
+                'type' => 'boolean',
+                'values' => [
+                    'true' => t('common.yes'),
+                    'false' => t('common.no')
+                ],
+                'input' => 'radio',
+                'default_value' => false
+            ],
+            [
                 'id' => 'created',
-                'label' => lang('Created at', 'Angelegt am'),
+                'label' => t('people.created_at'),
                 'module_of' => $typeModules['created'] ?? [],
                 'usage' => [
                     'filter',
@@ -132,7 +151,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => 'updated',
-                'label' => lang('Updated at', 'Geändert am'),
+                'label' => t('people.updated_at'),
                 'module_of' => $typeModules['updated'] ?? [],
                 'usage' => [
                     'filter',
@@ -143,7 +162,7 @@ class PersonFields extends Fields
             ],
             [
                 'id' => 'roles',
-                'label' => lang('Roles', 'Rollen'),
+                'label' => t('common.roles'),
                 'module_of' => $typeModules['roles'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -158,8 +177,10 @@ class PersonFields extends Fields
                 "module_of" => $typeModules['gender'] ?? [],
                 'usage' => [
                     'aggregate',
+                    'filter',
+                    'columns'
                 ],
-                "label" => lang("Gender", "Geschlecht"),
+                "label" => t('common.gender'),
                 "type" => "string",
                 "input" => "select",
                 "values" => [
@@ -178,7 +199,7 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Phone", "Telefon")
+                "label" => t('people.phone')
             ],
             [
                 "id" => "mobile",
@@ -189,7 +210,7 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Mobile", "Mobiltelefon")
+                "label" => t('people.mobile')
             ],
             [
                 "id" => "internal_id",
@@ -200,10 +221,10 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Internal ID", "Interne ID")
+                "label" => t('common.internal_id')
             ],
             [
-                "id" => "position",
+                "id" => "position.$contentLanguage",
                 "module_of" => $typeModules['position'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -211,7 +232,7 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Position", "Position"),
+                "label" => t('common.position'),
             ],
             [
                 "id" => "room",
@@ -222,7 +243,7 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Room", "Raum")
+                "label" => t('common.room')
             ],
             [
                 "id" => "hide",
@@ -233,10 +254,10 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "boolean",
-                "label" => lang("Hide in Portfolio", "Profil im Portfolio ausblenden"),
+                "label" => t('people.hide_in_portfolio_person_fields'),
             ],
             [
-                "id" => "research",
+                "id" => "research.$contentLanguage",
                 "module_of" => $typeModules['research'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -244,10 +265,10 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Research interests", "Forschungsinteressen"),
+                "label" => t('groups.research_interests'),
             ],
             [
-                "id" => "research_profile",
+                "id" => "research_profile.$contentLanguage",
                 "module_of" => $typeModules['research_profile'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -255,7 +276,7 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Research profile", "Forschungsprofil"),
+                "label" => t('people.research_profile'),
             ],
             [
                 "id" => "cv",
@@ -266,10 +287,10 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("CV", "Lebenslauf"),
+                "label" => t('people.cv'),
             ],
             [
-                "id" => "biography",
+                "id" => "biography.$contentLanguage",
                 "module_of" => $typeModules['biography'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -277,10 +298,10 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Biography", "Biografie"),
+                "label" => t('common.biography'),
             ],
             [
-                "id" => "education",
+                "id" => "education.$contentLanguage",
                 "module_of" => $typeModules['education'] ?? [],
                 'usage' => [
                     'aggregate',
@@ -288,7 +309,7 @@ class PersonFields extends Fields
                     'columns'
                 ],
                 "type" => "string",
-                "label" => lang("Education", "Ausbildung"),
+                "label" => t('common.education_profile'),
             ]
         ];
 
@@ -301,7 +322,7 @@ class PersonFields extends Fields
                     "type" => "string",
                     'input' => 'select',
                     "values" => DB::doc2Arr($expertise),
-                    "label" => lang("Expertise", "Expertise"),
+                    "label" => t('common.expertise'),
                     'usage' => [
                         'aggregate',
                         'filter',
@@ -328,8 +349,10 @@ class PersonFields extends Fields
                     ]
                 ];
         }
-        $units = $osiris->groups->find([], ['sort' => [lang('name', 'name_de') => 1]])->toArray();
-        $units = array_column($units, lang('name', 'name_de'), 'id');
+        $unitDocs = $osiris->groups->find([], ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1]])->toArray();
+        $units = [];
+        foreach ($unitDocs as $unit) $units[$unit['id']] = localized($unit['name']);
+        asort($units, SORT_NATURAL | SORT_FLAG_CASE);
         $FIELDS[] = [
             'id' => 'units.unit',
             'module_of' => ['general'],
@@ -338,7 +361,18 @@ class PersonFields extends Fields
                 'filter',
                 'columns'
             ],
-            'label' => lang('Organizational unit', 'Organisationseinheit'),
+            'label' => t('common.organizational_unit'),
+            'type' => 'list',
+            'input' => 'select',
+            'values' => $units
+        ];
+        $FIELDS[] = [
+            'id' => 'current_units',
+            'module_of' => ['general'],
+            'usage' => [
+                'filter'
+            ],
+            'label' => t('people.current_organizational_unit'),
             'type' => 'list',
             'input' => 'select',
             'values' => $units

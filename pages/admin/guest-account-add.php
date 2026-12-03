@@ -20,21 +20,21 @@ include_once BASEPATH . '/header-editor.php';
 
     <input type="hidden" name="guestaccount" value="1">
     <h3 class="title">
-        <?= lang('Create new user', 'Nutzer anlegen') ?>
+        <?= t('common.create_new_user') ?>
     </h3>
 
     <div class="form-row row-eq-spacing">
         <div class="col floating-form">
             <input class="form-control" type="text" id="username" name="username" required placeholder="username">
-            <label class="required" for="username"><?= lang('Username', 'Nutzername') ?></label>
+            <label class="required" for="username"><?= t('common.username_guest_account_add') ?></label>
             <small class="text-muted">
-                <?= lang('Please choose a username without spaces or special characters', 'Bitte wähle einen Benutzernamen ohne Leerzeichen oder Sonderzeichen ') ?>
+                <?= t('common.please_choose_a_username_without_spaces_or_special_characters') ?>
             </small>
         </div>
 
         <div class="col floating-form">
             <input class="form-control" type="password" id="password" name="password" required placeholder="password">
-            <label class="required" for="password"><?= lang('Password', 'Passwort') ?></label>
+            <label class="required" for="password"><?= t('common.password') ?></label>
         </div>
     </div>
 
@@ -44,7 +44,7 @@ include_once BASEPATH . '/header-editor.php';
             $title = $data['academic_title'] ?? '';
             ?>
             <select name="values[academic_title]" id="academic_title" class="form-control">
-                <option value="" <?= $title == '' ? 'selected' : '' ?>><?= lang('None', 'NA') ?></option>
+                <option value="" <?= $title == '' ? 'selected' : '' ?>><?= t('common.none_guest_account_add') ?></option>
                 <option value="Dr." <?= $title == 'Dr.' ? 'selected' : '' ?>>Dr.</option>
                 <option value="Prof. Dr." <?= $title == 'Prof. Dr.' ? 'selected' : '' ?>>Prof. Dr.</option>
                 <option value="PD Dr." <?= $title == 'PD Dr.' ? 'selected' : '' ?>>PD Dr.</option>
@@ -52,36 +52,36 @@ include_once BASEPATH . '/header-editor.php';
                 <option value="PD" <?= $title == 'PD' ? 'selected' : '' ?>>PD</option>
                 <!-- <option value="Prof. Dr." <?= $title == 'Prof. Dr.' ? 'selected' : '' ?>>Prof. Dr.</option> -->
             </select>
-            <label for="academic_title"><?= lang('Title', 'Titel') ?></label>
+            <label for="academic_title"><?= t('common.title') ?></label>
         </div>
         <div class="col-sm floating-form">
             <input type="text" name="values[first]" id="first" class="form-control" value="<?= $data['first'] ?? '' ?>" required placeholder="first name">
-            <label class="required" for="first"><?= lang('First name', 'Vorname') ?></label>
+            <label class="required" for="first"><?= t('common.name_first') ?></label>
         </div>
         <div class="col-sm floating-form">
             <input type="text" name="values[last]" id="last" class="form-control" value="<?= $data['last'] ?? '' ?>" required placeholder="last name">
-            <label class="required" for="last"><?= lang('Last name', 'Nachname') ?></label>
+            <label class="required" for="last"><?= t('common.name_last') ?></label>
         </div>
     </div>
 
 
-    <h5><?= lang('Contact', 'Kontakt') ?></h5>
+    <h5><?= t('common.contact') ?></h5>
     <div class="form-row row-eq-spacing">
 
         <div class="col-sm floating-form">
             <input type="text" name="values[mail]" id="mail" class="form-control" value="<?= $data['mail'] ?? '' ?>" required placeholder="mail">
-            <label for="mail" class="required"><?= lang('Mail', 'E-Mail') ?></label>
+            <label for="mail" class="required"><?= t('common.mail_guest_account_add') ?></label>
         </div>
         <div class="col-sm floating-form">
             <input type="text" name="values[telephone]" id="telephone" class="form-control" value="<?= $data['telephone'] ?? '' ?>" placeholder="phone">
-            <label for="telephone"><?= lang('Telephone', 'Telefon') ?></label>
+            <label for="telephone"><?= t('common.telephone') ?></label>
         </div>
 
     </div>
 
 
     <div class="form-group">
-        <h5><?= lang('Department', 'Abteilung') ?></h5>
+        <h5><?= t('common.department') ?></h5>
 
         <?php
         $tree = $Groups->getHierarchyTree();
@@ -106,57 +106,47 @@ include_once BASEPATH . '/header-editor.php';
 
 
     <div class="form-group">
-        <span><?= lang('Gender', 'Geschlecht') ?>:</span>
+        <span><?= t('common.gender') ?>:</span>
         <?php
         $gender = $data['gender'] ?? 'n';
         ?>
 
         <div class="custom-radio d-inline-block ml-10">
             <input type="radio" name="values[gender]" id="gender-m" value="m" <?= $gender == 'm' ? 'checked' : '' ?>>
-            <label for="gender-m"><?= lang('Male', 'Männlich') ?></label>
+            <label for="gender-m"><?= t('common.gender_male') ?></label>
         </div>
         <div class="custom-radio d-inline-block ml-10">
             <input type="radio" name="values[gender]" id="gender-f" value="f" <?= $gender == 'f' ? 'checked' : '' ?>>
-            <label for="gender-f"><?= lang('Female', 'Weiblich') ?></label>
+            <label for="gender-f"><?= t('common.gender_female') ?></label>
         </div>
         <div class="custom-radio d-inline-block ml-10">
             <input type="radio" name="values[gender]" id="gender-d" value="d" <?= $gender == 'd' ? 'checked' : '' ?>>
-            <label for="gender-d"><?= lang('Non-binary', 'Divers') ?></label>
+            <label for="gender-d"><?= t('common.gender_non_binary') ?></label>
         </div>
         <div class="custom-radio d-inline-block ml-10">
             <input type="radio" name="values[gender]" id="gender-n" value="n" <?= $gender == 'n' ? 'checked' : '' ?>>
-            <label for="gender-n"><?= lang('Not specified', 'Nicht angegeben') ?></label>
+            <label for="gender-n"><?= t('common.gender_not_specified') ?></label>
         </div>
 
     </div>
 
     <div class="form-group">
-        <h5><?= lang('Current Position', 'Aktuelle Position') ?></h5>
         <?php
         $staff = $Settings->get('staff');
-        $staffPos = $staff['positions'] ?? [];
+        $staffPos = array_map(
+            fn($position) => DB::doc2Arr($position),
+            DB::doc2Arr($staff['positions'] ?? [])
+        );
         $staffFree = $staff['free'] ?? true;
         ?>
         <?php if ($staffFree) { ?>
-            <div class="row row-eq-spacing my-0">
-                <div class="col-md-6">
-                    <label for="position" class="d-flex">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                    <input name="values[position]" id="position" type="text" class="form-control" value="<?= e($data['position'] ?? '') ?>">
-                </div>
-                <div class="col-md-6">
-                    <label for="position_de" class="d-flex">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                    <input name="values[position_de]" id="position_de" type="text" class="form-control" value="<?= e($data['position_de'] ?? '') ?>">
-                </div>
-            </div>
+            <?php localizedField($data, 'position', t('common.current_position')); ?>
         <?php } else { ?>
-            <!-- select list from predifined pos -->
-            <select name="values[position_both]" id="position" class="form-control">
-                <option value=""> -- <?= lang('no position selected', 'keine Position gewählt') ?> --- </option>
-                <?php foreach ($staffPos as $pos) {
-                    $en = $pos[0] ?? '-';
-                    $de = $pos[1] ?? '-';
-                ?>
-                    <option value="<?= $en ?>;;<?= $de ?>" <?= ($data['position'] ?? '') == $en ? 'selected' : '' ?>><?= $en ?> // <?= $de ?></option>
+            <label for="position"><h5><?= t('common.current_position') ?></h5></label>
+            <select name="position_vocabulary" id="position" class="form-control">
+                <option value=""> -- <?= t('common.no_position_selected') ?> --- </option>
+                <?php foreach ($staffPos as $index => $position) { ?>
+                    <option value="<?= $index ?>"><?= e(localized($position)) ?></option>
                 <?php } ?>
             </select>
         <?php } ?>
@@ -165,7 +155,7 @@ include_once BASEPATH . '/header-editor.php';
 
 
     <div>
-        <h5><?= lang('Roles', 'Rollen') ?></h5>
+        <h5><?= t('common.roles') ?></h5>
         <?php
         $req = $osiris->adminGeneral->findOne(['key' => 'roles']);
         $roles =  DB::doc2Arr($req['value'] ?? array('user', 'scientist', 'admin'));
@@ -184,9 +174,9 @@ include_once BASEPATH . '/header-editor.php';
 
     <!-- valid until -->
     <div class="form-group">
-        <label for="valid-until"><?= lang('Valid until', 'Gültig bis') ?></label>
+        <label for="valid-until"><?= t('common.valid_until') ?></label>
         <input type="date" id="valid-until" name="valid_until" class="form-control" value="<?= $data['valid_until'] ?? '' ?>">
-        <small class="form-text text-muted"><?= lang('Leave empty for unlimited validity.', 'Leer lassen für unbegrenzte Gültigkeit.') ?></small>
+        <small class="form-text text-muted"><?= t('admin.leave_empty_for_unlimited_validity') ?></small>
     </div>
 
     <button type="submit" class="btn">Submit</button>

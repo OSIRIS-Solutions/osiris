@@ -160,16 +160,18 @@ class DB
     }
     function notifications($force = false, $user = null)
     {
+        $Settings = new Settings;
         $notifications = [
-            'approval' => lang('Approval of activities', 'Freigabe von Aktivitäten'),
-            'epub' => '<em>Online ahead of print</em>-' . lang('Publications', 'Publikationen'),
-            'status' => lang('Expired status', 'Abgelaufener Status'),
-            'openend' => lang('Ongoing activities', 'Laufende Aktivitäten'),
-            'project-open' => lang('Open project applications', 'Offene Projektanträge'),
-            'project-end' => lang('Expired projects', 'Abgelaufene Projekte'),
-            'infrastructure' => lang('Updating Infrastructures', 'Infrastrukturen aktualisieren'),
-            'rejected' => lang('Rejected activities', 'Abgelehnte Aktivitäten'),
-            'nagoya' => lang('Nagoya Protocol Compliance', 'Nagoya-Protokoll Bewertungen'),
+            'approval' => t('common.approval_of_activities'),
+            'epub' => '<em>Online ahead of print</em>-' . t('common.publications'),
+            'status' => t('common.expired_status'),
+            'openend' => t('people.ongoing_activities_profile'),
+            'project-open' => t('common.open_project_applications'),
+            'project-end' => t('common.expired_projects'),
+            'infrastructure' => t('common.updating_infrastructures'),
+            'rejected' => t('common.rejected_activities'),
+            'nagoya' => t('common.nagoya_protocol_compliance'),
+            'news-editorial' => t('common.news_editorial'),
         ];
 
         $now = time();
@@ -182,8 +184,9 @@ class DB
         if (empty($user)) return $issues;
 
         if (!isset($scientist)) {
-            $scientist = $this->db->persons->findOne(['username' => $user], ['projection' => ['lastversion' => 1, 'approved' => 1, 'roles' => 1]]);
+            $scientist = $this->db->persons->findOne(['username' => $user], ['projection' => ['lastversion' => 1, 'approved' => 1, 'roles' => 1, 'is_functional' => 1]]);
         }
+        $roles = DB::doc2Arr($scientist['roles'] ?? []);
 
         // Immer: aktuelles Notifications-Dokument laden (falls vorhanden)
         $existing = $this->db->notifications->findOne(['user' => $user]);
@@ -201,7 +204,7 @@ class DB
             $issues_raw = $this->getUserIssues($user);
             if (!empty($issues_raw)) {
                 $issues['activity'] = [
-                    'name' => lang('Activities', 'Aktivitäten'),
+                    'name' => t('common.activities'),
                     'count' => 0,
                     'key' => 'activity',
                     'values' => []
@@ -223,7 +226,7 @@ class DB
             $queue = $this->db->queue->count(['authors.user' => $user, 'duplicate' => ['$exists' => false]]);
             if ($queue !== 0) {
                 $issues['queue'] = [
-                    'name' => lang('Queue', 'Warteschlange'),
+                    'name' => t('import.queue'),
                     'count' => $queue,
                     'key' => 'queue',
                 ];
@@ -232,25 +235,46 @@ class DB
 
             // Prüfe auf neue OSIRIS-Version
             // $scientist = $this->db->persons->findOne(['username' => $user], ['projection' => ['lastversion' => 1, 'approved' => 1, 'roles' => 1]]);
-            // if (lang('en', 'de') == 'de' && (empty($scientist['lastversion'] ?? '') || $scientist['lastversion'] !== OSIRIS_VERSION)) {
+            // if (lang('common.this_language') == 'de' && (empty($scientist['lastversion'] ?? '') || $scientist['lastversion'] !== OSIRIS_VERSION)) {
             //     $issues['version'] = [
-            //         'name' => lang('New version available', 'Neue Version verfügbar'),
+            //         'name' => lang('common.new_version_available'),
             //         'count' => 1,
             //         'key' => 'version',
             //     ];
             //     $hasNotification += 1;
             // }
+            if (!isset($_SESSION['username'])) return false;
+            $permission = $this->db->adminRights->findOne([
+                'role' => ['$in' => $roles],
+                'right' => 'news.editorial',
+                'value' => true
+            ]);
+            $permission = !empty($permission);
+            if ($permission && $this->featureEnabled('news-editorial')) {
+                $count = $this->db->news->countDocuments([
+                    'internal_only' => ['$ne' => true],
+                    'outlet_requests.status' => [
+                        '$in' => ['requested', 'in_progress', 'ready']
+                    ]
+                ]);
+                if ($count > 0) {
+                    $issues['news-editorial'] = [
+                        'name' => t('common.news_editorial'),
+                        'count' => $count,
+                        'key' => 'news-editorial'
+                    ];
+                }
+            }
 
             // Prüfe auf Quartalsfreigabe
             $reportingEnabled = $this->db->adminFeatures->findOne(['feature' => 'quarterly-reporting']);
             $reportingEnabled = $reportingEnabled['enabled'] ?? true;
-            if ($reportingEnabled) {
+            if ($reportingEnabled && empty($scientist['is_functional'])) {
                 $approvedQ = DB::doc2Arr($scientist['approved'] ?? []);
-                $roles = DB::doc2Arr($scientist['roles'] ?? []);
                 $lastquarter = $this->getLastQuarter();
                 if (in_array('scientist', $roles) && !in_array($lastquarter, $approvedQ)) {
                     $issues['approval'] = [
-                        'name' => lang('Approval of the quarter', 'Freigabe des Quartals'),
+                        'name' => t('common.approval_of_the_quarter'),
                         'count' => 1,
                         'key' => $lastquarter,
                     ];
@@ -474,6 +498,7 @@ class DB
             // dump($abbr);
             // $regex = new Regex('^' . $veryfirst);
             $user = $this->db->persons->findOne([
+                'is_functional' => ['$ne' => true],
                 '$or' => [
                     // if user has not set alternative names yet, 'names'=>['$exist'=>false]
                     ['last' => $last, 'first' => $first, 'names' => ['$exist' => false]],
@@ -484,6 +509,7 @@ class DB
             ], $options);
         } catch (\Throwable $th) {
             $user = $this->db->persons->findOne([
+                'is_functional' => ['$ne' => true],
                 '$or' => [
                     ['last' => $last, 'first' => $first],
                     ['names' => "$last, $first"]
@@ -536,10 +562,10 @@ class DB
      */
     public function getProject($project)
     {
-        if ($this->is_ObjectID($project)) {
-            $project = $this->db->projects->findOne(['$or' => [['name' => $project], ['_id' => $this->to_ObjectID($project)]]]);
+        if ($project instanceof ObjectId || $this->is_ObjectID($project)) {
+            $project = $this->db->projects->findOne(['$or' => [['name.en' => (string) $project], ['_id' => $this->to_ObjectID($project)]]]);
         } else {
-            $project = $this->db->projects->findOne(['name' => $project]);
+            $project = $this->db->projects->findOne(['name.en' => $project]);
         }
         return $this->doc2Arr($project);
     }
@@ -779,7 +805,8 @@ class DB
     {
         if ($include_created_by && isset($doc['created_by']) && $doc['created_by'] == $user) return true;
         if (isset($doc['user']) && $doc['user'] == $user) return true;
-        foreach (['authors', 'editors', 'supervisors'] as $role) {
+        if (isset($doc['rendered']['users'])) return in_array($user, DB::doc2Arr($doc['rendered']['users']), true);
+        foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
             if (!isset($doc[$role])) continue;
             foreach ($doc[$role] as $author) {
                 if (isset($author['user']) && !empty($author['user'])) {
@@ -871,13 +898,8 @@ class DB
                 if (isset($doc['epub']) && $doc['epub']) continue;
             }
 
-            // check if any of the authors is affiliated
-            $aoi_exists = false;
-            foreach ($doc['authors'] as $a) {
-                $aoi = boolval($a['aoi'] ?? false);
-                $aoi_exists = $aoi_exists || $aoi;
-            }
-            if (!$aoi_exists) continue;
+            // Rendering includes every contributor group, including persons.
+            if (empty($doc['affiliated'])) continue;
 
             $result[] = $doc;
         }
@@ -906,6 +928,7 @@ class DB
                 ['authors' => ['$elemMatch' => ['user' => $user, 'approved' => ['$nin' => [true, 1, '1']]]]],
                 ['editors' => ['$elemMatch' => ['user' => $user, 'approved' => ['$nin' => [true, 1, '1']]]]],
                 ['supervisors' => ['$elemMatch' => ['user' => $user, 'approved' => ['$nin' => [true, 1, '1']]]]],
+                ['persons' => ['$elemMatch' => ['user' => $user, 'approved' => ['$nin' => [true, 1, '1']]]]],
             ]]
         );
         if (!empty($docs)) $issues['approval'] = array_map('strval', $docs);
@@ -1224,7 +1247,7 @@ class DB
         echo self::getLogo($item, $class, $alt);
     }
 
-    
+
     public static function build_person_search_text(array $p): string
     {
         $parts = [];
@@ -1250,5 +1273,4 @@ class DB
 
         return $text;
     }
-
 }

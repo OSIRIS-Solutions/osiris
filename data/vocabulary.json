@@ -933,5 +933,45 @@
         "de": "Sonstige Nachrichten"
       }
     ]
+  },
+  {
+    "id": "persons-role",
+    "category": "General",
+    "name": "Person roles",
+    "name_de": "Personenrollen",
+    "description": "Roles of persons associated with activities or initiatives.",
+    "description_de": "Rollen von Personen in Aktivitäten oder Initiativen.",
+    "values": [
+      {
+        "id": "member",
+        "en": "Member",
+        "de": "Mitglied"
+      },
+      {
+        "id": "lead",
+        "en": "Lead",
+        "de": "Leitung"
+      },
+      {
+        "id": "co-lead",
+        "en": "Co-Lead",
+        "de": "Co-Leitung"
+      }
+    ]
+  },
+  {
+    "id": "objective-type",
+    "category": "General",
+    "name": "Objective types",
+    "name_de": "Objective-Typen",
+    "description": "Types of objectives within initiatives.",
+    "description_de": "Typen von Objectives innerhalb von Initiativen.",
+    "values": [
+      {
+        "id": "objective",
+        "en": "Objective",
+        "de": "Objective"
+      }
+    ]
   }
 ]

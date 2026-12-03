@@ -35,7 +35,7 @@ function val($index, $default = '')
     return $val;
 }
 
-$pagetitle = lang('Projects', 'Projekte');
+$pagetitle = t('common.projects');
 $filter = [];
 if (!$Settings->hasPermission('projects.view')) {
     $filter = [
@@ -46,7 +46,7 @@ if (!$Settings->hasPermission('projects.view')) {
             ['supervisor' => $_SESSION['username']]
         ]
     ];
-    $pagetitle = lang('My projects', 'Meine Projekte');
+    $pagetitle = t('projects.my_projects');
 }
 include_once BASEPATH . "/php/Vocabulary.php";
 $Vocabulary = new Vocabulary();
@@ -103,22 +103,22 @@ $Vocabulary = new Vocabulary();
     <div class="btn-group">
         <a href="<?= ROOTPATH ?>/projects/statistics" class="btn">
             <i class="ph ph-chart-line-up"></i>
-            <?= lang('Statistics', 'Statistiken') ?>
+            <?= t('common.statistics') ?>
         </a>
         <a href="<?= ROOTPATH ?>/visualize/map" class="btn">
             <i class="ph ph-map-pin-line"></i>
-            <?= lang('Show on map', 'Karte') ?>
+            <?= t('projects.show_on_map') ?>
         </a>
     </div>
     <a href="<?= ROOTPATH ?>/projects/search" class="btn">
         <i class="ph ph-magnifying-glass-plus"></i>
-        <?= lang('Advanced search', 'Erweiterte Suche') ?>
+        <?= t('navigation.advanced_search') ?>
     </a>
 
     <?php if ($Settings->canProjectsBeCreated()) { ?>
         <a href="<?= ROOTPATH ?>/projects/new" class="">
             <i class="ph ph-plus"></i>
-            <?= lang('Add new project', 'Neues Projekt anlegen') ?>
+            <?= t('projects.add_new_project') ?>
         </a>
     <?php } ?>
 
@@ -132,7 +132,7 @@ $Vocabulary = new Vocabulary();
         <div class="dropdown float-right">
             <button class="btn small" data-toggle="dropdown" type="button" id="dropdown-1" aria-haspopup="true" aria-expanded="false">
                 <i class="ph ph-sort-ascending"></i>
-                <?= lang('Sort', 'Sortieren') ?> <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
+                <?= t('common.sort') ?> <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-1">
                 <a class="item" onclick="sortTable(this, 3, 'asc')">Start date (ASC)</a>
@@ -152,7 +152,7 @@ $Vocabulary = new Vocabulary();
                 <tr>
                     <td class="text-center">
                         <i class="ph ph-spinner-third text-muted"></i>
-                        <?= lang('Loading projects', 'Lade Projekte') ?>
+                        <?= t('projects.loading_projects') ?>
                     </td>
                 </tr>
             </tbody>
@@ -186,7 +186,7 @@ $Vocabulary = new Vocabulary();
 
 
             <h6>
-                <?= lang('By type', 'Nach Projekttyp') ?>
+                <?= t('common.by_type') ?>
                 <a class="float-right" onclick="filterProjects('#filter-type .active', null, 1)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -210,7 +210,7 @@ $Vocabulary = new Vocabulary();
 
 
             <h6>
-                <?= lang('By timeline', 'Nach Zeitachse') ?>
+                <?= t('projects.by_timeline') ?>
                 <a class="float-right" onclick="filterProjects('#filter-timeline .active', null, 15)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -220,7 +220,7 @@ $Vocabulary = new Vocabulary();
                             <a data-type="ongoing" onclick="filterProjects(this, 'ongoing', 15)" class="item" id="ongoing-btn" style="color:var(--highlight-color);">
                                 <span>
                                     <i class="ph ph-calendar-check"></i>&nbsp;
-                                    <?= lang('Ongoing', 'Laufend') ?>
+                                    <?= t('projects.ongoing') ?>
                                 </span>
                             </a>
                         </td>
@@ -230,7 +230,7 @@ $Vocabulary = new Vocabulary();
                             <a data-type="past" onclick="filterProjects(this, 'past', 15)" class="item" id="past-btn" style="color:var(--highlight-color);">
                                 <span>
                                     <i class="ph ph-calendar-x"></i>&nbsp;
-                                    <?= lang('Past', 'Vergangenheit') ?>
+                                    <?= t('projects.past') ?>
                                 </span>
                             </a>
                         </td>
@@ -240,7 +240,7 @@ $Vocabulary = new Vocabulary();
                             <a data-type="future" onclick="filterProjects(this, 'future', 15)" class="item" id="future-btn" style="color:var(--highlight-color);">
                                 <span>
                                     <i class="ph ph-calendar-plus"></i>&nbsp;
-                                    <?= lang('Future', 'Zukünftig') ?>
+                                    <?= t('projects.future') ?>
                                 </span>
                             </a>
                         </td>
@@ -250,7 +250,7 @@ $Vocabulary = new Vocabulary();
 
 
             <h6>
-                <?= lang('By funder', 'Nach Zuwendungsgeber') ?>
+                <?= t('common.by_funder') ?>
                 <a class="float-right" onclick="filterProjects('#filter-funder .active', null, 2)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -326,7 +326,7 @@ $Vocabulary = new Vocabulary();
 
 
             <h6>
-                <?= lang('By organisational unit', 'Nach Organisationseinheit') ?>
+                <?= t('common.by_organisational_unit') ?>
                 <a class="float-right" onclick="filterProjects('#filter-units .active', null, 8)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -344,27 +344,27 @@ $Vocabulary = new Vocabulary();
             </div>
 
             <h6>
-                <?= lang('By subproject', 'Nach Teilprojekt') ?>
+                <?= t('projects.by_subproject') ?>
                 <a class="float-right" onclick="filterProjects('#filter-subproject .active', null, 14)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
                 <table id="filter-subproject" class="table small simple">
                     <tr>
                         <td>
-                            <a data-type="false" onclick="filterProjects(this, '<?= lang('Main project', 'Hauptprojekt') ?>', 14)" class="item" id="subproject-false-btn">
+                            <a data-type="false" onclick="filterProjects(this, '<?= t('projects.main_project') ?>', 14)" class="item" id="subproject-false-btn">
                                 <span>
                                     <i class="ph ph-git-commit"></i>&nbsp;
-                                    <?= lang('Main projects', 'Hauptprojekte') ?>
+                                    <?= t('projects.main_projects') ?>
                                 </span>
                             </a>
                         </td>
                     </tr>
                     <tr>
                         <td>
-                            <a data-type="true" onclick="filterProjects(this, '<?= lang('Subproject', 'Teilprojekt') ?>', 14)" class="item" id="subproject-true-btn">
+                            <a data-type="true" onclick="filterProjects(this, '<?= t('common.subproject') ?>', 14)" class="item" id="subproject-true-btn">
                                 <span>
                                     <i class="ph ph-git-merge"></i>&nbsp;
-                                    <?= lang('Subprojects', 'Teilprojekte') ?>
+                                    <?= t('common.subprojects') ?>
                                 </span>
                             </a>
                         </td>
@@ -374,19 +374,19 @@ $Vocabulary = new Vocabulary();
 
             <!-- 
             <h6>
-                <?= lang('By time', 'Nach Zeitraum') ?>
+                <?= t('common.by_time') ?>
                 <a class="float-right" onclick="resetTime()"><i class="ph ph-x"></i></a>
             </h6>
 
             <div class="input-group">
                 <div class="input-group-prepend">
-                    <label for="filter-from" class="input-group-text w-50"><?= lang('From', 'Von') ?></label>
+                    <label for="filter-from" class="input-group-text w-50"><?= t('common.from') ?></label>
                 </div>
                 <input type="date" name="from" id="filter-from" class="form-control">
             </div>
             <div class="input-group mt-10">
                 <div class="input-group-prepend">
-                    <label for="filter-from" class="input-group-text w-50"><?= lang('To', 'Bis') ?></label>
+                    <label for="filter-from" class="input-group-text w-50"><?= t('common.to_list') ?></label>
                 </div>
                 <input type="date" name="to" id="filter-to" class="form-control">
             </div> -->
@@ -407,39 +407,39 @@ $Vocabulary = new Vocabulary();
 
     const activeFilters = $('#active-filters')
     const headers = [{
-            title: lang('Project', 'Projekt'),
+            title: lang('common.project'),
             key: 'name'
         },
         {
-            title: lang('Type', 'Typ'),
+            title: lang('common.type'),
             key: 'type'
         },
         {
-            title: lang('Funder', 'Mittelgeber'),
+            title: <?= je(t('common.funder_list')) ?>,
             key: 'funder'
         },
         {
-            title: lang('Start date', 'Startdatum'),
+            title: lang('common.start_date'),
             key: 'start_date'
         },
         {
-            title: lang('End date', 'Enddatum'),
+            title: lang('common.end_date'),
             key: 'end_date'
         },
         {
-            title: lang('Role', 'Rolle'),
+            title: lang('common.role'),
             key: 'role'
         },
         {
-            title: lang('Applicant', 'Antragsteller'),
+            title: <?= je(t('common.applicant')) ?>,
             key: 'applicant'
         },
         {
-            title: lang('Proposal-ID', 'Antrags-ID'),
+            title: <?= je(t('projects.proposal_id')) ?>,
             key: 'proposal_id'
         },
         {
-            title: lang('Units', 'Einheiten'),
+            title: lang('common.units'),
             key: 'units'
         },
         {
@@ -447,27 +447,27 @@ $Vocabulary = new Vocabulary();
             key: 'topics'
         },
         {
-            title: lang('Funding organization', 'Förderorganisation'),
+            title: lang('common.funding_organizations'),
             key: 'funding_organization'
         },
         {
-            title: lang('Project', 'Projekt'),
+            title: lang('common.project'),
             key: 'name'
         },
         {
-            title: lang('Title', 'Titel'),
+            title: lang('common.title'),
             key: 'title'
         },
         {
-            title: lang('Staff', 'Mitarbeitende'),
+            title: <?= je(t('projects.staff')) ?>,
             key: 'persons'
         },
         {
-            title: lang('Subproject', 'Teilprojekt'),
+            title: lang('common.subproject'),
             key: 'subproject'
         },
         {
-            title: lang('Timeline', 'Zeitachse'),
+            title: <?= je(t('projects.timeline')) ?>,
             key: 'timeline'
         },
         {
@@ -493,22 +493,22 @@ $Vocabulary = new Vocabulary();
         // Legacy types
         if (data == 'Eigenfinanziert' || data == 'self-funded') {
             return `<span class="badge text-signal">
-                        <i class="ph ph-piggy-bank"></i>&nbsp;${lang('Self-funded', 'Eigenfinanziert')}
+                        <i class="ph ph-piggy-bank"></i>&nbsp;${<?= je(t('common.self_funded')) ?>}
                         </span>`
         }
         if (data == 'Stipendium' || data == 'stipendiate') {
             return `<span class="badge text-success no-wrap">
-                        <i class="ph ph-tip-jar"></i>&nbsp;${lang('Stipendiate', 'Stipendium')}
+                        <i class="ph ph-tip-jar"></i>&nbsp;${<?= je(t('common.stipendiate')) ?>}
                         </span>`
         }
         if (data == 'Drittmittel' || data == 'third-party') {
             return `<span class="badge text-danger">
-                        <i class="ph ph-hand-coins"></i>&nbsp;${lang('Third-party funded', 'Drittmittel')}
+                        <i class="ph ph-hand-coins"></i>&nbsp;${<?= je(t('common.third_party_funded')) ?>}
                         </span>`
         }
         if (data == 'Teilprojekt' || data == 'subproject') {
             return `<span class="badge text-danger">
-                        <i class="ph ph-hand-coins"></i>&nbsp;${lang('Subproject', 'Teilprojekt')}
+                        <i class="ph ph-hand-coins"></i>&nbsp;${lang('common.subproject')}
                         </span>`
         }
         return data;
@@ -522,19 +522,19 @@ $Vocabulary = new Vocabulary();
     function renderRole(data) {
         if (data == 'coordinator') {
             return `<span class="badge text-signal">
-        <i class="ph ph-crown"></i>
-        ${lang('Coordinator', 'Koordinator')}
+        <i class="ph ph-crown-simple"></i>
+        ${<?= je(t('common.coordinator')) ?>}
         </span>`
         }
         if (data == 'associated') {
             return `<span class="badge text-success">
         <i class="ph ph-address-book"></i>
-        ${lang('Associated', 'Beteiligt')}
+        ${<?= je(t('projects.associated')) ?>}
         </span>`
         }
         return `<span class="badge text-muted">
         <i class="ph ph-handshake"></i>
-        ${lang('Partner')}
+        ${lang('common.partner')}
         </span>`
     }
 
@@ -601,7 +601,7 @@ $Vocabulary = new Vocabulary();
                 url: '<?= ROOTPATH ?>/api/projects',
                 // add data to the request
                 data: {
-                    json: '<?= json_encode($filter) ?>',
+                    json: JSON.stringify(<?= je($filter) ?>),
                     // formatted: true
                     table: true,
                     raw: true
@@ -611,7 +611,7 @@ $Vocabulary = new Vocabulary();
             deferRender: true,
             responsive: true,
             buttons: [{
-                    text: '<i class="ph ph-magnifying-glass-plus"></i> <?= lang('Advanced search', 'Erweiterte Suche') ?>',
+                    text: '<i class="ph ph-magnifying-glass-plus"></i> <?= t('navigation.advanced_search') ?>',
                     className: 'btn small text-primary mr-10',
                     action: function(e, dt, node, config) {
                         window.location.href = '<?= ROOTPATH ?>/projects/search';
@@ -688,7 +688,7 @@ $Vocabulary = new Vocabulary();
                     data: 'type',
                     searchable: true,
                     visible: false,
-                    header: lang('Type', 'Typ')
+                    header: lang('common.type')
                 },
                 {
                     target: 2,
@@ -696,7 +696,7 @@ $Vocabulary = new Vocabulary();
                     defaultContent: '',
                     searchable: true,
                     visible: false,
-                    header: lang('Funder', 'Drittmmittelgeber'),
+                    header: <?= je(t('common.funder_42a12979')) ?>,
                     render: (data, type, row) => renderFunder(row)
                 },
                 {
@@ -704,14 +704,14 @@ $Vocabulary = new Vocabulary();
                     data: 'start_date',
                     searchable: true,
                     visible: false,
-                    header: lang('Start date', 'Startdatum')
+                    header: lang('common.start_date')
                 },
                 {
                     target: 4,
                     data: 'end_date',
                     searchable: true,
                     visible: false,
-                    header: lang('End date', 'Enddatum')
+                    header: lang('common.end_date')
                 },
                 {
                     target: 5,
@@ -719,7 +719,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Role', 'Rolle')
+                    header: lang('common.role')
                 },
                 {
                     target: 6,
@@ -727,14 +727,14 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Applicant', 'Antragsteller')
+                    header: <?= je(t('common.applicant')) ?>
                 },
                 {
                     target: 7,
                     data: 'proposal_id',
                     searchable: true,
                     visible: false,
-                    header: lang('Proposal-ID', 'Antrags-ID'),
+                    header: <?= je(t('projects.proposal_id')) ?>,
                     defaultContent: '-',
                 },
                 {
@@ -743,7 +743,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Units', 'Einheiten')
+                    header: lang('common.units')
                 },
                 {
                     target: 9,
@@ -751,7 +751,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Topics', 'Forschungsbereiche'),
+                    header: <?= je(t('common.topics')) ?>,
                     render: (data, type, row) => {
                         if (topicsEnabled && Array.isArray(data)) {
                             return data.join(', ')
@@ -764,7 +764,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Funding organization', 'Förderorganisation')
+                    header: lang('common.funding_organizations')
                 },
                 {
                     target: 11,
@@ -772,7 +772,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Project', 'Projekt')
+                    header: lang('common.project')
                 },
                 {
                     target: 12,
@@ -780,7 +780,7 @@ $Vocabulary = new Vocabulary();
                     searchable: false,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Title', 'Titel')
+                    header: lang('common.title')
                 },
                 {
                     target: 13,
@@ -788,7 +788,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Staff', 'Mitarbeitende'),
+                    header: <?= je(t('projects.staff')) ?>,
                     render: (data, type, row) => {
                         if (Array.isArray(data)) {
                             return data.map(a => a.user).join(', ')
@@ -802,12 +802,12 @@ $Vocabulary = new Vocabulary();
                     defaultContent: false,
                     searchable: true,
                     visible: false,
-                    header: lang('Subproject', 'Teilprojekt'),
+                    header: lang('common.subproject'),
                     render: (data, type, row) => {
                         if (data) {
-                            return lang('Subproject', 'Teilprojekt');
+                            return lang('common.subproject');
                         }
-                        return lang('Main project', 'Hauptprojekt');
+                        return <?= je(t('projects.main_project')) ?>;
                     }
                 },
                 {
@@ -816,7 +816,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Timeline', 'Zeitachse'),
+                    header: <?= je(t('projects.timeline')) ?>,
                     render: (data, type, row) => renderTimeline(data, type, row)
                 },
                 {

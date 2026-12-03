@@ -40,38 +40,35 @@ $activities = $osiris->activities->find($filter, $options)->toArray();
 
 <h1>
     <i class="ph-duotone ph-hand"></i>
-    <?= lang('Claim activities', 'Aktivitäten beanspruchen') ?>
+    <?= t('common.claim_activities') ?>
 </h1>
 
-<?= lang(
-    'The following names are used to search in activities, where your user account is not connected yet.',
-    'Die folgenden Namen werden für die Suche in Aktivitäten verwendet, mit denen Ihr Benutzerkonto noch nicht verbunden ist'
-) ?>
+<?= t('activities.the_following_names_are_used_to_search_in_activities_where_your_user_accoun') ?>
 
 <p>
-    <b><?= lang('Last names', 'Nachnamen') ?>:</b>
+    <b><?= t('activities.last_names') ?>:</b>
     <?php foreach ($last as $l) { ?>
         <span class="badge primary"><?= $l ?></span>
     <?php } ?>
 
 </p>
 <p>
-    <b><?= lang('First names', 'Vornamen') ?>:</b>
+    <b><?= t('activities.first_names') ?>:</b>
     <?php foreach ($first as $f) { ?>
         <span class="badge primary"><?= $f ?></span>
     <?php } ?>
 </p>
 <p>
-    <?= lang('Update your names ', 'Aktualisiere deine Namen ') ?>
-    <a href="<?= ROOTPATH ?>/user/edit/<?= $scientist['username'] ?>" class="link"><?= lang('here', 'hier') ?></a>
+    <?= t('activities.update_your_names') ?>
+    <a href="<?= ROOTPATH ?>/user/edit/<?= $scientist['username'] ?>" class="link"><?= t('activities.here') ?></a>
 </p>
 
 <?php if (empty($activities)) { ?>
     <div class="alert danger mb-10 ">
-        <?= lang('No activities found', 'Keine Aktivitäten gefunden') ?>
+        <?= t('activities.no_activities_found') ?>
     </div>
     <a href="<?= ROOTPATH ?>/profile/<?= $scientist['username'] ?>" class="btn primary">
-        <?= lang('Back to profile', 'Zurück zum Profil') ?>
+        <?= t('activities.back_to_profile') ?>
     </a>
     <?php return; ?>
 
@@ -84,13 +81,13 @@ $activities = $osiris->activities->find($filter, $options)->toArray();
     <table class="table mb-10">
         <thead>
             <th>
-                <?= lang('Activities', 'Aktivitäten') ?>
+                <?= t('common.activities') ?>
             </th>
             <th>
-                <?= lang('Matched author', 'Übereinstimmende:r Autor:in') ?>
+                <?= t('activities.matched_author') ?>
             </th>
             <th>
-                <?= lang('Claim', 'Beanspruchen') ?>
+                <?= t('action.claim') ?>
                 <div class="custom-checkbox">
                     <input type="checkbox" id="claim-all" onclick="$('.claim-checkbox').attr('checked', $(this).is(':checked'))">
                     <label for="claim-all" class="empty"></label>
@@ -116,7 +113,7 @@ $activities = $osiris->activities->find($filter, $options)->toArray();
                         if ($author) {
                             echo $author['last'] . ', ' . $author['first'];
                         } else {
-                            echo lang('No matching author found', 'Kein:e passende:r Autor:in gefunden');
+                            echo t('activities.no_matching_author_found');
                         }
                         ?>
                     </td>
@@ -124,7 +121,7 @@ $activities = $osiris->activities->find($filter, $options)->toArray();
                         <!-- checkbox -->
                         <div class="custom-checkbox">
                             <input type="checkbox" name="activity[]" value="<?= $activity['_id'] ?>" id="claim-<?= $activity['_id'] ?>" class="claim-checkbox">
-                            <label for="claim-<?= $activity['_id'] ?>"><?= lang('Claim', 'Beanspruchen') ?></label>
+                            <label for="claim-<?= $activity['_id'] ?>"><?= t('action.claim') ?></label>
                         </div>
                     </td>
                 </tr>
@@ -133,6 +130,6 @@ $activities = $osiris->activities->find($filter, $options)->toArray();
     </table>
 
     <button type="submit" class="btn primary">
-        <?= lang('Claim selected activities', 'Ausgewählte Aktivitäten beanspruchen') ?>
+        <?= t('activities.claim_selected_activities') ?>
     </button>
 </form>

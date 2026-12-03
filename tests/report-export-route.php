@@ -26,7 +26,7 @@ $fixture = sys_get_temp_dir() . '/osiris-route-test-' . bin2hex(random_bytes(8))
 mkdir($fixture . '/php', 0700, true);
 define('BASEPATH', $fixture);
 define('ROOTPATH', '');
-function lang($en, $de = null) { return $en; }
+require_once __DIR__ . '/fixtures/interface-language.php';
 class Route
 {
     public static $export;

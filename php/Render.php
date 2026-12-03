@@ -6,7 +6,7 @@ function renderActivities($filter = [], $return_updated = false)
     global $Settings;
     $Format = new Document(true);
     $updated = 0;
-    $renderLang = $Settings->get('render_language', lang('en', 'de'));
+    $renderLang = $Settings->get('render_language', t('common.this_language'));
     $DB = new DB;
     $cursor = $DB->db->activities->find($filter);
     $rendered = [
@@ -42,6 +42,7 @@ function renderActivities($filter = [], $return_updated = false)
             'authors' => $Format->getAuthors('authors'),
             'editors' => $Format->getAuthors('editors'),
             'supervisors' => $Format->getAuthors('supervisors'),
+            'persons' => $Format->getAuthors('persons'),
             'users' => $Format->getUsers(false),
             'affiliated_users' => $Format->getUsers(true),
         ];
@@ -79,7 +80,9 @@ function renderActivities($filter = [], $return_updated = false)
                 return $a['aoi'] ?? false;
             });
         }
-        $values['affiliated'] = !empty($aoi_authors);
+        $values['affiliated'] = !empty($aoi_authors) || (bool) array_filter(
+            DB::doc2Arr($doc['persons'] ?? []), fn($person) => $person['aoi'] ?? !empty($person['user'])
+        );
         $values['affiliated_positions'] = $Format->getAffiliationTypes('authors');
         $values['cooperative'] = $Format->getCooperationType($values['affiliated_positions'], $doc['units'] ?? []);
 
@@ -139,6 +142,76 @@ function renderDates($doc)
     }
     $doc['end_date'] = $end;
     return $doc;
+}
+
+
+/**
+ * Materialize the effective current unit memberships of persons.
+ *
+ * The historical `units` assignments remain the source of truth. An assignment
+ * is active on the reference date when its start is empty or not later than the
+ * reference date and its end is empty or not earlier than the reference date.
+ * Every active direct unit is expanded to include all parent units up to and
+ * including the institute root.
+ *
+ * @param array $filter Optional MongoDB filter selecting persons to update.
+ * @return int Number of person documents whose current_units field changed.
+ */
+function renderCurrentUnits(array $filter = []): int
+{
+    global $Groups;
+    $today = date('Y-m-d');
+    $DB = new DB;
+    $cursor = $DB->db->persons->find(
+        $filter,
+        ['projection' => ['units' => 1, 'current_units' => 1]]
+    );
+    $updated = 0;
+
+    foreach ($cursor as $person) {
+        $directUnits = [];
+        foreach (DB::doc2Arr($person['units'] ?? []) as $assignment) {
+            $assignment = DB::doc2Arr($assignment);
+            $unit = $assignment['unit'] ?? null;
+            if (!is_string($unit) || $unit === '') {
+                continue;
+            }
+
+            $start = $assignment['start'] ?? null;
+            $end = $assignment['end'] ?? null;
+            $startsInFuture = $start !== null && $start !== '' && $start > $today;
+            $endedInPast = $end !== null && $end !== '' && $end < $today;
+            if ($startsInFuture || $endedInPast) {
+                continue;
+            }
+            $directUnits[] = $unit;
+        }
+
+        $currentUnits = [];
+        foreach (array_values(array_unique($directUnits)) as $unit) {
+            $currentUnits = array_merge($currentUnits, $Groups->getParents($unit, true));
+        }
+        $currentUnits = array_values(array_unique($currentUnits));
+        sort($currentUnits, SORT_STRING);
+
+        $previousUnits = array_values(array_unique(
+            DB::doc2Arr($person['current_units'] ?? [])
+        ));
+        sort($previousUnits, SORT_STRING);
+        if ($currentUnits === $previousUnits) {
+            continue;
+        }
+
+        $result = $DB->db->persons->updateOne(
+            ['_id' => $person['_id']],
+            ['$set' => ['current_units' => $currentUnits]]
+        );
+        if ($result->getModifiedCount() > 0) {
+            $updated++;
+        }
+    }
+
+    return $updated;
 }
 
 
@@ -264,7 +337,7 @@ function renderAuthorUnits($doc, $old_doc = [])
 function renderAuthorUnitsMany($filter = [])
 {
     $DB = new DB;
-    $cursor = $DB->db->activities->find($filter, ['projection' => ['authors' => 1, 'editors' => 1, 'supervisors' => 1, 'units' => 1, 'start_date' => 1, 'subtype' => 1]]);
+    $cursor = $DB->db->activities->find($filter, ['projection' => ['authors' => 1, 'editors' => 1, 'supervisors' => 1, 'persons' => 1, 'units' => 1, 'start_date' => 1, 'subtype' => 1]]);
     foreach ($cursor as $doc) {
         $doc = renderAuthorUnits($doc);
         $DB->db->activities->updateOne(
@@ -302,24 +375,28 @@ function renderProject($doc, $col = 'projects', $id = null)
     if (isset($id)) {
         $project = $DB->db->$col->findOne(
             ['_id' => $id],
-            ['projection' => ['start' => 1, 'end' => 1, 'start_date' => 1, 'end_date' => 1, 'start_proposed' => 1, 'end_proposed' => 1]]
+            ['projection' => ['start' => 1, 'end' => 1, 'start_date' => 1, 'end_date' => 1, 'start_proposed' => 1, 'end_proposed' => 1, 'status' => 1]]
         );
     }
     if (isset($doc['start'])) {
         $doc['start_date'] = valueFromDateArray($doc['start']);
-    } elseif (isset($doc['start_proposed'])) {
-        $doc['start_date'] = $doc['start_proposed'];
     } elseif (isset($project['start'])) {
         $doc['start_date'] = valueFromDateArray($project['start']);
+    } elseif (($project['status'] ?? null) === 'approved' && isset($project['start_date'])) {
+        $doc['start_date'] = $project['start_date'];
+    } elseif (isset($doc['start_proposed'])) {
+        $doc['start_date'] = $doc['start_proposed'];
     } elseif (isset($project['start_proposed'])) {
         $doc['start_date'] = $project['start_proposed'];
     }
     if (isset($doc['end'])) {
         $doc['end_date'] = valueFromDateArray($doc['end']);
-    } elseif (isset($doc['end_proposed'])) {
-        $doc['end_date'] = $doc['end_proposed'];
     } elseif (isset($project['end'])) {
         $doc['end_date'] = valueFromDateArray($project['end']);
+    } elseif (($project['status'] ?? null) === 'approved' && isset($project['end_date'])) {
+        $doc['end_date'] = $project['end_date'];
+    } elseif (isset($doc['end_proposed'])) {
+        $doc['end_date'] = $doc['end_proposed'];
     } elseif (isset($project['end_proposed'])) {
         $doc['end_date'] = $project['end_proposed'];
     }
@@ -329,6 +406,10 @@ function renderProject($doc, $col = 'projects', $id = null)
             $startdate = strtotime($doc['start_date']);
             // initialize units
             foreach ($doc['persons'] as $i => $author) {
+                if (array_key_exists('units', $author)) {
+                    $units = array_merge($units, DB::doc2Arr($author['units']));
+                    continue;
+                }
                 $user = $author['user'];
                 $person = $DB->getPerson($user);
                 if (isset($person['units']) && !empty($person['units'])) {

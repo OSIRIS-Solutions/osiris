@@ -34,7 +34,7 @@ foreach ($groupImages as $image) {
         }
     }
     if (!empty($image['credits'])) {
-        $details[] = lang('Photo: ', 'Foto: ') . $image['credits'];
+        $details[] = t('groups.photo') . $image['credits'];
     }
     $galleryImages[] = [
         'src' => ROOTPATH . '/uploads/' . ($image['file'] ?? ''),
@@ -47,21 +47,18 @@ foreach ($groupImages as $image) {
 <?php if (!empty($groupImages) || $edit_perm) { ?>
     <div id="images" class="mt-20">
         <div class="d-flex align-items-center justify-content-between">
-            <h5 class="my-0"><?= lang('Images', 'Bilder') ?></h5>
+            <h5 class="my-0"><?= t('groups.images') ?></h5>
             <?php if ($edit_perm) { ?>
                 <a class="btn small" href="#manage-group-images">
                     <i class="ph ph-images ph-fw"></i>
-                    <?= lang('Manage images', 'Bilder verwalten') ?>
+                    <?= t('groups.manage_images') ?>
                 </a>
             <?php } ?>
         </div>
 
         <?php if (empty($groupImages)) { ?>
             <p class="text-muted">
-                <?= lang(
-                    'No images have been uploaded for this unit yet.',
-                    'Für diese Einheit wurden noch keine Bilder hochgeladen.'
-                ) ?>
+                <?= t('groups.no_images_have_been_uploaded_for_this_unit_yet') ?>
             </p>
         <?php } else { ?>
             <div class="row row-eq-spacing mt-5">
@@ -69,7 +66,7 @@ foreach ($groupImages as $image) {
                     $captionEn = trim($image['caption'] ?? '');
                     $captionDe = trim($image['caption_de'] ?? '');
                     $caption = lang($captionEn ?: $captionDe, $captionDe ?: $captionEn);
-                    $alt = $caption ?: lang('Image of the organizational unit', 'Bild der Organisationseinheit');
+                    $alt = $caption ?: t('groups.image_of_the_organizational_unit');
                 ?>
                     <div class="col-sm-6 col-md-4">
                         <a href="#group-image-modal" class="card p-0 overflow-hidden d-block" onclick="showGroupImage(<?= $index ?>)">
@@ -109,10 +106,10 @@ foreach ($groupImages as $image) {
     </style>
 
     <?php if (!empty($groupImages)) { ?>
-        <div class="modal modal-full" id="group-image-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="<?= lang('Image gallery', 'Bildergalerie') ?>">
+        <div class="modal modal-full" id="group-image-modal" tabindex="-1" role="dialog" aria-modal="true" aria-label="<?= t('groups.image_gallery') ?>">
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
-                    <a data-dismiss="modal" class="close" role="button" aria-label="<?= lang('Close', 'Schließen') ?>" href="#close-modal">
+                    <a data-dismiss="modal" class="close" role="button" aria-label="<?= t('action.close') ?>" href="#close-modal">
                         <span aria-hidden="true">&times;</span>
                     </a>
                     <img id="group-image-full" class="group-image-full" src="" alt="">
@@ -124,10 +121,10 @@ foreach ($groupImages as $image) {
                         <div class="btn-group d-flex justify-content-center mt-10">
                             <button type="button" class="btn" onclick="changeGroupImage(-1)">
                                 <i class="ph ph-caret-left"></i>
-                                <?= lang('Previous', 'Zurück') ?>
+                                <?= t('navigation.previous') ?>
                             </button>
                             <button type="button" class="btn" onclick="changeGroupImage(1)">
-                                <?= lang('Next', 'Weiter') ?>
+                                <?= t('navigation.next') ?>
                                 <i class="ph ph-caret-right"></i>
                             </button>
                         </div>
@@ -137,7 +134,7 @@ foreach ($groupImages as $image) {
         </div>
 
         <script>
-            const GROUP_IMAGES = <?= json_encode($galleryImages, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            const GROUP_IMAGES = <?= je($galleryImages) ?>;
             let currentGroupImage = 0;
 
             function showGroupImage(index) {
@@ -163,48 +160,51 @@ foreach ($groupImages as $image) {
     <?php } ?>
 <?php } ?>
 
-<?php if ($edit_perm) { ?>
+<?php if ($edit_perm) { 
+    
+$filesize = Settings::getMaxFileSize('8M');
+?>
     <div class="modal" id="manage-group-images" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="manage-group-images-title">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
-                <a data-dismiss="modal" class="close" role="button" aria-label="<?= lang('Close', 'Schließen') ?>" href="#close-modal">
+                <a data-dismiss="modal" class="close" role="button" aria-label="<?= t('action.close') ?>" href="#close-modal">
                     <span aria-hidden="true">&times;</span>
                 </a>
-                <h2 id="manage-group-images-title" class="title"><?= lang('Manage images', 'Bilder verwalten') ?></h2>
+                <h2 id="manage-group-images-title" class="title"><?= t('groups.manage_images') ?></h2>
 
                 <div class="box padded">
-                    <h5 class="mt-0"><?= lang('Upload image', 'Bild hochladen') ?></h5>
+                    <h5 class="mt-0"><?= t('common.upload_image') ?></h5>
                     <form action="<?= ROOTPATH ?>/crud/groups/images/<?= $group['_id'] ?>" method="post" enctype="multipart/form-data">
                         <div class="custom-file">
-                            <input type="file" id="group-image-file" name="file" accept="image/jpeg,image/png,image/webp" maxsize="16000000" required>
-                            <label for="group-image-file"><?= lang('Select image', 'Bild auswählen') ?></label>
+                            <input type="file" id="group-image-file" name="file" accept="image/jpeg,image/png,image/webp" maxsize="<?= $filesize['bytes'] ?>" required>
+                            <label for="group-image-file"><?= t('common.select_image') ?></label>
                         </div>
                         <small class="text-muted">
-                            <?= lang('JPEG, PNG or WebP; maximum 16 MB.', 'JPEG, PNG oder WebP; maximal 16 MB.') ?>
+                            <?= t('groups.jpeg_png_or_webp_maximum_filesize', replace: ['filesize' => $filesize['human']]) ?>
                         </small>
 
                         <div class="row row-eq-spacing">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="group-image-caption"><?= lang('Caption', 'Bildunterschrift') ?> (EN)</label>
+                                    <label for="group-image-caption"><?= t('groups.caption') ?> (EN)</label>
                                     <input type="text" class="form-control" id="group-image-caption" name="caption" maxlength="1000">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="group-image-caption-de"><?= lang('Caption', 'Bildunterschrift') ?> (DE)</label>
+                                    <label for="group-image-caption-de"><?= t('groups.caption') ?> (DE)</label>
                                     <input type="text" class="form-control" id="group-image-caption-de" name="caption_de" maxlength="1000">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="group-image-date"><?= lang('Date taken', 'Aufnahmedatum') ?></label>
+                                    <label for="group-image-date"><?= t('groups.date_taken') ?></label>
                                     <input type="date" class="form-control" id="group-image-date" name="taken_at">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="group-image-credits"><?= lang('Photo credit', 'Bildnachweis') ?></label>
+                                    <label for="group-image-credits"><?= t('groups.photo_credit') ?></label>
                                     <input type="text" class="form-control" id="group-image-credits" name="credits" maxlength="255">
                                 </div>
                             </div>
@@ -214,13 +214,13 @@ foreach ($groupImages as $image) {
                             <div class="custom-switch">
                                 <input type="checkbox" id="group-image-public" name="public" value="1">
                                 <label for="group-image-public">
-                                    <?= lang('Make image publicly available', 'Bild öffentlich verfügbar machen') ?>
+                                    <?= t('groups.make_image_publicly_available') ?>
                                 </label>
                             </div>
                         </div>
                         <button type="submit" class="btn primary">
                             <i class="ph ph-upload-simple"></i>
-                            <?= lang('Upload image', 'Bild hochladen') ?>
+                            <?= t('common.upload_image') ?>
                         </button>
                     </form>
                 </div>
@@ -239,23 +239,23 @@ foreach ($groupImages as $image) {
                             <div class="col-sm-8">
                                 <form action="<?= ROOTPATH ?>/crud/groups/images/<?= $group['_id'] ?>/<?= e($image['id'] ?? '') ?>/update" method="post">
                                     <div class="form-group">
-                                        <label for="caption-<?= e($image['id'] ?? '') ?>"><?= lang('Caption', 'Bildunterschrift') ?> (EN)</label>
+                                        <label for="caption-<?= e($image['id'] ?? '') ?>"><?= t('groups.caption') ?> (EN)</label>
                                         <input type="text" class="form-control" id="caption-<?= e($image['id'] ?? '') ?>" name="caption" maxlength="1000" value="<?= e($image['caption'] ?? '') ?>">
                                     </div>
                                     <div class="form-group">
-                                        <label for="caption-de-<?= e($image['id'] ?? '') ?>"><?= lang('Caption', 'Bildunterschrift') ?> (DE)</label>
+                                        <label for="caption-de-<?= e($image['id'] ?? '') ?>"><?= t('groups.caption') ?> (DE)</label>
                                         <input type="text" class="form-control" id="caption-de-<?= e($image['id'] ?? '') ?>" name="caption_de" maxlength="1000" value="<?= e($image['caption_de'] ?? '') ?>">
                                     </div>
                                     <div class="row row-eq-spacing mt-0">
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="date-<?= e($image['id'] ?? '') ?>"><?= lang('Date taken', 'Aufnahmedatum') ?></label>
+                                                <label for="date-<?= e($image['id'] ?? '') ?>"><?= t('groups.date_taken') ?></label>
                                                 <input type="date" class="form-control" id="date-<?= e($image['id'] ?? '') ?>" name="taken_at" value="<?= e($image['taken_at'] ?? '') ?>">
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group">
-                                                <label for="credits-<?= e($image['id'] ?? '') ?>"><?= lang('Photo credit', 'Bildnachweis') ?></label>
+                                                <label for="credits-<?= e($image['id'] ?? '') ?>"><?= t('groups.photo_credit') ?></label>
                                                 <input type="text" class="form-control" id="credits-<?= e($image['id'] ?? '') ?>" name="credits" maxlength="255" value="<?= e($image['credits'] ?? '') ?>">
                                             </div>
                                         </div>
@@ -271,13 +271,13 @@ foreach ($groupImages as $image) {
                                                 <?= !empty($image['public']) ? 'checked' : '' ?>
                                             >
                                             <label for="public-<?= e($image['id'] ?? '') ?>">
-                                                <?= lang('Make image publicly available', 'Bild öffentlich verfügbar machen') ?>
+                                                <?= t('groups.make_image_publicly_available') ?>
                                             </label>
                                         </div>
                                     </div>
                                     <button type="submit" class="btn secondary small">
                                         <i class="ph ph-check"></i>
-                                        <?= lang('Save', 'Speichern') ?>
+                                        <?= t('action.save') ?>
                                     </button>
                                 </form>
 
@@ -285,11 +285,11 @@ foreach ($groupImages as $image) {
                                     action="<?= ROOTPATH ?>/crud/groups/images/<?= $group['_id'] ?>/<?= e($image['id'] ?? '') ?>/delete"
                                     method="post"
                                     class="d-inline"
-                                    onsubmit="return confirm('<?= e(lang('Do you really want to delete this image?', 'Möchtest du dieses Bild wirklich löschen?')) ?>')"
+                                    onsubmit="return confirm('<?= e(t('groups.do_you_really_want_to_delete_this_image')) ?>')"
                                 >
                                     <button type="submit" class="btn danger small mt-10">
                                         <i class="ph ph-trash"></i>
-                                        <?= lang('Delete', 'Löschen') ?>
+                                        <?= t('action.delete') ?>
                                     </button>
                                 </form>
                             </div>

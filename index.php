@@ -27,7 +27,6 @@ require_once 'php/_config.php';
 session_start();
 
 define('BASEPATH', $_SERVER['DOCUMENT_ROOT'] . ROOTPATH);
-
 include_once BASEPATH . "/version.php";
 
 // set time constants
@@ -38,27 +37,36 @@ define('CURRENTQUARTER', intval($quarter));
 define('CURRENTMONTH', intval($month));
 define('CURRENTYEAR', intval($year));
 
-function lang($en, $de = null)
-{
-    if (!is_string($en)) return '';
-    if ($de === null) return $en;
-    $default = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '', 0, 2) == 'de' ? 'de' : 'en';
-    $lang = $_GET['lang'] ?? $_COOKIE['osiris-language'] ?? $default;
-    return $lang == 'de' ? $de : $en;
-}
+require_once BASEPATH . '/php/localization.php';
+require_once BASEPATH . '/php/RequestError.php';
+// Keep a small response buffer for error recovery without holding large downloads in memory.
+$requestBufferLevel = ob_get_level();
+ob_start(null, 65536);
+set_exception_handler(static function (Throwable $error) use ($requestBufferLevel): void {
+    while (ob_get_level() > $requestBufferLevel) ob_end_clean();
+    renderRequestError($error);
+});
+
 
 include_once BASEPATH . "/php/Route.php";
 
 Route::get('/', function () {
-    if (isset($_GET['code']) && defined('USER_MANAGEMENT') && strtoupper(USER_MANAGEMENT) == 'OAUTH') {
-        header("Location: " . ROOTPATH . "/user/oauth-callback?code=" . $_GET['code']);
+    if ((isset($_GET['code']) || isset($_GET['error'])) && defined('USER_MANAGEMENT') && strtoupper(USER_MANAGEMENT) == 'OAUTH') {
+        // Legacy root callback must preserve state and provider cancellation.
+        $callback = array_intersect_key($_GET, array_flip(['code', 'state', 'error']));
+        header("Location: " . ROOTPATH . "/user/oauth-callback?" . http_build_query($callback));
         exit();
     }
     include_once BASEPATH . "/php/init.php";
     if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] === false) {
         header("Location: " . ROOTPATH . "/user/login");
     } else {
-        $path = ROOTPATH . "/home";
+        $homeScreen = (string) ($USER['home_screen'] ?? 'home');
+        $path = ROOTPATH . (
+            $homeScreen === 'resource-hub' && $Settings->featureEnabled('resource-hub')
+                ? '/hub'
+                : '/home'
+        );
         if (!empty($_SERVER['QUERY_STRING'])) $path .= "?" . $_SERVER['QUERY_STRING'];
         header("Location: $path");
     }
@@ -104,10 +112,17 @@ Route::get('/set-preferences', function () {
 
     // Language settings and cookies
     if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'GET' && array_key_exists('language', $_GET)) {
-        $_COOKIE['osiris-language'] = $_GET['language'] === 'en' ? 'en' : 'de';
+        $lang = $_GET['language'];
+        if (!in_array($lang, $Settings->languages())) {
+
+            $redirect = $_GET['redirect'] ?? ROOTPATH . '/';
+            header("Location: " . $redirect);
+            die;
+        }
+        $_COOKIE['osiris-language'] = $lang;
         $host = parse_url('http://' . $_SERVER['HTTP_HOST'], PHP_URL_HOST);
         $domain = ($host != 'testserver') ? $host : false;
-        
+
         setcookie('osiris-language', $_COOKIE['osiris-language'], [
             'expires' => time() + 86400,
             'path' => ROOTPATH . '/',
@@ -167,67 +182,10 @@ if (
     isset($_SESSION['username']) && !empty($_SESSION['username'])
 ) {
 
-    Route::get('/home', function () {
-        include_once BASEPATH . "/php/init.php";
-
-        // get user info
-        $user = $_SESSION['username'];
-        $scientist = $DB->getPerson($user);
-
-        $notifications = $DB->notifications();
-        // check which features are enabled
-        $hasNews = false;
-        if (
-            $Settings->featureEnabled('new-publications', true)
-            || $Settings->featureEnabled('news', true)
-            || ($Settings->featureEnabled('quarterly-reporting', true) && isset($notifications['approval']))
-            || $Settings->featureEnabled('new-colleagues', true)
-        ) {
-            $hasNews = true;
-        }
-
-        $hasEvents = $Settings->featureEnabled('events', false);
-
-        // include necessary classes
-        include_once BASEPATH . "/php/Vocabulary.php";
-        $Vocabulary = new Vocabulary();
-
-        // if no dashboard widgets are enabled, redirect to profile
-        if (!$hasNews && !$hasEvents) {
-            include_once BASEPATH . "/php/Document.php";
-            include_once BASEPATH . "/php/_achievements.php";
-
-            $Format = new Document($user);
-
-            if (empty($scientist)) {
-                $_SESSION['msg'] = lang("User not found.", "Benutzer nicht gefunden.");
-                $_SESSION['msg_type'] = "error";
-                header("Location: " . ROOTPATH . "/user/browse");
-                die;
-            }
-            $name = $scientist['displayname'];
-
-            $breadcrumb = [
-                ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
-                ['name' => $name]
-            ];
-
-            include BASEPATH . "/header.php";
-            include BASEPATH . "/pages/profile.php";
-        } else {
-            $breadcrumb = [
-                ['name' => lang('Home', 'Startseite')]
-            ];
-            include BASEPATH . "/header.php";
-            include BASEPATH . "/pages/home.php";
-        }
-        include BASEPATH . "/footer.php";
-    });
-
+    include_once BASEPATH . "/routes/home.php";
     include_once BASEPATH . "/routes/data.php";
     include_once BASEPATH . "/routes/export.php";
     include_once BASEPATH . "/routes/database.php";
-    include_once BASEPATH . "/routes/docs.php";
     include_once BASEPATH . "/routes/groups.php";
     include_once BASEPATH . "/routes/import.php";
     include_once BASEPATH . "/routes/journals.php";
@@ -247,6 +205,7 @@ if (
     include_once BASEPATH . "/routes/calendar.php";
     include_once BASEPATH . "/routes/infrastructures.php";
     include_once BASEPATH . "/routes/organizations.php";
+    include_once BASEPATH . "/routes/initiatives.php";
     include_once BASEPATH . "/routes/workflows.php";
     include_once BASEPATH . "/routes/admin.php";
     include_once BASEPATH . "/routes/orcid.php";
@@ -259,6 +218,7 @@ if (
 include_once BASEPATH . "/routes/migrate.php";
 
 include_once BASEPATH . "/routes/api/api.php";
+include_once BASEPATH . "/routes/api/mcp.php";
 include_once BASEPATH . "/routes/api/dashboard.php";
 include_once BASEPATH . "/routes/api/portfolio.php";
 

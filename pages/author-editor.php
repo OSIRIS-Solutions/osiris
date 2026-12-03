@@ -35,6 +35,20 @@ foreach ($typeModules as $m) {
     if ($m == 'supervisor-thesis') $supervisorThesis = true;
 }
 
+$configuredFields = DB::doc2Arr($subtypeArr['fields'] ?? []);
+if ($configuredFields) $typeModules = array_column($configuredFields, 'id');
+require_once BASEPATH . '/php/PersonField.php';
+$personsWithRoles = $role === 'persons' && in_array('persons-role', $typeModules, true);
+$personRoles = [];
+if ($personsWithRoles) {
+    $Vocabulary = new Vocabulary();
+    $personRoles = $Vocabulary->getValues('persons-role', true);
+}
+if ($role === 'persons') {
+    $sws = false;
+    $supervisorThesis = false;
+}
+
 $authors = DB::doc2Arr($form[$role] ?? []);
 ?>
 
@@ -62,31 +76,36 @@ $authors = DB::doc2Arr($form[$role] ?? []);
 
     <h1>
         <i class="ph-duotone ph-users"></i>
-        <?php if ($role == 'authors') { ?>
-            <?= lang('Edit authors', 'Bearbeite die Autor:innen') ?>
+        <?php if ($role === 'persons') { ?>
+            <?= t('common.persons') ?>
+        <?php } elseif ($role == 'authors') { ?>
+            <?= t('people.edit_authors') ?>
         <?php } elseif ($role == 'supervisors') { ?>
-            <?= lang('Edit supervisors', 'Bearbeite die Betreuenden') ?>
+            <?= t('people.edit_supervisors') ?>
         <?php } else { ?>
-            <?= lang('Edit editors', 'Bearbeite die Editor:innen') ?>
+            <?= t('people.edit_editors') ?>
         <?php } ?>
     </h1>
     <form action="<?= ROOTPATH ?>/crud/activities/update-<?= $role ?>/<?= $id ?>" method="post">
+        <input type="hidden" name="authors" value="">
         <table class="table">
             <thead>
                 <tr>
                     <th></th>
                     <th>Username</th>
-                    <th><?= lang('Last name', 'Nachname') ?> <span class="text-danger">*</span></th>
-                    <th><?= lang('First name', 'Vorname') ?></th>
-                    <?php if ($sws) : ?>
+                    <th><?= t('common.name_last') ?> <span class="text-danger">*</span></th>
+                    <th><?= t('common.name_first') ?></th>
+                    <?php if ($personsWithRoles): ?>
+                        <th><?= t('common.role') ?></th>
+                    <?php elseif ($sws) : ?>
                         <th>SWS</th>
                     <?php elseif ($supervisorThesis) : ?>
-                        <th><?= lang('Role', 'Rolle') ?></th>
+                        <th><?= t('common.role') ?></th>
                     <?php elseif ($role == 'authors') : ?>
                         <th>Position</th>
                     <?php endif; ?>
                     <th><?= $Settings->get('affiliation') ?></th>
-                    <th><?= lang('Units', 'Einheiten') ?> *</th>
+                    <th><?= t('common.units') ?> *</th>
                     <th></th>
                 </tr>
             </thead>
@@ -99,30 +118,44 @@ $authors = DB::doc2Arr($form[$role] ?? []);
                             <i class="ph ph-dots-six-vertical text-muted handle"></i>
                         </td>
                         <td>
-                            <input name="authors[<?= $i ?>][user]" type="text" class="form-control" list="user-list" value="<?= $author['user'] ?>" onchange="updateUser(this)">
+                            <input name="authors[<?= $i ?>][user]" type="text" class="form-control" list="user-list" value="<?= e($author['user'] ?? '') ?>" onchange="updateUser(this)">
                             <input name="authors[<?= $i ?>][approved]" type="hidden" class="form-control" value="<?= $author['approved'] ?? 0 ?>">
+                            <?php if ($role === 'persons' && !$personsWithRoles && isset($author['role'])): ?>
+                                <input type="hidden" name="authors[<?= $i ?>][role]" value="<?= e($author['role']) ?>">
+                            <?php endif; ?>
                         </td>
                         <td>
-                            <input name="authors[<?= $i ?>][last]" type="text" class="form-control lastname" value="<?= $author['last'] ?>" required>
+                            <input name="authors[<?= $i ?>][last]" type="text" class="form-control lastname" value="<?= e($author['last'] ?? '') ?>" required>
                         </td>
                         <td>
-                            <input name="authors[<?= $i ?>][first]" type="text" class="form-control firstname" value="<?= $author['first'] ?>">
+                            <input name="authors[<?= $i ?>][first]" type="text" class="form-control firstname" value="<?= e($author['first'] ?? '') ?>">
                         </td>
-                        <?php if ($sws) : ?>
+                        <?php if ($personsWithRoles):
+                            $selectedRole = $author['role'] ?? PersonField::defaultRole($personRoles); ?>
+                            <td><select name="authors[<?= $i ?>][role]" class="form-control">
+                                <?php foreach ($personRoles as $option):
+                                    if (!empty($option['inactive']) && $option['id'] !== $selectedRole) continue; ?>
+                                    <option value="<?= e($option['id']) ?>" <?= $option['id'] === $selectedRole ? 'selected' : '' ?>><?= e(lang($option['en'], $option['de'] ?? null)) ?></option>
+                                <?php endforeach; ?>
+                                <?php if (!in_array($selectedRole, array_column($personRoles, 'id'), true)): ?>
+                                    <option value="<?= e($selectedRole) ?>" selected><?= e($selectedRole) ?></option>
+                                <?php endif; ?>
+                            </select></td>
+                        <?php elseif ($sws) : ?>
                             <td>
                                 <input type="number" step="0.1" class="form-control" name="authors[<?= $i ?>][sws]" id="teaching-sws" value="<?= $author['sws'] ?? '' ?>">
                             </td>
                         <?php elseif ($supervisorThesis) : ?>
                             <td>
                                 <select name="authors[<?= $i ?>][role]" class="form-control">
-                                    <option value="supervisor" <?= ($thesisRole == 'supervisor' ? 'selected' : '') ?>><?= lang('Supervisor', 'Betreuer') ?></option>
-                                    <option value="first-reviewer" <?= ($thesisRole == 'first-reviewer' ? 'selected' : '') ?>><?= lang('First reviewer', 'Erster Gutachter') ?></option>
-                                    <option value="second-reviewer" <?= ($thesisRole == 'second-reviewer' ? 'selected' : '') ?>><?= lang('Second reviewer', 'Zweiter Gutachter') ?></option>
-                                    <option value="third-reviewer" <?= ($thesisRole == 'third-reviewer' ? 'selected' : '') ?>><?= lang('Third reviewer', 'Dritter Gutachter') ?></option>
-                                    <option value="committee-member" <?= ($thesisRole == 'committee-member' ? 'selected' : '') ?>><?= lang('Committee member', 'Ausschussmitglied') ?></option>
-                                    <option value="chair" <?= ($thesisRole == 'chair' ? 'selected' : '') ?>><?= lang('Chair', 'Vorsitzender') ?></option>
-                                    <option value="mentor" <?= ($thesisRole == 'mentor' ? 'selected' : '') ?>><?= lang('Mentor', 'Mentor') ?></option>
-                                    <option value="other" <?= ($thesisRole == 'other' ? 'selected' : '') ?>><?= lang('Other', 'Sonstiges') ?></option>
+                                    <option value="supervisor" <?= ($thesisRole == 'supervisor' ? 'selected' : '') ?>><?= t('people.supervisor') ?></option>
+                                    <option value="first-reviewer" <?= ($thesisRole == 'first-reviewer' ? 'selected' : '') ?>><?= t('people.first_reviewer') ?></option>
+                                    <option value="second-reviewer" <?= ($thesisRole == 'second-reviewer' ? 'selected' : '') ?>><?= t('people.second_reviewer') ?></option>
+                                    <option value="third-reviewer" <?= ($thesisRole == 'third-reviewer' ? 'selected' : '') ?>><?= t('people.third_reviewer') ?></option>
+                                    <option value="committee-member" <?= ($thesisRole == 'committee-member' ? 'selected' : '') ?>><?= t('people.committee_member') ?></option>
+                                    <option value="chair" <?= ($thesisRole == 'chair' ? 'selected' : '') ?>><?= t('people.chair') ?></option>
+                                    <option value="mentor" <?= ($thesisRole == 'mentor' ? 'selected' : '') ?>><?= t('people.mentor') ?></option>
+                                    <option value="other" <?= ($thesisRole == 'other' ? 'selected' : '') ?>><?= t('common.other') ?></option>
                                 </select>
                             </td>
                         <?php elseif ($role == 'authors') :
@@ -167,7 +200,7 @@ $authors = DB::doc2Arr($form[$role] ?? []);
                                         }
                                         $in_past = isset($unit['end']) && date('Y-m-d') > $unit['end'];
                                         $group = $Groups->getGroup($unit_id);
-                                        $unit['name'] = lang($group['name'] ?? 'Unit not found', $group['name_de'] ?? null);
+                                        $unit['name'] = localized($group['name'] ?? 'Unit not found');
                                         $used_unit_ids[] = $unit_id;
                             ?>
                                         <div class="custom-checkbox mb-5 <?= $in_past ? 'text-muted' : '' ?>">
@@ -186,15 +219,15 @@ $authors = DB::doc2Arr($form[$role] ?? []);
                                 }
                             } else { ?>
                                 <small>
-                                    <?= lang('Not applicable', 'Nicht zutreffend') ?>
+                                    <?= t('common.not_applicable') ?>
                                 </small>
                             <?php } ?>
                             <div class="unit-override mt-5 font-size-12">
                                 <a class="unit-override-toggle text-link" data-author-index="<?= $i ?>">
-                                    <?= lang('Set unit manually', 'Einheit manuell setzen') ?>
+                                    <?= t('people.set_unit_manually') ?>
                                 </a>
                                 <div class="unit-override-panel" data-author-index="<?= $i ?>" style="display:<?= !empty($overrides) ? 'block' : 'none' ?>">
-                                    <input type="text" name="authors[<?= $i ?>][unit_override]" class="form-control unit-search" placeholder="<?= lang('Search unit…', 'Einheit suchen…') ?>" list="units-list" value="<?= implode(',', $overrides) ?>">
+                                    <input type="text" name="authors[<?= $i ?>][unit_override]" class="form-control unit-search" placeholder="<?= t('people.search_unit') ?>" list="units-list" value="<?= e(implode(',', $overrides)) ?>">
                                 </div>
                             </div>
                         </td>
@@ -208,7 +241,7 @@ $authors = DB::doc2Arr($form[$role] ?? []);
                 <tr id="last-row">
                     <td></td>
                     <td colspan="7">
-                        <button class="btn" type="button" onclick="addAuthorRow()"><i class="ph ph-plus"></i> <?= lang('Add author', 'Autor hinzufügen') ?></button>
+                        <button class="btn" type="button" onclick="addAuthorRow()"><i class="ph ph-plus"></i> <?= $role === 'persons' ? t('activities.add_person') : t('people.add_author') ?></button>
                     </td>
                 </tr>
             </tfoot>
@@ -216,15 +249,15 @@ $authors = DB::doc2Arr($form[$role] ?? []);
         </table>
         <button class="btn secondary mt-20">
             <i class="ph ph-check"></i>
-            <?= lang('Submit', 'Bestätigen') ?>
+            <?= t('action.submit') ?>
         </button>
 
 
         <datalist id="user-list">
             <?php
-            $all_users = $osiris->persons->find(['username' => ['$ne' => null]]);
+            $all_users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null]]);
             foreach ($all_users as $s) { ?>
-                <option value="<?= $s['username'] ?>"><?= "$s[last], $s[first] ($s[username])" ?></option>
+                <option value="<?= e($s['username']) ?>"><?= e("$s[last], $s[first] ($s[username])") ?></option>
             <?php } ?>
         </datalist>
 
@@ -233,7 +266,7 @@ $authors = DB::doc2Arr($form[$role] ?? []);
             <?php
             $all_units = $osiris->groups->find();
             foreach ($all_units as $s) { ?>
-                <option value="<?= $s['id'] ?>"><?= lang($s['name'], $s['name_de'] ?? '') ?> (<?= $s['id'] ?>)</option>
+                <option value="<?= $s['id'] ?>"><?= e(localized($s['name'])) ?> (<?= $s['id'] ?>)</option>
             <?php } ?>
         </datalist>
     </form>
@@ -253,15 +286,21 @@ $authors = DB::doc2Arr($form[$role] ?? []);
         tr.append('<td><input name="authors[' + counter + '][last]" type="text" class="form-control lastname" required></td>')
         tr.append('<td><input name="authors[' + counter + '][first]" type="text" class="form-control firstname"></td>')
 
-        <?php if ($sws) : ?>
+        <?php if ($personsWithRoles): ?>
+            const select = $('<select class="form-control">').attr('name', 'authors[' + counter + '][role]');
+            const roles = <?= je(array_values(array_filter($personRoles, fn($v) => empty($v['inactive'])))) ?>;
+            roles.forEach(role => select.append($('<option>').val(role.id).text(role[<?= je(t('common.this_language')) ?>] || role.en)));
+            select.val(<?= je(PersonField::defaultRole($personRoles)) ?>);
+            tr.append($('<td>').append(select));
+        <?php elseif ($sws) : ?>
             tr.append('<td><input type="number" step="0.1" class="form-control" name="authors[' + counter + '][sws]" id="teaching-sws"></td>')
         <?php elseif ($supervisorThesis) : ?>
-            tr.append('<td><select name="authors[' + counter + '][role]" class="form-control"><option value="supervisor"><?= lang('Supervisor', 'Betreuer') ?></option><option value="first-reviewer"><?= lang('First reviewer', 'Erster Gutachter') ?></option><option value="second-reviewer"><?= lang('Second reviewer', 'Zweiter Gutachter') ?></option><option value="third-reviewer"><?= lang('Third reviewer', 'Dritter Gutachter') ?></option><option value="committee-member"><?= lang('Committee member', 'Ausschussmitglied') ?></option><option value="chair"><?= lang('Chair', 'Vorsitzender') ?></option><option value="mentor"><?= lang('Mentor', 'Mentor') ?></option><option value="other"><?= lang('Other', 'Sonstiges') ?></option></select></td>')
+            tr.append('<td><select name="authors[' + counter + '][role]" class="form-control"><option value="supervisor"><?= t('people.supervisor') ?></option><option value="first-reviewer"><?= t('people.first_reviewer') ?></option><option value="second-reviewer"><?= t('people.second_reviewer') ?></option><option value="third-reviewer"><?= t('people.third_reviewer') ?></option><option value="committee-member"><?= t('people.committee_member') ?></option><option value="chair"><?= t('people.chair') ?></option><option value="mentor"><?= t('people.mentor') ?></option><option value="other"><?= t('common.other') ?></option></select></td>')
         <?php elseif ($role == 'authors') : ?>
             tr.append('<td><select name="authors[' + counter + '][position]" class="form-control"><option value="first">first</option><option value="middle">middle</option><option value="corresponding">corresponding</option><option value="last">last</option></select></td>')
         <?php endif; ?>
         tr.append('<td><div class="custom-checkbox"><input type="checkbox" id="checkbox-' + counter + '" name="authors[' + counter + '][aoi]" value="1" class="aoi-checkbox"><label for="checkbox-' + counter + '" class="blank"></label></div></td>')
-        tr.append('<td class="units"><small>' + <?= json_encode(lang('Not applicable', 'Nicht zutreffend')) ?> + '</small></td>')
+        tr.append('<td class="units"><small>' + <?= je(t('common.not_applicable')) ?> + '</small></td>')
         var btn = $('<button class="btn" type="button">').html('<i class="ph ph-trash"></i>').on('click', function() {
             $(this).closest('tr').remove();
         });
@@ -297,12 +336,12 @@ $authors = DB::doc2Arr($form[$role] ?? []);
         let counter = tr.data('attr');
         td.html('<i class="ph ph-spinner ph-spin"></i>');
         if (!username) {
-            td.html('<small class="text-muted"><?= lang('Not applicable', 'Nicht zutreffend') ?></small>');
+            td.html('<small class="text-muted"><?= t('common.not_applicable') ?></small>');
             return;
         }
         $.getJSON(`${ROOTPATH}/api/user-units/${username}`, function(resp) {
             if (resp.status !== 200) {
-                td.html('<small class="text-muted"><?= lang('Not applicable', 'Nicht zutreffend') ?></small>');
+                td.html('<small class="text-muted"><?= t('common.not_applicable') ?></small>');
                 toastError(resp.msg || 'Error fetching user units');
                 $(el).val('');
                 return;
@@ -326,7 +365,7 @@ $authors = DB::doc2Arr($form[$role] ?? []);
             td.append(`
       <div class="unit-override mt-5 font-size-12">
         <a class="unit-override-toggle text-link" data-author-index="${counter}">
-          <?= lang('Set unit manually', 'Einheit manuell setzen') ?>
+          <?= t('people.set_unit_manually') ?>
         </a>
       </div>`);
             // Wenn keine Units → Manual-Link prominent lassen

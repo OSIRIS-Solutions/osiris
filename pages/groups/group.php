@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * Page to view a selected group
@@ -22,7 +23,7 @@ $level = $Groups->getLevel($id);
 
 $children = $Groups->getChildren($group['id']);
 
-$persons = $Groups->getAllPersons($children);
+$persons = $Groups->getAllPersons($group['id'], null, true);
 
 if (isset($group['head'])) {
     $head = $group['head'];
@@ -35,7 +36,7 @@ if (isset($group['head'])) {
 $users = array_column($persons, 'username');
 $synonyms = DB::doc2Arr($group['synonyms'] ?? []);
 
-$show_general = (isset($group['description']) || isset($group['description_de']) || !empty($group['images'] ?? []) || (isset($group['research']) && !empty($group['research'])));
+$show_general = (!empty(localized($group['description'] ?? [])) || !empty($group['images'] ?? []) || !empty($group['research'] ?? []));
 
 $edit_perm = ($Settings->hasPermission('units.add') || $Groups->editPermission($id));
 
@@ -97,8 +98,8 @@ if ($Settings->featureEnabled('wordcloud')) {
 
 <!-- all variables for this page -->
 <script>
-    const USERS = <?= json_encode($users) ?>;
-    const DEPT_TREE = <?= json_encode($children) ?>;
+    const USERS = <?= je($users) ?>;
+    const DEPT_TREE = <?= je($children) ?>;
     const DEPT = '<?= $id ?>';
 </script>
 <!-- // my year for the activity timeline -->
@@ -162,15 +163,15 @@ if ($Settings->featureEnabled('wordcloud')) {
             <div class="btn-group">
                 <a class="btn" href="<?= ROOTPATH ?>/groups/edit/<?= $id ?>">
                     <i class="ph ph-note-pencil ph-fw"></i>
-                    <?= lang('Edit', 'Bearbeiten') ?>
+                    <?= t('action.edit') ?>
                 </a>
                 <!-- <a class="btn" href="#add-person-modal">
                     <i class="ph ph-user-plus ph-fw"></i>
-                    <?= lang('Add person', 'Person hinzufügen') ?>
+                    <?= t('common.add_person') ?>
                 </a> -->
                 <a href="<?= ROOTPATH ?>/groups/new?parent=<?= $id ?>" class="btn">
                     <i class="ph ph-plus-circle ph-fw"></i>
-                    <?= lang('Add child unit', 'Untereinheit hinzufügen') ?>
+                    <?= t('groups.add_child_unit') ?>
                 </a>
             </div>
         <?php } ?>
@@ -180,14 +181,14 @@ if ($Settings->featureEnabled('wordcloud')) {
             <div class="btn-group">
                 <a class="btn" href="<?= ROOTPATH ?>/preview/group/<?= $id ?>">
                     <i class="ph ph-eye ph-fw"></i>
-                    <?= lang('Preview', 'Vorschau') ?>
+                    <?= t('common.preview') ?>
                 </a>
             </div>
         <?php } ?>
     </div>
 
     <h1>
-        <?= lang($group['name'] ?? '-', $group['name_de'] ?? null) ?>
+        <?= e(localized($group['name'] ?? '-')) ?>
     </h1>
     <h3 class="subtitle">
         <?= $Groups->getUnit($group['unit'] ?? null, 'name') ?>
@@ -203,11 +204,11 @@ if ($Settings->featureEnabled('wordcloud')) {
     <nav class="pills mt-20 mb-0">
         <a onclick="navigate('general')" id="btn-general" class="btn active">
             <i class="ph ph-info" aria-hidden="true"></i>
-            <?= lang('General', 'Allgemein') ?>
+            <?= t('common.general') ?>
         </a>
         <a onclick="navigate('persons')" id="btn-persons" class="btn <?= !$show_general ? 'active' : '' ?>">
             <i class="ph ph-users" aria-hidden="true"></i>
-            <?= lang('Persons', 'Personen') ?>
+            <?= t('common.persons') ?>
             <span class="index"><?= count($users) ?></span>
         </a>
 
@@ -216,7 +217,7 @@ if ($Settings->featureEnabled('wordcloud')) {
 
             <a onclick="navigate('research')" id="btn-research" class="btn <?= !$show_general ? 'active' : '' ?>">
                 <i class="ph ph-lightbulb" aria-hidden="true"></i>
-                <?= lang('Research', 'Forschung') ?>
+                <?= t('common.research') ?>
             </a>
         <?php } ?>
 
@@ -224,7 +225,7 @@ if ($Settings->featureEnabled('wordcloud')) {
         <?php if ($level !== 0) { ?>
             <a onclick="navigate('graph')" id="btn-graph" class="btn">
                 <i class="ph ph-graph" aria-hidden="true"></i>
-                <?= lang('Graph')  ?>
+                <?= t('common.graph')  ?>
             </a>
         <?php } ?>
 
@@ -233,7 +234,7 @@ if ($Settings->featureEnabled('wordcloud')) {
         if ($count_publications > 0) { ?>
             <a onclick="navigate('publications')" id="btn-publications" class="btn">
                 <i class="ph ph-books" aria-hidden="true"></i>
-                <?= lang('Publications', 'Publikationen')  ?>
+                <?= t('common.publications')  ?>
                 <span class="index"><?= $count_publications ?></span>
             </a>
         <?php } ?>
@@ -242,7 +243,7 @@ if ($Settings->featureEnabled('wordcloud')) {
         if ($count_activities > 0) { ?>
             <a onclick="navigate('activities')" id="btn-activities" class="btn">
                 <i class="ph ph-briefcase" aria-hidden="true"></i>
-                <?= lang('Activities', 'Aktivitäten')  ?>
+                <?= t('common.activities')  ?>
                 <span class="index"><?= $count_activities ?></span>
             </a>
         <?php } ?>
@@ -251,7 +252,7 @@ if ($Settings->featureEnabled('wordcloud')) {
         if ($count_projects > 0) { ?>
             <a onclick="navigate('projects')" id="btn-projects" class="btn">
                 <i class="ph ph-tree-structure" aria-hidden="true"></i>
-                <?= lang('Projects', 'Projekte')  ?>
+                <?= t('common.projects')  ?>
                 <span class="index"><?= $count_projects ?></span>
             </a>
         <?php } ?>
@@ -260,14 +261,14 @@ if ($Settings->featureEnabled('wordcloud')) {
         if ($count_wordcloud > 0) { ?>
             <a onclick="navigate('wordcloud')" id="btn-wordcloud" class="btn">
                 <i class="ph ph-cloud" aria-hidden="true"></i>
-                <?= lang('Word cloud')  ?>
+                <?= t('common.word_cloud')  ?>
             </a>
         <?php } ?>
 
         <?php if ($level != 0) { ?>
             <a onclick="navigate('collab')" id="btn-collab" class="btn">
                 <i class="ph ph-users-three" aria-hidden="true"></i>
-                <?= lang('Other units', 'Andere Einheiten')  ?>
+                <?= t('groups.other_units')  ?>
             </a>
         <?php } ?>
 
@@ -286,20 +287,20 @@ if ($Settings->featureEnabled('wordcloud')) {
                 <div class="modal-dialog" role="document">
                     <div class="modal-content">
                         <span class="close">&times;</span>
-                        <h2><?= lang('Reorder child units', 'Untereinheiten neu anordnen') ?></h2>
+                        <h2><?= t('groups.reorder_child_units') ?></h2>
                         <form action="<?= ROOTPATH ?>/crud/groups/reorder/<?= $id ?>" method="post">
                             <p>
-                                <?= lang('Drag and drop to reorder', 'Ziehen und Ablegen zum Neuanordnen') ?>
+                                <?= t('groups.drag_and_drop_to_reorder') ?>
                             </p>
                             <ul id="reorder-list" class="list">
                                 <?php foreach ($children as $child) { ?>
                                     <li class="cursor-pointer">
                                         <input type="hidden" name="order[]" value="<?= $child['_id'] ?>">
-                                        <?= $child['name'] ?>
+                                        <?= e(localized($child['name'])) ?>
                                     </li>
                                 <?php } ?>
                             </ul>
-                            <button type="submit" class="btn"><?= lang('Save', 'Speichern') ?></button>
+                            <button type="submit" class="btn"><?= t('action.save') ?></button>
                         </form>
                         <script>
                             $('#reorder-list').sortable({
@@ -319,7 +320,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                     <tbody>
                         <tr>
                             <td>
-                                <span class="key"><?= lang('Parent unit', 'Übergeordnete Einheit') ?></span>
+                                <span class="key"><?= t('groups.parent_unit') ?></span>
                                 <?php if ($group['parent']) { ?>
                                     <a href="<?= ROOTPATH ?>/groups/view/<?= $group['parent'] ?>"><?= $Groups->getName($group['parent']) ?></a>
                                 <?php } else { ?>
@@ -330,7 +331,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                         <?php if (!empty($synonyms)) { ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Synonyms', 'Synonyme') ?></span>
+                                    <span class="key"><?= t('common.synonyms') ?></span>
                                     <ul class="list m-0">
                                         <?php foreach ($synonyms as $synonym) { ?>
                                             <li><?= e($synonym) ?></li>
@@ -342,13 +343,13 @@ if ($Settings->featureEnabled('wordcloud')) {
                         <tr>
                             <td>
 
-                                <span class="key"><?= lang('Child units', 'Untereinheiten') ?></span>
+                                <span class="key"><?= t('groups.child_units') ?></span>
 
                                 <?php if (!empty($children)) { ?>
                                     <ul class="list">
                                         <?php foreach ($children as $child) { ?>
                                             <li>
-                                                <a href="<?= ROOTPATH ?>/groups/view/<?= $child['id'] ?>"><?= lang($child['name'], $child['name_de'] ?? null) ?></a><br>
+                                                <a href="<?= ROOTPATH ?>/groups/view/<?= $child['id'] ?>"><?= e(localized($child['name'])) ?></a><br>
                                                 <small class="text-muted"><?= $child['unit'] ?></small>
                                             </li>
                                         <?php } ?>
@@ -356,7 +357,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                                     <?php if ($edit_perm) { ?>
                                         <a href="#reorder-modal" class="btn primary small" id="reorder">
                                             <i class="ph ph-sort-ascending"></i>
-                                            <?= lang('Reorder child units', 'Untereinheiten neu anordnen') ?>
+                                            <?= t('groups.reorder_child_units') ?>
                                         </a>
                                     <?php } ?>
                                 <?php } else { ?>
@@ -402,7 +403,7 @@ if ($Settings->featureEnabled('wordcloud')) {
 
                 <?php if (isset($group['kdsf-ffk'])) { ?>
                     <h5 class="mt-20">
-                        <?= lang('Research Fields', 'Forschungsfelder') ?>
+                        <?= t('groups.research_fields') ?>
                     </h5>
                     <div class="kdsf-ffk">
                         <?php
@@ -418,18 +419,12 @@ if ($Settings->featureEnabled('wordcloud')) {
                     </div>
                 <?php } ?>
 
-                <?php if (isset($group['description']) || isset($group['description_de'])) { ?>
-                    <style>
-                        #description img {
-                            width: 100%;
-                            max-width: 80rem;
-                        }
-                    </style>
+                <?php if (!empty(localized($group['description'] ?? []))) { ?>
                     <h5>
-                        <?= lang('About', 'Information') ?>
+                        <?= t('groups.about') ?>
                     </h5>
                     <div id="description">
-                        <?= lang($group['description'] ?? '-', $group['description_de'] ?? null) ?>
+                        <?= RichText::render(localized($group['description'] ?? ''), shorten: true) ?>
                     </div>
                 <?php } ?>
 
@@ -446,11 +441,11 @@ if ($Settings->featureEnabled('wordcloud')) {
             <?php if (isset($group['research']) && !empty($group['research'])) { ?>
                 <div class="col-md">
                     <h3>
-                        <?= lang('Research interests', 'Forschungsinteressen') ?>
+                        <?= t('groups.research_interests') ?>
                         <?php if ($edit_perm) { ?>
                             <a class="font-size-16" href="<?= ROOTPATH ?>/groups/public/<?= $id ?>#section-research-interest">
                                 <i class="ph ph-note-pencil ph-fw"></i>
-                                <span class="sr-only"><?= lang('Edit', 'Bearbeiten') ?></span>
+                                <span class="sr-only"><?= t('action.edit') ?></span>
                             </a>
                         <?php } ?>
                     </h3>
@@ -458,15 +453,15 @@ if ($Settings->featureEnabled('wordcloud')) {
                         <div class="box">
                             <div class="content">
                                 <h5 class="title">
-                                    <?= lang($r['title'], $r['title_de'] ?? null) ?>
+                                    <?= e(localized($r['title'] ?? '')) ?>
                                 </h5>
-                                <h6 class="subtitle font-size-16"><?= lang($r['subtitle'] ?? '', $r['subtitle_de'] ?? null) ?></h6>
-                                <?= lang($r['info'], $r['info_de'] ?? null) ?>
+                                <h6 class="subtitle font-size-16"><?= e(localized($r['subtitle'] ?? '')) ?></h6>
+                                <?= RichText::render(localized($r['info'] ?? ''), shorten: true) ?>
                             </div>
                             <?php if (!empty($r['projects'] ?? null)) {
                                 echo '<hr>';
                                 echo '<div class="content">';
-                                echo '<h4>' . lang('Selected Projects', 'Ausgewählte Projekte') . '</h4>';
+                                echo '<h4>' . t('groups.selected_projects') . '</h4>';
                                 foreach ($r['projects'] as $a) {
                                     echo $a;
                                 }
@@ -476,7 +471,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                             <?php if (!empty($r['activities'] ?? null)) {
                                 echo '<hr>';
                                 echo '<div class="content">';
-                                echo '<h4>' . lang('Selected Research Activities', 'Ausgewählte Forschungsaktivitäten') . '</h4>';
+                                echo '<h4>' . t('groups.selected_research_activities') . '</h4>';
                                 foreach ($r['activities'] as $i => $a) {
                                     $doc = $DB->getActivity($a);
                                     echo $doc['rendered']['web'];
@@ -533,7 +528,7 @@ if ($Settings->featureEnabled('wordcloud')) {
             ?>
                 <div class="col-md">
                     <h3>
-                        <?= lang('Research Spectrum', 'Forschungs-Spektrum') ?>
+                        <?= t('common.research_spectrum') ?>
                     </h3>
                     <?php
                     if (!empty($spectrum)) :
@@ -541,7 +536,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                         Spectrum::render($spectrum, $count_spectrum, '', '{"units":"'.$id.'"}');
                     else : ?>
                         <p>
-                            <?= lang('No Research Spectrum is assigned to this unit.', 'Zu dieser Einheit ist kein Forschungs-Spektrum zugewiesen.') ?>
+                            <?= t('common.no_research_spectrum_is_assigned_to_this_unit') ?>
                         </p>
                     <?php endif; ?>
                 </div>
@@ -553,7 +548,7 @@ if ($Settings->featureEnabled('wordcloud')) {
 
     <section id="persons" style="display: none;">
 
-        <h3><?= lang('Employees', 'Mitarbeitende Personen') ?></h3>
+        <h3><?= t('common.employees') ?></h3>
 
         <table class="table cards w-full" id="user-table">
             <thead>
@@ -568,14 +563,14 @@ if ($Settings->featureEnabled('wordcloud')) {
 
     <section id="publications" style="display:none">
 
-        <h2><?= lang('Publications', 'Publikationen') ?></h2>
+        <h2><?= t('common.publications') ?></h2>
 
         <div class="mt-20 w-full">
             <table class="table dataTable responsive" id="publication-table">
                 <thead>
                     <tr>
-                        <th><?= lang('Type', 'Typ') ?></th>
-                        <th><?= lang('Activity', 'Aktivität') ?></th>
+                        <th><?= t('common.type') ?></th>
+                        <th><?= t('common.activity') ?></th>
                         <th></th>
                     </tr>
                 </thead>
@@ -588,7 +583,7 @@ if ($Settings->featureEnabled('wordcloud')) {
 
 
     <section id="activities" style="display:none">
-        <h2><?= lang('Other activities', 'Andere Aktivitäten') ?></h2>
+        <h2><?= t('common.other_activities') ?></h2>
 
         <div class="box">
             <div class="content">
@@ -599,7 +594,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                             <div class="input-group-prepend">
                                 <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) - 1).change()"><i class="ph ph-caret-left"></i></button>
                             </div>
-                            <input type="number" class="form-control" id="activity-year" placeholder="<?= lang('Year', 'Jahr') ?>" value="<?= date('Y') ?>" onchange="timelineChart({'units': DEPT})">
+                            <input type="number" class="form-control" id="activity-year" placeholder="<?= t('common.year') ?>" value="<?= date('Y') ?>" onchange="timelineChart({'units': DEPT})">
                             <div class="input-group-append">
                                 <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) + 1).change()"><i class="ph ph-caret-right"></i></button>
                             </div>
@@ -614,8 +609,8 @@ if ($Settings->featureEnabled('wordcloud')) {
             <table class="table dataTable responsive" id="activities-table">
                 <thead>
                     <tr>
-                        <th><?= lang('Type', 'Typ') ?></th>
-                        <th><?= lang('Activity', 'Aktivität') ?></th>
+                        <th><?= t('common.type') ?></th>
+                        <th><?= t('common.activity') ?></th>
                         <th></th>
                     </tr>
                 </thead>
@@ -649,7 +644,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                 }
             ?>
                 <?php if (!empty($ongoing)) { ?>
-                    <h3><?= lang('Ongoing projects', 'Laufende Projekte') ?></h3>
+                    <h3><?= t('common.ongoing_projects') ?></h3>
                     <div class="row row-eq-spacing my-0">
 
                         <?php foreach ($ongoing as $html) { ?>
@@ -661,7 +656,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                 <?php } ?>
 
                 <?php if (!empty($past)) { ?>
-                    <h3><?= lang('Past projects', 'Vergangene Projekte') ?></h3>
+                    <h3><?= t('common.past_projects') ?></h3>
                     <div class="row row-eq-spacing my-0">
 
                         <?php foreach ($past as $html) { ?>
@@ -675,7 +670,7 @@ if ($Settings->featureEnabled('wordcloud')) {
             <?php } ?>
 
             <!-- <h3 class="title">
-            <?= lang('Timeline of all approved projects', 'Zeitstrahl aller bewilligten Projekte') ?>
+            <?= t('common.timeline_of_all_approved_projects') ?>
         </h3>
         <div class="box">
             <div class="content">
@@ -687,10 +682,10 @@ if ($Settings->featureEnabled('wordcloud')) {
 
     <?php if ($Settings->featureEnabled('wordcloud')) { ?>
         <section id="wordcloud" style="display:none">
-            <h3 class=""><?= lang('Word cloud') ?></h3>
+            <h3 class=""><?= t('common.word_cloud') ?></h3>
 
             <p class="text-muted">
-                <?= lang('Based on the title and abstract (if available) of activities in OSIRIS.', 'Basierend auf dem Titel und Abstract (falls verfügbar) von Aktivitäten in OSIRIS.') ?>
+                <?= t('common.based_on_the_title_and_abstract_if_available_of_activities_in_osiris') ?>
             </p>
             <div id="wordcloud-chart" style="max-width: 80rem" ;></div>
         </section>
@@ -701,9 +696,9 @@ if ($Settings->featureEnabled('wordcloud')) {
 
         <?php if ($level !== 0) { ?>
 
-            <h3><?= lang('Collaboration with other groups', 'Zusammenarbeit mit anderen Gruppen') ?></h3>
+            <h3><?= t('common.collaboration_with_other_groups') ?></h3>
             <p class="text-muted">
-                <?= lang('Based on publications within the past 5 years.', 'Basierend auf Publikationen aus den vergangenen 5 Jahren.') ?>
+                <?= t('common.based_on_publications_within_the_past_5_years') ?>
             </p>
             <div id="collab-chart" style="max-width: 60rem"></div>
 
@@ -716,10 +711,10 @@ if ($Settings->featureEnabled('wordcloud')) {
     <?php if ($level !== 0) { ?>
 
         <section id="graph" style="display:none">
-            <h3><?= lang('Graph', 'Graph') ?></h3>
+            <h3><?= t('common.graph') ?></h3>
 
             <p class="text-muted m-0">
-                <?= lang('Based on publications with associated affiliations.', 'Basierend auf affiliierten Publikationen.') ?>
+                <?= t('common.based_on_publications_with_associated_affiliations') ?>
             </p>
             <div id="collabGraph" class="mw-full w-800"></div>
 

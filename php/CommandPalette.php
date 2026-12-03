@@ -27,7 +27,7 @@ class CommandPalette
                 "url" => "/my-year",
                 "type" => "Navigation",
                 "icon" => "calendar",
-                "label" => lang("My year", "Mein Jahr"),
+                "label" => t('common.my_year_docs'),
                 "permission" => "scientist",
                 "keywords" => ["year", "my year", "calendar", "jahr", "mein jahr", "kalender"],
                 "priority" => 60
@@ -36,32 +36,32 @@ class CommandPalette
                 "url" => "/my-activities",
                 "type" => "Navigation",
                 "icon" => "folder-user",
-                "label" => lang("My activities", "Meine Aktivitäten"),
+                "label" => t('activities.my_activities'),
                 "permission" => "scientist",
                 "keywords" => ["activities", "my activities", "aktivitäten", "meine aktivitäten"],
                 "priority" => 60
             ],
             [
                 "url" => "/user/edit/" . $_SESSION['username'],
-                "type" => lang("Action", "Aktion"),
-                "label" => lang("User Settings", "Benutzereinstellungen"),
+                "type" => t('common.action'),
+                "label" => t('navigation.user_settings_CommandPalette'),
                 "icon" => "gear",
                 "keywords" => ["settings", "preferences", "account", "einstellungen", "präferenzen", "konto"],
                 "priority" => 40
             ],
             [
                 "url" => "/add-activity",
-                "type" => lang("Action", "Aktion"),
+                "type" => t('common.action'),
                 "icon" => "plus-circle",
-                "label" => lang("Add activity", "Aktivität hinzufügen"),
+                "label" => t('activities.add_activity'),
                 "keywords" => ["add activity", "new activity", "create activity", "neue aktivität", "aktivität erstellen"],
                 "priority" => 70
             ],
             [
                 "url" => "/proposals/new",
-                "type" => lang("Action", "Aktion"),
+                "type" => t('common.action'),
                 "icon" => "tree-structure",
-                "label" => lang("Add project proposal", "Projektantrag hinzufügen"),
+                "label" => t('navigation.add_project_proposal'),
                 "feature" => "projects",
                 "permission" => "projects.add",
                 "keywords" => ["add project proposal", "new project proposal", "create project proposal", "neuen Projektantrag", "Projektantrag erstellen"],
@@ -69,9 +69,9 @@ class CommandPalette
             ],
             [
                 "url" => "/projects/new",
-                "type" => lang("Action", "Aktion"),
+                "type" => t('common.action'),
                 "icon" => "tree-structure",
-                "label" => lang("Add project", "Projekt hinzufügen"),
+                "label" => t('dashboard.add_project'),
                 "feature" => "projects",
                 "permission" => "projects.add",
                 "keywords" => ["add project", "new project", "create project", "neues projekt", "projekt erstellen"],
@@ -79,9 +79,9 @@ class CommandPalette
             ],
             [
                 "url" => "/conferences/new",
-                "type" => lang("Action", "Aktion"),
+                "type" => t('common.action'),
                 "icon" => "calendar-plus",
-                "label" => lang("Add event", "Event hinzufügen"),
+                "label" => t('action.add_event'),
                 "feature" => "events",
                 "permission" => "conferences.edit",
                 "keywords" => ["add event", "new event", "create event", "neues event", "event erstellen"],
@@ -91,7 +91,7 @@ class CommandPalette
                 "url" => "/issues",
                 "type" => "Navigation",
                 "icon" => "bell",
-                "label" => lang("Issues", "Hinweise"),
+                "label" => t('dashboard.issues'),
                 "keywords" => ["issues", "hinweise"],
                 "priority" => 10
             ],
@@ -99,7 +99,7 @@ class CommandPalette
                 "url" => "/queue/user",
                 "type" => "Navigation",
                 "icon" => "queue",
-                "label" => lang("Queue to review", "Warteschlange zum Überprüfen"),
+                "label" => t('navigation.queue_to_review'),
                 "keywords" => ["queue", "review", "to review", "warteschlange", "überprüfen"],
                 "priority" => 10
             ],
@@ -107,7 +107,7 @@ class CommandPalette
                 "url" => "/workflow-reviews",
                 "type" => "Navigation",
                 "icon" => "highlighter",
-                "label" => lang("Reviews", "Überprüfungen"),
+                "label" => t('dashboard.reviews'),
                 "keywords" => ["reviews", "überprüfungen"],
                 "priority" => 10
             ],
@@ -115,15 +115,15 @@ class CommandPalette
                 "url" => "/messages",
                 "type" => "Navigation",
                 "icon" => "envelope",
-                "label" => lang("Messages", "Nachrichten"),
+                "label" => t('common.messages'),
                 "keywords" => ["messages", "nachrichten"],
                 "priority" => 10
             ],
             [
-                "url" => "/new-stuff",
+                "url" => "/news",
                 "type" => "Navigation",
                 "icon" => "bell-ringing",
-                "label" => lang("News", "Neuigkeiten"),
+                "label" => t('common.news'),
                 "keywords" => ["news", "neuigkeiten", "changelog", "changes", "änderungen", "updates", "aktualisierungen"],
                 "priority" => 10
             ],
@@ -131,16 +131,16 @@ class CommandPalette
                 "url" => "/calendar",
                 "type" => "Navigation",
                 "icon" => "calendar-dots",
-                "label" => lang("Calendar", "Kalender"),
+                "label" => t('dashboard.calendar'),
                 "feature" => "calendar",
                 "keywords" => ["calendar", "kalender"],
                 "priority" => 20
             ],
             [
                 "url" => "/activities/search",
-                "type" => lang("Search", "Suchen"),
+                "type" => t('action.search'),
                 "icon" => "magnifying-glass",
-                "label" => lang("Search activities", "Aktivitäten durchsuchen"),
+                "label" => t('navigation.search_activities'),
                 "keywords" => ["search activities", "find activities", "aktivitäten durchsuchen", "aktivitäten finden"],
                 "priority" => 30
             ],
@@ -148,15 +148,15 @@ class CommandPalette
                 "url" => "/activities",
                 "type" => "Navigation",
                 "icon" => "folders",
-                "label" => lang("All activities", "Alle Aktivitäten"),
+                "label" => t('common.all_activities'),
                 "keywords" => ["all activities", "all aktivitäten", "alle aktivitäten", "publications", "publikationen", "transfer"],
                 "priority" => 100
             ],
             [
                 "url" => "/proposals/search",
-                "type" => lang("Search", "Suchen"),
+                "type" => t('action.search'),
                 "icon" => "magnifying-glass",
-                "label" => lang("Search proposals", "Anträge durchsuchen"),
+                "label" => t('navigation.search_proposals'),
                 "keywords" => ["search proposals", "find proposals", "anträge durchsuchen", "anträge finden"],
                 "priority" => 60
             ],
@@ -164,16 +164,16 @@ class CommandPalette
                 "url" => "/proposals",
                 "type" => "Navigation",
                 "icon" => "tree-structure",
-                "label" => lang("Proposals", "Anträge"),
+                "label" => t('common.proposals'),
                 "feature" => "projects",
                 "keywords" => ["proposals", "anträge"],
                 "priority" => 70
             ],
             [
                 "url" => "/projects/search",
-                "type" => lang("Search", "Suchen"),
+                "type" => t('action.search'),
                 "icon" => "magnifying-glass",
-                "label" => lang("Search projects", "Projekte durchsuchen"),
+                "label" => t('navigation.search_projects'),
                 "keywords" => ["search projects", "find projects", "projekte durchsuchen", "projekte finden"],
                 "priority" => 60
             ],
@@ -181,7 +181,7 @@ class CommandPalette
                 "url" => "/projects",
                 "type" => "Navigation",
                 "icon" => "tree-structure",
-                "label" => lang("Projects", "Projekte"),
+                "label" => t('common.projects'),
                 "feature" => "projects",
                 "keywords" => ["project", "projekt", "research project", "forschungsprojekt", "projects", "projekte", "drittmittelprojekte", "third-party projects"],
                 "priority" => 90
@@ -190,7 +190,7 @@ class CommandPalette
                 "url" => "/nagoya",
                 "type" => "Navigation",
                 "icon" => "scales",
-                "label" => lang("Nagoya Dashboard", "Nagoya-Dashboard"),
+                "label" => t('navigation.nagoya_dashboard'),
                 "feature" => "nagoya",
                 "permission" => "nagoya.view",
                 "keywords" => ["nagoya", "dashboard", "nagoya dashboard", "nagoya-dashboard", "abs compliance", "access and benefit sharing", "abs", "compliance"],
@@ -198,9 +198,9 @@ class CommandPalette
             ],
             [
                 "url" => "/journals/search",
-                "type" => lang("Search", "Suchen"),
+                "type" => t('action.search'),
                 "icon" => "magnifying-glass",
-                "label" => lang("Search journals", "Zeitschriften durchsuchen"),
+                "label" => t('navigation.search_journals'),
                 "keywords" => ["search journals", "find journals", "zeitschriften durchsuchen", "zeitschriften finden"],
                 "priority" => 30
             ],
@@ -214,9 +214,9 @@ class CommandPalette
             ],
             [
                 "url" => "/conferences/search",
-                "type" => lang("Search", "Suchen"),
+                "type" => t('action.search'),
                 "icon" => "magnifying-glass",
-                "label" => lang("Search events", "Veranstaltungen durchsuchen"),
+                "label" => t('navigation.search_events'),
                 "feature" => "events",
                 "keywords" => ["search events", "find events", "veranstaltungen durchsuchen", "veranstaltungen finden"],
                 "priority" => 30
@@ -225,7 +225,7 @@ class CommandPalette
                 "url" => "/conferences",
                 "type" => "Navigation",
                 "icon" => "calendar-dots",
-                "label" => lang("Events", "Veranstaltungen"),
+                "label" => t('common.events'),
                 "feature" => "events",
                 "keywords" => ["events", "veranstaltungen", "conferences", "konferenzen"],
                 "priority" => 50
@@ -234,7 +234,7 @@ class CommandPalette
                 "url" => "/deadlines",
                 "type" => "Navigation",
                 "icon" => "flag",
-                "label" => lang("Deadlines", "Fristen"),
+                "label" => t('dashboard.deadlines'),
                 "feature" => "deadlines",
                 "keywords" => ["deadlines", "fristen", "deadlines", "fristen"],
                 "priority" => 50
@@ -243,16 +243,16 @@ class CommandPalette
                 "url" => "/teaching",
                 "type" => "Navigation",
                 "icon" => "chalkboard-simple",
-                "label" => lang("Teaching modules", "Lehrveranstaltungen"),
+                "label" => t('common.teaching_modules'),
                 "feature" => "teaching-modules",
                 "keywords" => ["teaching modules", "lehrmodule"],
                 "priority" => 40
             ],
             [
                 "url" => "/teaching/new",
-                "type" => lang("Action", "Aktion"),
+                "type" => t('common.action'),
                 "icon" => "chalkboard-simple",
-                "label" => lang("Add teaching module", "Lehrveranstaltung hinzufügen"),
+                "label" => t('navigation.add_teaching_module'),
                 "feature" => "teaching-modules",
                 "keywords" => ["add teaching module", "lehrmodul hinzufügen", "new teaching module", "neues lehrmodul", "create teaching module", "lehrmodul erstellen"],
                 "priority" => 30
@@ -279,7 +279,7 @@ class CommandPalette
                 "url" => "/documents",
                 "type" => "Navigation",
                 "icon" => "files",
-                "label" => lang("Documents", "Dokumente"),
+                "label" => t('common.documents'),
                 "permission" => "documents",
                 "keywords" => ["documents", "dokumente"],
                 "priority" => 30
@@ -288,16 +288,16 @@ class CommandPalette
                 "url" => "/spectrum",
                 "type" => "Navigation",
                 "icon" => "lightbulb",
-                "label" => lang("Research Spectrum", "Forschungs-Spektrum"),
+                "label" => t('common.research_spectrum'),
                 "feature" => "spectrum",
                 "keywords" => ["research spectrum", "forschungs-spektrum", "spectrum", "spektrum", "topics", "openalex topics", "openalex themen"],
                 "priority" => 0
             ],
             [
                 "url" => "/persons/search",
-                "type" => lang("Search", "Suchen"),
+                "type" => t('action.search'),
                 "icon" => "magnifying-glass",
-                "label" => lang("Search persons", "Personen durchsuchen"),
+                "label" => t('navigation.search_persons'),
                 "keywords" => ["search persons", "find persons", "personen durchsuchen", "personen finden"],
                 "priority" => 30
             ],
@@ -305,7 +305,7 @@ class CommandPalette
                 "url" => "/user/browse",
                 "type" => "Navigation",
                 "icon" => "users",
-                "label" => lang("Users", "Personen"),
+                "label" => t('common.users'),
                 "keywords" => ["users", "personen", "nutzer", "wissenschaftler", "scientists"],
                 "priority" => 90
             ],
@@ -313,7 +313,7 @@ class CommandPalette
                 "url" => "/groups",
                 "type" => "Navigation",
                 "icon" => "users-three",
-                "label" => lang("Organisational Units", "Einheiten"),
+                "label" => t('navigation.organisational_units'),
                 "keywords" => ["organisational units", "einheiten", "groups", "gruppen", "units"],
                 "priority" => 70
             ],
@@ -321,7 +321,7 @@ class CommandPalette
                 "url" => "/organizations",
                 "type" => "Navigation",
                 "icon" => "building-office",
-                "label" => lang("Organisations", "Organisationen"),
+                "label" => t('common.organizations'),
                 "keywords" => ["organizations", "organisations", "institution", "institutions", "company", "companies", "organisationen", "externe organisationen"],
                 "priority" => 60
             ],
@@ -329,7 +329,7 @@ class CommandPalette
                 "url" => "/guests",
                 "type" => "Navigation",
                 "icon" => "user-switch",
-                "label" => lang("Guests", "Gäste"),
+                "label" => t('common.guests'),
                 "feature" => "guests",
                 "keywords" => ["guests", "gäste"],
                 "priority" => 20
@@ -338,7 +338,7 @@ class CommandPalette
                 "url" => "/dashboard",
                 "type" => "Navigation",
                 "icon" => "chart-line",
-                "label" => lang("Dashboard", "Dashboard"),
+                "label" => t('navigation.dashboard'),
                 "keywords" => ["dashboard", "übersicht", "übersichtstafel"],
                 "priority" => 30
             ],
@@ -346,7 +346,7 @@ class CommandPalette
                 "url" => "/visualize",
                 "type" => "Navigation",
                 "icon" => "graph",
-                "label" => lang("Visualisations", "Visualisierung"),
+                "label" => t('navigation.visualisations'),
                 "keywords" => ["visualisations", "visualisierung", "visualization"],
                 "priority" => 30
             ],
@@ -354,7 +354,7 @@ class CommandPalette
                 "url" => "/pivot",
                 "type" => "Navigation",
                 "icon" => "table",
-                "label" => lang("Pivot table", "Pivot-Tabelle"),
+                "label" => t('navigation.pivot_table'),
                 "keywords" => ["pivot table", "pivot-tabelle", "table", "tabelle"],
                 "priority" => 30
             ],
@@ -371,7 +371,7 @@ class CommandPalette
                 "url" => "/download",
                 "type" => "Navigation",
                 "icon" => "download",
-                "label" => lang("Export Activities", "Aktivitäten exportieren"),
+                "label" => t('navigation.export_activities'),
                 "keywords" => ["export activities", "aktivitäten exportieren"],
                 "priority" => 30
             ],
@@ -379,7 +379,7 @@ class CommandPalette
                 "url" => "/cart",
                 "type" => "Navigation",
                 "icon" => "basket",
-                "label" => lang("Collection", "Sammlung"),
+                "label" => t('reports.collection'),
                 "keywords" => ["collection", "sammlung", "download", "export", "word", "bibtex", "cart"],
                 "priority" => 30
             ],
@@ -387,7 +387,7 @@ class CommandPalette
                 "url" => "/import",
                 "type" => "Navigation",
                 "icon" => "upload",
-                "label" => lang("Import", "Importieren"),
+                "label" => t('orcid.import'),
                 "keywords" => ["import", "importieren", "upload", "hochladen"],
                 "priority" => 30
             ],
@@ -395,7 +395,7 @@ class CommandPalette
                 "url" => "/queue/editor",
                 "type" => "Navigation",
                 "icon" => "queue",
-                "label" => lang("Queue", "Warteschlange"),
+                "label" => t('import.queue'),
                 "permission" => "report.queue",
                 "keywords" => ["queue", "warteschlange"],
                 "priority" => 30
@@ -404,7 +404,7 @@ class CommandPalette
                 "url" => "/reports",
                 "type" => "Navigation",
                 "icon" => "printer",
-                "label" => lang("Reports", "Berichte"),
+                "label" => t('common.reports'),
                 "permission" => "report.generate",
                 "keywords" => ["reports", "berichte"],
                 "priority" => 30
@@ -413,7 +413,7 @@ class CommandPalette
                 "url" => "/portal/info",
                 "type" => "Navigation",
                 "icon" => "globe-hemisphere-west",
-                "label" => lang("OSIRIS portal", "OSIRIS Portal"),
+                "label" => t('navigation.osiris_portal'),
                 "feature" => "portal-public",
                 "keywords" => ["portal", "public"],
                 "priority" => 20
@@ -422,16 +422,16 @@ class CommandPalette
                 "url" => "/ida/dashboard",
                 "type" => "Navigation",
                 "icon" => "clipboard-text",
-                "label" => lang("IDA-Integration", "IDA-Integration"),
+                "label" => t('common.ida_integration'),
                 "feature" => "ida",
                 "keywords" => ["reports", "leibniz", "ida integration"],
                 "priority" => 1
             ],
             [
                 "url" => "/admin/general",
-                "type" => lang("Action", "Aktion"),
+                "type" => t('common.action'),
                 "icon" => "gear",
-                "label" => lang("Admin Settings", "Admin-Einstellungen"),
+                "label" => t('navigation.admin_settings'),
                 "permission" => "admin.see",
                 "keywords" => ["settings", "einstellungen", "configuration", "konfiguration", "admin"],
                 "priority" => 9
@@ -440,7 +440,7 @@ class CommandPalette
                 "url" => "/admin",
                 "type" => "Navigation",
                 "icon" => "treasure-chest",
-                "label" => lang("Contents", "Inhalte"),
+                "label" => t('navigation.contents'),
                 "permission" => "admin.see",
                 "keywords" => ["contents", "inhalte", "settings", "einstellungen", "configuration", "konfiguration", "admin"],
                 "priority" => 9
@@ -449,7 +449,7 @@ class CommandPalette
                 "url" => "/admin/roles",
                 "type" => "Navigation",
                 "icon" => "shield-check",
-                "label" => lang("Roles &amp; Rights", "Rollen &amp; Rechte"),
+                "label" => t('admin.roles_amp_rights'),
                 "permission" => "admin.see",
                 "keywords" => ["roles", "rights", "rollen", "rechte"],
                 "priority" => 9
@@ -458,7 +458,7 @@ class CommandPalette
                 "url" => "/admin/reports",
                 "type" => "Navigation",
                 "icon" => "clipboard-text",
-                "label" => lang("Report templates", "Berichtsvorlagen"),
+                "label" => t('navigation.report_templates'),
                 "permission" => "report.templates",
                 "keywords" => ["report templates", "berichtsvorlagen", "templates"],
                 "priority" => 9
@@ -467,15 +467,75 @@ class CommandPalette
                 "url" => "/admin/users",
                 "type" => "Navigation",
                 "icon" => "users",
-                "label" => lang("User Management", "Nutzerverwaltung"),
+                "label" => t('people.user_management'),
                 "permission" => "user.synchronize",
                 "keywords" => ["users", "synchronization", "nutzer", "synchronisierung", "user management", "nutzerverwaltung"],
                 "priority" => 9
             ]
         ];
 
+        if ($this->settings->featureEnabled('initiatives') && ($this->settings->hasPermission('initiatives.view') || $this->settings->hasPermission('initiatives.edit'))) {
+            $elements[] = [
+                'url' => '/initiatives', 'type' => 'Navigation', 'icon' => 'compass',
+                'label' => t('common.initiatives'),
+                'keywords' => ['initiatives', 'initiativen', 'missions', 'missionen', 'working groups', 'arbeitsgruppen'],
+                'priority' => 80,
+            ];
+            $elements[] = [
+                'url' => '/initiatives?status=objectives', 'type' => 'Navigation', 'icon' => 'target',
+                'label' => t('initiatives.objectives'),
+                'keywords' => ['objectives', 'goals', 'ziele'],
+                'priority' => 70,
+            ];
+        }
+
         foreach ($elements as $e) {
             $this->add($e);
+        }
+
+        // Resource Hub cards are few and configuration-backed, so keeping them in
+        // the local palette index makes their titles and contents instantly searchable.
+        if ($this->settings->featureEnabled('resource-hub')) {
+            $resourceHub = DB::doc2Arr($this->settings->get('resource-hub') ?? []);
+            foreach (DB::doc2Arr($resourceHub['cards'] ?? []) as $index => $rawCard) {
+                $card = DB::doc2Arr($rawCard);
+                $cardId = trim((string) ($card['id'] ?? 'resource-' . $index));
+                if ($cardId === '') continue;
+
+                $titles = DB::doc2Arr($card['title'] ?? []);
+                $contents = DB::doc2Arr($card['content'] ?? []);
+                $label = $this->localizedText($titles);
+                $description = $this->searchText($this->localizedText($contents));
+                if ($label === '' && $description === '') continue;
+
+                $keywords = ['resource hub', 'ressourcen-hub', $this->settings->resourceHubLabel()];
+                foreach ([$titles, $contents] as $localizedValues) {
+                    foreach ((array) $localizedValues as $value) {
+                        $keywords[] = $this->searchText($value);
+                    }
+                }
+                foreach (DB::doc2Arr($card['links'] ?? []) as $rawLink) {
+                    $link = DB::doc2Arr($rawLink);
+                    foreach ((array) DB::doc2Arr($link['title'] ?? []) as $linkTitle) {
+                        $keywords[] = $this->searchText($linkTitle);
+                    }
+                }
+
+                $icon = trim((string) ($card['icon'] ?? ''));
+                if (!preg_match('/^[a-z0-9-]+$/', $icon)) $icon = 'link';
+
+                $this->add([
+                    'id' => 'resource-hub:' . $cardId,
+                    'url' => '/hub?card=' . rawurlencode($cardId),
+                    'type' => $this->settings->resourceHubLabel(),
+                    'icon' => $icon ?: $this->settings->resourceHubIcon(),
+                    'label' => $label ?: $this->settings->resourceHubLabel(),
+                    'description' => mb_strlen($description) > 180 ? mb_substr($description, 0, 177) . '…' : $description,
+                    'feature' => 'resource-hub',
+                    'keywords' => array_values(array_filter(array_unique($keywords))),
+                    'priority' => 65,
+                ]);
+            }
         }
 
         foreach ($this->settings->topics as $t) {
@@ -493,7 +553,7 @@ class CommandPalette
         foreach ($this->settings->activityCategories as $cat) {
             $this->add([
                 "url" => "/activities#type=" . $cat['id'],
-                "type" => lang("Category", "Kategorie"),
+                "type" => t('common.category'),
                 "icon" => "bookmarks",
                 "label" => lang($cat['name'], $cat['name_de'] ?? null),
                 "keywords" => [$cat['name'], $cat['name_de'] ?? $cat['name'], $cat['id']],
@@ -511,20 +571,20 @@ class CommandPalette
         ];
         $queries = $this->settings->osiris->queries->find($filter);
         $collectionMap = [
-            'activities' => lang('Activities', 'Aktivitäten'),
-            'projects' => lang('Projects', 'Projekte'),
-            'proposals' => lang('Proposals', 'Anträge'),
-            'conferences' => lang('Events', 'Veranstaltungen'),
-            'journals' => lang('Journals', 'Zeitschriften'),
-            'persons' => lang('Persons', 'Personen')
+            'activities' => t('common.activities'),
+            'projects' => t('common.projects'),
+            'proposals' => t('common.proposals'),
+            'conferences' => t('common.events'),
+            'journals' => t('common.journals'),
+            'persons' => t('common.persons')
         ];
         foreach ($queries as $query) {
             $this->add([
                 "url" => "/" . ($query['type'] ?? 'activities') . "/search?query=" . $query['_id'],
-                "type" => lang("Saved search", "Gespeicherte Suche"),
+                "type" => t('navigation.saved_search'),
                 "icon" => "magnifying-glass",
                 "label" => $query['name'],
-                "description" => (isset($collectionMap[$query['type']]) ? lang("Search in ", "Suche in ") . $collectionMap[$query['type']] : null),
+                "description" => (isset($collectionMap[$query['type']]) ? t('navigation.search_in') . $collectionMap[$query['type']] : null),
                 "keywords" => [$query['name'], "saved search", "gespeicherte suche", "advanced search", "erweiterte suche"],
                 "priority" => 80
             ]);
@@ -544,6 +604,23 @@ class CommandPalette
     public function get(): array
     {
         return $this->groupAndSort($this->items);
+    }
+
+    protected function localizedText($value): string
+    {
+        $value = DB::doc2Arr($value ?? []);
+        if (!is_array($value)) return trim((string) $value);
+
+        $language = currentLanguage() === 'de' ? 'de' : 'en';
+        $fallback = $language === 'de' ? 'en' : 'de';
+        $localized = trim((string) ($value[$language] ?? ''));
+        return $localized !== '' ? $localized : trim((string) ($value[$fallback] ?? ''));
+    }
+
+    protected function searchText($value): string
+    {
+        $text = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 
     protected function isVisible(array $item): bool
@@ -575,7 +652,7 @@ class CommandPalette
             'groups' => [
                 [
                     'id' => 'main',
-                    'label' => lang('Go to...', 'Gehe zu...'),
+                    'label' => t('navigation.go_to'),
                     'items' => $items
                 ]
             ]

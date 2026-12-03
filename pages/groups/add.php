@@ -22,11 +22,13 @@ if (!$Settings->hasPermission('units.add')) {
 }
 
 $formaction = ROOTPATH . "/crud/groups/create";
-$btntext = '<i class="ph ph-check"></i> ' . lang("Save", "Speichern");
+$btntext = '<i class="ph ph-check"></i> ' . t('action.save');
 $url = ROOTPATH . "/groups/edit/*";
-$title = lang('New group', 'Neue Gruppe');
+$title = t('groups.new_group');
 
 ?>
+
+<?php include_once BASEPATH . '/header-editor.php'; ?>
 
 <h3 class="title">
     <?= $title ?>
@@ -36,11 +38,11 @@ $title = lang('New group', 'Neue Gruppe');
     <input type="hidden" class="hidden" name="redirect" value="<?= $url ?>">
 
     <fieldset>
-        <legend><?= lang('General', 'Allgemein') ?></legend>
+        <legend><?= t('common.general') ?></legend>
         <div class="row row-eq-spacing mt-0">
             <div class="col-md-2">
                 <label for="id" class="required">
-                    <?= lang('Acronym', 'Abkürzung') ?>
+                    <?= t('common.acronym') ?>
                 </label>
                 <input type="text" class="form-control" name="values[id]" id="id" required maxlength="9">
             </div>
@@ -48,10 +50,10 @@ $title = lang('New group', 'Neue Gruppe');
 
             <div class="col-sm-5">
                 <label for="parent">
-                    <?= lang('Parent group', 'Übergeordnete Gruppe') ?>
+                    <?= t('common.parent_group') ?>
                 </label>
                 <select class="form-control" name="values[parent]" id="parent" onchange="deptSelect(this.value)">
-                    <option value="" data-level="99"><?= lang('!!!Attention: No parent group chosen', '!!! Achtung: Keine übergeordnete Gruppe gewählt') ?></option>
+                    <option value="" data-level="99"><?= t('common.attention_no_parent_group_chosen') ?></option>
                     <?php foreach ($Groups->groups as $d => $dept) {
                         $selected = false;
                         $l = $dept['level'] ?? $Groups->getLevel($d);
@@ -64,7 +66,8 @@ $title = lang('New group', 'Neue Gruppe');
                         }
                     ?>
                         <option value="<?= $d ?>" data-level="<?= $l ?>" <?= $selected ? 'selected' : '' ?>>
-                            <?= $dept['name'] != $d ? "$d: " : '' ?><?= $dept['name'] ?>
+                            <?php $departmentName = localized($dept['name']); ?>
+                            <?= $departmentName != $d ? "$d: " : '' ?><?= e($departmentName) ?>
                         </option>
                     <?php } ?>
                 </select>
@@ -73,54 +76,33 @@ $title = lang('New group', 'Neue Gruppe');
 
             <div class="col-sm-5">
                 <label for="unit" class="required">
-                    <?= lang('Type of group', 'Art der Gruppe') ?>
+                    <?= t('common.type_of_group') ?>
                 </label>
-                <input type="text" class="form-control" name="values[unit]" id="unit" required placeholder="<?= lang('Double click to see suggestions', 'Doppelklick für Vorschläge') ?>" list="unit-list">
+                <input type="text" class="form-control" name="values[unit]" id="unit" required placeholder="<?= t('common.double_click_to_see_suggestions') ?>" list="unit-list">
             </div>
 
         </div>
         <div class="form-group" id="color-row" <?= $level != 1 ? 'style="display:none;"' : '' ?>>
-            <label for="color" class=""><?= lang('Color', 'Farbe') ?></label>
+            <label for="color" class=""><?= t('common.color') ?></label>
             <input type="color" class="form-control w-50" name="values[color]" required>
-            <span><?= lang('Note that only level 1 groups can have a color.', 'Bitte beachte, dass nur Level 1-Gruppen eine eigene Farbe haben können.') ?></span>
+            <span><?= t('common.note_that_only_level_1_groups_can_have_a_color') ?></span>
         </div>
     </fieldset>
 
 
 
-    <div class="row row-eq-spacing mb-0">
-        <div class="col-md-6">
-            <fieldset>
-                <legend class="d-flex"><?= lang('English', 'Englisch') ?> <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></legend>
-                <div class="form-group">
-                    <label for="name" class="required">
-                        <?= lang('Full Name', 'Voller Name') ?> (EN)
-                    </label>
-                    <input type="text" class="form-control" name="values[name]" id="name" required>
-                </div>
-            </fieldset>
-        </div>
-        <div class="col-md-6">
-            <fieldset>
-                <legend class="d-flex"><?= lang('German', 'Deutsch') ?> <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></legend>
-                <div class="form-group">
-                    <label for="name_de" class="required">
-                        <?= lang('Full Name', 'Voller Name') ?> (DE)
-                    </label>
-                    <input type="text" class="form-control" name="values[name_de]" id="name_de" required>
-                </div>
-            </fieldset>
-        </div>
-    </div>
+    <fieldset>
+        <?php localizedField([], 'name', t('forms.full_name'), ['required' => true, 'class' => 'large']); ?>
+    </fieldset>
 
 
     <fieldset>
         <legend>
-            <?= lang('Staff', 'Personal') ?>
+            <?= t('common.staff') ?>
         </legend>
         <div class="form-group">
             <label for="head">
-                <?= lang('Head(s)', 'Leitende Person(en)') ?>
+                <?= t('common.head_s') ?>
             </label>
             <div class="author-widget">
                 <div class="author-list p-10">
@@ -129,9 +111,9 @@ $title = lang('New group', 'Neue Gruppe');
                 <div class="footer">
                     <div class="input-group small d-inline-flex w-auto">
                         <select class="head-input form-control">
-                            <option value="" disabled selected><?= lang('Add head ...', 'Füge leitende Person hinzu ...') ?></option>
+                            <option value="" disabled selected><?= t('common.add_head') ?></option>
                             <?php
-                            $userlist = $osiris->persons->find(['username' => ['$ne' => null], 'is_active' => ['$ne' => false]], ['sort' => ["last" => 1]]);
+                            $userlist = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null], 'is_active' => ['$ne' => false]], ['sort' => ["last" => 1]]);
                             foreach ($userlist as $j) {
                             ?>
                                 <option value="<?= $j['username'] ?>"><?= $j['last'] ?>, <?= $j['first'] ?></option>
@@ -161,7 +143,7 @@ $title = lang('New group', 'Neue Gruppe');
 
 
     <button class="btn secondary" type="submit" id="submit-btn">
-        <i class="ph ph-check"></i> <?= lang("Save", "Speichern") ?>
+        <i class="ph ph-check"></i> <?= t('action.save') ?>
     </button>
 
     <datalist id="unit-list">

@@ -1,30 +1,31 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 // say good morning or good afternoon or good evening depending on the time of day
 $hour = date('H');
 if ($hour < 10) {
-    $greeting = lang('Good morning,', 'Guten Morgen,');
+    $greeting = t('dashboard.good_morning');
     $icon = 'sun-horizon';
 } elseif ($hour < 18) {
-    $greeting = lang('Good afternoon,', 'Guten Tag,');
+    $greeting = t('dashboard.good_afternoon');
     $icon = 'sun';
 } else {
-    $greeting = lang('Good evening,', 'Guten Abend,');
+    $greeting = t('dashboard.good_evening');
     $icon = 'moon';
 }
 // random welcome message
 $welcome_messages = [
-    lang('Welcome back.', 'Willkommen zurück.'),
-    lang('Good to see you again.', 'Schön, dich wiederzusehen.'),
-    lang('Here is an overview of your research activities.', 'Hier findest du eine Übersicht deiner Forschungsaktivitäten.'),
-    lang('Let\'s see what\'s new.', 'Schauen wir, was es Neues gibt.'),
-    lang('Your dashboard is ready.', 'Dein Dashboard ist bereit.'),
-    lang('Everything important at a glance.', 'Alles Wichtige auf einen Blick.'),
-    lang('Here is what\'s happening in OSIRIS.', 'Hier siehst du, was in OSIRIS passiert.'),
-    lang('Take a look at the current research activities.', 'Wirf einen Blick auf die aktuellen Forschungsaktivitäten.'),
-    lang('Stay up to date with your research information.', 'Bleibe über deine Forschungsinformationen auf dem Laufenden.'),
-    lang('Your latest updates are waiting for you.', 'Deine neuesten Aktualisierungen warten auf dich.'),
-    lang('Let\'s continue where you left off.', 'Mach dort weiter, wo du aufgehört hast.'),
-    lang('Welcome to your research dashboard.', 'Willkommen auf deinem Forschungs-Dashboard.'),
+    t('dashboard.welcome_back'),
+    t('dashboard.good_to_see_you_again'),
+    t('dashboard.here_is_an_overview_of_your_research_activities'),
+    t('dashboard.let_s_see_what_s_new'),
+    t('dashboard.your_dashboard_is_ready'),
+    t('dashboard.everything_important_at_a_glance'),
+    t('dashboard.here_is_what_s_happening_in_osiris'),
+    t('dashboard.take_a_look_at_the_current_research_activities'),
+    t('dashboard.stay_up_to_date_with_your_research_information'),
+    t('dashboard.your_latest_updates_are_waiting_for_you'),
+    t('dashboard.let_s_continue_where_you_left_off'),
+    t('dashboard.welcome_to_your_research_dashboard'),
 ];
 $welcome = $welcome_messages[array_rand($welcome_messages)];
 
@@ -399,37 +400,39 @@ $lastquarter = $Y . "Q" . $Q;
     <div class="btn-toolbar">
 
         <div class="btn-group btn-group-lg">
-            <a href="<?= ROOTPATH ?>/add-activity" class="btn primary outline" data-toggle="tooltip" data-title="<?= lang('Add activity', 'Aktivität hinzuf.') ?>">
+            <a href="<?= ROOTPATH ?>/add-activity" class="btn primary outline" data-toggle="tooltip" data-title="<?= t('dashboard.add_activity') ?>">
                 <i class="ph-duotone ph-plus-circle ph-fw"></i>
             </a>
-            <a href="<?= ROOTPATH ?>/my-activities" class="btn primary outline" data-toggle="tooltip" data-title="<?= lang('My activities', 'Meine Aktivitäten ') ?>">
+            <a href="<?= ROOTPATH ?>/my-activities" class="btn primary outline" data-toggle="tooltip" data-title="<?= t('common.my_activities') ?>">
                 <i class="ph-duotone ph-folder-user ph-fw"></i>
             </a>
-            <a class="btn primary outline" href="<?= ROOTPATH ?>/my-year/<?= $user ?>" data-toggle="tooltip" data-title="<?= lang('My Year', 'Mein Jahr') ?>">
+            <a class="btn primary outline" href="<?= ROOTPATH ?>/my-year/<?= $user ?>" data-toggle="tooltip" data-title="<?= t('common.my_year') ?>">
                 <i class="ph-duotone ph-calendar ph-fw"></i>
             </a>
         </div>
         <?php
             // Import buttons for ORCID, Google Scholar and OpenAlex
-            $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+            // Temporarily disabled: Google returns a session verification page instead of publication data.
+            // $googlescholar = $Settings->featureEnabled('googlescholar', true) && !empty($USER['google_scholar'] ?? null);
+            $googlescholar = false;
             // $openalex = $Settings->featureEnabled('openalex', true);
             $openalex = false; // currently not suppoted here
             $orcid = !empty($Settings->get('orcid')) && ($USER['orcid_validated'] ?? false);
             if ($googlescholar || $openalex || $orcid) { ?>
                 <div class="btn-group btn-group-lg">
                     <?php if ($orcid) { ?>
-                        <a class="btn primary outline d-flex align-items-center" href="<?= ROOTPATH ?>/orcid/import" data-toggle="tooltip" data-title="<?= lang('Import from ORCID', 'Importiere aus ORCID') ?>">
+                        <a class="btn primary outline d-flex align-items-center" href="<?= ROOTPATH ?>/orcid/import" data-toggle="tooltip" data-title="<?= t('common.import_from_orcid') ?>">
                             <img src="<?= ROOTPATH ?>/img/orcid.svg" alt="ORCID iD" width="24" height="24">
                         </a>
                     <?php } ?>
                     <?php if ($openalex) { ?>
-                        <a class="btn primary outline" href="<?= ROOTPATH ?>/openalex/<?= $user ?>" data-toggle="tooltip" data-title="<?= lang('Import from OpenAlex', 'Importiere aus OpenAlex') ?>">
+                        <a class="btn primary outline" href="<?= ROOTPATH ?>/openalex/<?= $user ?>" data-toggle="tooltip" data-title="<?= t('common.import_from_openalex') ?>">
                             <i class="ph-duotone ph-globe-hemisphere-west ph-fw"></i>
                         </a>
                     <?php } ?>
                     <?php if ($googlescholar) { ?>
                         <form action="<?= ROOTPATH ?>/import/googlescholar/<?= $USER['google_scholar'] ?>" method="get">
-                            <button type="submit" class="btn primary outline d-flex align-items-center large" data-toggle="tooltip" data-title="<?= lang('Import from Google Scholar', 'Importiere von Google Scholar') ?>" style="<?= (($openalex || $orcid) ? 'border-top-left-radius: 0;border-bottom-left-radius: 0;' : '') ?>height:4rem;">
+                            <button type="submit" class="btn primary outline d-flex align-items-center large" data-toggle="tooltip" data-title="<?= t('common.import_from_google_scholar') ?>" style="<?= (($openalex || $orcid) ? 'border-top-left-radius: 0;border-bottom-left-radius: 0;' : '') ?>height:4rem;">
                                 <img src="<?= ROOTPATH ?>/img/google-scholar.svg" alt="Google Scholar" width="24" height="24">
                             </button>
                         </form>
@@ -451,20 +454,20 @@ $lastquarter = $Y . "Q" . $Q;
                         $en = trim($announcement['en'] ?? null);
                         $de = trim($announcement['de'] ?? null);
                         if (!empty(strip_tags($en)) && !empty(strip_tags($de))) {
-                            echo  lang($en, $de);
+                            echo RichText::render(lang($en, $de));
                         } elseif (!empty(strip_tags($en))) {
-                            echo $en;
+                            echo RichText::render($en);
                         } elseif (!empty(strip_tags($de))) {
-                            echo $de;
+                            echo RichText::render($de);
                         }
                         ?>
                         <button class="btn primary small" onclick="dismissAnnouncement()">
                             <i class="ph ph-x-circle"></i>
-                            <?= lang('Don’t show again', 'Nicht mehr anzeigen') ?>
+                            <?= t('dashboard.don_t_show_again') ?>
                         </button>
                         <button class="btn outline small" onclick="dismissAnnouncementSession()">
                             <i class="ph ph-clock"></i>
-                            <?= lang('Remind me later', 'Später erinnern') ?>
+                            <?= t('dashboard.remind_me_later') ?>
                         </button>
                     </div>
                     <script>
@@ -501,9 +504,9 @@ $lastquarter = $Y . "Q" . $Q;
 
 
             <?php if ($Settings->featureEnabled('events', false)) {
-                $title = lang('Upcoming events', 'Kommende Ereignisse');
+                $title = t('dashboard.upcoming_events');
                 if ($Settings->featureEnabled('deadlines', false)) {
-                    $title = lang('Upcoming events & deadlines', 'Kommende Ereignisse & Fristen');
+                    $title = t('dashboard.upcoming_events_deadlines');
                 }
             ?>
                 <div class="box padded">
@@ -513,7 +516,7 @@ $lastquarter = $Y . "Q" . $Q;
                             <?= $title ?>
                         </h2>
                         <a href="<?= ROOTPATH ?>/conferences" class="link-sm">
-                            <?= lang('View all', 'Zeige alle') ?>
+                            <?= t('action.view_all') ?>
                         </a>
                     </div>
                     <div id="timeline"></div>
@@ -535,7 +538,7 @@ $lastquarter = $Y . "Q" . $Q;
                             d3.select(divSelector)
                                 .html(`
                                     <div class="timeline-empty">
-                                            <p>${lang('There are no events in the next 6 months.', 'In den nächsten 6 Monaten steht aktuell nichts an.')}</p>
+                                            <p>${<?= je(t('dashboard.there_are_no_events_in_the_next_6_months')) ?>}</p>
                                     </div>
                                 `);
                             return;
@@ -610,7 +613,7 @@ $lastquarter = $Y . "Q" . $Q;
                             .attr('text-anchor', 'middle')
                             .attr('fill', '#64748b')
                             .attr('font-size', 12)
-                            .text(lang('Today', 'Heute'));
+                            .text(<?= je(t('dashboard.today')) ?>);
 
                         // Month labels
                         const monthFormat = d => {
@@ -782,18 +785,18 @@ $lastquarter = $Y . "Q" . $Q;
                 <section class="home-widget- stack">
 
                     <?php if (($Settings->featureEnabled('quarterly-reporting', true) && $Settings->hasPermission('report.dashboard'))) {
-                        $n_scientists = $osiris->persons->count(["roles" => 'scientist', "is_active" => true]);
-                        $n_approved = $osiris->persons->count(["roles" => 'scientist', "is_active" => true, "approved" => $lastquarter]);
+                        $n_scientists = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true]);
+                        $n_approved = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true, "approved" => $lastquarter]);
                         $progress = ($n_scientists > 0) ? ($n_approved / $n_scientists) * 100 : 0;
                     ?>
                         <div class="box padded">
                             <div class="widget-header">
                                 <h2>
                                     <i class="ph-duotone ph-chart-pie"></i>
-                                    <?= lang('Last quarter', 'Vergangenes Quartal') ?>
+                                    <?= t('dashboard.last_quarter') ?>
                                 </h2>
                                 <button class="btn small" onclick="loadModal('components/controlling-approved', {q: '<?= $Q ?>', y: '<?= $Y ?>'})">
-                                    <i class="ph ph-magnifying-glass-plus"></i> <?= lang('Details') ?>
+                                    <i class="ph ph-magnifying-glass-plus"></i> <?= t('common.details') ?>
                                 </button>
                             </div>
                             <div class="progress">
@@ -801,10 +804,7 @@ $lastquarter = $Y . "Q" . $Q;
                             </div>
                             <div class="d-flex justify-content-between align-items-center mt-10 font-size-12">
                                 <span class="text-muted">
-                                    <?= lang(
-                                        "$n_approved of $n_scientists scientists have approved their activities.",
-                                        "$n_approved von $n_scientists Wissenschaftler:innen haben ihre Aktivitäten freigegeben."
-                                    ) ?>
+                                    <?= t('dashboard.n_approved_of_n_scientists_scientists_have_approved_their_activities', replace: ['n_approved' => $n_approved, 'n_scientists' => $n_scientists]) ?>
                                 </span>
                                 <b class="badge success"><?= $lastquarter ?></b>
                             </div>
@@ -861,7 +861,7 @@ $lastquarter = $Y . "Q" . $Q;
                         <div class="widget-header">
                             <h2>
                                 <i class="ph-duotone ph-clipboard-text"></i>
-                                <?= lang('My tasks', 'Meine Aufgaben') ?>
+                                <?= t('dashboard.my_tasks') ?>
                             </h2>
                         </div>
                         <?php
@@ -876,7 +876,7 @@ $lastquarter = $Y . "Q" . $Q;
                                             <i class="ph ph-bell" aria-hidden="true"></i>
                                             <span class="index danger issue-counter"><?= $n_issues ?></span>
                                         </div>
-                                        <?= lang('Issues', 'Hinweise') ?>
+                                        <?= t('dashboard.issues') ?>
                                     </a>
                                 <?php } ?>
 
@@ -887,7 +887,7 @@ $lastquarter = $Y . "Q" . $Q;
                                         <div>
                                             <i class="ph ph-calendar-check" aria-hidden="true"></i>
                                         </div>
-                                        <?= lang('Quarterly approval', 'Quartalsfreigabe') ?>
+                                        <?= t('dashboard.quarterly_approval') ?>
                                     </a>
                                 <?php } ?>
 
@@ -899,7 +899,7 @@ $lastquarter = $Y . "Q" . $Q;
                                             <i class="ph ph-queue" aria-hidden="true"></i>
                                             <span class="index queue-counter"><?= $queue ?></span>
                                         </div>
-                                        <?= lang('To review', 'Zu überprüfen') ?>
+                                        <?= t('dashboard.to_review') ?>
                                     </a>
                                 <?php } ?>
 
@@ -910,7 +910,7 @@ $lastquarter = $Y . "Q" . $Q;
                                             <i class="ph ph-highlighter" aria-hidden="true"></i>
                                             <span class="index review-counter">0</span>
                                         </div>
-                                        <?= lang('Reviews', 'Überprüfungen') ?>
+                                        <?= t('dashboard.reviews') ?>
                                     </a>
                                 <?php } ?>
 
@@ -922,7 +922,7 @@ $lastquarter = $Y . "Q" . $Q;
                                             <i class="ph ph-envelope" aria-hidden="true"></i>
                                             <span class="index info message-counter"><?= $n_messages ?></span>
                                         </div>
-                                        <?= lang('Messages', 'Nachrichten') ?>
+                                        <?= t('common.messages') ?>
                                     </a>
                                 <?php } ?>
 
@@ -932,7 +932,7 @@ $lastquarter = $Y . "Q" . $Q;
                             <div class="empty-state">
                                 <div class="text-center">
                                     <img src="<?= ROOTPATH ?>/img/sophie/sophie-no-tasks.png" alt="" class="sophie-img">
-                                    <p><?= lang('Here is currently nothing that requires your attention. Great work!', 'Hier gibt es momentan nichts, was deine Aufmerksamkeit erfordert. Großartige Arbeit!') ?></p>
+                                    <p><?= t('common.here_is_currently_nothing_that_requires_your_attention_great_work') ?></p>
                                 </div>
                             </div>
                         <?php } ?>
@@ -943,25 +943,25 @@ $lastquarter = $Y . "Q" . $Q;
                         <div class="widget-header">
                             <h2>
                                 <i class="ph-duotone ph-link"></i>
-                                <?= lang('Quick links', 'Schnellzugriff') ?>
+                                <?= t('dashboard.quick_links') ?>
                             </h2>
                         </div>
                         <div class="notification-list">
                             <!-- Add Activities, projects and favorites here -->
                             <a href="<?= ROOTPATH ?>/add-activity">
                                 <i class="ph ph-plus-circle mr-10" aria-hidden="true"></i>
-                                <?= lang('Add activity', 'Aktivität hinzuf.') ?>
+                                <?= t('dashboard.add_activity') ?>
                             </a>
                             <?php if ($Settings->featureEnabled('projects') && $Settings->hasPermission('projects.add')) { ?>
                                 <?php if ($Settings->canProposalsBeCreated()) { ?>
                                     <a href="<?= ROOTPATH ?>/proposals/new">
                                         <i class="ph ph-tree-structure"></i>
-                                        <?= lang('Add project proposal', 'Projektantrag hinzuf.') ?>
+                                        <?= t('dashboard.add_project_proposal') ?>
                                     </a>
                                 <?php } else if ($Settings->canProjectsBeCreated()) { ?>
                                     <a href="<?= ROOTPATH ?>/projects/new">
                                         <i class="ph ph-tree-structure"></i>
-                                        <?= lang('Add project', 'Projekt hinzufügen') ?>
+                                        <?= t('dashboard.add_project') ?>
                                     </a>
                                 <?php } ?>
                             <?php }
@@ -976,7 +976,7 @@ $lastquarter = $Y . "Q" . $Q;
                             <div class="widget-header">
                                 <h2>
                                     <i class="ph-duotone ph-link-simple-horizontal"></i>
-                                    <?= lang('Useful links', 'Nützliche Links') ?>
+                                    <?= t('dashboard.useful_links') ?>
                                 </h2>
                             </div>
                             <div class="notification-list">
@@ -1002,10 +1002,10 @@ $lastquarter = $Y . "Q" . $Q;
                             <div class="widget-header">
                                 <h2>
                                     <i class="ph-duotone ph-calendar-dots"></i>
-                                    <?= lang('Events', 'Events') ?>
+                                    <?= t('common.events_home') ?>
                                 </h2>
                                 <a href="<?= ROOTPATH ?>/conferences" class="link-sm">
-                                    <?= lang('View all', 'Zeige alle') ?>
+                                    <?= t('action.view_all') ?>
                                 </a>
                             </div>
 
@@ -1031,7 +1031,7 @@ $lastquarter = $Y . "Q" . $Q;
                                 <div class="empty-state">
                                     <div class="text-center">
                                         <img src="<?= ROOTPATH ?>/img/sophie/sophie-no-events.png" alt="" class="sophie-img">
-                                        <p><?= lang('Currently there are no upcoming events. Check back later!', 'Aktuell gibt es keine bevorstehenden Events. Schau später wieder vorbei!') ?></p>
+                                        <p><?= t('dashboard.currently_there_are_no_upcoming_events_check_back_later') ?></p>
                                     </div>
                                 </div>
                             <?php } else {
@@ -1046,12 +1046,12 @@ $lastquarter = $Y . "Q" . $Q;
                                     $participate = in_array($user, $participants);
 
                                     $interestTooltip = $interest
-                                        ? lang('Click to remove interest', 'Klicken um Interesse zu entfernen')
-                                        : lang('Click to show interest', 'Klicken um Interesse zu zeigen');
+                                        ? t('dashboard.click_to_remove_interest')
+                                        : t('dashboard.click_to_show_interest');
 
                                     $participateTooltip = $participate
-                                        ? lang('Click to remove participation', 'Klicken um Teilnahme zu entfernen')
-                                        : lang('Click to show participation', 'Klicken um Teilnahme zu zeigen');
+                                        ? t('dashboard.click_to_remove_participation')
+                                        : t('dashboard.click_to_show_participation');
                                 ?>
 
                                     <div class="conference-item <?= $n > 3 ? 'hidden' : '' ?>">
@@ -1066,14 +1066,14 @@ $lastquarter = $Y . "Q" . $Q;
                                             <div class="conference-actions">
                                                 <a href="<?= ROOTPATH ?>/conference/ics/<?= $c['_id'] ?>"
                                                     data-toggle="tooltip"
-                                                    data-title="<?= lang('Add to calendar', 'Zum Kalender hinzufügen') ?>">
+                                                    data-title="<?= t('common.add_to_calendar') ?>">
                                                     <i class="ph ph-calendar-plus"></i>
                                                 </a>
 
                                                 <a class="text-danger"
                                                     onclick="conferenceToggle(this, '<?= $c['_id'] ?>', 'dismissed')"
                                                     data-toggle="tooltip"
-                                                    data-title="<?= lang('Dismiss', 'Verwerfen') ?>">
+                                                    data-title="<?= t('dashboard.dismiss') ?>">
                                                     <i class="ph ph-x"></i>
                                                 </a>
                                             </div>
@@ -1107,7 +1107,7 @@ $lastquarter = $Y . "Q" . $Q;
                                                     data-title="<?= $interestTooltip ?>">
                                                     <i class="<?= $interest ? 'ph-duotone' : 'ph' ?> ph-star"></i>
                                                     <span class="conference-count"><?= count($interests) ?></span>
-                                                    <?= lang('Interested', 'Interessiert') ?>
+                                                    <?= t('dashboard.interested') ?>
                                                 </a>
 
                                                 <a class="conference-status <?= $participate ? 'active' : '' ?>"
@@ -1116,7 +1116,7 @@ $lastquarter = $Y . "Q" . $Q;
                                                     data-title="<?= $participateTooltip ?>">
                                                     <i class="<?= $participate ? 'ph-duotone' : 'ph' ?> ph-check-circle"></i>
                                                     <span class="conference-count"><?= count($participants) ?></span>
-                                                    <?= lang('Participants', 'Teilnehmer') ?>
+                                                    <?= t('dashboard.participants') ?>
                                                 </a>
 
                                             <?php } else { ?>
@@ -1124,7 +1124,7 @@ $lastquarter = $Y . "Q" . $Q;
                                                 <a class="conference-status primary"
                                                     href="<?= ROOTPATH ?>/add-activity?conference=<?= $c['_id'] ?>">
                                                     <i class="ph ph-plus-circle"></i>
-                                                    <?= lang('Add contribution', 'Beitrag hinzufügen') ?>
+                                                    <?= t('common.add_contribution') ?>
                                                 </a>
 
                                             <?php } ?>
@@ -1137,7 +1137,7 @@ $lastquarter = $Y . "Q" . $Q;
                                 <?php if ($n_events > 4) { ?>
                                     <div class="text-center mt-10">
                                         <a onclick="$('.conference-item.hidden').removeClass('hidden'); $(this).parent().remove();" class="font-size-12">
-                                            <?= lang('View all', 'Alle anzeigen') ?> (<?= $n_events - 4 ?> <?=lang('more', 'weitere')?>)
+                                            <?= t('dashboard.view_all') ?> (<?= $n_events - 4 ?> <?=t('dashboard.more')?>)
                                         </a>
                                     </div>
                                     <?php } ?>
@@ -1154,10 +1154,10 @@ $lastquarter = $Y . "Q" . $Q;
                                 <div class="widget-header">
                                     <h2>
                                         <i class="ph-duotone ph-flag"></i>
-                                        <?= lang('Upcoming Deadlines', 'Bevorstehende Fristen') ?>
+                                        <?= t('dashboard.upcoming_deadlines') ?>
                                     </h2>
                                     <a href="<?= ROOTPATH ?>/deadlines" class="link-sm">
-                                        <?= lang('View all', 'Zeige alle') ?>
+                                        <?= t('action.view_all') ?>
                                     </a>
                                 </div>
                                 <?php
@@ -1187,7 +1187,7 @@ $lastquarter = $Y . "Q" . $Q;
                                     <div class="empty-state">
                                         <div class="text-center">
                                             <img src="<?= ROOTPATH ?>/img/sophie/sophie-no-deadlines.png" alt="" class="sophie-img">
-                                            <p><?= lang('Currently there are no upcoming deadlines. Check back later!', 'Aktuell gibt es keine bevorstehenden Fristen. Schau später wieder vorbei!') ?></p>
+                                            <p><?= t('dashboard.currently_there_are_no_upcoming_deadlines_check_back_later') ?></p>
                                         </div>
                                     </div>
                                 <?php } else { 
@@ -1211,7 +1211,7 @@ $lastquarter = $Y . "Q" . $Q;
                                     <?php if ($n_deadlines > 6) { ?>
                                         <div class="text-center mt-10">
                                             <a onclick="$('.deadline.hidden').removeClass('hidden'); $(this).parent().remove();" class="font-size-12">
-                                                <?= lang('View all', 'Alle anzeigen') ?> (<?= $n_deadlines - 6 ?> <?=lang('more', 'weitere')?>)
+                                                <?= t('dashboard.view_all') ?> (<?= $n_deadlines - 6 ?> <?=t('dashboard.more')?>)
                                             </a>
                                         </div>
                                         <?php } ?>
@@ -1236,16 +1236,13 @@ $lastquarter = $Y . "Q" . $Q;
                             <div class="d-flex align-items-center">
                                 <div>
                                     <b>
-                                        <?= lang("You can now approve the past quarter", "Du kannst jetzt das vergangene Quartal freigeben") ?>
+                                        <?= t('common.you_can_now_approve_the_past_quarter') ?>
                                     </b>
                                     <p class="text-muted my-5 font-size-12">
-                                        <?= lang(
-                                            'To complete the quarterly review, please confirm that all activities from the previous quarter have been entered and are up to date.',
-                                            'Für den Quartalsabschluss brauchen wir seine Bestätigung, dass alle Aktivitäten aus dem vergangenen Quartal erfasst und aktuell sind.'
-                                        ) ?>
+                                        <?= t('common.to_complete_the_quarterly_review_please_confirm_that_all_activities_from_th') ?>
                                     </p>
                                     <a class="btn success filled" href="<?= ROOTPATH ?>/my-year/<?= $_SESSION['username'] ?>?quarter=<?= $quarter ?>">
-                                        <?= lang('Review & Approve', 'Überprüfen & Freigeben') ?>
+                                        <?= t('common.review_approve') ?>
                                     </a>
                                 </div>
 
@@ -1260,10 +1257,10 @@ $lastquarter = $Y . "Q" . $Q;
                         <div class="widget-header">
                             <h2>
                                 <i class="ph-duotone ph-megaphone"></i>
-                                <?= lang('News', 'News') ?>
+                                <?= t('common.news') ?>
                             </h2>
                             <a href="<?= ROOTPATH ?>/news" class="link-sm">
-                                <?= lang('View all', 'Zeige alle') ?>
+                                <?= t('action.view_all') ?>
                             </a>
                         </div>
                         <?php foreach ($osiris->news->find(['date' => ['$lte' => date('Y-m-d')]], ['sort' => ['date' => -1], 'limit' => 4]) as $news) { ?>
@@ -1305,19 +1302,19 @@ $lastquarter = $Y . "Q" . $Q;
                         <div class="widget-header">
                             <h2>
                                 <i class="ph-duotone ph-user"></i>
-                                <?= lang('New Colleagues', 'Neue Kolleg:innen') ?>
+                                <?= t('dashboard.new_colleagues') ?>
                             </h2>
                             <a href="<?= ROOTPATH ?>/user/browse" class="link-sm">
-                                <?= lang('View all', 'Zeige alle') ?>
+                                <?= t('action.view_all') ?>
                             </a>
                         </div>
                         <?php
                         $new_colleagues = $osiris->persons->find(
-                            ['created' => ['$exists' => true], 'is_active' => ['$ne' => false]],
+                            ['is_functional' => ['$ne' => true], 'created' => ['$exists' => true], 'is_active' => ['$ne' => false]],
                             [
                                 'sort' => ['created' => -1],
                                 'limit' => 3,
-                                'projection' => ['username' => 1, 'displayname' => 1, 'position' => 1, 'position_de' => 1, 'created' => 1]
+                                'projection' => ['username' => 1, 'displayname' => 1, 'position' => 1, 'created' => 1]
                             ]
                         )->toArray();
                         ?>
@@ -1329,11 +1326,11 @@ $lastquarter = $Y . "Q" . $Q;
                                         <?= $colleague['displayname'] ?? $colleague['username'] ?>
                                     </div>
                                     <div class="info">
-                                        <?php if (!empty($colleague['position'] ?? null) || !empty($colleague['position_de'] ?? null)) { ?>
-                                            <?= lang($colleague['position'] ?? '', $colleague['position_de'] ?? null) ?>
+                                        <?php if (!empty(localized($colleague['position'] ?? null))) { ?>
+                                            <?= e(localized($colleague['position'])) ?>
                                             &#x2219;
                                         <?php } ?>
-                                        <?= lang('added ', 'hinzugefügt ') . time_elapsed_string($colleague['created']) ?>
+                                        <?= t('dashboard.added_home') . time_elapsed_string($colleague['created']) ?>
                                     </div>
                                 </div>
                             </a>
@@ -1349,10 +1346,10 @@ $lastquarter = $Y . "Q" . $Q;
                             <div class="widget-header">
                                 <h2>
                                     <i class="ph-duotone ph-newspaper"></i>
-                                    <?= lang('Newest publications', 'Neueste Veröffentlichungen') ?>
+                                    <?= t('dashboard.newest_publications') ?>
                                 </h2>
                                 <a href="<?= ROOTPATH ?>/activities#type=publication" class="link-sm">
-                                    <?= lang('View all', 'Zeige alle') ?>
+                                    <?= t('action.view_all') ?>
                                 </a>
                             </div>
                             <?php
@@ -1380,7 +1377,7 @@ $lastquarter = $Y . "Q" . $Q;
                                         }
                                     }
                                     if (count($authors) == 0) {
-                                        $authorStr = lang('Unknown author', 'Unbekannte:r Autor:in');
+                                        $authorStr = t('dashboard.unknown_author');
                                     } elseif (count($authors) == 2) {
                                         $authorStr = implode(' and ', $authors);
                                     } else if (count($authors) > 2) {

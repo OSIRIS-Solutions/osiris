@@ -39,7 +39,7 @@ $pageactive = function ($p) use ($page) {
 
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= e(currentLanguage()) ?>">
 
 <head>
     <!-- Meta tags -->
@@ -50,7 +50,7 @@ $pageactive = function ($p) use ($page) {
 
     <!-- Favicon and title -->
     <link rel="icon" href="<?= ROOTPATH ?>/img/favicon.png">
-    <title><?= $pagetitle ?? 'OSIRIS-App' ?></title>
+    <title><?= e(strip_tags($pagetitle ?? 'OSIRIS-App')) ?></title>
     <link rel="manifest" href="<?= ROOTPATH ?>/manifest.json">
 
     <!-- Open Graph / Facebook -->
@@ -73,7 +73,7 @@ $pageactive = function ($p) use ($page) {
 
     <!-- Favicon and title -->
     <link rel="icon" href="<?= ROOTPATH ?>/img/favicon.png">
-    <title><?= $pagetitle ?? 'OSIRIS' ?></title>
+    <title><?= e(strip_tags($pagetitle ?? 'OSIRIS')) ?></title>
 
     <!-- Icon font -->
     <link href="<?= ROOTPATH ?>/css/phosphoricons/regular/style.css?v=<?= OSIRIS_BUILD ?>" rel="stylesheet" />
@@ -82,6 +82,7 @@ $pageactive = function ($p) use ($page) {
     <link href="<?= ROOTPATH ?>/css/fontello/css/osiris.css?v=<?= OSIRIS_BUILD ?>" rel="stylesheet" />
 
     <link rel="stylesheet" href="<?= ROOTPATH ?>/css/main.css?v=<?= OSIRIS_BUILD ?>">
+    <link rel="stylesheet" href="<?= ROOTPATH ?>/css/rich-text.css?v=<?= OSIRIS_BUILD ?>">
     <?= $Settings->renderAdditionalStylesheetLinks() ?>
     <link rel="stylesheet" href="<?= ROOTPATH ?>/custom_style.css?v=<?= uniqid() ?>" no-cache>
 
@@ -90,12 +91,13 @@ $pageactive = function ($p) use ($page) {
         const ROOTPATH = "<?= ROOTPATH ?>";
         const AFFILIATION = "<?= $Settings->get('affiliation') ?>";
         const AFFILIATION_REGEX = new RegExp('<?= $Settings->getRegex(); ?>', 'i'); // Fallback to a simple regex if parsing fails
-        const LABELS = <?= json_encode($Settings->getLabels()) ?>;
+        const LABELS = <?= je($Settings->getLabels()) ?>;
     </script>
 
     <script src="<?= ROOTPATH ?>/js/jquery-3.3.1.min.js?v=<?= OSIRIS_BUILD ?>"></script>
     <script src="<?= ROOTPATH ?>/js/datatables/datatables.min.js?v=<?= OSIRIS_BUILD ?>"></script>
 
+    <?php include BASEPATH . '/php/js_translations.php'; ?>
     <script src="<?= ROOTPATH ?>/js/script.js?v=<?= OSIRIS_BUILD ?>"></script>
 
     <script>
@@ -150,6 +152,7 @@ $pageactive = function ($p) use ($page) {
         });
     </script>
     <script src="<?= ROOTPATH ?>/js/osiris.js?v=<?= OSIRIS_BUILD ?>"></script>
+    <script src="<?= ROOTPATH ?>/js/rich-text.js?v=<?= OSIRIS_BUILD ?>" defer></script>
 
     <?php if (isset($additionalHead)) {
         echo $additionalHead;
@@ -172,6 +175,7 @@ $pageactive = function ($p) use ($page) {
         <?= $_COOKIE['D3-accessibility-contrast'] ?? '' ?>
         <?= $_COOKIE['D3-accessibility-transitions'] ?? '' ?>
         <?= $_COOKIE['D3-accessibility-dyslexia'] ?? '' ?>
+        lang-<?= currentLanguage() ?>
     ">
         <div class="sticky-alerts"></div>
 
@@ -221,9 +225,9 @@ $pageactive = function ($p) use ($page) {
                 <div class="maintenance-msg">
                     <div class="title">
                         <i class="ph ph-barricade"></i>
-                        <?= lang('System maintenance', 'Wartungsarbeiten') ?>.
+                        <?= t('header.maintenance') ?>.
                     </div>
-                    <?= lang('Please do not add, edit or remove data. Changes might be overwritten.', 'Bitte keine Daten hinzufügen, bearbeiten oder löschen. Änderungen werden evtl. überschrieben.') ?>
+                    <?= t('header.maintenance_message') ?>
                 </div>
             <?php } else { ?>
                 <a href="<?= ROOTPATH ?>/" class="navbar-brand ml-20">
@@ -250,11 +254,11 @@ $pageactive = function ($p) use ($page) {
                         if (!empty($breadcrumb)) {
                             echo '<li class=""><a href="' . ROOTPATH . '/"><i class="ph ph-house" aria-label="Home"></i></a></li>';
                             foreach ($breadcrumb as $crumb) {
-                                $displayName = shortenName($crumb['name'] ?? '');
+                                $displayName = e(shortenName($crumb['name'] ?? ''));
                                 if (!isset($crumb['path'])) {
                                     echo '<li class="active" aria-current="page"><a href="#">' . $displayName . '</a></li>';
                                 } else {
-                                    echo '<li class=""><a href="' . ROOTPATH . $crumb['path'] . '">' . $displayName . '</a></li>';
+                                    echo '<li class=""><a href="' . e(ROOTPATH . $crumb['path']) . '">' . $displayName . '</a></li>';
                                 }
                             }
                         }
@@ -265,41 +269,49 @@ $pageactive = function ($p) use ($page) {
             </ul>
 
             <!-- messages -->
-            <div class="dropdown modal-sm">
-                <button class="btn primary outline mr-10" data-toggle="dropdown" type="button" id="change-language" aria-haspopup="true" aria-expanded="false">
-                    <i class="ph ph-translate"></i>
-                    <span class="sr-only"><?= lang('Change language', 'Sprache ändern') ?></span>
-                </button>
-                <div class="dropdown-menu dropdown-menu-center w-200" aria-labelledby="change-language">
-                    <h6 class="header text-primary"><?= lang('Change language', 'Sprache ändern') ?></h6>
-                    <form action="<?= ROOTPATH ?>/set-preferences" method="get" class="content pt-0">
-                        <input type="hidden" name="language" value="<?= lang('de', 'en') ?>">
-                        <input type="hidden" name="redirect" value="<?= $_SERVER['REQUEST_URI'] ?>">
-                        <button type="submit" class="btn primary block ">
-                            <i class="ph ph-translate" aria-hidden="true"></i>
-                            <span class="sr-only"><?= lang('Change language', 'Sprache ändern') ?></span>
-                            <?= lang('Deutsch', 'English') ?>
-                        </button>
-                    </form>
+            <?php if (count($Settings->languages()) > 1) {
+                $currentLanguage = currentLanguage();
+            ?>
+                <div class="dropdown modal-sm">
+                    <button class="btn primary outline mr-10" data-toggle="dropdown" type="button" id="change-language" aria-haspopup="true" aria-expanded="false">
+                        <i class="ph ph-translate"></i>
+                        <span class="sr-only"><?= t('header.change_language') ?></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-center w-200" aria-labelledby="change-language">
+                        <h6 class="header text-primary"><?= t('header.change_language') ?></h6>
+                        <form action="<?= ROOTPATH ?>/set-preferences" method="get" class="content pt-0">
+                            <?php foreach ($Settings->languages() as $settings_lang) {
+                                $selected_lang = $settings_lang == $currentLanguage;
+                                $lang_name = $LANGUAGES[$settings_lang] ?? $settings_lang;
+                                if ($lang_name == 'keys') {
+                                    $lang_name = '<i class="ph ph-code"></i> ' . t('common.lang_keys');
+                                }
+                            ?>
+                                <button type="submit" class="btn block mt-5 <?= $selected_lang ? 'primary' : '' ?>" name="language" value="<?= htmlspecialchars($settings_lang, ENT_QUOTES, 'UTF-8') ?>" <?= $selected_lang ? 'disabled' : '' ?>><?= $lang_name ?></button>
+                            <?php } ?>
+
+                            <input type="hidden" name="redirect" value="<?= $_SERVER['REQUEST_URI'] ?>">
+                        </form>
+                    </div>
                 </div>
-            </div>
+            <?php } ?>
 
 
             <?php if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true || !isset($_SESSION['username'])) { ?>
                 <a href="<?= ROOTPATH ?>/" class="btn primary-5">
                     <i class="ph ph-sign-in" aria-hidden="true"></i>
-                    <?= lang('Log in', 'Anmelden') ?>
+                    <?= t('header.login') ?>
                 </a>
             <?php } else { ?>
                 <!-- fake search input for command palette -->
                 <div id="navbar-cp-trigger" class="d-none d-md-block">
-                    <button type="button" class="cp-trigger" aria-label="<?= lang('Open search', 'Suche öffnen') ?>">
+                    <button type="button" class="cp-trigger" aria-label="<?= t('action.open_search') ?>">
                         <i class="ph ph-magnifying-glass cp-trigger__icon" aria-hidden="true"></i>
                         <span class="cp-trigger__placeholder">
-                            <?= lang('Search in OSIRIS', 'Suche in OSIRIS') ?>
+                            <?= t('action.search_in_osiris') ?>
                         </span>
                         <span class="cp-trigger__kbd" aria-hidden="true">
-                            <span class="os-kbd"><?= (stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'Mac') !== false) ? '⌘' : lang('Ctrl', 'Strg') ?></span>
+                            <span class="os-kbd"><?= (stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'Mac') !== false) ? '⌘' : t('common.ctrl') ?></span>
                             <span class="os-kbd">K</span>
                         </span>
                     </button>

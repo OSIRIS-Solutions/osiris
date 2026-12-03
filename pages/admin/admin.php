@@ -19,12 +19,12 @@
 
 <h1>
     <i class="ph-duotone ph-sliders"></i>
-    <?= lang('Settings', 'Einstellungen') ?>
+    <?= t('common.settings') ?>
 </h1>
 
 <!-- search -->
 <div id="search">
-    <input type="text" class="form-control" id="search-input" placeholder="<?= lang('Search settings...', 'Einstellungen durchsuchen...') ?>">
+    <input type="text" class="form-control" id="search-input" placeholder="<?= t('admin.search_settings') ?>">
 </div>
 
 <script>
@@ -53,84 +53,95 @@
             <h2><i class="ph-duotone ph-faders"></i> System</h2>
             <a class="card" href="<?= ROOTPATH ?>/admin/general">
                 <i class="ph-duotone ph-gear"></i>
-                <b><?= lang('General Settings', 'Allgemeine Einstellungen') ?></b>
-                <p><?= lang('General setting for OSIRIS', 'Allgemeine Einstellungen für OSIRIS') ?></p>
+                <b><?= t('admin.general_settings') ?></b>
+                <p><?= t('admin.general_setting_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/features">
                 <i class="ph-duotone ph-wrench"></i>
-                <b><?= lang('Features', 'Funktionen') ?></b>
-                <p><?= lang('Enable, disable or configure features', 'Funktionen aktivieren, deaktivieren oder konfigurieren') ?></p>
+                <b><?= t('admin.features') ?></b>
+                <p><?= t('admin.features_description') ?></p>
+            </a>
+            <a class="card" href="<?= ROOTPATH ?>/admin/languages">
+                <i class="ph-duotone ph-translate"></i>
+                <b><?= t('admin.languages') ?></b>
+                <p><?= t('admin.language_description') ?></p>
+            </a>
+            <a class="card" href="<?= ROOTPATH ?>/admin/api-clients">
+                <i class="ph-duotone ph-key"></i>
+                <b><?= t('common.api_clients') ?></b>
+                <p><?= t('admin.manage_api_clients_and_their_access') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/announcements">
                 <i class="ph-duotone ph-megaphone"></i>
-                <b><?= lang('Announcements', 'Ankündigungen') ?></b>
-                <p><?= lang('Settings for managing announcements', 'Einstellungen zur Verwaltung von Ankündigungen') ?></p>
+                <b><?= t('admin.announcements') ?></b>
+                <p><?= t('admin.announcements_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/mail">
                 <i class="ph-duotone ph-envelope"></i>
-                <b><?= lang('Email Settings', 'E-Mail-Einstellungen') ?></b>
-                <p><?= lang('Settings for managing email configurations', 'Einstellungen zur Verwaltung von E-Mail-Konfigurationen') ?></p>
+                <b><?= t('admin.email_settings') ?></b>
+                <p><?= t('admin.email_settings_description') ?></p>
             </a>
             <?php if ($Settings->featureEnabled('portal')) { ?>
                 <a class="card" href="<?= ROOTPATH ?>/admin/portfolio">
                     <i class="ph-duotone ph-globe"></i>
-                    <b><?= lang('Portfolio', 'Portfolio') ?></b>
-                    <p><?= lang('Settings for the public portfolio', 'Einstellungen für das öffentliche Portfolio') ?></p>
+                    <b><?= t('admin.portfolio') ?></b>
+                    <p><?= t('admin.portfolio_description') ?></p>
                 </a>
             <?php } ?>
         </div>
     <?php endif; ?>
     <?php if ($adminPerm) : ?>
         <div class="col-md-6 col-lg-4" id="design-settings">
-            <h2><i class="ph-duotone ph-palette"></i> <?= lang('Design & Branding', 'Darstellung & Branding') ?></h2>
+            <h2><i class="ph-duotone ph-palette"></i> <?= t('admin.design_and_branding') ?></h2>
             <a class="card" href="<?= ROOTPATH ?>/admin/logo">
                 <i class="ph-duotone ph-image"></i>
-                <b><?= lang('Logo', 'Logo') ?></b>
-                <p><?= lang('Upload the logo to be displayed in the header', 'Lade das Logo hoch, das im Header angezeigt werden soll') ?></p>
+                <b><?= t('admin.logo') ?></b>
+                <p><?= t('admin.logo_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/institute">
                 <i class="ph-duotone ph-building" aria-hidden="true"></i>
-                <b><?= lang('Institution', 'Einrichtung') ?></b>
-                <p><?= lang('Manage the name and contact details of your institution', 'Verwalte den Namen und die Kontaktdaten deiner Einrichtung') ?></p>
+                <b><?= t('admin.institution') ?></b>
+                <p><?= t('admin.institution_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/design">
                 <i class="ph-duotone ph-palette"></i>
-                <b><?= lang('Design', 'Design') ?></b>
-                <p><?= lang('Manage the corporate design of your OSIRIS installation', 'Verwalte das Corporate Design deiner OSIRIS-Installation') ?></p>
+                <b><?= t('admin.design') ?></b>
+                <p><?= t('admin.design_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/footer">
                 <i class="ph-duotone ph-scales"></i>
-                <b><?= lang('Footer', 'Footer') ?></b>
-                <p><?= lang('Adjust the imprint and privacy policy and add links to the footer', 'Passe das Impressum und die Datenschutzerklärung an und füge Links zum Footer hinzu') ?></p>
+                <b><?= t('admin.footer') ?></b>
+                <p><?= t('admin.footer_description') ?></p>
             </a>
         </div>
     <?php endif; ?>
     <?php if ($userSyncPerm) : ?>
         <div class="col-md-6 col-lg-4" id="user-settings">
-            <h2><i class="ph-duotone ph-users"></i> <?= lang('Users & Roles', 'Benutzer & Rollen') ?></h2>
+            <h2><i class="ph-duotone ph-users"></i> <?= t('admin.users_and_roles') ?></h2>
             <a class="card" href="<?= ROOTPATH ?>/admin/persons">
                 <i class="ph-duotone ph-user" aria-hidden="true"></i>
-                <b><?= lang('Person data', 'Personendaten') ?></b>
-                <p><?= lang('Manage data fields of people', 'Verwalte Datenfelder von Personen') ?></p>
+                <b><?= t('admin.person_data') ?></b>
+                <p><?= t('admin.person_data_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/roles">
                 <i class="ph-duotone ph-shield"></i>
-                <b><?= lang('Roles & Permissions', 'Rollen & Rechte') ?></b>
-                <p><?= lang('Settings for managing roles and permissions', 'Einstellungen zur Verwaltung von Rollen und Rechten') ?></p>
+                <b><?= t('admin.roles_permissions') ?></b>
+                <p><?= t('admin.roles_permissions_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/roles/distribute">
                 <i class="ph-duotone ph-shield-check"></i>
-                <b><?= lang('Distribute Roles', 'Rollen verteilen') ?></b>
-                <p><?= lang('Easily distribute roles to users', 'Verteile Rollen einfach an Nutzer:innen') ?></p>
+                <b><?= t('admin.distribute_roles') ?></b>
+                <p><?= t('admin.distribute_roles_description') ?></p>
             </a>
             <?php
             switch (strtoupper(USER_MANAGEMENT)) {
                 case 'AUTH':
+                case 'OAUTH':
             ?>
                     <a class="card" href="<?= ROOTPATH ?>/admin/authentication">
                         <i class="ph-duotone ph-users"></i>
-                        <b><?= lang('Manage authentication', 'Authentifizierung verwalten') ?></b>
-                        <p><?= lang('Set up how users can log in to OSIRIS', 'Lege fest, wie sich Nutzer:innen bei OSIRIS anmelden können') ?></p>
+                        <b><?= t('admin.manage_authentication') ?></b>
+                        <p><?= t('admin.manage_authentication_description') ?></p>
                     </a>
 
                 <?php
@@ -139,18 +150,18 @@
                 ?>
                     <a class="card" href="<?= ROOTPATH ?>/admin/ldap-users">
                         <i class="ph-duotone ph-arrows-clockwise"></i>
-                        <b><?= lang('Synchronize users', 'Nutzer:innen synchronisieren') ?></b>
-                        <p><?= lang('Synchronize new users from your LDAP directory to OSIRIS.', 'Synchronisiere neue Nutzer:innen aus deinem LDAP-Verzeichnis mit OSIRIS.') ?></p>
+                        <b><?= t('admin.synchronize_users') ?></b>
+                        <p><?= t('admin.synchronize_users_description') ?></p>
                     </a>
                     <a class="card" href="<?= ROOTPATH ?>/admin/ldap-attributes">
                         <i class="ph-duotone ph-user-switch"></i>
-                        <b><?= lang('Attribute synchronization', 'Attribut-Synchronisation') ?></b>
-                        <p><?= lang('You can synchronize user attributes from your LDAP directory to OSIRIS.', 'Du kannst Nutzerattribute aus deinem LDAP-Verzeichnis mit OSIRIS synchronisieren.') ?></p>
+                        <b><?= t('admin.attribute_synchronization') ?></b>
+                        <p><?= t('admin.attribute_synchronization_description') ?></p>
                     </a>
                     <a class="card" href="<?= ROOTPATH ?>/admin/guest-account">
                         <i class="ph-duotone ph-user-circle"></i>
-                        <b><?= lang('Guest Accounts', 'Gast-Accounts') ?></b>
-                        <p><?= lang('Settings for managing guest accounts', 'Einstellungen zur Verwaltung von Gast-Accounts') ?></p>
+                        <b><?= t('admin.guest_accounts') ?></b>
+                        <p><?= t('admin.guest_accounts_description') ?></p>
                     </a>
             <?php
                     break;
@@ -160,116 +171,132 @@
             ?>
             <a class="card" href="<?= ROOTPATH ?>/admin/users">
                 <i class="ph-duotone ph-users"></i>
-                <b><?= lang('Add Users', 'Benutzer hinzufügen') ?></b>
-                <p><?= lang('Add new users to the system', 'Füge neue Benutzer zum System hinzu') ?></p>
+                <b><?= t('admin.add_users') ?></b>
+                <p><?= t('admin.add_users_description') ?></p>
             </a>
         </div>
     <?php endif; ?>
-    <?php if ($adminPerm) : ?>
+    <?php if ($adminPerm || $newsOutletsPerm) : ?>
         <div class="col-md-6 col-lg-4" id="content-settings">
-            <h2><i class="ph-duotone ph-treasure-chest"></i> <?= lang('Data Model & Content', 'Datenmodell & Inhalte') ?></h2>
-            <a class="card" href="<?= ROOTPATH ?>/admin/categories">
-                <i class="ph-duotone ph-bookmarks" aria-hidden="true"></i>
-                <b><?= lang('Activities', 'Aktivitäten') ?></b>
-                <p><?= lang('Manage activity types and categories', 'Verwalte Aktivitätstypen und Kategorien') ?></p>
-            </a>
+            <h2><i class="ph-duotone ph-treasure-chest"></i> <?= t('admin.data_model_and_content') ?></h2>
+            <?php if ($adminPerm) { ?>
+                <a class="card" href="<?= ROOTPATH ?>/admin/categories">
+                    <i class="ph-duotone ph-bookmarks" aria-hidden="true"></i>
+                    <b><?= t('common.activities') ?></b>
+                    <p><?= t('admin.activities_description') ?></p>
+                </a>
 
-            <?php if ($Settings->featureEnabled('projects')) { ?>
-                <a class="card" href="<?= ROOTPATH ?>/admin/projects">
-                    <i class="ph-duotone ph-tree-structure" aria-hidden="true"></i>
-                    <b><?= lang('Projects', 'Projekte') ?></b>
-                    <p><?= lang('Manage projects and proposals', 'Verwalte Projekte und Anträge') ?></p>
+                <?php if ($Settings->featureEnabled('projects')) { ?>
+                    <a class="card" href="<?= ROOTPATH ?>/admin/projects">
+                        <i class="ph-duotone ph-tree-structure" aria-hidden="true"></i>
+                        <b><?= t('common.projects') ?></b>
+                        <p><?= t('admin.projects_description') ?></p>
+                    </a>
+                <?php } ?>
+
+                <a class="card" href="<?= ROOTPATH ?>/admin/journals">
+                    <i class="ph-duotone ph-stack" aria-hidden="true"></i>
+                    <b><?= t('common.journals') ?></b>
+                    <p><?= t('admin.journals_description') ?></p>
+                </a>
+
+                <a class="card" href="<?= ROOTPATH ?>/admin/resource-hub">
+                    <i class="ph-duotone ph-<?= e($Settings->resourceHubIcon()) ?>"></i>
+                    <b><?= t('common.resource_hub') ?></b>
+                    <p><?= t('admin.settings_for_the_resource_hub') ?></p>
+                </a>
+
+                <a class="card" href="<?= ROOTPATH ?>/admin/data-model">
+                    <i class="ph-duotone ph-gear-six" aria-hidden="true"></i>
+                    <b><?= t('common.data_model') ?></b>
+                    <p><?= t('admin.manage_other_data_model_settings') ?></p>
+                </a>
+
+            <?php } ?>
+
+            <?php if ($newsOutletsPerm) { ?>
+                <a class="card" href="<?= ROOTPATH ?>/admin/news">
+                    <i class="ph-duotone ph-newspaper" aria-hidden="true"></i>
+                    <b><?= t('admin.news_outlets') ?></b>
+                    <p><?= t('admin.manage_editorial_outlets_and_their_portfolio_output') ?></p>
                 </a>
             <?php } ?>
-            <?php if ($Settings->featureEnabled('infrastructures')) { ?>
-                <a class="card" href="<?= ROOTPATH ?>/admin/infrastructures">
-                    <i class="ph-duotone ph-cube-transparent" aria-hidden="true"></i>
-                    <b><?= lang('Infrastructures', 'Infrastrukturen') ?></b>
-                    <p><?= lang('Manage data of infrastructures', 'Verwalte Daten von Infrastrukturen') ?></p>
-                </a>
-            <?php } ?>
-
-            <a class="card" href="<?= ROOTPATH ?>/admin/journals">
-                <i class="ph-duotone ph-stack" aria-hidden="true"></i>
-                <b><?= lang('Journals', 'Zeitschriften') ?></b>
-                <p><?= lang('Manage data fields of journals', 'Verwalte Datenfelder von Zeitschriften') ?></p>
-            </a>
         </div><?php endif; ?>
 
     <?php if ($adminPerm) : ?>
         <div class="col-md-6 col-lg-4" id="custom-data-settings">
-            <h2><i class="ph-duotone ph-database"></i> <?= lang('Custom data', 'Benutzerdefinierte Daten') ?></h2>
+            <h2><i class="ph-duotone ph-database"></i> <?= t('admin.custom_data') ?></h2>
             <a class="card" href="<?= ROOTPATH ?>/admin/fields">
                 <i class="ph-duotone ph-textbox" aria-hidden="true"></i>
-                <b><?= lang('Custom fields', 'Benutzerdefinierte Felder') ?></b>
-                <p><?= lang('Create your own data fields for activities and projects', 'Erstelle deine eigenen Datenfelder für Aktivitäten und Projekte') ?></p>
+                <b><?= t('common.custom_fields') ?></b>
+                <p><?= t('admin.custom_fields_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/vocabulary">
                 <i class="ph-duotone ph-book-bookmark" aria-hidden="true"></i>
-                <b><?= lang('Vocabularies', 'Vokabular') ?></b>
-                <p><?= lang('Modify existing vocabularies for activities and projects', 'Bearbeite existierendes Vokabular für Aktivitäten und Projekte') ?></p>
+                <b><?= t('admin.vocabularies') ?></b>
+                <p><?= t('admin.vocabularies_description') ?></p>
             </a>
             <?php if ($Settings->featureEnabled('tags')) { ?>
                 <a class="card" href="<?= ROOTPATH ?>/admin/tags">
                     <i class="ph-duotone ph-tag" aria-hidden="true"></i>
-                    <b><?= lang('Tags', 'Schlagwörter') ?></b>
-                    <p><?= lang('Manage tags for activities and projects', 'Verwalte Tags für Aktivitäten und Projekte') ?></p>
+                    <b><?= t('common.tags') ?></b>
+                    <p><?= t('admin.tags_description') ?></p>
                 </a>
             <?php } ?>
             <a class="card" href="<?= ROOTPATH ?>/admin/countries">
                 <i class="ph-duotone ph-globe-hemisphere-west"></i>
-                <b><?= lang('Country Settings', 'Ländereinstellungen') ?></b>
-                <p><?= lang('Update the list of countries', 'Aktualisiere die Liste der Länder') ?></p>
+                <b><?= t('admin.country_settings') ?></b>
+                <p><?= t('admin.country_settings_description') ?></p>
             </a>
 
         </div>
     <?php endif; ?>
     <?php if ($adminPerm || $reportPerm) : ?>
         <div class="col-md-6 col-lg-4" id="reporting-settings">
-            <h2><i class="ph-duotone ph-chart-bar"></i> <?= lang('Reports & Tools', 'Berichte & Werkzeuge') ?></h2>
+            <h2><i class="ph-duotone ph-chart-bar"></i> <?= t('admin.reports_and_tools') ?></h2>
             <a class="card" href="<?= ROOTPATH ?>/admin/reports">
                 <i class="ph-duotone ph-clipboard"></i>
-                <b><?= lang('Report Templates', 'Berichtsvorlagen') ?></b>
-                <p><?= lang('Settings for managing report templates', 'Einstellungen zur Verwaltung von Berichtsvorlagen') ?></p>
+                <b><?= t('admin.report_templates') ?></b>
+                <p><?= t('admin.report_templates_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/export-design">
                 <i class="ph-duotone ph-file-doc"></i>
-                <b><?= lang('Export Design', 'Export-Design') ?></b>
-                <p><?= lang('Customize the design of your Word exports', 'Passe das Design deiner Word-Exporte an') ?></p>
+                <b><?= t('admin.export_design') ?></b>
+                <p><?= t('admin.export_design_description') ?></p>
             </a>
             <?php if ($Settings->featureEnabled('quality-workflow') && $adminPerm) { ?>
                 <a class="card" href="<?= ROOTPATH ?>/admin/workflows">
                     <i class="ph-duotone ph-seal-check" aria-hidden="true"></i>
-                    <b><?= lang('Quality workflows', 'Qualitäts-Workflows') ?></b>
-                    <p><?= lang('Manage workflows to quality-check your activities', 'Verwalte Workflows, um Aktivitäten zu prüfen') ?></p>
+                    <b><?= t('admin.quality_workflows') ?></b>
+                    <p><?= t('admin.quality_workflows_description') ?></p>
                 </a>
             <?php } ?>
             <a class="card" href="<?= ROOTPATH ?>/admin/module-helper">
                 <i class="ph-duotone ph-textbox" aria-hidden="true"></i>
-                <b><?= lang('Field overview', 'Datenfelder-Übersicht') ?></b>
-                <p><?= lang('Overview of all data fields and their usage', 'Übersicht über alle Datenfelder und deren Verwendung') ?></p>
+                <b><?= t('admin.field_overview') ?></b>
+                <p><?= t('admin.field_overview_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/templates">
                 <i class="ph-duotone ph-text-aa" aria-hidden="true"></i>
-                <b><?= lang('Template builder', 'Template-Baukasten') ?></b>
-                <p><?= lang('Create templates for exports and reports', 'Erstelle Vorlagen für Exporte und Berichte') ?></p>
+                <b><?= t('admin.template_builder') ?></b>
+                <p><?= t('admin.template_builder_description') ?></p>
             </a>
         </div>
     <?php endif; ?>
 
     <?php if ($adminPerm) : ?>
         <div class="col-md-6 col-lg-4" id="integrations-settings">
-            <h2><i class="ph-duotone ph-link"></i> <?= lang('Integrations', 'Integrationen') ?></h2>
+            <h2><i class="ph-duotone ph-link"></i> <?= t('admin.integrations') ?></h2>
 
             <a class="card" href="<?= ROOTPATH ?>/admin/orcid">
                 <i class="ph-duotone ph-student" aria-hidden="true"></i>
-                <b><?= lang('ORCID', 'ORCID') ?></b>
-                <p><?= lang('Settings for managing ORCID integration', 'Einstellungen zur Verwaltung der ORCID-Integration') ?></p>
+                <b><?= t('common.orcid') ?></b>
+                <p><?= t('admin.orcid_setting_description') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/admin/doi-mappings">
                 <i class="ph-duotone ph-link"></i>
-                <b><?= lang('DOI Mappings', 'DOI Zuordnungen') ?></b>
-                <p><?= lang('Manage type mappings for imported activities', 'Verwalte Typ-Zuordnungen für importierte Aktivitäten') ?></p>
+                <b><?= t('admin.doi_mappings') ?></b>
+                <p><?= t('admin.doi_mappings_description') ?></p>
             </a>
 
         </div>
@@ -278,17 +305,17 @@
 
     <?php if ($adminPerm) : ?>
         <div class="col-md-6 col-lg-4" id="database-settings">
-            <h2><i class="ph-duotone ph-database"></i> <?= lang('Database', 'Datenbank') ?></h2>
+            <h2><i class="ph-duotone ph-database"></i> <?= t('admin.database') ?></h2>
 
             <a class="card" href="<?= ROOTPATH ?>/rerender">
                 <i class="ph-duotone ph-arrows-clockwise" aria-hidden="true"></i>
-                <b><?= lang('Re-render', 'Neu rendern') ?></b>
-                <p><?= lang('Re-render all activities (may take some time)', 'Rendere alle Aktivitäten neu (kann einige Zeit dauern)') ?></p>
+                <b><?= t('admin.re_render') ?></b>
+                <p><?= t('admin.re_render_all_activities_may_take_some_time') ?></p>
             </a>
             <a class="card" href="<?= ROOTPATH ?>/rerender-units">
                 <i class="ph-duotone ph-arrows-clockwise" aria-hidden="true"></i>
-                <b><?= lang('Re-render Units', 'Einheiten neu rendern') ?></b>
-                <p><?= lang('Re-render all units', 'Rendere alle Einheiten neu') ?></p>
+                <b><?= t('admin.re_render_units') ?></b>
+                <p><?= t('admin.re_render_all_units') ?></p>
             </a>
 
         </div>
@@ -297,23 +324,24 @@
 
     <?php if ($adminPerm) : ?>
         <div class="col-md-6 col-lg-4" id="info-settings">
-            <h2><i class="ph-duotone ph-info"></i> <?= lang('Information', 'Informationen') ?></h2>
+            <h2><i class="ph-duotone ph-info"></i> <?= t('admin.information') ?></h2>
 
             <a class="card" href="<?= ROOTPATH ?>/admin/osiris-info">
                 <i class="ph-duotone ph-info" aria-hidden="true"></i>
-                <b><?= lang('OSIRIS Info', 'OSIRIS Info') ?></b>
-                <p><?= lang('View OSIRIS configuration information', 'Zeige OSIRIS-Konfigurationsinformationen an') ?></p>
+                <b><?= t('common.osiris_info') ?></b>
+                <p><?= t('admin.view_osiris_configuration_information') ?></p>
             </a>
+
             <a class="card" href="<?= ROOTPATH ?>/admin/phpinfo">
                 <i class="ph-duotone ph-info" aria-hidden="true"></i>
-                <b><?= lang('PHP Info', 'PHP Info') ?></b>
-                <p><?= lang('View PHP configuration information', 'Zeige PHP-Konfigurationsinformationen an') ?></p>
+                <b><?= t('admin.php_info') ?></b>
+                <p><?= t('admin.view_php_configuration_information') ?></p>
             </a>
 
             <a class="card" href="<?= ROOTPATH ?>/admin/logs">
                 <i class="ph-duotone ph-file-text" aria-hidden="true"></i>
-                <b><?= lang('Import Logs', 'Importprotokolle') ?></b>
-                <p><?= lang('View import logs', 'Zeige Importprotokolle an') ?></p>
+                <b><?= t('admin.import_logs') ?></b>
+                <p><?= t('admin.view_import_logs') ?></p>
             </a>
         </div>
     <?php endif; ?>

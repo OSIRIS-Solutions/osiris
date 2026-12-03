@@ -18,29 +18,29 @@
 
 <h1>
     <i class="ph-duotone ph-file-text"></i>
-    <?= $draft['title'] ?? lang('Draft', 'Entwurf') ?>
+    <?= $draft['title'] ?? t('activities.draft') ?>
 </h1>
 
 
 <p class="text-muted">
-    <?= lang('A draft from', 'Ein Entwurf von') ?> <?= $DB->getNameFromId($draft['created_by'] ?? '') ?> <?= lang('created at', 'erstellt am') ?> <?= format_date($draft['created'] ?? '', 'd.m.Y') ?>
+    <?= t('activities.a_draft_from') ?> <?= $DB->getNameFromId($draft['created_by'] ?? '') ?> <?= t('activities.created_at') ?> <?= format_date($draft['created'] ?? '', 'd.m.Y') ?>
     <?php if ($draft['created_by'] !== $_SESSION['username']) { ?>
-        (<?= lang('shared with you', 'mit dir geteilt') ?>)
+        (<?= t('activities.shared_with_you') ?>)
     <?php } ?>
 </p>
 
 <div class="btn-toolbar">
     <a href="<?= ROOTPATH ?>/add-activity?draft=<?= $draft['_id'] ?>" class="btn primary">
         <i class="ph ph-pencil"></i>
-        <?= lang('Edit', 'Bearbeiten') ?>
+        <?= t('action.edit') ?>
     </a>
     <div class="dropdown">
         <button class="btn" data-toggle="dropdown" type="button" id="invite-editor" aria-haspopup="true" aria-expanded="false">
-            <i class="ph ph-user-plus"></i> <?= lang('Share this draft', 'Diesen Entwurf teilen') ?>
+            <i class="ph ph-user-plus"></i> <?= t('activities.share_this_draft') ?>
         </button>
         <div class="dropdown-menu w-300" aria-labelledby="invite-editor">
             <form action="<?= ROOTPATH ?>/crud/activities/invite-draft/<?= $draft['_id'] ?>" method="post" class="content">
-                <?= lang('You shared this draft with:', 'Du hast diesen Entwurf mit geteilt mit:') ?>
+                <?= t('activities.you_shared_this_draft_with') ?>
                 <ul class="list">
                     <?php
                     $shared_with = $draft['draft_shared_with'] ?? [];
@@ -52,14 +52,14 @@
                         </li>
                     <?php
                     } else {
-                        echo '<li>' . lang('no one', 'niemand') . '</li>';
+                        echo '<li>' . t('activities.no_one') . '</li>';
                     }
                     ?>
                 </ul>
                 <div class="form-group">
-                    <label for="invitee"><?= lang('Select a user to invite', 'Wählen Sie einen Nutzenden aus, um ihn einzuladen') ?></label>
+                    <label for="invitee"><?= t('activities.select_a_user_to_invite') ?></label>
                     <select class="form-control" name="invitee" id="invitee" required>
-                        <option value=""><?= lang('Select editor', 'Editor auswählen') ?></option>
+                        <option value=""><?= t('activities.select_editor') ?></option>
                         <?php
                         $users = $osiris->persons->find(['is_active' => ['$ne' => false]], ['projection' => ['username' => 1, 'formalname' => 1], 'sort' => ['formalname' => 1]]);
                         foreach ($users as $user) { ?>
@@ -67,14 +67,14 @@
                         <?php } ?>
                     </select>
                 </div>
-                <button class="btn btn-block" type="submit"><?= lang('Share', 'Teilen') ?></button>
+                <button class="btn btn-block" type="submit"><?= t('common.share') ?></button>
             </form>
         </div>
     </div>
     <form action="<?= ROOTPATH ?>/crud/activities/delete-draft/<?= $draft['_id'] ?>" method="post" style="display:inline;">
-        <button type="submit" class="btn danger" onclick="return confirm('<?= lang('Are you sure you want to delete this draft?', 'Sind Sie sicher, dass Sie diesen Entwurf löschen möchten?') ?>');">
+        <button type="submit" class="btn danger" onclick="return confirm('<?= t('activities.are_you_sure_you_want_to_delete_this_draft') ?>');">
             <i class="ph ph-trash"></i>
-            <?= lang('Delete', 'Löschen') ?>
+            <?= t('action.delete') ?>
         </button>
     </form>
 </div>
@@ -122,11 +122,11 @@ include_once BASEPATH . "/php/Modules.php";
         ?>
             <tr>
                 <td>
-                    <span class="key"><?= lang('Projects', 'Projekte') ?></span>
+                    <span class="key"><?= t('common.projects') ?></span>
                     <?php foreach ($projects as $project) { ?>
                         <a class="module " href="<?= ROOTPATH ?>/projects/view/<?= $project['_id'] ?>">
-                            <h5 class="m-0"><?= $project['name'] ?></h5>
-                            <span class="text-muted-"><?= $project['title'] ?? '' ?></span>
+                            <h5 class="m-0"><?= localized($project['name'] ?? '') ?></h5>
+                            <span class="text-muted-"><?= localized($project['title'] ?? '') ?></span>
                         </a>
                     <?php } ?>
                 </td>
@@ -141,7 +141,7 @@ include_once BASEPATH . "/php/Modules.php";
         ?>
             <tr>
                 <td>
-                    <span class="key"><?= lang('Teaching module', 'Lehrveranstaltung') ?></span>
+                    <span class="key"><?= t('common.teaching_module') ?></span>
 
                     <a class="module " href="<?= ROOTPATH ?>/teaching#<?= $draft['module_id'] ?>">
                         <h5 class="m-0"><span class="highlight-text"><?= $module['module'] ?></span> <?= $module['title'] ?></h5>
@@ -184,7 +184,7 @@ include_once BASEPATH . "/php/Modules.php";
                     <?php if (empty($conference)) { ?>
                         <div><?= $draft['conference'] ?? '' ?></div>
                         <span class="text-danger">
-                            <?= lang('This event has been deleted.', 'Diese Veranstaltung wurde gelöscht.') ?>
+                            <?= t('common.this_event_has_been_deleted') ?>
                         </span>
                     <?php } else { ?>
 
@@ -197,15 +197,15 @@ include_once BASEPATH . "/php/Modules.php";
                             <div class="text-muted mb-10"><?= $conference['title_full'] ?></div>
                             <ul class="horizontal mb-0">
                                 <li>
-                                    <b><?= lang('Location', 'Ort') ?></b>: <?= $conference['location'] ?>
+                                    <b><?= t('common.location') ?></b>: <?= $conference['location'] ?>
                                 </li>
                                 <li>
-                                    <b><?= lang('Date', 'Datum') ?></b>: <?= fromToDate($conference['start'], $conference['end']) ?>
+                                    <b><?= t('common.date') ?></b>: <?= fromToDate($conference['start'], $conference['end']) ?>
                                 </li>
                                 <li>
                                     <a href="<?= $conference['url'] ?>" target="_blank">
                                         <i class="ph ph-link"></i>
-                                        <?= lang('Website', 'Website') ?>
+                                        <?= t('common.website') ?>
                                     </a>
                                 </li>
                             </ul>
@@ -239,7 +239,7 @@ include_once BASEPATH . "/php/Modules.php";
     ?>
         <tr>
             <td>
-                <span class="key text-danger"><?= lang('The following fields are not filled in', 'Die folgenden Felder sind nicht ausgefüllt') ?>:</span>
+                <span class="key text-danger"><?= t('common.the_following_fields_are_not_filled_in') ?>:</span>
                 <?php foreach ($emptyModules as $key) { ?>
                     <span class="badge mr-5 mb-5"><?= $Modules->get_name($key) ?></span>
                 <?php } ?>
@@ -252,8 +252,8 @@ include_once BASEPATH . "/php/Modules.php";
     <?php if (isset($draft['comment'])) : ?>
         <tr class="text-muted">
             <td>
-                <span class="key" style="text-decoration: 1px dotted underline;" data-toggle="tooltip" data-title="<?= lang('Only visible for authors and editors.', 'Nur sichtbar für Autoren und Editor-MA.') ?>">
-                    <?= lang('Comment', 'Kommentar') ?>:
+                <span class="key" style="text-decoration: 1px dotted underline;" data-toggle="tooltip" data-title="<?= t('common.only_visible_for_authors_and_editors') ?>">
+                    <?= t('common.comment') ?>:
                 </span>
 
                 <?= $draft['comment'] ?>

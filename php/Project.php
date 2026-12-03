@@ -127,8 +127,7 @@ class Project extends Vocabulary
         foreach ($fields as $field) {
             $this->FIELDS[$field['id']] = [
                 'id' => $field['id'],
-                'en' => $field['en'],
-                'de' => $field['de'],
+                'label' => $field['label'],
                 'kdsf' => $field['kdsf'] ?? null,
                 'custom' => false,
                 "scope" => $field['scope'] ?? [],
@@ -229,22 +228,22 @@ class Project extends Vocabulary
     {
         $field = $this->FIELDS[$key] ?? null;
         if (empty($field)) return $key;
-        return lang($field['en'], $field['de'] ?? null);
+        return isset($field['label']) ? t($field['label']) : lang($field['en'], $field['de'] ?? null);
     }
 
     public function getJointProject()
     {
         $isJoint = $this->project['joint_project'] ?? false;
         if (!$isJoint) {
-            return lang('No', 'Nein');
+            return t('common.no');
         }
         $identifier = $this->project['joint_project_identifier'] ?? '-';
         $title = $this->project['joint_project_title'] ?? '-';
         $speaker = $this->project['joint_project_speaker'] ?? false;
         $return = '<div class="module">';
         $return .= '<h5 class="title m-0">' . e($title) . '</h5>';
-        $return .= '<strong>' . lang('Identifier', 'Kennung') . ':</strong> ' . e($identifier) . '<br>';
-        $return .= '<strong>' . lang('Speaker/Coordinator/Consortium leader role', 'Sprecher-/Koordinations-/Konsortialführungsrolle') . ':</strong> ' . ($speaker ? lang('Yes', 'Ja') : lang('No', 'Nein')) . '<br>';
+        $return .= '<strong>' . t('projects.identifier') . ':</strong> ' . e($identifier) . '<br>';
+        $return .= '<strong>' . t('projects.speaker_coordinator_consortium_leader_role') . ':</strong> ' . ($speaker ? t('common.yes') : t('common.no')) . '<br>';
         $return .= '</div>';
         return $return;
     }
@@ -252,8 +251,19 @@ class Project extends Vocabulary
     public function printField($field, $value, $portfolio = false)
     {
         $DB = new DB();
+        if (in_array($field, ['name_de', 'title_de', 'abstract_de'], true)) {
+            $value = localized($this->project[substr($field, 0, -3)] ?? '', 'de');
+        } elseif (in_array($field, ['name', 'title', 'abstract'], true)) {
+            $value = localized($value);
+        }
         if (empty($value)) return '-';
         switch ($field) {
+            case 'title':
+            case 'title_de':
+                return RichText::sanitize((string) $value);
+            case 'name':
+            case 'name_de':
+                return e($value);
             case 'type':
                 return $this->getType('');
             case 'website':
@@ -278,7 +288,7 @@ class Project extends Vocabulary
                 return $this->getJointProject();
             case 'countries':
             case 'research-countries':
-                $lang = lang('name', 'name_de');
+                $lang = t('common.field_name_language');
                 $countriesList = '';
 
                 foreach ($value ?? [] as $c) {
@@ -344,7 +354,7 @@ class Project extends Vocabulary
                 $abstract = $value;
                 if (strlen($abstract) > 200) {
                     $abstract = '<div class="preview-text">' . $value . '</div>';
-                    $abstract .= '<a class="text-muted font-size-12" onclick="$(this).prev().removeClass(\'preview-text\'); $(this).toggle()">' . lang('Show more', 'Mehr anzeigen') . '...</a>';
+                    $abstract .= '<a class="text-muted font-size-12" onclick="$(this).prev().removeClass(\'preview-text\'); $(this).toggle()">' . t('projects.show_more') . '...</a>';
                 }
                 return $abstract;
             case 'kdsf-ffk':
@@ -357,13 +367,13 @@ class Project extends Vocabulary
                 return $return . '</ul>';
             case 'public':
                 if ($value) {
-                    return '<span class="text-success"><i class="ph ph-check"></i> ' . lang('yes', 'ja') . '</span>';
+                    return '<span class="text-success"><i class="ph ph-check"></i> ' . t('common.yes') . '</span>';
                 } else {
-                    return '<span class="text-danger"><i class="ph ph-x"></i> ' . lang('no', 'nein') . '</span>';
+                    return '<span class="text-danger"><i class="ph ph-x"></i> ' . t('common.no') . '</span>';
                 }
             case 'image':
                 if (empty($value)) return '-';
-                $image = '<img src="' . ROOTPATH . '/uploads/' . $value . '" class="img-fluid" alt="' . lang('Project image', 'Projektbild') . '">';
+                $image = '<img src="' . ROOTPATH . '/uploads/' . $value . '" class="img-fluid" alt="' . t('projects.project_image') . '">';
                 return $image;
             case 'topics':
                 $topics = DB::doc2Arr($value);
@@ -374,10 +384,10 @@ class Project extends Vocabulary
                 $return = '<ul class="list mb-0">';
                 foreach (
                     [
-                        'material' => lang('Additional material resources', 'Zusätzliche Sachmittel'),
-                        'personnel' => lang('Additional personnel resources', 'Zusätzliche Personalmittel'),
-                        'room' => lang('Additional room capacities', 'Zusätzliche Raumkapazitäten'),
-                        'other' => lang('Other resources', 'Sonstige Ressourcen')
+                        'material' => t('projects.additional_material_resources'),
+                        'personnel' => t('projects.additional_personnel_resources'),
+                        'room' => t('projects.additional_room_capacities'),
+                        'other' => t('projects.other_resources')
                     ] as $res => $label
                 ) {
                     if (isset($value[$res]) && $value[$res] == 'yes') {
@@ -465,24 +475,24 @@ class Project extends Vocabulary
         switch ($this->project['status'] ?? $status) {
             case 'applied':
             case 'proposed':
-                return "<span class='badge signal'>" . lang('proposed', 'beantragt') . "</span>";
+                return "<span class='badge signal'>" . t('projects.proposed') . "</span>";
             case 'approved':
             case 'accepted':
                 if ($this->inPast())
-                    return "<span class='badge success'>" . lang('ended', 'beendet') . "</span>";
-                return "<span class='badge success'>" . lang('approved', 'bewilligt') . "</span>";
+                    return "<span class='badge success'>" . t('projects.ended') . "</span>";
+                return "<span class='badge success'>" . t('projects.approved') . "</span>";
             case 'rejected':
-                return "<span class='badge danger'>" . lang('rejected', 'abgelehnt') . "</span>";
+                return "<span class='badge danger'>" . t('projects.rejected') . "</span>";
             case 'finished':
-                return "<span class='badge success'>" . lang('finished', 'abgeschlossen') . "</span>";
+                return "<span class='badge success'>" . t('projects.finished') . "</span>";
             case 'withdrawn':
-                return "<span class='badge muted'>" . lang('withdrawn', 'zurückgezogen') . "</span>";
+                return "<span class='badge muted'>" . t('projects.withdrawn') . "</span>";
             case 'project':
                 if ($this->inPast())
-                    return "<span class='badge dark'>" . lang('ended', 'finished') . "</span>";
-                return "<span class='badge primary'>" . lang('ongoing', 'laufend') . "</span>";
+                    return "<span class='badge dark'>" . t('projects.ended') . "</span>";
+                return "<span class='badge primary'>" . t('projects.ongoing') . "</span>";
             default:
-                return "<span class='badge'>" . lang('unknown', 'unbekannt') . "</span>";
+                return "<span class='badge'>" . t('common.unknown') . "</span>";
         }
     }
 
@@ -504,28 +514,28 @@ class Project extends Vocabulary
         if ($type == 'Drittmittel') { ?>
             <span class="badge text-danger no-wrap <?= $cls ?>">
                 <i class="ph ph-hand-coins"></i>
-                <?= lang('Third-party funded', 'Drittmittel') ?>
+                <?= t('common.third_party_funded') ?>
             </span>
 
         <?php } elseif ($type == 'Stipendium') { ?>
             <span class="badge text-success no-wrap <?= $cls ?>">
                 <i class="ph ph-tip-jar"></i>
-                <?= lang('Stipendiate', 'Stipendium') ?>
+                <?= t('common.stipendiate') ?>
             </span>
         <?php } else if ($type == 'Eigenfinanziert') { ?>
             <span class="badge text-signal no-wrap <?= $cls ?>">
                 <i class="ph ph-piggy-bank"></i>
-                <?= lang('Self-funded', 'Eigenfinanziert') ?>
+                <?= t('common.self_funded') ?>
             </span>
         <?php } else if ($type == 'Teilprojekt') { ?>
             <span class="badge text-danger no-wrap <?= $cls ?>">
                 <i class="ph ph-hand-coins"></i>
-                <?= lang('Subproject', 'Teilprojekt') ?>
+                <?= t('common.subproject') ?>
             </span>
         <?php } else { ?>
             <span class="badge text-muted no-wrap <?= $cls ?>">
                 <i class="ph ph-coin"></i>
-                <?= lang('Other', 'Sonstiges') ?>
+                <?= t('common.other') ?>
             </span>
 <?php }
     }
@@ -540,7 +550,7 @@ class Project extends Vocabulary
     {
         $label = $this->getRoleRaw();
         if (($this->project['role'] ?? '') == 'coordinator') {
-            return "<span class='badge no-wrap'>" . '<i class="ph ph-crown text-signal"></i> ' . $label . "</span>";
+            return "<span class='badge no-wrap'>" . '<i class="ph ph-crown-simple text-signal"></i> ' . $label . "</span>";
         }
         if (($this->project['role'] ?? '') == 'associated') {
             return "<span class='badge no-wrap'>" . '<i class="ph ph-address-book text-muted"></i> ' . $label . "</span>";
@@ -592,9 +602,9 @@ class Project extends Vocabulary
     public function getCountryRole($role)
     {
         $country_roles = [
-            'in' => lang('Research in', 'Forschung in'),
-            'about' => lang('Research about', 'Forschung über'),
-            'both' => lang('Research in and about', 'Forschung in und über')
+            'in' => t('projects.research_in'),
+            'about' => t('projects.research_about'),
+            'both' => t('projects.research_in_and_about')
         ];
         return $country_roles[$role] ?? $role;
     }
@@ -656,7 +666,10 @@ class Project extends Vocabulary
             // start proposed is in ISO
             return Document::format_date($this->project['start_proposed']);
         }
-
+        if (!isset($this->project['start']) || !isset($this->project['start']['year'])) {
+            // no start date set
+            return t('common.unknown');
+        }
         return sprintf('%02d', $this->project['start']['month']) . "/" . $this->project['start']['year'];
     }
     public function getEndDate()
@@ -667,7 +680,7 @@ class Project extends Vocabulary
         }
         if (!isset($this->project['end']) || !isset($this->project['end']['year'])) {
             // no end date set
-            return lang('unknown', 'unbekannt');
+            return t('common.unknown');
         }
         return sprintf('%02d', $this->project['end']['month']) . "/" . $this->project['end']['year'];
     }
@@ -726,9 +739,9 @@ class Project extends Vocabulary
     public function getProjectStatus()
     {
         if ($this->inPast()) {
-            return '<i class="ph ph-check-circle text-success"></i> ' . lang('ended', 'abgeschlossen');
+            return '<i class="ph ph-check-circle text-success"></i> ' . t('projects.ended_Project');
         } else {
-            return '<i class="ph ph-play-circle text-signal"></i> ' . lang('ongoing', 'laufend');
+            return '<i class="ph ph-play-circle text-signal"></i> ' . t('projects.ongoing_Project');
         }
     }
 
@@ -756,10 +769,10 @@ class Project extends Vocabulary
     {
         $widget = '<a class="module" href="' . ROOTPATH . '/projects/view/' . $this->project['_id'] . '">';
         $widget .= '<span class="float-right">' . $this->getProjectStatus() . '</span>';
-        $widget .= '<h5 class="m-0">' . $this->project['name'] . '</h5>';
-        $widget .= '<small class="d-block text-muted mb-5">' . $this->project['title'] . '</small>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<small class="d-block text-muted mb-5">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</small>';
         if (isset($this->project['funder']))
-            $widget .= '<span class="float-right text-muted">' . $this->project['funder'] . '</span>';
+            $widget .= '<span class="float-right text-muted">' . e($this->project['funder']) . '</span>';
         $widget .= '<span class="text-muted">' . $this->getDateRange() . '</span>';
         $widget .= '</a>';
         return $widget;
@@ -769,8 +782,8 @@ class Project extends Vocabulary
     {
         $contacts = array_column(DB::doc2Arr($this->project['persons']), 'name');
         $widget = '<a class="module" href="' . ROOTPATH . '/projects/view/' . $this->project['_id'] . '">';
-        $widget .= '<h5 class="m-0">' . $this->project['name'] . '</h5>';
-        $widget .= '<small class="d-block text-muted mb-5">' . $this->project['title'] . '</small>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<small class="d-block text-muted mb-5">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</small>';
         // contact
         if (!empty($contacts)) {
             $widget .= '<span class=" text-muted">';
@@ -785,10 +798,10 @@ class Project extends Vocabulary
     {
         $widget = '<a class="' . $cls . '" href="' . $base . '/project/' . $this->project['_id'] . '">';
         $widget .= '<span class="float-right">' . $this->getProjectStatus() . '</span>';
-        $widget .= '<h5 class="m-0">' . $this->project['name'] . '</h5>';
-        $widget .= '<p class="d-block text-muted">' . $this->project['title'] . '</p>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<p class="d-block text-muted">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</p>';
         if (isset($this->project['funder']))
-            $widget .= '<span class="float-right text-muted">' . $this->project['funder'] . '</span>';
+            $widget .= '<span class="float-right text-muted">' . e($this->project['funder']) . '</span>';
         $widget .= '<span class="text-muted">' . $this->getDateRange() . '</span>';
         $widget .= '</a>';
         return $widget;
@@ -799,8 +812,8 @@ class Project extends Vocabulary
     {
         $widget = '<a class="module" href="' . ROOTPATH . '/' . $collection . '/view/' . $this->project['_id'] . '" ' . ($external ? 'target="_blank"' : '') . '>';
         $widget .= '<span class="float-right">' . $this->getDateRange() . '</span>';
-        $widget .= '<h5 class="m-0">' . $this->project['name'] . '</h5>';
-        $widget .= '<small class="d-block text-muted mb-5">' . $this->project['title'] . '</small>';
+        $widget .= '<h5 class="m-0">' . e(localized($this->project['name'] ?? '')) . '</h5>';
+        $widget .= '<small class="d-block text-muted mb-5">' . RichText::sanitize(localized($this->project['title'] ?? '')) . '</small>';
 
         if ($user === null)
             $widget .= '<span class="float-right">' . $this->getRole() . '</span> ';
@@ -818,7 +831,7 @@ class Project extends Vocabulary
             $widget .= '<span class="mr-10">' . $this->getStatus() . '</span> ';
         }
         if (isset($this->project['funder']))
-            $widget .= '<span class="text-muted">' . $this->project['funder'] . '</span>';
+            $widget .= '<span class="text-muted">' . e($this->project['funder']) . '</span>';
         $widget .= '</a>';
         return $widget;
     }
@@ -890,24 +903,49 @@ class Project extends Vocabulary
     }
 
 
-    /**
-     * Function to convert array into human readable Module fields
-     */
+    /** Compare form values before rendering; BSON maps and empty optional inputs are equivalent. */
+    public static function sameValue($before, $after): bool
+    {
+        $normalize = function ($value) use (&$normalize) {
+            if ($value instanceof Traversable) $value = iterator_to_array($value);
+            if (is_array($value)) {
+                $list = array_is_list($value);
+                foreach ($value as $key => $item) {
+                    $value[$key] = $normalize($item);
+                    if (!$list && $value[$key] === null) unset($value[$key]);
+                }
+                if (!$list) ksort($value);
+                return $value === [] ? null : $value;
+            }
+            if ($value === '') return null;
+            if (is_int($value) || is_float($value)) return (string) $value;
+            if ($value instanceof \MongoDB\BSON\ObjectId) return (string) $value;
+            return $value;
+        };
+        return $normalize($before) === $normalize($after);
+    }
+
     private function convertProject4humans($doc)
     {
 
-        $omit_fields = ['_id', 'history', 'comment', 'files', 'activities', 'updated_by', 'updated', 'start_date', 'teaser', 'teaser_en', 'end_date'];
+        $omit_fields = ['_id', 'history', 'comment', 'files', 'activities', 'updated_by', 'updated', 'start_date', 'teaser', 'teaser_en', 'teaser_de', 'end_date'];
 
         $result = [];
 
         foreach ($doc as $key => $val) {
             if (in_array($key, $omit_fields)) continue;
+            // Keep changes to every translation visible in history, not only the UI language.
+            if (in_array($key, ['name', 'title', 'abstract'], true) && (is_array($val) || $val instanceof Traversable)) {
+                $result[$key] = strip_tags(json_encode(DB::doc2Arr($val), JSON_UNESCAPED_UNICODE));
+                continue;
+            }
+
             $val = $this->printField($key, $val);
             if ($val instanceof BSONArray || $val instanceof BSONDocument) {
                 $val = DB::doc2Arr($val);
             }
             if (is_array($val)) {
-                if (is_string($val[0])) {
+                if (array_is_list($val) && isset($val[0]) && is_string($val[0])) {
                     $val = implode(', ', $val);
                 } else {
                     $val = json_encode($val);
@@ -922,7 +960,7 @@ class Project extends Vocabulary
     /**
      * function to add update history in a document
      */
-    public function updateHistory($new_doc, $id, $collection = 'projects')
+    public function updateHistory($new_doc, $id, $collection = 'projects', ?string $editedPhase = null)
     {
         if (DB::is_ObjectID($id)) {
             $id = $this->to_ObjectID($id);
@@ -935,19 +973,29 @@ class Project extends Vocabulary
             // 'current' => 'unchanged'
             'changes' => []
         ];
-        $new_ = $this->convertProject4humans($new_doc);
-        $old_ = $this->convertProject4humans($old_doc);
-        $diff = array_diff_assoc($new_, $old_);
-
-        if (!empty($diff)) {
-            $changes = [];
-            foreach ($diff as $key => $val) {
-                $changes[$key] = ['before' => $old_[$key] ?? null, 'after' => $val];
-            }
-            $hist['changes'] = $changes;
+        $hist['phase'] = $editedPhase ?? ($new_doc['status'] ?? $old_doc['status'] ?? null);
+        if ($editedPhase !== null) $hist['past_phase'] = true;
+        if (($new_doc['status'] ?? $old_doc['status'] ?? null) !== ($old_doc['status'] ?? null)) {
+            $hist['status_before'] = $old_doc['status'] ?? null;
+            $hist['status_after'] = $new_doc['status'];
         }
-        // dump($hist, true);
-        // die;
+        $changed = [];
+        foreach ($new_doc as $key => $value) {
+            if (!self::sameValue($old_doc[$key] ?? null, $value)) $changed[$key] = $value;
+        }
+        // Some field renderers read the project context rather than their value argument.
+        $context = $this->project;
+        try {
+            $this->project = $old_doc;
+            $old_ = $this->convertProject4humans(array_intersect_key(DB::doc2Arr($old_doc), $changed));
+            $this->project = array_replace(DB::doc2Arr($old_doc), $new_doc);
+            $new_ = $this->convertProject4humans($changed);
+        } finally {
+            $this->project = $context;
+        }
+        foreach ($new_ as $key => $value) {
+            $hist['changes'][$key] = ['before' => $old_[$key] ?? null, 'after' => $value];
+        }
         $new_doc['history'] = $old_doc['history'] ?? [];
         $new_doc['history'][] = $hist;
         return $new_doc;
