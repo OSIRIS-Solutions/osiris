@@ -804,7 +804,7 @@ return [
     'portfolio_faq' => 'Portfolio-FAQ',
     'september' => 'September',
     'version' => 'Version',
-    'word_cloud' => 'Wortwolke',
+    'word_cloud' => 'Word Cloud',
     'partner' => 'Partner',
     'item_added_to_collection' => 'Aktivität zu deiner Sammlung hinzugefügt. <a class="link" href="{{rootpath}}/cart">Sammlung ansehen</a>',
     'initiative' => 'Initiative',
