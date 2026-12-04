@@ -39,17 +39,27 @@ $Modules->setFields($fields);
                 <small class="text-muted"><?= t('initiatives.portfolio_visibility_hint') ?></small>
             </div>
         <?php endif; ?>
-        <button class="btn success" type="submit">
-            <i class="ph ph-floppy-disk"></i> <?= t('action.save') ?>
-        </button>
-        <a class="btn" href="<?= ROOTPATH ?>/initiatives<?= $editing ? '/view/' . e($form['_id']) : '' ?>">
-            <?= t('action.cancel') ?>
-        </a>
+
+        <div class="bottom-buttons d-flex gap-10">
+            <button class="btn success" type="submit">
+                <i class="ph ph-floppy-disk"></i> <?= t('action.save') ?>
+            </button>
+            <a class="btn" href="<?= ROOTPATH ?>/initiatives<?= $editing ? '/view/' . e($form['_id']) : '' ?>">
+                <?= t('action.cancel') ?>
+            </a>
+            <?php if ($editing):
+                $archiveAction = ROOTPATH . '/crud/initiatives/archive/' . $form['_id'];
+                $archiveName = $initiativeName ?? Initiatives::text($initiative['name'] ?? '');
+                $archiveInactive = !empty($initiative['inactive']);
+            ?>
+                <a class="btn text-danger ml-auto" href="#archiveModal" data-toggle="modal">
+                    <i class="ph ph-archive"></i> <?= t($archiveInactive ? 'initiatives.restore' : 'initiatives.archive') ?>
+                </a>
+            <?php endif; ?>
+        </div>
     </form>
+
     <?php if ($editing):
-        $archiveAction = ROOTPATH . '/crud/initiatives/archive/' . $form['_id'];
-        $archiveName = $initiativeName ?? Initiatives::text($initiative['name'] ?? '');
-        $archiveInactive = !empty($initiative['inactive']);
         include BASEPATH . '/pages/initiatives/archive-controls.php';
     endif; ?>
 </div>

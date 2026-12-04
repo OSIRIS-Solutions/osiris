@@ -89,4 +89,5 @@ return [
     'add_objective_hint' => 'Öffne eine Initiative, um in ihrem Objectives-Tab neue Objectives anzulegen.',
     'new' => 'Neue Initiative',
     'edit' => 'Initiative bearbeiten',
+    'no_current_initiatives' => 'Derzeit gibt es keine laufenden Initiativen.',
 ];

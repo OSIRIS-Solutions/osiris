@@ -33,15 +33,22 @@ $backUrl = ROOTPATH . ($editing ? '/initiatives/objectives/view/' . $objective['
                 <small class="text-muted"><?= t('initiatives.portfolio_visibility_hint') ?></small>
             </div>
         <?php endif; ?>
-        <div class="btn-toolbar mt-20">
+        <div class="bottom-buttons d-flex gap-10">
             <button class="btn success" type="submit"><i class="ph ph-floppy-disk"></i> <?= t('action.save') ?></button>
             <a class="btn" href="<?= e($backUrl) ?>"><?= t('action.cancel') ?></a>
-        </div>
-    </form>
-    <?php if ($editing):
+            <?php if ($editing):
         $archiveAction = ROOTPATH . '/crud/initiatives/' . $parentId . '/objectives/archive/' . $objective['_id'];
         $archiveName = Initiatives::text($objective['name']);
         $archiveInactive = !empty($objective['inactive']);
+            ?>
+                <a class="btn text-danger ml-auto" href="#archiveModal" data-toggle="modal">
+                    <i class="ph ph-archive"></i> <?= t($archiveInactive ? 'initiatives.restore' : 'initiatives.archive') ?>
+                </a>
+            <?php endif; ?>
+        </div>
+
+    </form>
+    <?php if ($editing):
         include BASEPATH . '/pages/initiatives/archive-controls.php';
     endif; ?>
 </div>

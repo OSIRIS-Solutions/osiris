@@ -47,10 +47,13 @@ foreach ($groupImages as $image) {
 <?php if (!empty($groupImages) || $edit_perm) { ?>
     <div id="images" class="mt-20">
         <div class="d-flex align-items-center justify-content-between">
-            <h5 class="my-0"><?= t('groups.images') ?></h5>
+            <h3 class="my-0">
+                <i class="ph-duotone ph-images"></i>
+                <?= t('groups.images') ?>
+            </h3>
             <?php if ($edit_perm) { ?>
                 <a class="btn small" href="#manage-group-images">
-                    <i class="ph ph-images ph-fw"></i>
+                    <i class="ph ph-edit ph-fw"></i>
                     <?= t('groups.manage_images') ?>
                 </a>
             <?php } ?>

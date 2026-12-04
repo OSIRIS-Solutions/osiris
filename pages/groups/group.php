@@ -36,7 +36,20 @@ if (isset($group['head'])) {
 $users = array_column($persons, 'username');
 $synonyms = DB::doc2Arr($group['synonyms'] ?? []);
 
-$show_general = (!empty(localized($group['description'] ?? [])) || !empty($group['images'] ?? []) || !empty($group['research'] ?? []));
+$unitInitiatives = [];
+$unitInitiativeFields = [];
+if ($Settings->featureEnabled('initiatives')) {
+    if (!class_exists('Initiatives')) require_once BASEPATH . '/php/Initiatives.php';
+    if (Initiatives::canView($Settings)) {
+        $viewer = $osiris->persons->findOne(['username' => $_SESSION['username']]);
+        $unitInitiativeFields = array_column(Initiatives::visibleFields(Initiatives::fields($osiris), DB::doc2Arr($viewer['roles'] ?? [])), 'id');
+        if (array_intersect(['units', 'departments'], $unitInitiativeFields)) {
+            // Explicit links to this unit; membership of a subunit is not an implicit link.
+            $unitInitiatives = Initiatives::sortCurrentFirst($osiris->initiatives->find(['units' => (string) $group['id']])->toArray());
+        }
+    }
+}
+$show_general = true;
 
 $edit_perm = ($Settings->hasPermission('units.add') || $Groups->editPermission($id));
 
@@ -206,7 +219,7 @@ if ($Settings->featureEnabled('wordcloud')) {
             <i class="ph ph-info" aria-hidden="true"></i>
             <?= t('common.general') ?>
         </a>
-        <a onclick="navigate('persons')" id="btn-persons" class="btn <?= !$show_general ? 'active' : '' ?>">
+        <a onclick="navigate('persons')" id="btn-persons" class="btn">
             <i class="ph ph-users" aria-hidden="true"></i>
             <?= t('common.persons') ?>
             <span class="index"><?= count($users) ?></span>
@@ -215,7 +228,7 @@ if ($Settings->featureEnabled('wordcloud')) {
 
         <?php if (!empty($group['research'] ?? null) || $count_spectrum > 0) { ?>
 
-            <a onclick="navigate('research')" id="btn-research" class="btn <?= !$show_general ? 'active' : '' ?>">
+            <a onclick="navigate('research')" id="btn-research" class="btn">
                 <i class="ph ph-lightbulb" aria-hidden="true"></i>
                 <?= t('common.research') ?>
             </a>
@@ -429,6 +442,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                 <?php } ?>
 
                 <?php include BASEPATH . '/pages/groups/images.php'; ?>
+                <?php include BASEPATH . '/pages/groups/initiatives.php'; ?>
             </div>
         </div>
 
@@ -722,12 +736,6 @@ if ($Settings->featureEnabled('wordcloud')) {
     <?php } ?>
 
 </div>
-
-<?php if (!$show_general) { ?>
-    <script>
-        navigate('persons');
-    </script>
-<?php } ?>
 
 
 <?php
