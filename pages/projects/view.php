@@ -464,76 +464,18 @@ if ($topicsEnabled) {
                 </div>
             <?php } ?>
 
-            <table class="table">
-                <tbody>
-                    <?php
-                    if (empty($project['persons'] ?? array())) {
-                    ?>
-                        <tr>
-                            <td>
-                                <?= t('common.no_persons_connected') ?>
-                            </td>
-                        </tr>
-                    <?php
-                    } else foreach ($project['persons'] as $person) {
-                        $username = strval($person['user']);
-
-                    ?>
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center">
-
-                                    <?= $Settings->printProfilePicture($username, 'profile-img small mr-20') ?>
-                                    <div>
-                                        <h5 class="my-0">
-                                            <a href="<?= ROOTPATH ?>/profile/<?= $username ?>" class="">
-                                                <?= $person['name'] ?? $username ?>
-                                            </a>
-                                        </h5>
-                                        <?= $Project->personRole($person['role']) ?>
-                                        <br>
-                                        <?= fromToYear($person['start'] ?? $project['start'], $person['end'] ?? $project['end']) ?>
-                                    </div>
-
-                                </div>
-                            </td>
-                        </tr>
-                    <?php
-                    } ?>
-
-                </tbody>
-            </table>
-
-            <h2>
-                <?= t('common.units') ?>
-            </h2>
-            <table class="table unit-table w-full">
-                <tbody>
-                    <?php
-                    $units = DB::doc2Arr($project['units'] ?? []);
-                    // $tree =  $Groups->getPersonHierarchyTree($units);
-                    if (!empty($units)) {
-                        $hierarchy = $Groups->getPersonHierarchyTree($units);
-                        $tree = $Groups->readableHierarchy($hierarchy);
-
-                        foreach ($tree as $row) { ?>
-                            <tr>
-                                <td class="indent-<?= ($row['indent']) ?>">
-                                    <a href="<?= ROOTPATH ?>/groups/view/<?= $row['id'] ?>">
-                                        <?= lang($row['name_en'], $row['name_de'] ?? null) ?>
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php }
-                    } else { ?>
-                        <tr>
-                            <td>
-                                <?= t('common.no_units_connected') ?>
-                            </td>
-                        </tr>
-                    <?php } ?>
-                </tbody>
-            </table>
+            <?php
+            if (empty($project['persons'])) {
+                echo '<p class="text-muted">' . t('common.no_persons_connected') . '</p>';
+            } else {
+                $cardPersons = DB::doc2Arr($project['persons']);
+                $cardRole = fn($person) => $Project->personRole($person['role'] ?? '');
+                $cardDates = ['start' => $project['start'] ?? null, 'end' => $project['end'] ?? null];
+                include BASEPATH . '/components/person-cards.php';
+            }
+            $widgetUnits = DB::doc2Arr($project['units'] ?? []);
+            if ($widgetUnits) include BASEPATH . '/components/unit-hierarchy.php';
+            ?>
 
 
         </div>

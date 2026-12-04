@@ -693,42 +693,16 @@ if ($nagoyaRelevant) {
                     </div>
                 <?php } ?>
 
-                <table class="table">
-                    <tbody>
-                        <?php
-                        if (empty($project['persons'] ?? array())) {
-                        ?>
-                            <tr>
-                                <td>
-                                    <?= t('common.no_persons_connected') ?>
-                                </td>
-                            </tr>
-                        <?php
-                        } else foreach ($project['persons'] as $person) {
-                            $username = strval($person['user']);
-
-                        ?>
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-
-                                        <?= $Settings->printProfilePicture($username, 'profile-img small mr-20') ?>
-                                        <div class="">
-                                            <h5 class="my-0">
-                                                <a href="<?= ROOTPATH ?>/profile/<?= $username ?>" class="colorless">
-                                                    <?= $person['name'] ?>
-                                                </a>
-                                            </h5>
-                                            <?= $Project->personRole($person['role']) ?>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php
-                        } ?>
-
-                    </tbody>
-                </table>
+                <?php
+                if (empty($project['persons'])) {
+                    echo '<p class="text-muted">' . t('common.no_persons_connected') . '</p>';
+                } else {
+                    $cardPersons = DB::doc2Arr($project['persons']);
+                    $cardRole = fn($person) => $Project->personRole($person['role'] ?? '');
+                    $cardDates = [];
+                    include BASEPATH . '/components/person-cards.php';
+                }
+                ?>
 
                 <h2>
                     <?= t('common.units') ?>

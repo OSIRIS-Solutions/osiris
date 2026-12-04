@@ -175,22 +175,37 @@ final class ProjectForms
             ]), 'url' => $Settings->hasPermission('admin.see') && !empty($definition['id'])
                 ? ROOTPATH . '/admin/projects/1/' . rawurlencode($definition['id']) : null];
         }
+        $heading = null;
         foreach ($fields as $field) {
             $props = DB::doc2Arr($field['props'] ?? []);
             if (!empty($props['roles']) && !in_array($props['roles'], $roles, true)) continue;
             $type = $field['type'] ?? 'field';
             $id = $field['id'] ?? '';
-            if (in_array($type, ['heading', 'paragraph', 'hr'], true)) {
-                $details[] = ['type' => $type, 'value' => lang($props['text'] ?? '', $props['text_de'] ?? null)];
+            if ($type === 'heading') {
+                $heading = ['type' => 'heading', 'value' => lang($props['text'] ?? '', $props['text_de'] ?? null)];
+                continue;
+            }
+            if (in_array($type, ['paragraph', 'hr'], true)) {
+                $value = lang($props['text'] ?? '', $props['text_de'] ?? null);
+                if ($type === 'paragraph' && trim($value) !== '') {
+                    if ($heading && trim($heading['value']) !== '') $details[] = $heading;
+                    $heading = null;
+                    $details[] = ['type' => $type, 'value' => $value];
+                }
                 continue;
             }
             if (!in_array($type, ['field', 'custom'], true) || $id === 'status') continue;
+            if (in_array($id, ['persons-project', 'persons', 'persons-role', 'units', 'departments'], true)) continue;
             if ($id === 'nagoya' && ($project->isProposal || !$Settings->featureEnabled('nagoya'))) continue;
             if ($id === 'topics' && !$Settings->featureEnabled('topics')) continue;
+            $value = $format->getProjectField($project, $id);
+            if ($value === null || $value === '' || $value === '-') continue;
+            if ($heading && trim($heading['value']) !== '') $details[] = $heading;
+            $heading = null;
             $details[] = [
                 'type' => 'field', 'id' => $id,
                 'label' => $modules->get_name($id),
-                'value' => $format->getProjectField($project, $id),
+                'value' => $value,
                 'richtext' => in_array($id, ['abstract', 'abstract_de', 'abstract-loc', 'description', 'description-loc'], true)
                     || ($format->custom_fields[$id]['format'] ?? '') === 'text-format',
             ];

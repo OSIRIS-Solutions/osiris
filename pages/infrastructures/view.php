@@ -225,7 +225,7 @@ if ($edit_perm) { ?>
     </div>
     <div class="row row-eq-spacing">
 
-        <div class="col-md-6">
+        <div class="col-md-8">
             <table class="table small mt-0" id="infrastructure-details">
                 <?php
                 require_once BASEPATH . '/php/Modules.php';
@@ -233,102 +233,68 @@ if ($edit_perm) { ?>
                 $modules = new Modules(DB::doc2Arr($infrastructure));
                 $modules->setFields($infrastructureFields);
                 $document = new Document(false, 'list');
+                $pendingHeading = null;
                 foreach ($infrastructureFields as $field):
                     $field_id = $field['id'] ?? '';
                     $field_type = $field['type'] ?? 'field';
                     $props = $field['props'] ?? [];
-                    if (in_array($field_id, ['name-loc', 'subtitle-loc', 'description-loc'], true)) continue;
+                    if (in_array($field_id, ['name-loc', 'subtitle-loc', 'persons', 'persons-role', 'units', 'departments'], true)) continue;
+                    if ($field_type === 'heading') {
+                        $pendingHeading = lang($props['text'] ?? '', $props['text_de'] ?? null);
+                        continue;
+                    }
+                    if (in_array($field_type, ['field', 'custom'], true)) {
+                        $value = $document->getInfrastructureField(DB::doc2Arr($infrastructure), $field_id);
+                        if ($value === null || $value === '' || $value === '-') continue;
+                    } elseif ($field_type === 'paragraph' && trim(lang($props['text'] ?? '', $props['text_de'] ?? null)) === '') continue;
+                    if ($pendingHeading !== null && $field_type !== 'hr') {
+                        if (trim($pendingHeading) !== '') echo '<tr class="project-detail-section"><td><strong>' . e($pendingHeading) . '</strong></td></tr>';
+                        $pendingHeading = null;
+                    } elseif ($pendingHeading !== null) continue;
+
                 ?>
-                    <tr><td>
-                        <?php if ($field_type === 'heading'): ?>
-                            <strong><?= e(lang($props['text'] ?? '', $props['text_de'] ?? null)) ?></strong>
-                        <?php elseif ($field_type === 'paragraph'): ?>
-                            <?= nl2br(e(lang($props['text'] ?? '', $props['text_de'] ?? null))) ?>
-                        <?php elseif ($field_type === 'hr'): ?><hr>
-                        <?php else: ?>
-                            <span class="key"><?= e($modules->get_name($field_id)) ?></span>
-                            <?php $value = $document->getInfrastructureField(DB::doc2Arr($infrastructure), $field_id); ?>
-                            <?= ($document->custom_fields[$field_id]['format'] ?? '') === 'text-format' ? (RichText::render((string) $value, shorten: true) ?: '-') : ($value ?: '-') ?>
-                        <?php endif; ?>
-                    </td></tr>
+                    <tr>
+                        <td>
+                            <?php if ($field_type === 'heading'): ?>
+                                <strong><?= e(lang($props['text'] ?? '', $props['text_de'] ?? null)) ?></strong>
+                            <?php elseif ($field_type === 'paragraph'): ?>
+                                <?= nl2br(e(lang($props['text'] ?? '', $props['text_de'] ?? null))) ?>
+                            <?php elseif ($field_type === 'hr'): ?>
+                                <hr>
+                            <?php else: ?>
+                                <span class="key"><?= e($modules->get_name($field_id)) ?></span>
+
+                                <?= ($field_id === 'description-loc' || ($document->custom_fields[$field_id]['format'] ?? '') === 'text-format') ? (RichText::render((string) $value, shorten: true) ?: '-') : ($value ?: '-') ?>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
                 <?php endforeach; ?>
                 <?php if ($Settings->featureEnabled('portal') && $edit_perm): ?>
-                    <tr><td><span class="key"><?= t('common.public') ?></span><span class="badge"><?= t(!empty($infrastructure['public']) ? 'common.shown' : 'common.not_shown') ?></span></td></tr>
+                    <tr>
+                        <td><span class="key"><?= t('common.public') ?></span><span class="badge"><?= t(!empty($infrastructure['public']) ? 'common.shown' : 'common.not_shown') ?></span></td>
+                    </tr>
                 <?php endif; ?>
             </table>
         </div>
-        <?php if (in_array('description', $data_fields, true)): ?>
-        <div class="col-md-6">
-            <div class="box padded mt-0" id="description">
-                <h3 class="title">
-                    <?= t('infrastructures.about') ?>
-                </h3>
-                <?= RichText::render(localized($infrastructure['description'] ?? ''), shorten: true) ?>
-            </div>
-        </div>
-        <?php endif; ?>
+        <aside class="col-md-4">
+            <h2 class="mt-0 d-flex align-items-center gap-10"><i class="ph ph-users text-primary"></i> <?= t('common.operating_personnel') ?>
+                <?php if ($edit_perm): ?><a href="<?= ROOTPATH ?>/infrastructures/persons/<?= e($id) ?>" class="btn primary small"><i class="ph ph-edit"></i> <?= t('action.edit') ?></a><?php endif; ?>
+            </h2>
+            <?php
+            $cardPersons = $persons;
+            $cardRole = fn($person) => $Infra->getRole($person['role'] ?? '');
+            $cardDates = [];
+            if ($cardPersons) include BASEPATH . '/components/person-cards.php';
+            else echo '<p class="text-muted">' . t('common.no_persons_connected') . '</p>';
+
+            if (array_intersect(['units', 'departments'], array_column($infrastructureFields, 'id')) && !empty($infrastructure['units'])) {
+                $widgetUnits = DB::doc2Arr($infrastructure['units']);
+                include BASEPATH . '/components/unit-hierarchy.php';
+            }
+            ?>
+        </aside>
     </div>
 
-    <h2>
-        <i class="ph ph-users text-primary"></i>
-        <?= t('common.operating_personnel') ?>
-        <?php if ($edit_perm) { ?>
-            <a href="<?= ROOTPATH ?>/infrastructures/persons/<?= $id ?>" class="font-size-16">
-                <i class="ph ph-edit"></i>
-                <span class="sr-only"><?= t('action.edit') ?></span>
-            </a>
-        <?php } ?>
-    </h2>
-
-
-    <div class="row row-eq-spacing mb-0">
-
-        <?php
-        if (empty($persons)) {
-        ?>
-            <div class="col-md-6">
-                <div class="alert primary mb-20">
-                    <?= t('common.no_persons_connected') ?>
-                </div>
-            </div>
-        <?php
-        } else foreach ($persons as $person) {
-            if (empty($person['user'])) {
-                continue;
-            }
-            $username = strval($person['user']);
-            $past = '';
-            if ($person['end'] && strtotime($person['end']) < time()) {
-                $past = 'inactive';
-            }
-        ?>
-            <div class="col-sm-6 col-md-4 col-lg-3">
-                <div class="d-flex align-items-center box p-10 mt-0 <?= $past ?>">
-
-                    <?= $Settings->printProfilePicture($username, 'profile-img small mr-20') ?>
-                    <div>
-                        <h5 class="my-0">
-                            <a href="<?= ROOTPATH ?>/profile/<?= $username ?>" class="colorless">
-                                <?= $person['name'] ?? $username ?>
-                            </a>
-                        </h5>
-                        <?= $Infra->getRole($person['role'] ?? '') ?>
-                        <?php if ($person['reporter'] ?? false) { ?>
-                            <span class="primary ml-5" data-toggle="tooltip" data-title="<?= t('infrastructures.reporter') ?>">
-                                <i class="ph ph-clipboard-text"></i>
-                            </span>
-                        <?php } ?>
-                        <br>
-
-                        <?= fromToYear($person['start'], $person['end'] ?? null, true) ?>
-
-                    </div>
-                </div>
-            </div>
-        <?php
-        } ?>
-
-    </div>
 
 
     <h2>

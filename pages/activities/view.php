@@ -1148,7 +1148,7 @@
                             foreach ($typeFields as $field_id => $props) {
                                 if (!in_array($field_id, $authorModules, true)) continue;
                                 $role = Document::author_role_from_field($field_id);
-                                if ($role === null) continue;
+                                if ($role === null || in_array($role, $authorTypes, true)) continue;
                                 $authorTypes[] = $role;
                                 $contributors = $doc[$role] ?? [];
                                 // --- Configure optional third column (avoid duplicated if/elseif in thead + tbody) ---

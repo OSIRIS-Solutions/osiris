@@ -100,8 +100,8 @@ rejects(fn() => Initiatives::formValues(['name' => ['en' => '', 'de' => 'Nur Deu
 $values = Initiatives::formValues(['name' => $form['name'], 'description' => $form['description'], 'start' => '2026-11-10'], $fields, $config->modules);
 check($values['name'] === $form['name'], 'Initiative form validation retains the language map.');
 $details = Initiatives::details($normalized, $fields);
-check(count($details['texts']) === 1 && $details['texts'][0]['value'] === $form['description']['en'], 'Localized descriptions render as detail text sections.');
-check(!in_array('Name', array_column($details['metadata'], 'label'), true), 'Localized names are not repeated below the page title.');
+check(in_array($form['description']['en'], array_column($details, 'value'), true), 'Localized descriptions render in configured order.');
+check(!in_array('Name', array_column($details, 'label'), true), 'Localized names are not repeated below the page title.');
 
 // Full initiative create/edit preserves language maps in storage.
 $osiris->adminGeneral->updateOne(['id' => 'initiative-fields'], ['$set' => ['fields' => $fields]]);

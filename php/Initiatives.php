@@ -66,27 +66,46 @@ final class Initiatives
         $format = new Document(false, 'list');
         // This is entity data, so activity type/schema initialization is unnecessary.
         $format->doc = $initiative;
-        $details = ['texts' => [], 'metadata' => []];
+        $details = [];
+        $heading = null;
         foreach ($fields as $field) {
-            if (!in_array($field['type'] ?? 'field', ['field', 'custom'], true)) continue;
+            $type = $field['type'] ?? 'field';
+            $props = DB::doc2Arr($field['props'] ?? []);
+            if ($type === 'heading') {
+                // Delay headings until their section contains visible content.
+                $heading = ['type' => 'heading', 'value' => lang($props['text'] ?? '', $props['text_de'] ?? null)];
+                continue;
+            }
+            if (in_array($type, ['paragraph', 'hr'], true)) {
+                $value = $type === 'hr' ? '' : lang($props['text'] ?? '', $props['text_de'] ?? null);
+                if ($type === 'paragraph' && trim($value) !== '') {
+                    if ($heading && trim($heading['value']) !== '') $details[] = $heading;
+                    $heading = null;
+                    $details[] = ['type' => $type, 'value' => $value];
+                } elseif ($type === 'hr' && $details && $heading === null) {
+                    $details[] = ['type' => 'hr', 'value' => ''];
+                }
+                continue;
+            }
+            if (!in_array($type, ['field', 'custom'], true)) continue;
             $id = $field['id'];
-            if (in_array($id, ['name', 'name-loc'], true)) continue; // Already shown as the page title.
-            $value = $format->get_field($id);
+            if (in_array($id, ['name', 'name-loc', 'persons', 'persons-role', 'units', 'departments'], true)) continue;
+            global $Settings;
+            if ($id === 'topics' && (!$Settings->featureEnabled('topics') || empty($initiative['topics']))) continue;
+            $value = $id === 'topics' ? $Settings->printTopics($initiative['topics'] ?? [], '', false) : $format->get_field($id);
             if ($value === null || $value === '' || $value === '-') continue;
-
             $customFormat = $format->custom_fields[$id]['format'] ?? null;
-            $longText = in_array($id, ['abstract', 'description', 'details', 'abstract-loc', 'description-loc'], true)
-                || in_array($customFormat, ['text', 'text-format'], true);
-            // The formatter returns HTML for links/rich text, but ordinary text is escaped.
+            $richtext = in_array($id, ['abstract', 'description', 'details', 'abstract-loc', 'description-loc'], true)
+                || $customFormat === 'text-format';
             if (($customFormat !== null && !in_array($customFormat, ['url', 'text-format'], true))
                 || in_array($id, ['subtitle', 'details', 'abstract'], true)) {
                 $value = nl2br(e($value));
             }
-            $details[$longText ? 'texts' : 'metadata'][] = [
-                'label' => $modules->get_name($id),
-                'value' => $value,
-            ];
+            if ($heading && trim($heading['value']) !== '') $details[] = $heading;
+            $heading = null;
+            $details[] = ['type' => 'field', 'id' => $id, 'label' => $modules->get_name($id), 'value' => $value, 'richtext' => $richtext];
         }
+        while ($details && end($details)['type'] === 'hr') array_pop($details);
         return $details;
     }
 

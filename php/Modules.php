@@ -1092,7 +1092,7 @@ class Modules
         ],
         "infrastructure-date" => [
             "fields" => ['start_date' => '', 'end_date' => ''],
-            "name" => "Infrastructure dates", "name_de" => "Infrastruktur-Laufzeit", 'label' => 'projects.project_dates',
+            "name" => "Infrastructure dates", "name_de" => "Infrastruktur-Laufzeit", 'label' => 'projects.time_frame',
             "description" => "Infrastructure dates.",
             "width" => 12, "portfolio" => "always", "tags" => ['general'], "section" => "general", "entities" => ['infrastructures'],
         ],

@@ -2,6 +2,16 @@
     if (!$linkedContents[$key]) continue;
 ?>
 <section class="initiative-section mt-20" data-initiative-section="<?= $key ?>" id="contents-<?= $key ?>" hidden>
+    <?php if (in_array($key, ['projects', 'proposals'], true)):
+        if (!class_exists('Project')) require_once BASEPATH . '/php/Project.php';
+        $linkedProject = new Project();
+    ?>
+        <div class="row row-eq-spacing my-0">
+            <?php foreach ($linkedContents[$key] as $content): $linkedProject->setProject($content); ?>
+                <div class="col-md-6"><?= $linkedProject->widgetLarge(collection: $key) ?></div>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
     <table class="table initiative-content-table w-full">
         <thead><tr><th><?= t('common.name') ?></th><th><?= t('common.date') ?></th></tr></thead>
         <tbody>
@@ -31,6 +41,7 @@
         <?php endforeach; ?>
         </tbody>
     </table>
+    <?php endif; ?>
 </section>
 <?php endforeach; ?>
 <script src="<?= ROOTPATH ?>/js/initiatives.js?v=<?= OSIRIS_BUILD ?>"></script>

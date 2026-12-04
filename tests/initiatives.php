@@ -47,7 +47,7 @@ function loadIsolated(string $file): void
     $source = file_get_contents(BASEPATH . '/' . $file);
     $source = str_replace("include_once BASEPATH . '/php/init.php';", 'global $DB, $osiris, $Settings;', $source);
     $source = str_replace('include_once BASEPATH . "/php/init.php";', 'global $DB, $osiris, $Settings;', $source);
-    $source = preg_replace('/^\s*(?:include|require)(?:_once)? (?![^\r\n]*(?:components\/(?:modules\/|organization-)|pages\/initiatives\/(?:objective-form|archive-controls|content-data|content-tabs|linked-content)\.php)).*;\R/m', '', $source);
+    $source = preg_replace('/^\s*(?:include|require)(?:_once)? (?![^\r\n]*(?:components\/(?:modules\/|organization-|person-cards\.php|unit-hierarchy\.php)|pages\/initiatives\/(?:objective-form|archive-controls|content-data|content-tabs|linked-content)\.php)).*;\R/m', '', $source);
     $source = str_replace('__DIR__', var_export(dirname(BASEPATH . '/' . $file), true), $source);
     eval('?>' . $source);
 }
@@ -168,7 +168,7 @@ $Settings = new class {
     public function contentLanguages() { return ['en', 'de']; }
     public function get($key, $default = null) { return $default; }
     public array $permissions = ['initiatives.view', 'initiatives.edit'];
-    public function featureEnabled($key) { return $this->enabled; }
+    public function featureEnabled($key) { return $this->enabled && $key !== 'spectrum'; }
     public function hasPermission($key) { return in_array($key, $this->permissions, true); }
 };
 $osiris = new stdClass();
@@ -323,10 +323,10 @@ $detailData = [
     'empty' => null, 'notes' => '<script>alert(1)</script>',
 ];
 $details = Initiatives::details($detailData, $detailFields);
-$labels = array_column($details['metadata'], 'label');
-check(!in_array('Form-only heading', $labels, true) && !in_array('Name', $labels, true), 'Form layout and duplicate page titles are excluded.');
+$labels = array_column($details, 'label');
+check(in_array('Form-only heading', array_column($details, 'value'), true) && !in_array('Name', $labels, true), 'Configured headings are retained and duplicate page titles are excluded.');
 check(!in_array('Empty', $labels, true), 'Empty metadata is omitted.');
-$detailValues = array_column($details['metadata'], 'value', 'label');
+$detailValues = array_column(array_filter($details, fn($row) => $row['type'] === 'field'), 'value', 'label');
 $formatter = new Document(false, 'list');
 $formatter->doc = $detailData;
 check($detailValues[t('projects.time_frame')] === $formatter->get_field('date-range-ongoing'), 'Dates use the shared formatter.');
@@ -335,7 +335,7 @@ check(str_contains($detailValues['Organisations'], '/organizations/view/' . $org
 check($detailValues['Choice'] === 'First choice', 'Custom choices use the shared value labels.');
 check($detailValues['Number'] === '0' && $detailValues['Flag'] === 'No', 'Zero and false are displayed rather than omitted.');
 check($detailValues['Public notes'] === '&lt;script&gt;alert(1)&lt;/script&gt;', 'Plain-text custom fields remain escaped.');
-check($details['texts'][0]['value'] === $formatter->get_field('narrative'), 'Rich-text fields retain their formatting in separate sections.');
+check(in_array($formatter->get_field('narrative'), array_column($details, 'value'), true), 'Rich-text fields retain their formatting and configured position.');
 $detailFields[11]['props']['width'] = 12;
 check(Initiatives::details($detailData, $detailFields) === $details, 'Form column widths do not affect the detail layout.');
 

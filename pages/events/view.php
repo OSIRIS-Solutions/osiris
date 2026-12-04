@@ -36,30 +36,7 @@ $interest = in_array($_SESSION['username'], $conference['interests']);
 $participate = in_array($_SESSION['username'], $conference['participants']);
 ?>
 
-<style>
-    .badge.person {
-        /* d-flex align-items-center */
-        display: inline-flex;
-        align-items: center;
-        padding: 0.5rem 1rem;
-        background: white;
-        border: var(--border-width) solid var(--border-color);
-        min-width: 18rem;
-        margin-bottom: .5rem;
-        margin-right: .5rem;
-    }
 
-    .badge.person:hover {
-        box-shadow: 0px 3px 3px 0px var(--primary-color-20);
-    }
-
-    .badge.person img {
-
-        /* profile-img small mr-20 */
-        height: 5rem;
-        margin-right: 1rem;
-    }
-</style>
 
 <h1><?= e($conference['title']) ?></h1>
 <?php if (in_array('title_full', array_column($eventFields, 'id'), true) && !empty($conference['title_full'])): ?>
@@ -67,12 +44,7 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
 <?php endif; ?>
 
 
-<?php
-require_once BASEPATH . '/php/RichText.php';
-echo RichText::render($conference['description'] ?? '', shorten: true);
-?>
-
-
+<?php require_once BASEPATH . '/php/RichText.php'; ?>
 
 <div class="row row-eq-spacing">
 
@@ -104,14 +76,27 @@ echo RichText::render($conference['description'] ?? '', shorten: true);
         <?php } ?>
 
         <table class="table">
-            <?php foreach ($eventFields as $field):
+            <?php $pendingHeading = null; foreach ($eventFields as $field):
                 $fieldType = $field['type'] ?? 'field';
                 $id = $field['id'] ?? '';
                 $props = $field['props'] ?? [];
-                if (in_array($id, ['event-title', 'title_full', 'event-description'], true)) continue;
+                if (in_array($id, ['event-title', 'title_full', 'persons', 'persons-role'], true)) continue;
+                    if ($fieldType === 'heading') {
+                        $pendingHeading = lang($props['text'] ?? '', $props['text_de'] ?? null);
+                        continue;
+                    }
+                    if (in_array($fieldType, ['field', 'custom'], true)) {
+                        $value = $eventFormat->getEventField(DB::doc2Arr($conference), $id);
+                        if ($value === null || $value === '' || $value === '-') continue;
+                    } elseif ($fieldType === 'paragraph' && trim(lang($props['text'] ?? '', $props['text_de'] ?? null)) === '') continue;
+                    if ($pendingHeading !== null && $fieldType !== 'hr') {
+                        if (trim($pendingHeading) !== '') echo '<tr class="project-detail-section"><td><strong>' . e($pendingHeading) . '</strong></td></tr>';
+                        $pendingHeading = null;
+                    } elseif ($pendingHeading !== null) continue;
+
             ?>
                 <tr>
-                    <td colspan="2">
+                    <td>
                         <?php if ($fieldType === 'heading'): ?>
                             <strong><?= e(lang($props['text'] ?? '', $props['text_de'] ?? null)) ?></strong>
                         <?php elseif ($fieldType === 'paragraph'): ?>
@@ -120,7 +105,8 @@ echo RichText::render($conference['description'] ?? '', shorten: true);
                             <hr>
                         <?php else: ?>
                             <span class="key"><?= e($eventModules->get_name($id)) ?></span>
-                            <?= $eventFormat->getEventField(DB::doc2Arr($conference), $id) ?: '-' ?>
+                            
+                            <?= $id === 'event-description' || ($eventFormat->custom_fields[$id]['format'] ?? '') === 'text-format' ? (RichText::render((string) $value, shorten: true) ?: '-') : ($value ?: '-') ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -142,7 +128,7 @@ echo RichText::render($conference['description'] ?? '', shorten: true);
     </div>
 
     <div class="col-12 col-md-6">
-        <h2><?= t('events.participating_persons') ?></h2>
+        <h2><i class="ph ph-users text-primary"></i> <?= t('common.persons') ?></h2>
         <div class="btn-toolbar">
             <div class="btn-group">
                 <?php if ($participate) { ?>
@@ -172,46 +158,37 @@ echo RichText::render($conference['description'] ?? '', shorten: true);
             } ?>
         </div>
 
-        <?php if (empty($conference['participants'])) : ?>
-            <div class="box padded">
-                <?= t('events.no_one_will_participate_or_has_participated') ?>
-            </div>
-        <?php else : ?>
-            <?php foreach ($conference['participants'] as $username) : ?>
-                <div class="badge person">
-                    <?= $Settings->printProfilePicture($username, 'img') ?>
-                    <div class="">
-                        <b class="my-0">
-                            <a href="<?= ROOTPATH ?>/profile/<?= $username ?>" class="colorless">
-                                <?= $DB->getNameFromId($username) ?>
-                            </a>
-                        </b>
-                    </div>
-                </div>
-            <?php endforeach; ?>
+        <?php
+        // Show each person once, retaining both their configured role and participation state.
+        $eventPeople = [];
+        if (array_intersect(['persons', 'persons-role'], array_column($eventFields, 'id'))) {
+            foreach (DB::doc2Arr($conference['persons'] ?? []) as $person) {
+                $key = $person['user'] ?? json_encode($person);
+                $eventPeople[$key] = $person;
+            }
+        }
+        foreach ($conference['participants'] ?? [] as $username) $eventPeople[$username] ??= ['user' => $username];
+        $cardPersons = array_values($eventPeople);
+        $cardDates = [];
+        $cardRole = function ($person) use ($conference, $eventFields, $Vocabulary) {
+            $labels = [];
+            if (in_array('persons-role', array_column($eventFields, 'id'), true) && isset($person['role'])) $labels[] = $Vocabulary->getValue('persons-role', $person['role'], $person['role']);
+            if (in_array($person['user'] ?? '', DB::doc2Arr($conference['participants'] ?? []), true)) $labels[] = t('events.participation');
+            if (in_array($person['user'] ?? '', DB::doc2Arr($conference['interests'] ?? []), true)) $labels[] = t('events.interest');
+            return implode(' · ', $labels);
+        };
+        if ($cardPersons) include BASEPATH . '/components/person-cards.php';
+        else echo '<p class="text-muted">' . t('common.no_persons_connected') . '</p>';
+        $remainingInterests = array_diff(DB::doc2Arr($conference['interests'] ?? []), array_column($cardPersons, 'user'));
+        if ($remainingInterests): ?>
+            <h3><?= t('events.interested_persons') ?></h3>
+            <?php
+            $cardPersons = array_values($remainingInterests);
+            $cardRole = null;
+            include BASEPATH . '/components/person-cards.php';
+            ?>
         <?php endif; ?>
 
-
-        <h3><?= t('events.interested_persons') ?>:</h3>
-
-        <?php if (empty($conference['interests'])) : ?>
-            <div class="box padded">
-                <?= t('events.no_one_is_currently_interested') ?>
-            </div>
-        <?php else : ?>
-            <?php foreach ($conference['interests'] as $username) : ?>
-                <div class="badge person">
-                    <?= $Settings->printProfilePicture($username, 'img') ?>
-                    <div class="">
-                        <b class="my-0">
-                            <a href="<?= ROOTPATH ?>/profile/<?= $username ?>" class="colorless">
-                                <?= $DB->getNameFromId($username) ?>
-                            </a>
-                        </b>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        <?php endif; ?>
     </div>
 </div>
 

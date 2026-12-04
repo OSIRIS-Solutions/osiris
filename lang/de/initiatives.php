@@ -80,4 +80,5 @@ return [
     'clear_selection' => 'Auswahl entfernen',
     'choose_initiative_first' => 'Bitte wähle zuerst eine Initiative.',
     'combined_no_objectives' => 'Keine Objectives vorhanden.',
+    'no_details' => 'Es sind keine weiteren Angaben hinterlegt.',
 ];

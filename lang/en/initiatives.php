@@ -80,4 +80,5 @@ return [
     'clear_selection' => 'Clear selection',
     'choose_initiative_first' => 'Choose an initiative first.',
     'combined_no_objectives' => 'No objectives available.',
+    'no_details' => 'No further details have been entered.',
 ];

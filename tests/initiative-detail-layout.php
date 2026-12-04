@@ -1,0 +1,39 @@
+<?php
+// The prototype preserves section order and does not expose hidden membership fields.
+ob_start(); require __DIR__ . '/initiatives.php'; $baseline = ob_get_clean();
+ob_start(); $baselineChecks = $checks;
+loadIsolated('php/Groups.php');
+$schema = [
+    ['id' => 'name', 'type' => 'field'],
+    ['type' => 'heading', 'props' => ['text' => 'Overview']],
+    ['id' => 'description-loc', 'type' => 'field'],
+    ['id' => 'website', 'type' => 'field'],
+    ['type' => 'heading', 'props' => ['text' => 'Hidden section']],
+    ['id' => 'comment', 'type' => 'field', 'props' => ['roles' => 'admin']],
+    ['type' => 'heading', 'props' => ['text' => 'Empty section']],
+    ['id' => 'subtitle', 'type' => 'field'],
+    ['type' => 'heading', 'props' => ['text' => 'Memberships']],
+    ['id' => 'persons-role', 'type' => 'field'], ['id' => 'units', 'type' => 'field'],
+];
+$osiris->adminGeneral->updateOne(['id' => 'initiative-fields'], ['$set' => ['fields' => $schema]]);
+$osiris->groups->insertOne(['id' => 'ROOT', 'parent' => 0, 'level' => 0, 'name' => ['en' => 'Institute'], 'unit' => 'institute', 'color' => '#000000']);
+$osiris->groups->insertOne(['id' => 'D1', 'parent' => 'ROOT', 'level' => 1, 'name' => ['en' => 'Department'], 'unit' => 'department', 'color' => '#125abc']);
+$initiative = ['_id' => new MongoDB\BSON\ObjectId(), 'name' => 'Example', 'description' => ['en' => '<p><strong>Description first</strong></p>'], 'website' => 'https://example.org', 'comment' => 'Private information', 'units' => ['D1'], 'persons' => [['first' => 'Alex', 'last' => '<test>', 'role' => 'member'], ['first' => 'Alex', 'last' => '<test>', 'role' => 'member']]];
+ob_start(); loadIsolated('pages/initiatives/view.php'); $html = ob_get_clean();
+$dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
+check(strpos($html, 'Overview') < strpos($html, 'Description first') && strpos($html, 'Description first') < strpos($html, 'https://example.org'), 'Headings, formatted description and metadata retain their configured order.');
+check($xpath->query('//tr[contains(@class,"project-detail-section")]/td/strong')->length === 1 && !str_contains($html, '<strong class="text-primary">'), 'Section headings reuse the grey project detail styling rather than link colours.');
+check(!str_contains($html, 'Hidden section') && !str_contains($html, 'Empty section') && !str_contains($html, 'Private information'), 'Role-hidden and empty sections are omitted.');
+check($xpath->query('//*[@data-initiative-section="details"]//aside//table[contains(@class,"full-cards")]//tbody/tr')->length === 1 && str_contains($html, 'Alex &lt;test&gt;'), 'Persons appear once as escaped cards in the sidebar.');
+check($xpath->query('//*[@data-initiative-section="details"]//div[contains(@class,"col-lg-7")]//table//a[contains(@href,"/groups/view/")]')->length === 0 && str_contains($html, '/groups/view/D1') && !str_contains($html, '#125abc'), 'Units use the existing project hierarchy widget without extra colour styling.');
+$cardPersons = [['first' => 'Alex', 'last' => 'Example', 'start' => '2024-01-01', 'end' => null]];
+$cardRole = null; $cardDates = [];
+ob_start(); include BASEPATH . '/components/person-cards.php'; $openPeriod = ob_get_clean();
+check(str_contains($openPeriod, '2024 - ' . t('common.today')), 'An open person membership explicitly ends in today.');
+check($xpath->query('//nav/a[@href="#details"]')->length === 1 && $xpath->query('//section[@id="objectives" and @hidden]')->length === 1, 'The details tab opens first, with objectives in their own panel.');
+foreach ($schema as &$field) if (in_array($field['id'] ?? '', ['persons-role', 'units'], true)) $field['props']['roles'] = 'admin';
+unset($field);
+$osiris->adminGeneral->updateOne(['id' => 'initiative-fields'], ['$set' => ['fields' => $schema]]);
+ob_start(); loadIsolated('pages/initiatives/view.php'); $hidden = ob_get_clean();
+check(!str_contains($hidden, 'Alex &lt;test&gt;') && !str_contains($hidden, '/groups/view/D1'), 'Sidebar widgets respect the same role restrictions as the fields.');
+ob_end_clean(); echo $baseline; echo 'Initiative detail layout checks passed (' . ($checks - $baselineChecks) . " checks).\n";

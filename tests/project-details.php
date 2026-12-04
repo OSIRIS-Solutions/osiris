@@ -50,6 +50,11 @@ check($rows['abstract-loc']['value'] === '<p>Rich summary</p>', 'Localized rich 
 check(!isset($rows['comment']), 'Role-restricted fields and stale legacy modules are not displayed.');
 $adminDetails = ProjectForms::details($project, 'project', ['admin']);
 check(in_array('comment', array_column($adminDetails, 'id'), true), 'Authorized users see role-restricted fields.');
+$project->isProposal = true;
+$project->project['persons'] = [['name' => 'Applicant', 'role' => 'applicant']];
+check(!in_array('persons-project', array_column(ProjectForms::details($project, 'project'), 'id'), true), 'Proposal persons are reserved for the shared sidebar cards instead of being repeated in the detail table.');
+$project->isProposal = false;
+$project->project['rejection_date'] = '2026-01-02';
 $rejected = ProjectForms::details($project, 'rejected');
 check(array_column($rejected, 'id') === ['rejection_date'], 'Rejected details use their own configuration without project persons.');
 $Project = $project; $edit_perm = false;
