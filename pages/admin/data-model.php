@@ -26,6 +26,7 @@ $config = new FormBuilder(
 );
 $fields = Initiatives::fields($osiris);
 $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
+$fields = $config->availableFields($fields);
 ?>
 
 <div class="container w-800 mw-full">
@@ -56,7 +57,7 @@ $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
 
             <h2 class="font-size-18"><?= t('common.data_fields') ?>:</h2>
             <div class="my-10">
-                <?php foreach ($fields as $field):
+                <?php include BASEPATH . '/components/form-builder-errors.php'; foreach ($fields as $field):
                     $props = $field['props'] ?? [];
                     $fieldType = $field['type'] ?? 'field';
                     $id = $field['id'] ?? '';
@@ -96,13 +97,14 @@ $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
         $config = $forms::builder();
         $fields = $forms::fields($osiris);
         $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
+        $fields = $config->availableFields($fields);
     ?>
         <div class="box" id="<?= e($entity) ?>">
             <div class="content">
                 <h2 class="title"><i class="ph-duotone <?= e($entityIcon) ?>"></i> <?= t('common.' . $entity) ?></h2>
                 <h2 class="font-size-18"><?= t('common.data_fields') ?>:</h2>
                 <div class="my-10">
-                    <?php foreach ($fields as $field):
+                    <?php include BASEPATH . '/components/form-builder-errors.php'; foreach ($fields as $field):
                         $props = $field['props'] ?? [];
                         $fieldType = $field['type'] ?? 'field';
                         $id = $field['id'] ?? '';
@@ -144,13 +146,15 @@ $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
     $config = InfrastructureForms::builder();
     $fields = InfrastructureForms::fields($osiris);
     $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
+    $fields = $config->availableFields($fields);
     ?>
     <div class="box" id="infrastructures">
         <div class="content">
             <h2 class="title"><i class="ph-duotone ph-hard-drives"></i> <?= t('common.infrastructures') ?></h2>
             <h2 class="font-size-18"><?= t('common.data_fields') ?>:</h2>
             <div class="my-10">
-                <?php foreach ($fields as $field):
+                <?php include BASEPATH . '/components/form-builder-errors.php'; 
+                foreach ($fields as $field):
                     $props = $field['props'] ?? [];
                     $fieldType = $field['type'] ?? 'field';
                     $id = $field['id'] ?? '';

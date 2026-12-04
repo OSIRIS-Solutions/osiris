@@ -49,9 +49,9 @@ foreach (['activities', 'initiatives'] as $entity) {
 }
 $catalog = array_column(json_decode(file_get_contents(BASEPATH . '/data/vocabulary.json'), true), null, 'id');
 check(array_column($catalog['persons-role']['values'], 'id') === ['member', 'lead', 'co-lead'], 'The vocabulary provides the requested defaults.');
-rejects(fn() => FormBuilder::validateFields([
+check(FormBuilder::validateFields([
     ['id' => 'persons', 'type' => 'field'], ['id' => 'persons-role', 'type' => 'field'],
-]), 'The shared storage field cannot be added twice.');
+]) !== [], 'The shared storage field cannot be added twice.');
 
 Vocabulary::$roles = [
     ['id' => 'member', 'en' => 'Participant', 'de' => 'Teilnehmend'],

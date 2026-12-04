@@ -36,9 +36,9 @@ check($xpath->query('//*[@data-objective-group and @data-initiative-id="' . $par
 $ambiguous = $render(['initiatives' => [(string) $parent, (string) $other]]);
 check(str_contains($ambiguous, 'data-ambiguous="true"') && !str_contains($ambiguous, ' checked'), 'Existing multiple initiatives require an explicit choice instead of silently picking the last radio.');
 foreach (['initiatives', 'objectives'] as $conflict) {
-    rejects(fn() => FormBuilder::validateFields([['id' => 'initiatives-objectives', 'type' => 'field'], ['id' => $conflict, 'type' => 'field']]), 'Separate selectors cannot be combined with the new field.');
+    check(FormBuilder::validateFields([['id' => 'initiatives-objectives', 'type' => 'field'], ['id' => $conflict, 'type' => 'field']]) !== [], 'Separate selectors cannot be combined with the new field.');
 }
-rejects(fn() => FormBuilder::validateFields([['id' => 'initiatives', 'type' => 'field'], ['id' => 'objectives', 'type' => 'field']]), 'Separate initiative and objective fields cannot be used together.');
+check(FormBuilder::validateFields([['id' => 'initiatives', 'type' => 'field'], ['id' => 'objectives', 'type' => 'field']]) !== [], 'Separate initiative and objective fields cannot be used together.');
 foreach (['initiatives', 'objectives', 'initiatives-objectives'] as $module) {
     FormBuilder::validateFields([['id' => $module, 'type' => 'field']]);
     check(true, "The $module field is valid on its own.");

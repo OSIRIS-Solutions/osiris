@@ -870,4 +870,7 @@ return [
     'go_back_to_overview' => 'Zurück zur Übersicht',
     'copy_of_name' => 'Kopie von {{name}}',
     'google_scholar_import_is_currently_disabled' => 'Der Import aus Google Scholar ist derzeit deaktiviert, da automatisierte Abfragen nun aktiv von Google blockiert werden.',
+    'form_field_unavailable' => 'Das Feld „{{field}}“ ist nicht verfügbar und wird übersprungen. Prüfe die installierten Module oder wende dich an die Administration. Speichern ist erst mit einer vollständigen Konfiguration möglich.',
+    'form_system_field_invalid' => 'Das Systemfeld „{{field}}“ fehlt oder ist falsch konfiguriert. Stelle es vor dem Speichern wieder her und behalte die vorgeschriebenen Pflichtfeld- und Sichtbarkeitseinstellungen bei.',
+    'use_either_units_or_departments' => 'Verwende entweder Organisationseinheiten oder Abteilungen; beide speichern dieselbe Zuordnung.',
 ];

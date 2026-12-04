@@ -4,6 +4,7 @@ define('BASEPATH', dirname(__DIR__));
 define('ROOTPATH', '/osiris');
 define('OSIRIS_BUILD', 'test');
 require BASEPATH . '/php/FormBuilder.php';
+require_once __DIR__ . '/fixtures/interface-language.php';
 
 function check(bool $condition, string $message): void
 {
@@ -11,12 +12,7 @@ function check(bool $condition, string $message): void
 }
 function rejects(array $fields, array $rules, string $message): void
 {
-    try {
-        FormBuilder::validateSystemFields($fields, $rules);
-    } catch (InvalidArgumentException $e) {
-        return;
-    }
-    throw new RuntimeException($message);
+    check(FormBuilder::validateSystemFields($fields, $rules) !== [], $message);
 }
 
 $rules = ['title' => ['required' => true], 'date-range-ongoing' => ['required' => false]];
@@ -66,6 +62,7 @@ FormBuilder::validateSystemFields([], []);
 require_once __DIR__ . '/fixtures/interface-language.php';
 function localized($value) { return is_array($value) ? $value['en'] : $value; }
 function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }
+function je($value) { return json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); }
 $Settings = new class { public function getRoles() { return ['user', 'admin']; } };
 $osiris = (object) ['adminTypes' => new class {
     public function find($filter = []) {
@@ -84,12 +81,17 @@ set_error_handler(function ($severity, $message, $file, $line) {
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
 foreach (['initiatives', 'activities'] as $entity) {
-    $config = (object) [
+    $properties = [
         'entity' => $entity, 'entityLabel' => 'Test', 'redirectUrl' => '/save', 'backUrl' => '/back',
         'canBeCopied' => $entity === 'activities', 'tags' => [],
         'systemFields' => $entity === 'initiatives' ? FormBuilder::INITIATIVE_SYSTEM_FIELDS : [],
         'modules' => ['title' => ['id' => 'title', 'name' => 'Title', 'type' => 'field', 'width' => 12]],
     ];
+    $config = (new ReflectionClass(FormBuilder::class))->newInstanceWithoutConstructor();
+    foreach ($properties as $property => $value) (new ReflectionProperty(FormBuilder::class, $property))->setValue($config, $value);
+    foreach (['name' => 'field', 'date-range-ongoing' => 'field', 'custom-example' => 'custom'] as $fieldId => $fieldType) {
+        $config->modules[$fieldId] = ['id' => $fieldId, 'name' => $fieldId, 'type' => $fieldType, 'width' => 12];
+    }
     $fields = [['id' => 'custom-example', 'type' => 'custom', 'props' => []]];
     $type = ['id' => 'example', 'name' => 'Example', 'parent' => 'publications'];
     $copy = false;

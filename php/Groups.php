@@ -408,6 +408,38 @@ class Groups
         return $tree;
     }
 
+    /** Explicit references only; never expand to parent units. */
+    public static function normalizeLinks($values, $database, bool $departmentsOnly = false): array
+    {
+        if ($values instanceof Traversable) $values = iterator_to_array($values);
+        if (!is_array($values)) $values = [];
+        $ids = array_values(array_unique(array_filter($values, fn($id) => is_string($id) && $id !== '')));
+        if (!$ids) return [];
+        $filter = ['id' => ['$in' => $ids]];
+        if ($departmentsOnly) $filter['level'] = 1;
+        $allowed = [];
+        foreach ($database->groups->find($filter) as $group) $allowed[] = (string) $group['id'];
+        return array_values(array_intersect($ids, $allowed));
+    }
+
+    /** Use the explicitly configured level 1 colour; black means no custom colour. */
+    public function selectionColor(string $id): string
+    {
+        $seen = [];
+        while (isset($this->groups[$id]) && !isset($seen[$id])) {
+            $seen[$id] = true;
+            $group = $this->groups[$id];
+            if ((int) ($group['level'] ?? -1) === 0) return '#000000';
+            if ((int) ($group['level'] ?? -1) === 1) {
+                $color = $group['color'] ?? '';
+                return preg_match('/^#[0-9a-f]{6}$/iD', $color) && strtolower($color) !== '#000000'
+                    ? $color : 'var(--primary-color)';
+            }
+            $id = (string) ($group['parent'] ?? '');
+        }
+        return 'var(--primary-color)';
+    }
+
     public function getHierarchyTree()
     {
         $groups = array_values($this->groups);

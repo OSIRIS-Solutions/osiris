@@ -208,38 +208,27 @@ final class ProjectForms
         return array_values(array_unique($ids));
     }
 
-    public static function validate(array $fields, FormBuilder $config): void
+    public static function validate(array $fields, FormBuilder $config): array
     {
-        if (!array_is_list($fields)) throw new InvalidArgumentException('Invalid form schema.');
-        $seen = [];
-        foreach ($fields as $field) {
-            if (!is_array($field) || !is_string($field['type'] ?? null)
-                || (isset($field['props']) && !is_array($field['props']))) throw new InvalidArgumentException('Invalid form element.');
-            if (in_array($field['type'], ['heading', 'paragraph', 'hr'], true)) continue;
-            $id = $field['id'] ?? null;
-            if (!is_string($id) || !isset($config->modules[$id]) || $config->modules[$id]['type'] !== $field['type']) {
-                throw new InvalidArgumentException('Field not available in this phase: ' . (is_string($id) ? $id : ''));
-            }
-            if (isset($seen[$id])) throw new InvalidArgumentException('Duplicate field: ' . $id);
-            $seen[$id] = true;
-        }
-        FormBuilder::validateFields($fields, $config->systemFields);
+        return $config->validateSchema($fields);
     }
 
-    public static function save($collection, $projectType, string $phase, array $fields): void
+    public static function save($collection, $projectType, string $phase, array $fields): array
     {
-        if (!self::phase($projectType, $phase)) throw new InvalidArgumentException(t('admin.unknown_project_phase'));
-        self::validate($fields, self::builder($projectType, $phase));
+        if (!self::phase($projectType, $phase)) return [t('admin.unknown_project_phase')];
+        $errors = self::validate($fields, self::builder($projectType, $phase));
+        if ($errors) return $errors;
         $set = ['updated' => date('Y-m-d'), 'updated_by' => $_SESSION['username'], 'stage' => max(2, (int) ($projectType['stage'] ?? 1))];
         foreach ($projectType['phases'] ?? [] as $index => $existing) {
             if ($existing['id'] !== $phase) continue;
             $set['phases.' . $index . '.fields'] = $fields;
             $collection->updateOne(['_id' => $projectType['_id']], ['$set' => $set]);
-            return;
+            return [];
         }
         $collection->updateOne(['_id' => $projectType['_id']], [
             '$set' => $set,
             '$push' => ['phases' => self::phase($projectType, $phase) + ['fields' => $fields]],
         ]);
+        return [];
     }
 }

@@ -92,9 +92,9 @@ $fields = FormBuilder::prepareFields([
 ], FormBuilder::INITIATIVE_SYSTEM_FIELDS);
 check(!in_array('name', array_column($fields, 'id'), true), 'Localized names satisfy the system-name requirement without adding a duplicate field.');
 FormBuilder::validateFields($fields, FormBuilder::INITIATIVE_SYSTEM_FIELDS);
-rejects(fn() => FormBuilder::validateFields([
+check(FormBuilder::validateFields([
     ['id' => 'title', 'type' => 'field'], ['id' => 'title-loc', 'type' => 'field'],
-]), 'Plain and localized variants cannot overwrite each other.');
+]) !== [], 'Plain and localized variants cannot overwrite each other.');
 $config = new FormBuilder('Test', '', entity: 'initiatives', systemFields: FormBuilder::INITIATIVE_SYSTEM_FIELDS);
 rejects(fn() => Initiatives::formValues(['name' => ['en' => '', 'de' => 'Nur Deutsch'], 'start' => '2026-11-10'], $fields, $config->modules), 'A required localized field needs a base-language value.');
 $values = Initiatives::formValues(['name' => $form['name'], 'description' => $form['description'], 'start' => '2026-11-10'], $fields, $config->modules);

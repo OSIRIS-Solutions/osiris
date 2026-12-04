@@ -1432,6 +1432,24 @@ class Document extends Settings
         }
         $Vocabulary = new Vocabulary();
         switch ($module) {
+            case 'departments':
+            case 'units':
+                if (!class_exists('Groups')) require_once __DIR__ . '/Groups.php';
+                $groups = new Groups();
+                $parts = [];
+                foreach (DB::doc2Arr($this->doc['units'] ?? []) as $id) {
+                    if (!is_string($id)) continue;
+                    $group = $groups->groups[$id] ?? null;
+                    $name = $group ? localized($group['name'], $this->lang) : $id;
+                    if ($name === '') $name = $id;
+                    if (in_array($this->usecase, ['print', 'word', 'portal'], true)) {
+                        $parts[] = e($name);
+                    } else {
+                        $parts[] = '<a class="badge" href="' . ROOTPATH . '/groups/view/' . rawurlencode($id)
+                            . '" style="border-left: .3rem solid ' . e($groups->selectionColor($id)) . '">' . e($name) . '</a>';
+                    }
+                }
+                return implode(', ', $parts);
             case "affiliation": // ["book"],
                 return $this->getVal('affiliation');
             case 'initiatives-objectives':

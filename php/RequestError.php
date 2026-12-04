@@ -41,7 +41,9 @@ function renderRequestError(Throwable $error): void
         return;
     }
     // A response that has already started can only receive an inline notice.
-    $fragment = headers_sent() || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
+    $ajax = strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
+    $started = headers_sent() && !$ajax;
+    $fragment = $started || $ajax;
     if (!$fragment): ?>
         <!doctype html>
         <html lang="<?= e($language) ?>">
@@ -56,8 +58,12 @@ function renderRequestError(Throwable $error): void
         <body>
             <main class="container w-800 h-full align-content-center">
             <?php endif; ?>
-            <div class="alert danger without-icon" role="alert">
-                <h1><?= e($message) ?></h1>
+            <?php if ($started): ?>
+                <dialog id="request-error-dialog" aria-labelledby="request-error-title" style="position:fixed; inset:0; margin:0; border:0; padding:2rem; width:100vw; max-width:none; height:100vh; max-height:none; overflow:auto; box-sizing:border-box; background:white; color:#263238; font:16px/1.5 sans-serif; z-index:2147483647;">
+            <?php endif; ?>
+            <div class="alert danger without-icon" role="alert" style="display:block; min-width:0; max-width:100%; overflow-wrap:anywhere;">
+
+                <h1 id="request-error-title" style="font-size:1.75rem; line-height:1.3"><?= e($message) ?></h1>
                 <p><?= e($help) ?></p>
                 <?php if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET'): ?>
                     <p><?= e($text('error.check_before_retrying')) ?></p>
@@ -73,6 +79,17 @@ function renderRequestError(Throwable $error): void
                 <button type="button" class="btn" onclick="window.history.back()"><?= e($text('navigation.go_back')) ?></button>
                 <a class="btn danger" href="<?= ROOTPATH ?>/"><?= e($text('navigation.go_home')) ?></a>
             </div>
+            <?php if ($started): ?>
+                </dialog>
+                <script>
+                    (() => {
+                        const dialog = document.getElementById('request-error-dialog');
+                        document.body.appendChild(dialog);
+                        if (typeof dialog.showModal === 'function') dialog.showModal();
+                        else { dialog.setAttribute('open', ''); dialog.style.display = 'block'; }
+                    })();
+                </script>
+            <?php endif; ?>
             <?php if (!$fragment): ?>
             </main>
         </body>

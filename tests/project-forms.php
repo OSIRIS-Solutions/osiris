@@ -31,7 +31,7 @@ foreach (ProjectForms::phases($projectType) as $phase) {
     if ($id === 'rejected') {
         check(!isset($config->modules['persons-project']) && $fields === $withoutPersons, 'Rejected forms do not include project persons.');
         ProjectForms::validate($withoutPersons, $config);
-    } else rejects(fn() => ProjectForms::validate($withoutPersons, $config), "Project persons cannot be removed in $id.");
+    } else check(ProjectForms::validate($withoutPersons, $config) !== [], "Project persons cannot be removed in $id.");
     foreach (['submission_date', 'approval_date', 'rejection_date'] as $date) {
         $expected = ['submission_date' => 'proposed', 'approval_date' => 'approved', 'rejection_date' => 'rejected'][$date];
         check(isset($config->modules[$date]) === ($id === $expected), "$date is only available in its matching phase.");
@@ -55,14 +55,14 @@ $localized = array_reverse($localized);
 ProjectForms::validate($localized, $proposed);
 check(true, 'Admins may reposition system fields.');
 $forbidden = $fields; $forbidden[] = ['id' => 'project-date', 'type' => 'field', 'props' => []];
-rejects(fn() => ProjectForms::validate($forbidden, $proposed), 'Posting a field hidden from the catalogue is rejected.');
+check(ProjectForms::validate($forbidden, $proposed) !== [], 'Posting a field hidden from the catalogue is rejected.');
 check(ProjectForms::unavailable($forbidden, $proposed) === ['project-date'], 'Incompatible old fields are reported instead of silently discarded.');
 $malformed = $fields; $malformed[] = 'invalid';
-rejects(fn() => ProjectForms::validate($malformed, $proposed), 'Malformed schema elements are rejected.');
+check(ProjectForms::validate($malformed, $proposed) !== [], 'Malformed schema elements are rejected.');
 $duplicate = $fields; $duplicate[] = array_values(array_filter($fields, fn($field) => ($field['type'] ?? '') === 'field'))[0];
-rejects(fn() => ProjectForms::validate($duplicate, $proposed), 'Duplicate fields are rejected.');
+check(ProjectForms::validate($duplicate, $proposed) !== [], 'Duplicate fields are rejected.');
 $layout = $fields; $layout[] = ['type' => 'script', 'props' => []];
-rejects(fn() => ProjectForms::validate($layout, $proposed), 'Unrecognized element types are rejected.');
+check(ProjectForms::validate($layout, $proposed) !== [], 'Unrecognized element types are rejected.');
 $custom = $fields; $custom[] = ['id' => 'secret', 'type' => 'custom', 'props' => []];
 ProjectForms::validate($custom, $proposed);
 check(true, 'Registered custom fields remain available across phases.');
@@ -98,7 +98,7 @@ check(count($saved['phases']) === 4 && $saved['phases'][3]['id'] === 'draft', 'S
 ProjectForms::save($collection, $saved, 'draft', $draft);
 check(count($collection->findOne(['id' => 'grant'])['phases']) === 4, 'Saving draft again does not duplicate its phase.');
 $writeCount = $collection->writes;
-rejects(fn() => ProjectForms::save($collection, $saved, 'proposed', $forbidden), 'Invalid fields cannot be persisted.');
+check(ProjectForms::save($collection, $saved, 'proposed', $forbidden) !== [], 'Invalid fields cannot be persisted.');
 check($collection->writes === $writeCount, 'Rejected saves perform no writes.');
 
 // Render the actual overview and shared builder.

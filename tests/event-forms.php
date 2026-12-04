@@ -7,7 +7,15 @@ require_once BASEPATH . '/php/RichText.php';
 $osiris->conferences = new MemoryCollection();
 $fields = EventForms::fields($osiris);
 check(array_column($fields, 'id') === ['event-title', 'title_full', 'event-type', 'event-description', 'date-range', 'location', 'country', 'url', 'topics', 'tags', 'event-public'], 'The default preserves the existing event field order.');
+$collisionId = new MongoDB\BSON\ObjectId();
+$osiris->adminFields->insertOne(['_id' => $collisionId, 'id' => 'event-type', 'name' => 'Legacy custom type', 'format' => 'string']);
+$missing = new FormBuilder('Events', '', entity: 'events', systemFields: ['missing-field' => ['required' => true]]);
+check($missing->errors !== [] && isset($missing->modules['event-title']), 'An unavailable system field yields a message while the rest of the catalogue remains usable.');
+$visible = $missing->availableFields([['id' => 'missing-field', 'type' => 'field'], ['id' => 'event-title', 'type' => 'field']]);
+check(array_column($visible, 'id') === ['event-title'] && $missing->validateSchema($visible) !== [], 'Unavailable fields are skipped for display but incomplete configurations cannot be saved.');
 $config = EventForms::builder();
+check($config->modules['event-type']['type'] === 'field' && $config->modules['event-type']['fields'] === ['type'], 'A custom field with a reserved ID cannot replace the event system field or break the builder.');
+unset($osiris->adminFields->documents[(string) $collisionId]);
 check(array_diff(['event-title', 'event-description', 'event-public', 'event-type', 'title_full', 'url', 'initiatives', 'objectives', 'persons', 'persons-role'], array_keys($config->modules)) === [], 'Event fields and the new association modules are available.');
 check(array_intersect(['title', 'description', 'public'], array_keys($config->modules)) === [], 'Event forms offer explicit event modules instead of context-dependent generic variants.');
 $legacy = [
@@ -20,7 +28,7 @@ $legacy = [
 $upgraded = EventForms::upgradeFields($legacy);
 check(array_column(array_slice($upgraded, 0, 3), 'id') === ['event-title', 'event-description', 'event-public'] && $upgraded[0]['props'] === $legacy[0]['props'] && $upgraded[1]['props'] === $legacy[1]['props'] && $upgraded[3] === $legacy[3] && $upgraded[4] === $legacy[4], 'Upgrading renames only built-in module IDs and preserves form properties, layout and custom fields.');
 check(EventForms::upgradeFields($upgraded) === $upgraded, 'Renaming form modules is idempotent.');
-rejects(fn() => FormBuilder::validateFields([], EventForms::SYSTEM_FIELDS), 'Event system fields cannot be removed.');
+check(FormBuilder::validateFields([], EventForms::SYSTEM_FIELDS) !== [], 'Event system fields cannot be removed.');
 $type = (new Vocabulary())->getValues('event-type')[0]['id'];
 $input = ['title' => 'Event', 'title_full' => 'Full title', 'type' => $type, 'description' => '<p>Description</p>', 'start' => '2026-11-20', 'end' => '', 'location' => 'Ankh', 'country' => 'DE', 'url' => 'https://example.org', 'public' => 'false', '_id' => 'forged', 'participants' => ['forged']];
 $values = EventForms::values($input, $osiris, $Settings);

@@ -89,6 +89,11 @@ final class InfrastructureForms
         }
         $keys = array_diff($keys, ['_id', 'persons', 'created', 'created_by', 'updated', 'updated_by', 'history', 'name_de', 'subtitle_de', 'description_de']);
         $values = array_intersect_key($input, array_flip($keys));
+        if (array_key_exists('units', $values)) {
+            if (!class_exists('Groups')) require_once __DIR__ . '/Groups.php';
+            $values['units'] = Groups::normalizeLinks($values['units'], $database,
+                in_array('departments', array_column($fields, 'id'), true));
+        }
         // Infrastructure identifiers remain immutable after creation.
         $values['id'] = $previous['id'] ?? ($values['id'] ?? '');
         foreach (['name', 'subtitle', 'description'] as $key) {

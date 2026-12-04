@@ -26,6 +26,7 @@ final class FormBuilder
         'people' => ['en' => 'People', 'de' => 'Personen'],
     ];
 
+    public array $errors = [];
     public $modules = [];
     public $tags = [];
     public $canBeCopied = false;
@@ -90,6 +91,8 @@ final class FormBuilder
             require_once __DIR__ . '/CustomFields.php';
             $custom_fields = $osiris->adminFields->find()->toArray();
             foreach ($custom_fields as $f) {
+                // Built-in IDs are reserved; a custom field must not replace a system module.
+                if (isset($this->modules[$f['id']])) continue;
                 $this->modules[$f['id']] = [
                     'id' => $f['id'],
                     'name' => $f['name'],
@@ -105,7 +108,8 @@ final class FormBuilder
         }
         foreach ($this->systemFields as $id => $rules) {
             if (!isset($this->modules[$id]) || $this->modules[$id]['type'] !== ($rules['type'] ?? 'field')) {
-                throw new InvalidArgumentException("Unknown system field: $id");
+                $this->errors[] = t('admin.form_field_unavailable', ['field' => $id]);
+                unset($this->modules[$id]);
             }
         }
     }
@@ -153,28 +157,81 @@ final class FormBuilder
         return array_merge($added, $fields);
     }
 
-    public static function validateFields(array $fields, array $systemFields = []): void
+    /** Skip unavailable inputs for display, while retaining errors that block saving. */
+    public function availableFields(array $fields): array
     {
-        self::validateSystemFields($fields, $systemFields);
+        $available = [];
+        foreach ($fields as $field) {
+            if (!is_array($field) || (isset($field['id']) && !is_string($field['id']))) {
+                $this->errors[] = t('admin.invalid_form_schema');
+                continue;
+            }
+            $type = $field['type'] ?? 'field';
+            $id = $field['id'] ?? '';
+            if (in_array($type, ['field', 'custom'], true)
+                && (!isset($this->modules[$id]) || $this->modules[$id]['type'] !== $type)) {
+                $this->errors[] = t('admin.form_field_unavailable', ['field' => $id]);
+                continue;
+            }
+            $available[] = $field;
+        }
+        $this->errors = array_values(array_unique($this->errors));
+        return $available;
+    }
+
+    /** Validate submitted fields against the catalogue; return messages instead of throwing. */
+    public function validateSchema(array $fields): array
+    {
+        $errors = $this->errors;
+        if (!array_is_list($fields)) return array_merge($errors, [t('admin.invalid_form_schema')]);
+        $seen = [];
+        foreach ($fields as $field) {
+            if (!is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
+                || (isset($field['props']) && !is_array($field['props']))) {
+                return array_merge($errors, [t('admin.invalid_form_schema')]);
+            }
+            if (in_array($field['type'], ['heading', 'paragraph', 'hr'], true)) continue;
+            $id = $field['id'] ?? null;
+            if (!is_string($id)) return array_merge($errors, [t('admin.invalid_form_schema')]);
+            if (!isset($this->modules[$id]) || $this->modules[$id]['type'] !== $field['type']) {
+                $errors[] = t('admin.form_field_unavailable', ['field' => $id]);
+            }
+            if (isset($seen[$id])) $errors[] = t('admin.the_form_contains_duplicate_ids') . $id;
+            $seen[$id] = true;
+        }
+        return array_values(array_unique(array_merge($errors, self::validateFields($fields, $this->systemFields))));
+    }
+
+    public static function validateFields(array $fields, array $systemFields = []): array
+    {
+        foreach ($fields as $field) {
+            if (!is_array($field) || !is_string($field['type'] ?? null)
+                || (in_array($field['type'], ['field', 'custom'], true) && !is_string($field['id'] ?? null))
+                || (isset($field['props']) && !is_array($field['props']))) return [t('admin.invalid_form_schema')];
+        }
+        $errors = self::validateSystemFields($fields, $systemFields);
         $ids = array_column(array_filter($fields, fn($field) => ($field['type'] ?? '') === 'field'), 'id');
         foreach ($ids as $id) {
             if (str_ends_with($id, '-loc') && in_array(substr($id, 0, -4), $ids, true)) {
-                throw new InvalidArgumentException("Use either $id or its plain variant, since both store the same field.");
+                $errors[] = t('admin.use_only_one_version_of_each_field') . ' (' . $id . ')';
             }
         }
         if (count(array_intersect($ids, ['initiatives', 'objectives', 'initiatives-objectives'])) > 1) {
-            throw new InvalidArgumentException(t('initiatives.combined_conflict'));
+            $errors[] = t('initiatives.combined_conflict');
         }
-        $personFields = array_filter($fields, fn($field) => ($field['type'] ?? '') === 'field'
-            && in_array($field['id'] ?? '', ['persons', 'persons-role'], true));
-        if (count($personFields) > 1) {
-            throw new InvalidArgumentException('Use either persons or persons-role, since both store the same persons.');
+        if (count(array_intersect($ids, ['units', 'departments'])) > 1) {
+            $errors[] = t('admin.use_either_units_or_departments');
         }
+        if (count(array_intersect($ids, ['persons', 'persons-role'])) > 1) {
+            $errors[] = t('admin.use_either_persons_or_persons_with_roles');
+        }
+        return $errors;
     }
 
     /** Check submitted schemas against trusted configuration, never client-side flags. */
-    public static function validateSystemFields(array $fields, array $systemFields): void
+    public static function validateSystemFields(array $fields, array $systemFields): array
     {
+        $errors = [];
         $systemFields = self::systemFieldsFor($fields, $systemFields);
         foreach ($systemFields as $id => $rules) {
             $matches = array_values(array_filter($fields, fn($field) => ($field['id'] ?? '') === $id));
@@ -185,8 +242,9 @@ final class FormBuilder
                     ($matches[0]['props']['required'] ?? false) !== true
                     || !empty($matches[0]['props']['recommended'])
                 ))) {
-                throw new InvalidArgumentException("Invalid or missing system field: $id");
+                $errors[] = t('admin.form_system_field_invalid', ['field' => $id]);
             }
         }
+        return $errors;
     }
 }

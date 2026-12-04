@@ -16,6 +16,7 @@
 include_once BASEPATH . '/header-editor.php';
 $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
 $fields = FormBuilder::prepareFields($fields, $systemFields);
+$fields = $config->availableFields($fields);
 
 ?>
 
@@ -433,6 +434,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 
 
 <form id="activity-form" action="<?= $config->redirectUrl; ?>" method="post">
+    <?php include BASEPATH . '/components/form-builder-errors.php'; ?>
     <input type="hidden" name="activityType" value="<?= $type['id'] ?>">
     <input type="hidden" name="schema" id="schema">
 
@@ -833,7 +835,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                     <?php endif; ?> -->
                 </div>
                 <div class="sticky-footer text-end">
-                    <button class="btn primary" type="submit" id="saveBtn">
+                    <button class="btn primary" type="submit" id="saveBtn" <?= $config->errors ? 'disabled' : '' ?>>
                         <i class="ph ph-floppy-disk"></i>
                         <?= t('action.save') ?>
                     </button>
@@ -853,6 +855,8 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 <script>
     const ALL = <?= je($config->modules) ?>;
     const SYSTEM_FIELDS = <?= je((object) $systemFields) ?>;
+    const UNIT_FIELDS = ['units', 'departments'];
+    const UNIT_FIELD_HINT = 'Use either organisational units or departments; both store the same selection.';
     const INITIATIVE_FIELDS = ['initiatives', 'objectives', 'initiatives-objectives'];
     const INITIATIVE_FIELD_HINT = <?= je(t('initiatives.combined_conflict')) ?>;
 
@@ -899,6 +903,13 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
                 const t = $src.data('type'); // "field" | "layout-heading" | "layout-hr" | "layout-paragraph"
                 const id = $src.data('id') || null; // nur bei "field"
                 const label = ALL[id]?.label || $src.find('span').text() || $src.data('label') || '—'; // Fallback auf data-label
+
+                if (t === 'field' && UNIT_FIELDS.includes(id)
+                    && $('#canvas-list .canvas-item').toArray().some(item => $(item).data('type') === 'field' && UNIT_FIELDS.includes($(item).data('id')))) {
+                    evt.from.insertBefore(evt.item, evt.from.children[evt.oldIndex] || null);
+                    toastError(UNIT_FIELD_HINT);
+                    return;
+                }
 
                 if (t === 'field' && INITIATIVE_FIELDS.includes(id)
                     && $('#canvas-list .canvas-item').toArray().some(item => $(item).data('type') === 'field' && INITIATIVE_FIELDS.includes($(item).data('id')))) {
@@ -1282,6 +1293,7 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 
         // --- 6) Serialisierung beim Speichern ---
         $('#activity-form').on('submit', function() {
+            if (<?= je(!empty($config->errors)) ?>) return false;
             var schema = readSchemaFromDOM();
             $('#schema').val(JSON.stringify(schema));
         });
@@ -1308,6 +1320,10 @@ $fields = FormBuilder::prepareFields($fields, $systemFields);
 
             if (ids.some(id => id.endsWith('-loc') && ids.includes(id.slice(0, -4)))) {
                 toastError(<?= je(t('admin.use_only_one_version_of_each_field')) ?>);
+                return;
+            }
+            if (schema.items.filter(item => item.type === 'field' && UNIT_FIELDS.includes(item.id)).length > 1) {
+                toastError(UNIT_FIELD_HINT);
                 return;
             }
             if (schema.items.filter(item => item.type === 'field' && INITIATIVE_FIELDS.includes(item.id)).length > 1) {

@@ -16,6 +16,7 @@ if (isset($argv[1])) {
     eval(substr($source, $start, $end - $start));
     register_shutdown_function(fn() => fwrite(STDERR, 'HTTP STATUS ' . http_response_code()));
     if ($argv[1] === 'success') { echo 'Normal response'; exit; }
+    if ($argv[1] === 'started') { echo '<nav style="display:flex">Already sent navigation'; ob_flush(); flush(); }
     echo '<div>Incomplete page';
     ob_start(); echo 'Partial nested output';
     throw new RuntimeException('Private technical information <script>alert(1)</script>.');
@@ -25,7 +26,7 @@ function check($condition, $message) {
     global $checks; $checks++;
     if (!$condition) throw new RuntimeException($message);
 }
-foreach (['html', 'post', 'json', 'fragment', 'success', 'dev-html', 'dev-json'] as $mode) {
+foreach (['html', 'post', 'json', 'fragment', 'success', 'dev-html', 'dev-json', 'started'] as $mode) {
     $process = proc_open([PHP_BINARY, __FILE__, $mode], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
     $output = stream_get_contents($pipes[1]); fclose($pipes[1]);
     $log = stream_get_contents($pipes[2]); fclose($pipes[2]); proc_close($process);
@@ -41,6 +42,11 @@ foreach (['html', 'post', 'json', 'fragment', 'success', 'dev-html', 'dev-json']
         } else {
             check(str_contains($output, '&lt;script&gt;') && !str_contains($output, '<script>') && str_contains($output, '</html>'), 'Development pages escape technical details and render completely.');
         }
+        continue;
+    }
+    if ($mode === 'started') {
+        check(str_contains($output, 'request-error-dialog') && str_contains($output, 'dialog.showModal()') && str_contains($output, 'display:block'), 'Already transmitted layouts receive an independent error dialog with a block layout.');
+        check(!str_contains($output, 'Private technical'), 'The recovery dialog also hides production diagnostics.');
         continue;
     }
     check(!str_contains($output, 'Private technical') && !str_contains($output, 'Incomplete page') && !str_contains($output, 'Partial nested'), "$mode discards partial output and hides internal details.");

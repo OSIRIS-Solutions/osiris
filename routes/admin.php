@@ -246,21 +246,9 @@ Route::post('/crud/admin/infrastructuresFields', function () {
     $fields = $schema['items'] ?? null;
     if (!is_array($fields) || !array_is_list($fields)) return abortwith(400, t('error.no_values'));
     $config = InfrastructureForms::builder();
-    try {
-        foreach ($fields as $field) {
-            if (
-                !is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
-                || (isset($field['props']) && !is_array($field['props']))
-            ) throw new InvalidArgumentException(t('error.no_values'));
-        }
-        FormBuilder::validateFields($fields, InfrastructureForms::SYSTEM_FIELDS);
-        foreach ($fields as $field) {
-            if (!in_array($field['type'] ?? 'field', ['field', 'custom'], true)) continue;
-            if (!isset($config->modules[$field['id'] ?? '']) || $config->modules[$field['id']]['type'] !== ($field['type'] ?? 'field')) throw new InvalidArgumentException(t('error.no_values'));
-        }
-    } catch (InvalidArgumentException $error) {
-        return abortwith(400, $error->getMessage());
-    }
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+
     $osiris->adminGeneral->updateOne(['id' => 'infrastructure-fields'], ['$set' => ['fields' => $fields]], ['upsert' => true]);
     header('Location: ' . ROOTPATH . '/admin/data-model#infrastructures');
 }, 'login');
@@ -289,21 +277,9 @@ Route::post('/crud/admin/eventsFields', function () {
     $fields = $schema['items'] ?? null;
     if (!is_array($fields) || !array_is_list($fields)) return abortwith(400, t('error.no_values'));
     $config = EventForms::builder();
-    try {
-        foreach ($fields as $field) {
-            if (
-                !is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
-                || (isset($field['props']) && !is_array($field['props']))
-            ) throw new InvalidArgumentException(t('error.no_values'));
-        }
-        FormBuilder::validateFields($fields, EventForms::SYSTEM_FIELDS);
-        foreach ($fields as $field) {
-            if (!in_array($field['type'] ?? 'field', ['field', 'custom'], true)) continue;
-            if (!isset($config->modules[$field['id'] ?? '']) || $config->modules[$field['id']]['type'] !== ($field['type'] ?? 'field')) throw new InvalidArgumentException(t('error.no_values'));
-        }
-    } catch (InvalidArgumentException $error) {
-        return abortwith(400, $error->getMessage());
-    }
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+
     $osiris->adminGeneral->updateOne(['id' => 'event-fields'], ['$set' => ['fields' => $fields]], ['upsert' => true]);
     header('Location: ' . ROOTPATH . '/admin/data-model#events');
 }, 'login');
@@ -332,21 +308,9 @@ Route::post('/crud/admin/deadlinesFields', function () {
     $fields = $schema['items'] ?? null;
     if (!is_array($fields) || !array_is_list($fields)) return abortwith(400, t('error.no_values'));
     $config = DeadlineForms::builder();
-    try {
-        foreach ($fields as $field) {
-            if (
-                !is_array($field) || !in_array($field['type'] ?? '', ['field', 'custom', 'heading', 'paragraph', 'hr'], true)
-                || (isset($field['props']) && !is_array($field['props']))
-            ) throw new InvalidArgumentException(t('error.no_values'));
-        }
-        FormBuilder::validateFields($fields, DeadlineForms::SYSTEM_FIELDS);
-        foreach ($fields as $field) {
-            if (!in_array($field['type'] ?? 'field', ['field', 'custom'], true)) continue;
-            if (!isset($config->modules[$field['id'] ?? '']) || $config->modules[$field['id']]['type'] !== ($field['type'] ?? 'field')) throw new InvalidArgumentException(t('error.no_values'));
-        }
-    } catch (InvalidArgumentException $error) {
-        return abortwith(400, $error->getMessage());
-    }
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+
     $osiris->adminGeneral->updateOne(['id' => 'deadline-fields'], ['$set' => ['fields' => $fields]], ['upsert' => true]);
     header('Location: ' . ROOTPATH . '/admin/data-model#deadlines');
 }, 'login');
@@ -733,12 +697,8 @@ Route::get('/admin/projects/([^/]+)/fields/(draft|proposed|approved|rejected|pro
     if (empty($project)) return abortwith(404, t('admin.project_type'), '/admin/projects');
     $phaseDefinition = ProjectForms::phase($project, $phase);
     if (!$phaseDefinition) return abortwith(404, t('admin.unknown_project_phase'), '/admin/projects/2/' . rawurlencode($id));
-    try {
-        $config = ProjectForms::builder($project, $phase);
-        $fields = ProjectForms::fields($project, $phase, (new Project())->FIELDS);
-    } catch (InvalidArgumentException $error) {
-        return abortwith(404, t('admin.unknown_project_phase'), '/admin/projects/2/' . rawurlencode($id));
-    }
+    $config = ProjectForms::builder($project, $phase);
+    $fields = ProjectForms::fields($project, $phase, (new Project())->FIELDS);
     $unavailable = ProjectForms::unavailable($fields, $config);
     $builderUrl = ROOTPATH . '/admin/projects/' . rawurlencode($id) . '/fields/' . $phase;
     $type = DB::doc2Arr($project);
@@ -769,11 +729,8 @@ Route::post('/crud/admin/projects/fields/([^/]+)/(draft|proposed|approved|reject
     if (!is_array($schema) || !is_array($schema['items'] ?? null)) {
         return abortwith(400, t('admin.invalid_form_schema'));
     }
-    try {
-        ProjectForms::save($osiris->adminProjects, $project, $phase, $schema['items']);
-    } catch (InvalidArgumentException $error) {
-        return abortwith(400, t('admin.check_the_phase_specific_fields_and_system_fields'));
-    }
+    $errors = ProjectForms::save($osiris->adminProjects, $project, $phase, $schema['items']);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
     $_SESSION['msg'] = t('admin.form_updated');
     $_SESSION['msg_type'] = 'success';
     header('Location: ' . ROOTPATH . '/admin/projects/2/' . rawurlencode($id));
@@ -1852,11 +1809,9 @@ Route::post('/crud/admin/initiativesFields', function () {
             abortwith(400, t('admin.invalid_form_schema'));
         }
     }
-    try {
-        FormBuilder::validateFields($fields, FormBuilder::INITIATIVE_SYSTEM_FIELDS);
-    } catch (InvalidArgumentException $e) {
-        abortwith(400, t('admin.check_the_system_fields_and_use_only_one_version_of_each_data_field'));
-    }
+    $config = new FormBuilder(t('common.initiatives'), '', entity: 'initiatives', systemFields: FormBuilder::INITIATIVE_SYSTEM_FIELDS);
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
     $osiris->adminGeneral->updateOne(
         ['id' => 'initiative-fields'],
         ['$set' => ['fields' => $fields], '$setOnInsert' => [
@@ -1889,11 +1844,8 @@ Route::post('/crud/admin/activity-fields', function () {
         die("No fields given.");
     }
     include_once BASEPATH . '/php/FormBuilder.php';
-    try {
-        FormBuilder::validateFields($fields);
-    } catch (InvalidArgumentException $e) {
-        abortwith(400, t('admin.use_only_one_module_for_each_data_field'));
-    }
+    $errors = FormBuilder::validateFields($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
     $osiris->adminTypes->updateOne(
         ['id' => $type],
         ['$set' => ['fields' => $fields], '$unset' => ['modules' => '']]

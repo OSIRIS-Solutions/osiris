@@ -10,7 +10,7 @@ $config = InfrastructureForms::builder();
 $fields = InfrastructureForms::fields($osiris);
 check(isset($config->modules['name-loc'], $config->modules['subtitle-loc'], $config->modules['description-loc'], $config->modules['infrastructure-collaborative'], $config->modules['initiatives']), 'Infrastructure fields include localization and the established collaboration widget.');
 FormBuilder::validateFields($fields, InfrastructureForms::SYSTEM_FIELDS);
-rejects(fn() => FormBuilder::validateFields([], InfrastructureForms::SYSTEM_FIELDS), 'Name, ID and dates remain system fields.');
+check(FormBuilder::validateFields([], InfrastructureForms::SYSTEM_FIELDS) !== [], 'Name, ID and dates remain system fields.');
 $input = ['id' => 'ANKH-LAB', 'name' => ['en' => 'Climate lab', 'de' => 'Klimalabor'], 'subtitle' => ['en' => 'Shared facility', 'de' => 'Gemeinsame Einrichtung'], 'description' => ['en' => '<p>Research</p>'], 'start_date' => '2020-01-01', 'end_date' => '', 'statistic_frequency' => 'annual', 'statistic_fields' => ['hours'], 'persons' => [['user' => 'forged']], 'created_by' => 'forged', 'collaborative' => 'no'];
 foreach (['type' => 'infrastructure-category', 'infrastructure_type' => 'infrastructure-type', 'access' => 'infrastructure-access'] as $key => $vocab) $input[$key] = (new Vocabulary())->getValues($vocab)[0]['id'];
 $values = InfrastructureForms::values($input, $osiris, $Settings);

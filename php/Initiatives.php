@@ -108,6 +108,11 @@ final class Initiatives
     public static function formValues(array $input, array $fields, array $modules): array
     {
         $values = self::editableValues($input, $fields, $modules);
+        if (array_key_exists('units', $values)) {
+            if (!class_exists('Groups')) require_once __DIR__ . '/Groups.php';
+            $values['units'] = Groups::normalizeLinks($values['units'], (new DB())->db,
+                in_array('departments', array_column($fields, 'id'), true));
+        }
         foreach ($fields as $field) {
             if (!in_array($field['type'] ?? '', ['field', 'custom'], true)) continue;
             $module = $modules[$field['id']] ?? null;

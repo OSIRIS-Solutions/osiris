@@ -9,7 +9,7 @@ $fields = DeadlineForms::fields($osiris);
 check(array_column($fields, 'id') === ['deadline-title', 'deadline-date', 'deadline-type', 'deadline-description', 'url'], 'The default keeps the previous deadline fields and order.');
 $config = DeadlineForms::builder();
 check(isset($config->modules['persons'], $config->modules['initiatives'], $config->modules['objectives']) && !isset($config->modules['date-range'], $config->modules['event-public']), 'Deadlines offer suitable associations without event-specific fields.');
-rejects(fn() => FormBuilder::validateFields([], DeadlineForms::SYSTEM_FIELDS), 'Required system fields cannot be removed.');
+check(FormBuilder::validateFields([], DeadlineForms::SYSTEM_FIELDS) !== [], 'Required system fields cannot be removed.');
 $type = (new Vocabulary())->getValues('deadline-type')[0]['id'];
 $input = ['title' => 'Call for papers', 'date' => '2026-11-30', 'type' => $type, 'description' => '<p>A deadline</p>', 'url' => 'https://example.org', 'roles' => ['scientist' => '1'], 'created_by' => 'forged', 'unconfigured' => 'ignored'];
 $values = DeadlineForms::values($input, $osiris, $Settings);

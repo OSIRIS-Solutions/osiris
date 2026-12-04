@@ -15,7 +15,7 @@ foreach (['projects', 'proposals'] as $entity) {
     check($config->systemFields['persons-project']['required'] === true, 'Every project/proposal builder requires the project persons module.');
     $fields = FormBuilder::prepareFields([], $config->systemFields);
     check($fields[0]['id'] === 'persons-project', 'Missing persons module is automatically inserted.');
-    rejects(fn() => FormBuilder::validateFields([], $config->systemFields), 'Removing project persons is rejected.');
+    check(FormBuilder::validateFields([], $config->systemFields) !== [], 'Removing project persons is rejected.');
 }
 $persons = [['user' => 'reviewer', 'name' => 'Outdated', 'role' => 'applicant', 'start' => '2026-01-01', 'end' => '2027-12-31', 'units' => ['SCI', '', 'SCI']]];
 foreach (['projects', 'proposals'] as $entity) {

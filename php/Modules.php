@@ -1003,6 +1003,24 @@ class Modules
             "tags" => ['general'], "section" => 'summary',
             "entities" => ['projects'],
         ],
+        'departments' => [
+            'fields' => ['units' => []],
+            'name' => 'Departments', 'name_de' => 'Abteilungen',
+            'label' => 'search.departments',
+            'description' => 'Explicit selection of level 1 organisational units.',
+            'width' => 12, 'portfolio' => false,
+            'tags' => ['organization'],
+            'entities' => ['initiatives', 'infrastructures'],
+        ],
+        'units' => [
+            'fields' => ['units' => []],
+            'name' => 'Organisational units', 'name_de' => 'Organisationseinheiten',
+            'label' => 'common.organisational_units',
+            'description' => 'Explicit selection from the full organisational hierarchy.',
+            'width' => 12, 'portfolio' => false,
+            'tags' => ['organization'],
+            'entities' => ['initiatives', 'infrastructures'],
+        ],
         'topics' => [
             "fields" => ['topics' => []],
             "name" => 'Research topics', "name_de" => 'Forschungsbereiche',
@@ -2378,6 +2396,11 @@ class Modules
                     });
                 </script>
                 <?php
+                break;
+
+            case 'departments':
+            case 'units':
+                include BASEPATH . '/components/modules/units.php';
                 break;
 
             case 'initiatives':
