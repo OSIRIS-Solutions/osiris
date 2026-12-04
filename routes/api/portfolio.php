@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/Organization.php';
 
 /**
  * Routing for the Portfolio-API
@@ -143,6 +144,9 @@ function portfolio_form_output(array $output, array $fields, string $entity, ?ar
                 : $topics;
         }
     } else unset($output['topics']);
+    if ($entity === 'projects' && array_key_exists('funding_organization', $output)) {
+        $output['funding_organization'] = Organization::formatLinks($osiris, $output['funding_organization'], false);
+    }
     if ($document === null) return $output;
 
     require_once BASEPATH . '/php/Document.php';
@@ -1416,6 +1420,7 @@ Route::get('/portfolio/(unit|person|topic)/([^/]*)/projects', function ($context
     // Add projectTypes info based on type key
     foreach ($result as &$project) {
         $project = portfolio_localized_fields($project, ['name', 'title', 'abstract']);
+        $project['funding_organization'] = Organization::formatLinks($osiris, $project['funding_organization'] ?? [], false);
         if (isset($project['type']) && isset($projectTypes[$project['type']])) {
             $project['type_details'] = $projectTypes[$project['type']];
             $project['type'] = $projectTypes[$project['type']]['name'];
@@ -1750,7 +1755,7 @@ function portfolio_activity_detail($doc, array $portfolio_types): array
                 'name' => apiLocalized($project['name'] ?? ''),
                 'title' => apiLocalized($project['title'] ?? ''),
                 'funder' => $project['funder'] ?? null,
-                'funding_organization' => $project['funding_organization'] ?? null,
+                'funding_organization' => Organization::formatLinks($osiris, $project['funding_organization'] ?? [], false),
                 'funding_number' => $project['funding_number'] ?? null,
                 'role' => $project['role'] ?? null,
                 'start' => $project['start'] ?? null,
@@ -2093,7 +2098,7 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
         foreach ($result['collaborators'] as $c) {
             $org_id = $c['organization'] ?? null;
             if (empty($org_id)) continue;
-            $org = $osiris->organizations->findOne(['_id' => $org_id]);
+            $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($org_id)]);
             if (empty($org)) continue;
             $project['collaborators'][] = [
                 'id' => strval($org['_id']),
@@ -2438,7 +2443,7 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
                 'name' => localized($project['name'] ?? '', 'en'),
                 'title' => localized($project['title'] ?? '', 'en'),
                 'funder' => $project['funder'] ?? $project['scholarship'] ?? null,
-                'funding_organization' => $project['funding_organization'] ?? null,
+                'funding_organization' => Organization::formatLinks($osiris, $project['funding_organization'] ?? [], false),
                 // 'funding_number' => $project['funding_number'] ,
                 'role' => $project['role'],
                 'start' => $project['start'],
@@ -2613,7 +2618,7 @@ Route::get('/portfolio/(unit|project|topic)/([^/]*)/collaborators-map', function
             //     return $b['role'] <=> $a['role'];
             // });
             foreach ($collabs as $c) {
-                $org = $osiris->organizations->findOne(['_id' => $c['organization']]);
+                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($c['organization'])]);
                 if (empty($org)) continue;
                 $result[] = [
                     "_id" => strval($org['_id']),
@@ -2666,12 +2671,7 @@ Route::get('/portfolio/(unit|project|topic)/([^/]*)/collaborators-map', function
                     ]
                 ]
             ],
-            ['$lookup' => [
-                'from' => 'organizations',
-                'localField' => '_id',
-                'foreignField' => '_id',
-                'as' => 'org'
-            ]],
+            Organization::lookupStage('_id', 'org', false),
             ['$unwind' => '$org'],
             ['$project' => [
                 '_id' => 1,
@@ -2746,12 +2746,7 @@ Route::get('/portfolio/collaborators-map', function () {
                 ]
             ]
         ],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => '_id',
-            'foreignField' => '_id',
-            'as' => 'org'
-        ]],
+        Organization::lookupStage('_id', 'org', false),
         ['$unwind' => '$org'],
         ['$project' => [
             '_id' => 0,
@@ -3077,7 +3072,7 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
                 'ror' => $institute['ror'] ?? null
             ];
         } else {
-            $org = $osiris->organizations->findOne(['_id' => $infrastructure['coordinator_organization']]);
+            $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($infrastructure['coordinator_organization'])]);
             $coordinator = [
                 'name' => $org['name'],
                 'location' => $org['location'] ?? null,
@@ -3094,7 +3089,7 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
 
         if (!empty($infrastructure['collaborators'])) {
             foreach ($infrastructure['collaborators'] as $c) {
-                $org = $osiris->organizations->findOne(['_id' => $c]);
+                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($c)]);
                 if (empty($org)) continue;
                 $collaborators[] = [
                     'name' => $org['name'],

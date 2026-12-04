@@ -489,7 +489,7 @@
                         <tr>
                             <td>
                                 <span class="key"><?= t('common.funding_organizations') ?></span>
-                                <b><?= $data['funding_organization'] ?? '-' ?></b>
+                                <b><?= e($data['funding_organization'] ?? '-') ?></b>
                             </td>
                         </tr>
                     <?php endif; ?>

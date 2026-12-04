@@ -81,6 +81,7 @@ $filters = array_map(function ($f) {
         $f['values'] = ['true' => t('common.yes'), 'false' => t('common.no')];
     }
     if ($f['type'] == 'list') {
+        $f['data']['list'] = true;
         $f['type'] = 'string';
     }
     if (isset($f['usage'])) {
@@ -661,6 +662,16 @@ function printRules($rules)
         }
 
 
+        // Keep list emptiness separate from string emptiness in the MongoDB plugin.
+        $('#builder').on('ruleToMongo.queryBuilder.filter', function(event, rule) {
+            if (!rule.data?.list || !['is_empty', 'is_not_empty'].includes(rule.operator)) return;
+            const emptyValues = [null, '', []];
+            const field = Object.keys(event.value)[0];
+            event.value = {[field]: rule.operator === 'is_empty'
+                ? {$in: emptyValues}
+                : {$exists: true, $nin: emptyValues}};
+        });
+
         var mongoQuery = $('#builder').queryBuilder({
             filters: filters,
             'lang_code': lang('common.this_language'),
@@ -836,6 +847,13 @@ function printRules($rules)
                                 return data;
                             }
                             return data ? `<a href="<?= ROOTPATH ?>/profile/${data}">${data}</a>` : '-';
+                        }
+                    } else if (field == 'name') {
+                        r.render = function(data, type, row, meta) {
+                            if (type === 'export') {
+                                return data;
+                            }
+                            return `<a href="<?= ROOTPATH ?>/<?= $collection ?>/view/${row.id}">${data}</a>`
                         }
                     } else if (array_columns[field]) {
                         var array_column = array_columns[field]

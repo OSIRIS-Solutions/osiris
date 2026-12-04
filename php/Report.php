@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . "/init.php";
 require_once __DIR__ . '/CustomFields.php';
+require_once __DIR__ . '/Organization.php';
 include_once __DIR__ . "/activity_fields.php";
 include_once __DIR__ . "/project_fields.php";
 include_once __DIR__ . "/event_fields.php";
@@ -412,7 +413,8 @@ class Report
 
         if ($field) {
             return array_map(function ($item) use ($field) {
-                return [$item['rendered']['print'], $item[$field] ?? ''];
+                return [$item['rendered']['print'], $field === 'funding_organization'
+                    ? Organization::formatLinks($this->DB->db, $item[$field] ?? [], false) : ($item[$field] ?? '')];
             }, $data->toArray());
         }
 
@@ -589,12 +591,12 @@ class Report
                         $cell = DB::doc2Arr($cell);
                         if ($t) {
                             $cell = array_map(function ($v) use ($t) {
-                                return $t[$v] ?? $v;
+                                return $t[(string) $v] ?? $v;
                             }, $cell);
                         }
                         $cell = implode(', ', $cell);
-                    } elseif ($t && isset($t[$cell])) {
-                        $cell = $t[$cell];
+                    } elseif ($t && isset($t[(string) $cell])) {
+                        $cell = $t[(string) $cell];
                     }
                     $row[] = $cell;
                 }
@@ -622,7 +624,8 @@ class Report
             $html .= "</tr></thead><tbody>";
             for ($i = 1; $i < count($list); $i++) {
                 $html .= "<tr>";
-                foreach ($list[$i] as $cell) {
+                foreach ($list[$i] as $column => $cell) {
+                    if ($column > 0 && in_array($item['field'][$column - 1] ?? '', ['funding_organization', 'scholarship'], true)) $cell = e($cell);
                     $html .= "<td>" . ($cell) . "</td>";
                 }
                 $html .= "</tr>";
@@ -658,7 +661,7 @@ class Report
         foreach ($data as $activity) {
             $html .= "<tr>";
             $html .= "<td>" . $activity[0] . "</td>";
-            $html .= "<td><strong>" . (!empty($activity[1] ?? '') ? $activity[1] : '-') . "</strong></td>";
+            $html .= "<td><strong>" . (!empty($activity[1] ?? '') ? ($field === 'funding_organization' ? e($activity[1]) : $activity[1]) : '-') . "</strong></td>";
             $html .= "</tr>";
         }
         $html .= "</tbody></table>";
@@ -779,15 +782,15 @@ class Report
                     $activity = DB::doc2Arr($activity);
                     if ($transform) {
                         $activity = array_map(function ($v) use ($transform) {
-                            return $transform[$v] ?? $v;
+                            return $transform[(string) $v] ?? $v;
                         }, $activity);
                     }
                     $activity = implode(', ', $activity);
                 }
                 if (empty($activity)) {
                     $activity = '<em>' . t('reports.empty') . '</em>';
-                } elseif ($transform && isset($transform[$activity])) {
-                    $activity = $transform[$activity];
+                } elseif ($transform && isset($transform[(string) $activity])) {
+                    $activity = $transform[(string) $activity];
                 }
                 $table[] = [$activity, $row['count']];
             }
@@ -803,6 +806,8 @@ class Report
                 if (is_iterable($g2)) {
                     $g2 = DB::doc2Arr($g2)[0] ?? '';
                 }
+                $g1 = (string) $g1;
+                $g2 = (string) $g2;
                 $activities[$g1][$g2] = $row['count'];
                 if (!array_key_exists($g2, $header)) {
                     $name = $g2;
@@ -822,8 +827,8 @@ class Report
             foreach ($activities as $activity => $counts) {
                 if (empty($activity)) {
                     $activity = '<em>' . t('reports.empty') . '</em>';
-                } elseif ($transform && isset($transform[$activity])) {
-                    $activity = $transform[$activity];
+                } elseif ($transform && isset($transform[(string) $activity])) {
+                    $activity = $transform[(string) $activity];
                 }
                 $row = [$activity];
                 foreach ($header as $h => $hn) {
@@ -843,14 +848,16 @@ class Report
         if (count($result) > 0) {
             $html .= "<table class='table'>";
             $html .= "<thead><tr>";
-            foreach ($result[0] as $h) {
+            foreach ($result[0] as $column => $h) {
+                if ($column > 0 && in_array($item['aggregate2'] ?? '', ['funding_organization', 'scholarship'], true)) $h = e($h);
                 $html .= "<th>" . $h . "</th>";
             }
             $html .= "</tr></thead>";
             $html .= "<tbody>";
             foreach (array_slice($result, 1) as $row) {
                 $html .= "<tr>";
-                foreach ($row as $cell) {
+                foreach ($row as $column => $cell) {
+                    if ($column === 0 && in_array($item['aggregate'] ?? '', ['funding_organization', 'scholarship'], true)) $cell = e($cell);
                     $html .= "<td>" . $cell . "</td>";
                 }
                 $html .= "</tr>";

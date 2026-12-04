@@ -1,4 +1,6 @@
 <?php
+require_once BASEPATH . '/php/Organization.php';
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * The statistics of all infrastructures
@@ -139,7 +141,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                         <?= $Vocabulary->getValue('infrastructure-type', $infrastructure['infrastructure_type'] ?? '-') ?>
                     </td>
                     <td class="font-size-12 description">
-                        <?= localized($infrastructure['description'] ?? '-') ?>
+                         <?= RichText::render(localized($infrastructure['description'] ?? ''), shorten: true) ?>
                     </td>
                 </tr>
             <?php } ?>
@@ -431,12 +433,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     $filter_collaborations['collaborative'] = true;
     $collaborations = $osiris->infrastructures->aggregate([
         ['$match' => $filter_collaborations],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => 'coordinator_organization',
-            'foreignField' => '_id',
-            'as' => 'coordinator'
-        ]]
+        Organization::lookupStage('coordinator_organization', 'coordinator', false)
     ])->toArray();
 
     $coordinators = array_sum(array_column($collaborations, 'coordinator_institute'));
@@ -512,12 +509,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     <?php
     $collaborations = $osiris->infrastructures->aggregate([
         ['$match' => $filter_collaborations],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => 'collaborators',
-            'foreignField' => '_id',
-            'as' => 'collaborators'
-        ]],
+        Organization::lookupStage('collaborators', 'collaborators', true),
         ['$project' => [
             'collaborators' => 1,
             '_id' => 0,
@@ -545,28 +537,26 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
         <thead>
             <tr>
                 <th><?= t('common.name') ?></th>
-                <th><?= t('common.type') ?></th>
                 <th><?= t('common.location_edit') ?></th>
                 <th><?= t('infrastructures.number_of_infrastructures') ?></th>
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($collaborations as $infrastructure) { ?>
+            <?php foreach ($collaborations as $org) { ?>
                 <tr>
                     <td>
-                        <?= e(localized($infrastructure['name'])) ?>
+                        <a href="<?= ROOTPATH ?>/organizations/view/<?= $org['_id'] ?>">
+                        <?= e($org['name']) ?>
+                        </a>
                     </td>
                     <td>
-                        <?= $Vocabulary->getValue('infrastructure-category', $infrastructure['type'] ?? '-') ?>
+                        <?= $org['location'] ?? '-' ?>
                     </td>
                     <td>
-                        <?= $infrastructure['location'] ?? '-' ?>
-                    </td>
-                    <td>
-                        <?= $infrastructure['count'] ?? '-' ?>
+                        <?= $org['count'] ?? '-' ?>
                         <a onclick="$(this).next().toggle()"><i class="ph ph-magnifying-glass-plus"></i></a>
                         <div class="collaborations-list" style="display: none;">
-                            <?= implode(', ', DB::doc2Arr($infrastructure['infrastructures'] ?? [])) ?>
+                            <?= e(implode(', ', array_map('localized', DB::doc2Arr($org['infrastructures'] ?? [])))) ?>
                         </div>
                     </td>
 

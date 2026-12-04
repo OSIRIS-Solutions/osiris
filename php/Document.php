@@ -227,9 +227,10 @@ class Document extends Settings
     /** Input field IDs in configured order, optionally including custom fields. */
     public static function getFieldIds($fields, bool $includeCustom = false): array
     {
-        return array_column(array_filter(DB::doc2Arr($fields), fn($field) =>
-            ($field['type'] ?? 'field') === 'field'
-            || ($includeCustom && ($field['type'] ?? '') === 'custom')
+        return array_column(array_filter(
+            DB::doc2Arr($fields),
+            fn($field) => ($field['type'] ?? 'field') === 'field'
+                || ($includeCustom && ($field['type'] ?? '') === 'custom')
         ), 'id');
     }
 
@@ -1345,7 +1346,8 @@ class Document extends Settings
         $value = $this->get_field($module);
         $customFormat = $this->custom_fields[$module]['format'] ?? null;
         if (($customFormat !== null && !in_array($customFormat, ['url', 'text-format'], true))
-            || in_array($module, ['title', 'title_full', 'name', 'subtitle', 'subtitle-loc', 'location', 'country', 'event-type'], true)) return nl2br(e($value));
+            || in_array($module, ['title', 'title_full', 'name', 'subtitle', 'subtitle-loc', 'location', 'country', 'event-type'], true)
+        ) return nl2br(e($value));
         return $value;
     }
 
@@ -1355,21 +1357,58 @@ class Document extends Settings
         $this->doc = DB::doc2Arr($project->project);
         // These fields have project-specific meanings or established widgets.
         if (in_array($module, [
-            'submission_date', 'approval_date', 'rejection_date', 'joint_project',
-            'countries', 'research-countries', 'purpose', 'funder', 'funding_number',
-            'funding_type', 'funding_program_select', 'kdsf-ffk', 'public', 'image', 'nagoya',
-            'grant_sum', 'grant_income', 'grant_sum_proposed', 'grant_income_proposed',
-            'topics', 'tags', 'ressources', 'funding_organization', 'scholarship', 'university',
+            'submission_date',
+            'approval_date',
+            'rejection_date',
+            'joint_project',
+            'countries',
+            'research-countries',
+            'purpose',
+            'funder',
+            'funding_number',
+            'funding_type',
+            'funding_program_select',
+            'kdsf-ffk',
+            'public',
+            'image',
+            'nagoya',
+            'grant_sum',
+            'grant_income',
+            'grant_sum_proposed',
+            'grant_income_proposed',
+            'topics',
+            'tags',
+            'ressources',
+            'funding_organization',
+            'scholarship',
+            'university',
         ], true)) {
             return $project->printField($module, $this->doc[$module] ?? null);
         }
         $value = $this->get_field($module);
         $customFormat = $this->custom_fields[$module]['format'] ?? null;
         if (($customFormat !== null && !in_array($customFormat, ['url', 'text-format'], true))
-            || in_array($module, ['name', 'name-loc', 'subtitle', 'details', 'acronym',
-                'internal_number', 'funding_program', 'coordinator', 'project_type',
-                'grant_sum', 'grant_income', 'grant_subproject', 'grant_sum_proposed',
-                'grant_income_proposed', 'grant_subproject_proposed', 'comment', 'personnel', 'in-kind'], true)) {
+            || in_array($module, [
+                'name',
+                'name-loc',
+                'subtitle',
+                'details',
+                'acronym',
+                'internal_number',
+                'funding_program',
+                'coordinator',
+                'project_type',
+                'grant_sum',
+                'grant_income',
+                'grant_subproject',
+                'grant_sum_proposed',
+                'grant_income_proposed',
+                'grant_subproject_proposed',
+                'comment',
+                'personnel',
+                'in-kind'
+            ], true)
+        ) {
             return nl2br(e($value));
         }
         return $value;
@@ -1435,6 +1474,11 @@ class Document extends Settings
                 if (!$combined) return implode(', ', $parts);
                 if ($plain) return implode('; ', $parts);
                 return empty($parts) ? '' : '<div class="initiative-relation">' . implode('', $parts) . '</div>';
+            case 'funding_organization':
+            case 'scholarship':
+                $links = !in_array($this->usecase, ['print', 'word', 'portal'], true);
+                $value = Organization::formatLinks($this->DB->db, $this->doc['funding_organization'] ?? [], $links);
+                return $links ? $value : e($value);
             case 'institute-role':
                 $role = $this->getVal('role');
                 return e($Vocabulary->getValue('project-institute-role', $role, $role));

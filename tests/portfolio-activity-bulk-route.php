@@ -4,6 +4,7 @@
 $fixture = sys_get_temp_dir() . '/osiris-activity-bulk-' . bin2hex(random_bytes(6));
 mkdir($fixture . '/php', 0700, true);
 file_put_contents($fixture . '/php/Portfolio.php', '<?php class Portfolio {}');
+file_put_contents($fixture . '/php/Organization.php', str_replace("include_once 'DB.php';", '', file_get_contents(dirname(__DIR__) . '/php/Organization.php')));
 file_put_contents($fixture . '/php/Document.php', '<?php // Document is supplied by the test.');
 
 define('BASEPATH', $fixture);
@@ -119,6 +120,7 @@ try {
 
     echo "Portfolio activity bulk route checks passed.\n";
 } finally {
+    unlink($fixture . '/php/Organization.php');
     unlink($fixture . '/php/Portfolio.php');
     unlink($fixture . '/php/Document.php');
     rmdir($fixture . '/php');

@@ -72,6 +72,12 @@ function validateValues($values, $DB, ?string $entity = null)
         } else if (in_array($key, ['initiatives', 'objectives'], true) && (is_array($value) || $value instanceof Traversable || $value === '' || (is_string($value) && DB::is_ObjectID($value)))) {
             if (!class_exists('Initiatives')) require_once __DIR__ . '/Initiatives.php';
             $values[$key] = Initiatives::normalizeLinks($value);
+        } else if (in_array($key, ['organization', 'university', 'coordinator_organization'], true)) {
+            if (!class_exists('Organization')) require_once __DIR__ . '/Organization.php';
+            $values[$key] = Organization::normalizeLinks($value)[0] ?? (is_string($value) && $value !== '' ? $value : null);
+        } else if (in_array($key, ['funding_organization', 'organizations'], true)) {
+            if (!class_exists('Organization')) require_once __DIR__ . '/Organization.php';
+            $values[$key] = Organization::normalizeLinks($value);
         } else if ($key === 'persons' && in_array($entity, ['projects', 'proposals'], true)) {
             require_once __DIR__ . '/ProjectPersons.php';
             $values[$key] = ProjectPersons::normalize($value, $DB);

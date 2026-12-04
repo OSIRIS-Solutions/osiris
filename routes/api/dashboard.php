@@ -347,6 +347,7 @@ Route::get('/api/dashboard/oa-status', function () {
 Route::get('/api/dashboard/collaborators', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
+    require_once BASEPATH . '/php/Organization.php';
 
     if (!apikey_check($_GET['apikey'] ?? null, 'dashboards.read')) {
         echo return_permission_denied();
@@ -391,7 +392,7 @@ Route::get('/api/dashboard/collaborators', function () {
                 if (!$c['organization'] instanceof MongoDB\BSON\ObjectID) {
                     continue;
                 }
-                $org = $osiris->organizations->findOne(['_id' => $c['organization']]);
+                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($c['organization'])]);
                 // if (empty($c['lng']))
                 $data['lon'][] = $org['lng'];
                 $data['lat'][] = $org['lat'];
@@ -453,12 +454,7 @@ Route::get('/api/dashboard/collaborators', function () {
                     ]
                 ]
             ],
-            ['$lookup' => [
-                'from' => 'organizations',
-                'localField' => '_id',
-                'foreignField' => '_id',
-                'as' => 'org'
-            ]],
+            Organization::lookupStage('_id', 'org', false),
             ['$unwind' => '$org'],
             ['$project' => [
                 '_id' => 1,

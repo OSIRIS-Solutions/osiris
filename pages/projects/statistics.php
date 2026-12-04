@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/Organization.php';
 
 /**
  * The statistics of all projects
@@ -101,7 +102,7 @@ $all = $osiris->projects->count();
 
             <form action="<?= ROOTPATH ?>/projects/statistics" method="get" class="d-flex align-items-baseline" style="grid-gap: 1rem;">
                 <h6 class="mb-0 mt-5"><?= t('common.change_reporting_year') ?>:</h6>
-                <input type="number" name="reportyear" value="<?= $reportyear ?>" class="form-control w-auto d-inline-block" step="1" min="1900" max="<?= CURRENTYEAR + 2 ?>" required />
+                <input type="number" name="reportyear" value="<?= e($reportyear) ?>" class="form-control w-auto d-inline-block" step="1" min="1900" max="<?= CURRENTYEAR + 2 ?>" required />
                 <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
             </form>
         </div>
@@ -112,7 +113,7 @@ $all = $osiris->projects->count();
 
             <form action="<?= ROOTPATH ?>/projects/statistics" method="get" class="d-flex align-items-baseline ml-20" style="grid-gap: 1rem;">
                 <h6 class="mb-0 mt-5"><?= t('common.change_reporting_date') ?>:</h6>
-                <input type="date" name="reportdate" value="<?= $reportdate ?>" class="form-control w-auto d-inline-block" required />
+                <input type="date" name="reportdate" value="<?= e($reportdate) ?>" class="form-control w-auto d-inline-block" required />
                 <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
             </form>
         </div>
@@ -124,7 +125,7 @@ $all = $osiris->projects->count();
 
 
     <h2 class="text-decoration-underline">
-        <?= $time_frame ?>
+        <?= e($time_frame) ?>
     </h2>
 
     <p class="lead">
@@ -184,7 +185,7 @@ $all = $osiris->projects->count();
         </thead>
         <tbody>
             <?php foreach ($projects_by_type as $project): ?>
-                <tr class="text-<?= $project['_id'] ?>">
+                <tr class="text-<?= e($project['_id']) ?>">
                     <td><?= $Project->getType('', $project['_id']); ?></td>
                     <th><?= $project['count'] ?></th>
                     <th>
@@ -267,7 +268,7 @@ $all = $osiris->projects->count();
         </thead>
         <tbody>
             <?php foreach ($table as $type => $counts): ?>
-                <tr class="text-<?= $type ?>">
+                <tr class="text-<?= e($type) ?>">
                     <td><?= $Project->getType('', $type); ?></td>
                     <th><?= $counts['submitted'] ?></th>
                     <th><?= $counts['approved'] ?></th>
@@ -297,12 +298,7 @@ $all = $osiris->projects->count();
     $filter_collaborations['collaborators'] = ['$exists' => true];
     $collaborations = $osiris->projects->aggregate([
         ['$match' => $filter_collaborations],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => 'collaborators.organization',
-            'foreignField' => '_id',
-            'as' => 'collaborators'
-        ]],
+        Organization::lookupStage('collaborators.organization', 'collaborators', true),
         ['$project' => [
             'collaborators' => 1,
             '_id' => 0,
@@ -315,7 +311,7 @@ $all = $osiris->projects->count();
             'type' => ['$first' => '$collaborators.type'],
             'location' => ['$first' => '$collaborators.location'],
             'count' => ['$sum' => 1],
-            'projects' => ['$push' => '$name.en']
+            'projects' => ['$push' => '$name']
         ]],
         ['$sort' => ['name' => 1]]
     ])->toArray();
@@ -340,19 +336,19 @@ $all = $osiris->projects->count();
             <?php foreach ($collaborations as $project) { ?>
                 <tr>
                     <td>
-                        <?= $project['name'] ?>
+                        <?= e($project['name']) ?>
                     </td>
                     <td>
-                        <?= $project['type'] ?? '-' ?>
+                        <?= e($project['type'] ?? '-') ?>
                     </td>
                     <td>
-                        <?= $project['location'] ?? '-' ?>
+                        <?= e($project['location'] ?? '-') ?>
                     </td>
                     <td>
                         <?= $project['count'] ?? '-' ?>
                         <a onclick="$(this).next().toggle()"><i class="ph ph-magnifying-glass-plus"></i></a>
                         <div class="collaborations-list" style="display: none;">
-                            <?= implode(', ', DB::doc2Arr($project['projects'] ?? [])) ?>
+                            <?= e(implode(', ', array_map('localized', DB::doc2Arr($project['projects'] ?? [])))) ?>
                         </div>
                     </td>
 
@@ -368,12 +364,7 @@ $all = $osiris->projects->count();
     <?php
     $collaborations_by_type = $osiris->projects->aggregate([
         ['$match' => $filter_collaborations],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => 'collaborators.organization',
-            'foreignField' => '_id',
-            'as' => 'collaborators'
-        ]],
+        Organization::lookupStage('collaborators.organization', 'collaborators', true),
         ['$project' => [
             'collaborators' => 1,
             '_id' => 0,
@@ -417,7 +408,7 @@ $all = $osiris->projects->count();
                     ?>
                         <tr>
                             <td>
-                                <?= ucfirst($project['type']) ?>
+                                <?= e(ucfirst($project['type'])) ?>
                             </td>
                             <td>
                                 <?= $project['count'] ?>
@@ -481,12 +472,7 @@ $all = $osiris->projects->count();
     <?php
     $collaborations_by_country = $osiris->projects->aggregate([
         ['$match' => $filter_collaborations],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => 'collaborators.organization',
-            'foreignField' => '_id',
-            'as' => 'collaborators'
-        ]],
+        Organization::lookupStage('collaborators.organization', 'collaborators', true),
         ['$project' => [
             'collaborators' => 1,
             '_id' => 0,
@@ -532,7 +518,7 @@ $all = $osiris->projects->count();
                     <?php foreach ($collaborations_by_country as $project) { ?>
                         <tr>
                             <td>
-                                <?= $project['country'] ?>
+                                <?= e($project['country']) ?>
                             </td>
                             <td>
                                 <?= $project['count'] ?>
@@ -599,9 +585,9 @@ $all = $osiris->projects->count();
                     [1, "desc"]
                 ],
             });
-            initDownloadTable('#projects-by-type-table', 'Projects by type, <?= $time_frame ?>');
-            initDownloadTable('#proposals-by-type-table', 'Proposals by type, <?= $time_frame ?>');
-            initDownloadTable('#collaborative-partners-by-type', 'Collaboration partners by type, <?= $time_frame ?>');
+            initDownloadTable('#projects-by-type-table', <?= je('Projects by type, ' . $time_frame) ?>);
+            initDownloadTable('#proposals-by-type-table', <?= je('Proposals by type, ' . $time_frame) ?>);
+            initDownloadTable('#collaborative-partners-by-type', <?= je('Collaboration partners by type, ' . $time_frame) ?>);
 
 
             var collaboratorRows = <?= je($collaborations_by_country) ?>;
@@ -708,7 +694,7 @@ $all = $osiris->projects->count();
                         ?>
                             <tr>
                                 <td>
-                                    <?= $project['country'] ?>
+                                    <?= e($project['country']) ?>
                                 </td>
                                 <td>
                                     <?= $project['research_in'] ?>

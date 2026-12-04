@@ -737,7 +737,7 @@ if ($edit_perm) { ?>
                                 </div>
 
                             <?php } else {
-                                $org = $osiris->organizations->findOne(['_id' => $infrastructure['coordinator_organization']]);
+                                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($infrastructure['coordinator_organization'])]);
                             ?>
                                 <div class="d-flex align-items-center">
                                     <span data-toggle="tooltip" data-title="<?= $org['type'] ?>" class="badge mr-10">
@@ -800,7 +800,7 @@ if ($edit_perm) { ?>
                         </tr>
                         <?php } else foreach ($infrastructure['collaborators'] as $org) {
 
-                        $org = $osiris->organizations->findOne(['_id' => $org]);
+                        $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($org)]);
                         if ($org) { ?>
                             <tr>
                                 <td>

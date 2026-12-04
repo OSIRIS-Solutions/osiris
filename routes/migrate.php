@@ -213,7 +213,7 @@ Route::get('/migrate/cv', function () {
     include BASEPATH . "/footer.php";
 });
 
-Route::get('/migrate/(.*)', function ($v) {
+Route::get('/migrate/version/(.*)', function ($v) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Country.php";
     include_once BASEPATH . "/php/Render.php";
@@ -540,3 +540,11 @@ Route::post('/migrate/custom-fields-to-topics', function () {
 
     include BASEPATH . "/footer.php";
 });
+
+Route::get('/migrate/funding-organizations', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'), '/');
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/routes/migration/funding-organizations.php';
+    include BASEPATH . '/footer.php';
+}, 'login');

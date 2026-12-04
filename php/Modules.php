@@ -788,13 +788,13 @@ class Modules
             "entities" => ['projects'],
         ],
         'funding_organization' => [
-            "fields" => ['funding_organization' => null],
-            "name" => 'Funding organization', "name_de" => 'Förderorganisation',
+            "fields" => ['funding_organization' => []],
+            "name" => 'Funding organizations', "name_de" => 'Förderorganisationen',
             'label' => 'projects.funding_organization',
-            "description" => 'Project field: Funding organization.',
+            "description" => 'Originally a project field. A list of funding organizations.',
             "width" => 12, "portfolio" => true,
             "tags" => ['funding'], "section" => 'funding',
-            "entities" => ['projects', 'activities'],
+            "entities" => ['projects', 'activities', 'initiatives'],
         ],
         'funding_program' => [
             "fields" => ['funding_program' => ''],
@@ -914,8 +914,8 @@ class Modules
             "entities" => ['projects'],
         ],
         'scholarship' => [
-            "fields" => ['funding_organization' => null],
-            "name" => 'Funding organization (Scholarship)', "name_de" => 'Förderorganisation (Stipendium)',
+            "fields" => ['funding_organization' => []],
+            "name" => 'Funding organizations (Scholarship)', "name_de" => 'Förderorganisationen (Stipendium)',
             'label' => 'projects.funding_organization_scholarship',
             "description" => 'Project field: Funding organization (Scholarship).',
             "width" => 12, "portfolio" => true,

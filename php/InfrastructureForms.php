@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/FormBuilder.php';
+require_once __DIR__ . '/Organization.php';
 require_once __DIR__ . '/Initiatives.php';
 require_once __DIR__ . '/LocalizedFields.php';
 require_once __DIR__ . '/../setup/defaults.php';
@@ -124,10 +125,10 @@ final class InfrastructureForms
         $values['end_date'] = $end;
         if (array_key_exists('collaborative', $values)) {
             $values['collaborative'] = in_array($values['collaborative'], [true, 'true', 'yes', '1'], true);
-            $values['collaborators'] = array_map([DB::class, 'to_ObjectID'], Initiatives::normalizeLinks($values['collaborators'] ?? []));
+            $values['collaborators'] = Organization::normalizeLinks($values['collaborators'] ?? []);
             $coordinator = $values['coordinator'] ?? '';
             if (!is_string($coordinator)) throw new InvalidArgumentException(t('error.no_values'));
-            $organization = DB::is_ObjectID($coordinator) ? DB::to_ObjectID($coordinator) : null;
+            $organization = Organization::normalizeLinks($coordinator)[0] ?? null;
             if ($organization !== null && !in_array((string) $organization, array_map('strval', $values['collaborators']), true)) throw new InvalidArgumentException(t('error.no_values'));
             $values['coordinator_organization'] = $organization;
             $values['coordinator_institute'] = $organization === null;
@@ -155,10 +156,10 @@ final class InfrastructureForms
             $value = $input[$key];
             $input[$key] = normalizeLocalizedValues(is_array($value) ? $value : ['en' => is_string($value) ? $value : ''], false, $key === 'description');
         }
-        $input['collaborators'] = array_map([DB::class, 'to_ObjectID'], Initiatives::normalizeLinks($input['collaborators'] ?? []));
+        $input['collaborators'] = Organization::normalizeLinks($input['collaborators'] ?? []);
         if (isset($input['coordinator'])) {
             $input['coordinator_institute'] = $input['coordinator'] === '0';
-            $input['coordinator_organization'] = DB::is_ObjectID($input['coordinator']) ? DB::to_ObjectID($input['coordinator']) : null;
+            $input['coordinator_organization'] = Organization::normalizeLinks($input['coordinator'])[0] ?? null;
         }
         if (array_key_exists('collaborative', $input)) $input['collaborative'] = in_array($input['collaborative'], [true, 'true', 'yes', '1'], true);
         if (array_key_exists('public', $input)) $input['public'] = filter_var($input['public'], FILTER_VALIDATE_BOOLEAN);

@@ -120,7 +120,7 @@
                                     </h5>
                                     <small class="text-muted"><?= $project['title'] ?? '' ?></small>
                                     <hr />
-                                    <b> <?= $project['funding_organization'] ?? $project['funder'] ?? $project['scholarship'] ?? "" ?> </b> &nbsp;
+                                    <b> <?= e($project['funding_organization'] ?? $project['funder'] ?? '') ?> </b> &nbsp;
                                     <p><?= fromToDate($project['start'], $project['end']) ?></p>
                                 </div>
                             </div>

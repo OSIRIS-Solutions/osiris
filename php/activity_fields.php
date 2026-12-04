@@ -1198,6 +1198,19 @@ class ActivityFields extends Fields
 
         
 
+        $organizationNames = [];
+        foreach ($osiris->organizations->find() as $organization) {
+            $organizationNames[(string) $organization['_id']] = $organization['name'] ?? '';
+        }
+        $FIELDS[] = [
+            'id' => 'funding_organization', 
+            'module_of' => $typeModules['funding_organization'] ?? [],
+            'label' => t('common.funding_organizations'), 
+            'type' => 'list', 'input' => 'select',
+            'values' => $organizationNames, 
+            'usage' => ['filter', 'aggregate', 'columns'],
+        ];
+
         $FIELDS = parent::addCustomFields($FIELDS, $osiris, $typeModules);
         $this->fields = array_values($FIELDS);
         // Sort fields by name

@@ -684,7 +684,7 @@
                                                     <a href="<?= ROOTPATH ?>/projects/view/<?= e($project['_id']); ?>"> <?= e(localized($project['name'] ?? '')); ?> </a>
                                                 </h5>
                                                 <ul class="horizontal">
-                                                    <li><?= e(localized($project['funding_organization'] ?? $project['funder'] ?? $project['scholarship'] ?? '')) ?></li>
+                                                    <li><?= $project['funder'] ?? '' ?></li>
                                                     <li><?= fromToDate($project['start'] ?? [], $project['end'] ?? []) ?></li>
                                                 </ul>
                                             </div>

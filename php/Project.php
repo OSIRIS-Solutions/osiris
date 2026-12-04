@@ -255,6 +255,8 @@ class Project extends Vocabulary
             $value = localized($this->project[substr($field, 0, -3)] ?? '', 'de');
         } elseif (in_array($field, ['name', 'title', 'abstract'], true)) {
             $value = localized($value);
+        } else if ($field === 'scholarship') {
+            $value = $this->project['funding_organization'] ?? $value;
         }
         if (empty($value)) return '-';
         switch ($field) {
@@ -405,21 +407,11 @@ class Project extends Vocabulary
                 $base = ($this->isProposal ? 'proposals' : 'projects');
                 global $Settings;
                 return $Settings->printTags($tags, $base);
-                // foreach ($tags as $tag) {
-                //     $return .= '<a class="badge primary mr-5 mb-5" href="' . ROOTPATH . '/' . $base . '#tags=' . urlencode($tag) . '">
-                //         <i class="ph ph-tag"></i> ' . e($tag) . '
-                //     </a>';
-                // }
-                return $return;
             case 'funding_organization':
             case 'scholarship':
             case 'university':
-                $org = $this->db->organizations->findOne(['_id' => DB::to_ObjectID($value)]);
-                if (empty($org)) return $value;
-                if ($portfolio) {
-                    return $org['name'];
-                }
-                return '<a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '">' . $org['name'] . '</a>';
+                if (!class_exists('Organization')) require_once __DIR__ . '/Organization.php';
+                return Organization::formatLinks($DB->db, $value, !$portfolio) ?: '-';
             default:
                 if (is_string($value)) {
                     return $value;
@@ -440,7 +432,7 @@ class Project extends Vocabulary
                 $collab['organization'] = $collab['organization']['_id'];
             }
             $org_id = $collab['organization'];
-            $org = $this->db->organizations->findOne(['_id' => $org_id]);
+            $org = $this->db->organizations->findOne(['_id' => DB::to_ObjectID($org_id)]);
             if (empty($org)) continue;
             $collaborators[] = [
                 'id' => strval($org['_id']),
@@ -457,10 +449,6 @@ class Project extends Vocabulary
         return $collaborators;
     }
 
-    public function getFieldsLegacy($type)
-    {
-        return 'NO LONGER SUPPORTED';
-    }
     public function setProject($project)
     {
         $this->project = $project;
@@ -501,39 +489,41 @@ class Project extends Vocabulary
         $type = $this->project['type'] ?? $default;
         $project_type = $this->getProjectType($type);
         if (!empty($project_type)) {
-            $style = "style='background-color: " . $project_type['color'] . "33; color: " . $project_type['color'] . "'";
-            $return = "<span class='badge no-wrap $cls' $style>";
+            $color = $project_type['color'] ?? '#008084';
+            if (!is_string($color) || !preg_match('/^#[0-9a-f]{6}$/i', $color)) $color = '#008084';
+            $style = "style='background-color: " . $color . "33; color: " . $color . "'";
+            $return = "<span class='badge no-wrap " . e($cls) . "' $style>";
             if (isset($project_type['icon'])) {
-                $return .= '<i class="ph ph-' . $project_type['icon'] . '"></i> ';
+                $return .= '<i class="ph ph-' . e($project_type['icon']) . '"></i> ';
             }
-            $return .= lang($project_type['name'], $project_type['name_de'] ?? null) . "</span>";
+            $return .= e(lang($project_type['name'], $project_type['name_de'] ?? null)) . "</span>";
             return $return;
         }
 
         // LEGACY SUPPORT
         if ($type == 'Drittmittel') { ?>
-            <span class="badge text-danger no-wrap <?= $cls ?>">
+            <span class="badge text-danger no-wrap <?= e($cls) ?>">
                 <i class="ph ph-hand-coins"></i>
                 <?= t('common.third_party_funded') ?>
             </span>
 
         <?php } elseif ($type == 'Stipendium') { ?>
-            <span class="badge text-success no-wrap <?= $cls ?>">
+            <span class="badge text-success no-wrap <?= e($cls) ?>">
                 <i class="ph ph-tip-jar"></i>
                 <?= t('common.stipendiate') ?>
             </span>
         <?php } else if ($type == 'Eigenfinanziert') { ?>
-            <span class="badge text-signal no-wrap <?= $cls ?>">
+            <span class="badge text-signal no-wrap <?= e($cls) ?>">
                 <i class="ph ph-piggy-bank"></i>
                 <?= t('common.self_funded') ?>
             </span>
         <?php } else if ($type == 'Teilprojekt') { ?>
-            <span class="badge text-danger no-wrap <?= $cls ?>">
+            <span class="badge text-danger no-wrap <?= e($cls) ?>">
                 <i class="ph ph-hand-coins"></i>
                 <?= t('common.subproject') ?>
             </span>
         <?php } else { ?>
-            <span class="badge text-muted no-wrap <?= $cls ?>">
+            <span class="badge text-muted no-wrap <?= e($cls) ?>">
                 <i class="ph ph-coin"></i>
                 <?= t('common.other') ?>
             </span>
@@ -640,9 +630,9 @@ class Project extends Vocabulary
 
     function inPast()
     {
-        if (!isset($this->project['end']) && isset($this->project['end_date'])){
-                // ISO date format
-                $end = new DateTime($this->project['end_date']);
+        if (!isset($this->project['end']) && isset($this->project['end_date'])) {
+            // ISO date format
+            $end = new DateTime($this->project['end_date']);
         } else {
             if (!isset($this->project['end']) || !isset($this->project['end']['year'])) {
                 // no end date set, so project is probably ongoing

@@ -1,14 +1,13 @@
 <?php
 /** Original project inputs from pages/proposals/edit.php, adapted only to Modules. */
 $required = $req || !empty($props['required']);
-$floating = in_array($module, ['acronym', 'submission_date', 'approval_date', 'rejection_date', 'purpose', 'internal_number', 'funder', 'funding_program', 'funding_program_select', 'funding_number', 'coordinator', 'project_type', 'grant_sum', 'grant_income', 'grant_subproject', 'grant_sum_proposed', 'grant_income_proposed', 'grant_subproject_proposed', 'comment', 'personnel', 'in-kind', 'institute-role'], true);
+$floating = in_array($module, ['acronym', 'submission_date', 'approval_date', 'rejection_date', 'purpose', 'internal_number', 'funder', 'funding_program', 'funding_program_select', 'coordinator', 'project_type', 'grant_sum', 'grant_income', 'grant_subproject', 'grant_sum_proposed', 'grant_income_proposed', 'grant_subproject_proposed', 'comment', 'personnel', 'in-kind', 'institute-role'], true);
 $customLabel = (!empty($props['label']) || !empty($props['label_de'])) && $label !== t($m['label']);
 $form = $this->form;
 $DB = $this->DB;
 $osiris = $DB->db;
 $val = function ($key, $default = '') use ($form) {
     $value = $form[$key] ?? $default;
-    if ($key === 'funding_number' && (is_array($value) || $value instanceof Traversable)) return e(implode(', ', DB::doc2Arr($value)));
     return is_string($value) ? e($value) : $value;
 };
 $sel = fn($key, $value) => ($form[$key] ?? null) == $value ? 'selected' : '';
@@ -17,7 +16,7 @@ if ($module === 'topics' && !$Settings->featureEnabled('topics')) return;
 if ($module === 'nagoya' && !$Settings->featureEnabled('nagoya')) return;
 ?>
 <div class="data-module <?= $floating ? 'floating-form' : '' ?> col-sm-<?= $width ?>" data-module="<?= e($module) ?>">
-<?php if ($customLabel && !$floating && !in_array($module, ['topics', 'kdsf-ffk', 'funding_organization', 'scholarship', 'university'], true)): ?><label class="floating-title <?= $labelClass ?>"><?= e($label) ?></label><?php endif; ?>
+<?php if ($customLabel && !$floating && !in_array($module, ['topics', 'kdsf-ffk', 'funding_organization', 'scholarship', 'university', 'funding_number'], true)): ?><label class="floating-title <?= $labelClass ?>"><?= e($label) ?></label><?php endif; ?>
 <?php switch ($module):
 case 'acronym': ?>
 
@@ -122,13 +121,18 @@ case 'funding_program_select': ?>
 
 
 <?php break;
-case 'funding_number': ?>
-
-
-                        <input type="text" class="form-control" name="values[funding_number]" value="<?= $val('funding_number') ?>" id="funding_number" placeholder="ABC123">
-                        <label for="funding_number" class="<?= $reqField('funding_number') ?>"><?= e($label) ?></label>
-                        <small class="text-muted"><?= t('projects.multiple_seperated_by_comma') ?></small>
-
+case 'funding_number':
+    $numbers = $form['funding_number'] ?? [];
+    if (is_scalar($numbers)) $numbers = explode(',', (string) $numbers);
+    $numbers = array_values(array_filter(array_map('trim', DB::doc2Arr($numbers)), fn($number) => $number !== ''));
+?>
+    <label for="funding-number-input" class="floating-title <?= $labelClass ?>"><?= e($label) ?></label>
+    <input type="hidden" name="values[funding_number][]" value="">
+    <div id="funding-number-list" class="list-widget" data-name="values[funding_number][]">
+        <input id="funding-number-input" class="list-widget-input" type="text" autocomplete="off"
+            placeholder="<?= t('common.enter_value_and_press_enter') ?>" <?= $required ? 'required' : '' ?>>
+    </div>
+    <script>initListWidget($("#funding-number-list"), <?= je($numbers) ?>);</script>
 
 <?php break;
 case 'coordinator': ?>
@@ -235,7 +239,9 @@ case 'university':
     $organizationKey = $module === 'scholarship' ? 'funding_organization' : $module;
     $orgField = [
         'field' => $organizationKey, 'value' => $form[$organizationKey] ?? null,
+        'multiple' => $organizationKey === 'funding_organization',
         'label' => $label, 'required' => $required, 'database' => $osiris,
+        'suggestions' => $this->getSuggestedOrgs($organizationKey),
     ];
     include BASEPATH . '/components/organization-field.php';
     break;

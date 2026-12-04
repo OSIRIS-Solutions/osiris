@@ -315,15 +315,8 @@ Route::post('/proposals/download/(.*)', function ($id) {
     }
     $persons = implode(', ', $persons);
     // dump(localized($project['abstract'] ?? ''));
-    $funding_organization = $project['funding_organization'] ?? $project['funder'] ?? null;
-    if (DB::is_ObjectID($funding_organization)) {
-        $org = $osiris->organizations->findOne(['_id' => $DB->to_ObjectID($funding_organization)]);
-        if (!empty($org)) {
-            $funding_organization = $org['name'];
-        } else {
-            $funding_organization = 'NA';
-        }
-    }
+    require_once BASEPATH . '/php/Organization.php';
+    $funding_organization = Organization::formatLinks($osiris, $project['funding_organization'] ?? [], false) ?: ($project['funder'] ?? '');
 
     $contacts = [];
     foreach ($project['applicants'] ?? [] as $applicant) {
@@ -519,12 +512,6 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
         ];
     }
 
-    if (isset($values['funding_organization']) && DB::is_ObjectID($values['funding_organization'])) {
-        $values['funding_organization'] = $DB->to_ObjectID($values['funding_organization']);
-    }
-    if (isset($values['university']) && DB::is_ObjectID($values['university'])) {
-        $values['university'] = $DB->to_ObjectID($values['university']);
-    }
 
     include_once BASEPATH . "/php/Render.php";
     $values = renderProject($values);
@@ -536,8 +523,9 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
         if (is_integer($values['funding_number'])) {
             $values['funding_number'] = strval($values['funding_number']);
         }
-        $values['funding_number'] = explode(',', $values['funding_number']);
-        $values['funding_number'] = array_map('trim', $values['funding_number']);
+        $values['funding_number'] = is_array($values['funding_number'])
+            ? $values['funding_number'] : explode(',', $values['funding_number']);
+        $values['funding_number'] = array_values(array_filter(array_map('trim', $values['funding_number']), fn($number) => $number !== ''));
 
         // check if there are already activities with this funding number
         $osiris->activities->updateMany(
@@ -776,16 +764,11 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
         if (is_integer($values['funding_number'])) {
             $values['funding_number'] = strval($values['funding_number']);
         }
-        $values['funding_number'] = explode(',', $values['funding_number']);
+        $values['funding_number'] = is_array($values['funding_number'])
+            ? $values['funding_number'] : explode(',', $values['funding_number']);
         $values['funding_number'] = array_values(array_filter(array_map('trim', $values['funding_number']), fn($number) => $number !== ''));
     }
 
-    if (isset($values['funding_organization']) && DB::is_ObjectID($values['funding_organization'])) {
-        $values['funding_organization'] = $DB->to_ObjectID($values['funding_organization']);
-    }
-    if (isset($values['university']) && DB::is_ObjectID($values['university'])) {
-        $values['university'] = $DB->to_ObjectID($values['university']);
-    }
     if (isset($values['research-countries']) && is_array($values['research-countries'])) {
         $countries = [];
         foreach ($values['research-countries'] as $country) {
@@ -1108,6 +1091,7 @@ Route::post('/crud/projects/update-collaborators/([A-Za-z0-9]*)', function ($id)
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Project.php";
 
+    require_once BASEPATH . '/php/Organization.php';
     $values = $_POST['values'] ?? [];
 
     // get project
@@ -1124,9 +1108,11 @@ Route::post('/crud/projects/update-collaborators/([A-Za-z0-9]*)', function ($id)
         }
     }
     foreach ($collaborators as $i => &$c) {
-        $c['organization'] = $DB->to_ObjectID($c['organization']);
+        $c['organization'] = Organization::normalizeLinks($c['organization'])[0] ?? null;
     }
 
+    unset($c);
+    $collaborators = array_values(array_filter($collaborators, fn($row) => $row['organization'] !== null));
     $osiris->projects->updateOne(
         ['_id' => $DB->to_ObjectID($id)],
         ['$set' => ["collaborators" => $collaborators]]

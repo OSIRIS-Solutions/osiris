@@ -262,7 +262,7 @@
                                             <b> <?= lang($project['personRole']['en'], $project['personRole']['de'] ?? '') ?> </b> &nbsp;
                                         </div>
                                     <?php } else { ?>
-                                        <b> <?= $project['funding_organization'] ?? $project['funder'] ?? $project['scholarship'] ?? "" ?> </b> &nbsp;
+                                        <b> <?= e($project['funding_organization'] ?? $project['funder'] ?? '') ?> </b> &nbsp;
                                     <?php } ?>
                                     <p><?= fromToDate($project['start'], $project['end']) ?></p>
                                 </div>
@@ -285,7 +285,7 @@
                                             <b> <?= lang($project['personRole']['en'], $project['personRole']['de'] ?? '') ?> </b> &nbsp;
                                         </div>
                                     <?php } else { ?>
-                                        <b> <?= $project['funding_organization'] ?? $project['funder'] ?? $project['scholarship'] ?? "" ?> </b> &nbsp;
+                                        <b> <?= e($project['funding_organization'] ?? $project['funder'] ?? '') ?> </b> &nbsp;
                                     <?php } ?>
                                     <p><?= fromToDate($project['start'], $project['end']) ?></p>
                                 </div>

@@ -365,7 +365,9 @@ Route::get('/api/activities', function () {
         $aggregate = [
             ['$match' => $filter],
         ];
-        if (strpos($group, 'authors') !== false) {
+        if ($group === 'funding_organization') {
+            $aggregate[] = ['$unwind' => '$funding_organization'];
+        } elseif (strpos($group, 'authors') !== false) {
             $aggregate[] = ['$unwind' => '$authors'];
         }
         $aggregate[] =
@@ -1069,6 +1071,8 @@ Route::get('/api/(projects|proposals)', function ($type) {
         ];
         if (strpos($group, 'persons') !== false) {
             $aggregate[] = ['$unwind' => '$persons'];
+        } elseif ($group === 'funding_organization') {
+            $aggregate[] = ['$unwind' => '$funding_organization'];
         } elseif (strpos($group, 'collaborators') !== false) {
             $aggregate[] = ['$unwind' => '$collaborators'];
         }
@@ -1119,7 +1123,7 @@ Route::get('/api/(projects|proposals)', function ($type) {
                 'date_range' => $Project->getDateRange(),
                 'start' => $project['start_date'] ?? '',
                 'funder' => $project['funder'] ?? '-',
-                'funding_organization' => ($project['funding_organization'] ?? '-'),
+                'funding_organization' => $Project->printField('funding_organization', $project['funding_organization'] ?? [], true),
                 'funding_numbers' => $Project->getFundingNumbers('; '),
                 'applicant' => $DB->getNameFromId($project['contact'] ?? $project['supervisor'] ?? ''),
                 'activities' => $osiris->activities->count(['projects' => strval(localized($project['name'] ?? '', 'en'))]),
@@ -1297,7 +1301,7 @@ Route::get('/api/search/(projects|proposals|activities|conferences|journals|pers
 
     if ($type === 'persons') $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
 
-    $unwinds = ['authors', 'editors', 'supervisors', 'persons', 'collaborators', 'topics', 'metrics', 'impact', 'units'];
+    $unwinds = ['funding_organization', 'authors', 'editors', 'supervisors', 'persons', 'collaborators', 'topics', 'metrics', 'impact', 'units'];
 
     if (!empty($_GET['aggregate'])) {
         $group = $customPaths[$_GET['aggregate']] ?? $_GET['aggregate'];

@@ -9,6 +9,7 @@ class ProjectFields extends Fields
         return match ($field) {
             'name', 'title', 'abstract' => $field . '.en',
             'name_de', 'title_de', 'abstract_de' => substr($field, 0, -3) . '.de',
+            'scholarship' => 'funding_organization',
             default => $field,
         };
     }
@@ -88,6 +89,11 @@ class ProjectFields extends Fields
             "end_proposed" => $proposalTypes,
         ]);
 
+
+        $organizationNames = [];
+        foreach ($osiris->organizations->find([], ['sort' => ['name' => 1]]) as $organization) {
+            $organizationNames[(string) $organization['_id']] = $organization['name'] ?? '';
+        }
 
         $FIELDS = [
             [
@@ -377,10 +383,12 @@ class ProjectFields extends Fields
                 "id" => "funding_organization",
                 "module_of" => $typeModules["funding_organization"] ?? [],
                 "label" => t('common.funding_organizations'),
-                'type' => 'string',
+                'type' => 'list',
+                'input' => 'select',
+                'values' => $organizationNames,
                 'usage' => [
                     'aggregate',
-                    // 'filter',
+                    'filter',
                     'columns'
                 ],
                 "scope" => [
@@ -736,7 +744,9 @@ class ProjectFields extends Fields
                 "id" => "scholarship",
                 "module_of" => $typeModules["scholarship"] ?? [],
                 "label" => t('projects.funding_organization_scholarship'),
-                'type' => 'string',
+                'type' => 'list',
+                'input' => 'select',
+                'values' => $organizationNames,
                 'usage' => [
                     'aggregate',
                     'filter',

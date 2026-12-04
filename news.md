@@ -19,6 +19,12 @@ Auch **Personenprofile und Organisationseinheiten** unterstützen Sprachfelder: 
 
 **Eigene mehrsprachige Datenfelder** der Formate „Normaler Text“, „Langer Text“ und „Text mit Formatierung“ können als mehrsprachig konfiguriert werden. Die Eingabe bietet dann einen Sprachumschalter. Neue Felder können direkt mehrsprachig angelegt werden. Bestehende Textfelder werden über eine separate, bewusst zu bestätigende Aktion dauerhaft konvertiert; vorhandene Texte bleiben dabei als englische Ausgangswerte erhalten. Bestehende Filter und gespeicherte Suchen verwenden weiterhin den englischen Wert; zusätzliche Übersetzungen werden bei der Anzeige entsprechend der Oberflächensprache aufgelöst. Die Konvertierung kann nicht rückgängig gemacht werden. Das normale Speichern der Feldkonfiguration löst keine Datenmigration aus.
 
+#### Förderorganisationen als Mehrfachauswahl
+
+Die Felder „Förderorganisationen“ und „Förderorganisationen (Stipendium)“ erlauben mehrere Organisationen. Bestehende Einzelzuordnungen werden bei der Migration in Listen überführt; die Formularkonfigurationen bleiben unverändert. Ansichten und Exporte zeigen alle ausgewählten Förderer. Bei Auswertungen pro Organisation zählt ein gemeinsam geförderter Eintrag bei jeder zugeordneten Organisation.
+
+⚠ Hinweis für API-Nutzende: In rohen Datensätzen bleibt der Schlüssel `funding_organization` bestehen, enthält aber künftig eine Liste von Organisations-IDs als Strings. Auch andere Organisationsverweise (z. B. Universität, Projektpartner und Infrastruktur-Kooperationen) verwenden künftig String-IDs für einfachere Filterung und Verarbeitung. Die `_id` der Organisationen bleibt eine MongoDB-ObjectId. Die für die Darstellung aufgelösten Förderernamen werden weiterhin als Text ausgegeben.
+
 #### Gemeinsamer Formular-Builder
 
 Neben Aktivitäten und Initiativen verwenden jetzt auch Projekte, Anträge, Events, Deadlines und Infrastrukturen den Formular-Builder. Unter „Administration → Weitere Datenmodelle“ werden die gemeinsamen Einstellungen für Initiativen, Events, Deadlines und Infrastrukturen gebündelt; Projektformulare bleiben nach Projekttyp und Phase konfigurierbar.

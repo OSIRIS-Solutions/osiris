@@ -23,7 +23,7 @@ $edited = InfrastructureForms::values(array_replace($input, ['id' => 'CHANGED'])
 check($edited['id'] === 'ANKH-LAB', 'Existing infrastructure identifiers stay immutable.');
 $org = new MongoDB\BSON\ObjectId();
 $collaborative = InfrastructureForms::values(array_replace($input, ['collaborative' => 'yes', 'collaborators' => [(string) $org], 'coordinator' => (string) $org]), $osiris, $Settings);
-check($collaborative['coordinator_organization'] == $org && !$collaborative['coordinator_institute'] && $collaborative['collaborators'][0] == $org, 'Collaboration partners and the external coordinator retain ObjectID storage.');
+check($collaborative['coordinator_organization'] === (string) $org && !$collaborative['coordinator_institute'] && $collaborative['collaborators'][0] === (string) $org, 'Collaboration partners and the external coordinator use string references.');
 ob_start(); InfrastructureForms::render($osiris, $Settings, $values); $formHtml = ob_get_clean();
 check(str_contains($formHtml, 'name="values[coordinator]"') && str_contains($formHtml, 'organization-search') && !str_contains($formHtml, 'KDSF-B-'), 'The configured form preserves partner/coordinator selection without KDSF badges.');
 $osiris->adminGeneral->insertOne(['key' => 'infrastructure-data', 'value' => ['type', 'notes', 'topics']]);

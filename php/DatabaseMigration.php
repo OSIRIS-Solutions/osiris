@@ -193,6 +193,7 @@ function runDatabaseMigration(): bool
         require BASEPATH . "/routes/migration/deadline-forms.php";
         require BASEPATH . "/routes/migration/initiative-forms.php";
         require BASEPATH . "/routes/migration/infrastructure-forms.php";
+        require BASEPATH . "/routes/migration/funding-organizations.php";
         flushMigrationOutput();
         $rerender = false;
     }

@@ -58,9 +58,9 @@
                             <?php
                             $collaborators = $this->form['collaborators'] ?? [];
                             foreach ($collaborators as $org_id) {
-                                $collab = $osiris->organizations->findOne(['_id' => $org_id]);
+                                $collab = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($org_id)]);
                                 if (empty($collab)) continue;
-                                $is_coord = ($coordinator_organization == $collab['_id']);
+                                $is_coord = ((string) $coordinator_organization === (string) $collab['_id']);
                             ?>
                                 <tr data-row="<?= $org_id ?>">
                                     <td>

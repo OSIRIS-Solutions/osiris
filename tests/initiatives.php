@@ -57,6 +57,10 @@ class MemoryCollection
     private function matches(array $document, array $filter): bool
     {
         foreach ($filter as $key => $value) {
+            if ($key === '$or') {
+                if (!array_filter($value, fn($clause) => $this->matches($document, $clause))) return false;
+                continue;
+            }
             if ($key === '$and') {
                 foreach ($value as $clause) if (!$this->matches($document, $clause)) return false;
                 continue;

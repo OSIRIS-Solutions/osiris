@@ -7,6 +7,7 @@ function renderRequestError(Throwable $error): void
 {
     $reference = uniqid('request-');
     error_log($reference . ': ' . $error);
+    $showDetails = filter_var(ini_get('display_errors'), FILTER_VALIDATE_BOOLEAN);
     // Resolve from files: the failing request may itself concern settings or translations.
     $language = $_GET['lang'] ?? $_COOKIE['osiris-language'] ?? ($GLOBALS['USER']['lang'] ?? substr($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en', 0, 2));
     if (!is_string($language) || !in_array($language, ['en', 'de'], true)) $language = 'en';
@@ -29,7 +30,14 @@ function renderRequestError(Throwable $error): void
         header('Content-Type: ' . ($api ? 'application/json' : 'text/html') . '; charset=utf-8');
     }
     if ($api) {
-        echo json_encode(['status' => 'error', 'error' => $message, 'msg' => $message . ' ' . $help, 'reference' => $reference]);
+        $response = ['status' => 'error', 'error' => $message, 'msg' => $message . ' ' . $help, 'reference' => $reference];
+        if ($showDetails) {
+            $response['debug'] = [
+                'type' => get_class($error), 'message' => $error->getMessage(),
+                'file' => $error->getFile(), 'line' => $error->getLine(), 'trace' => $error->getTraceAsString(),
+            ];
+        }
+        echo json_encode($response);
         return;
     }
     // A response that has already started can only receive an inline notice.
@@ -55,6 +63,12 @@ function renderRequestError(Throwable $error): void
                     <p><?= e($text('error.check_before_retrying')) ?></p>
                 <?php endif; ?>
                 <p><?= e($text('error.request_reference')) ?>: <code><?= e($reference) ?></code></p>
+                <?php if ($showDetails): ?>
+                    <details open style="min-width: 0; max-width: 100%;">
+                        <summary>Technical details</summary>
+                        <pre style="max-width: 100%; max-height: 60vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;"><?= e((string) $error) ?></pre>
+                    </details>
+                <?php endif; ?>
                 <hr />
                 <button type="button" class="btn" onclick="window.history.back()"><?= e($text('navigation.go_back')) ?></button>
                 <a class="btn danger" href="<?= ROOTPATH ?>/"><?= e($text('navigation.go_home')) ?></a>

@@ -15,7 +15,7 @@ class Project {
 $osiris->adminProjects = new MemoryCollection(); $osiris->projects = new MemoryCollection();
 $fields = [['id' => 'name-loc', 'type' => 'field', 'props' => ['required' => true]], ['id' => 'title-loc', 'type' => 'field', 'props' => ['required' => true]], ['id' => 'abstract-loc', 'type' => 'field', 'props' => []]];
 $osiris->adminProjects->insertOne(['id' => 'grant', 'name' => 'Grant', 'name_de' => 'Förderung', 'icon' => 'briefcase', 'process' => 'proposal', 'phases' => [
-    ['id' => 'proposed', 'fields' => $fields], ['id' => 'approved', 'fields' => array_merge($fields, [['id' => 'grant_sum', 'type' => 'field', 'props' => []]])], ['id' => 'project', 'fields' => $fields],
+    ['id' => 'proposed', 'fields' => $fields], ['id' => 'approved', 'fields' => array_merge($fields, [['id' => 'grant_sum', 'type' => 'field', 'props' => []]])], ['id' => 'project', 'fields' => array_merge($fields, [['id' => 'image', 'type' => 'field', 'props' => []]])],
 ]]);
 $Settings->permissions = ['proposals.add', 'proposals.edit', 'projects.add', 'projects.edit'];
 $osiris->persons->updateOne(['username' => 'reviewer'], ['$set' => ['first' => 'Rae', 'last' => 'Reviewer']]);
@@ -43,6 +43,7 @@ $html = editor($existing, [], true, 'projects');
 check(str_contains($html, '/crud/projects/create') && str_contains($html, 'name="values[proposal_id]"'), 'Creating a project from a proposal keeps the original linkage.');
 $project = array_replace($existing, ['status' => 'ongoing']);
 $html = editor($project, [], false, 'projects');
+check(!str_contains($html, 'project-image-file') && !str_contains($html, 'name="values[image]"'), 'Configured project images remain outside the main editor, including their hidden value.');
 check(str_contains($html, '/crud/projects/update/') && str_contains($html, 'name="values[status]" value="project"'), 'Existing projects use the project form regardless of a legacy status.');
 $html = editor($existing, ['phase' => 'unknown']);
 check(str_contains($html, 'Unknown project phase.') && !str_contains($html, 'id="proposal-form"'), 'Invalid proposal phases render an inline error without invoking a second page layout.');

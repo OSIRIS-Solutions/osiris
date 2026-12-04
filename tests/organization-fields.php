@@ -26,7 +26,7 @@ foreach (['organization', 'organizations', 'funding_organization', 'scholarship'
 }
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
 check($xpath->query('//input[@name="values[organizations][]"]')->length === 2, 'Multiple organizations preserve BSON references and remove duplicates.');
-check($xpath->query('//input[@name="values[funding_organization]" and @value="' . $first . '"]')->length === 2, 'Funder and scholarship keep the existing scalar storage key.');
+check($xpath->query('//input[@name="values[funding_organization][]" and @value="' . $first . '"]')->length === 2, 'Funder and scholarship retain their storage key and submit multiple references.');
 check($xpath->query('//input[@name="values[university]" and @value="' . $second . '"]')->length === 1, 'University keeps its separate storage key.');
 $ids = [];
 foreach ($xpath->query('//*[@id]') as $node) $ids[] = $node->getAttribute('id');

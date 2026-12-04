@@ -21,6 +21,58 @@ class Organization
 
     function __construct() {}
 
+    /** Accept form IDs, BSON arrays and a legacy single reference; store unique string IDs. */
+    public static function normalizeLinks($value): array
+    {
+        if ($value instanceof Traversable) $value = iterator_to_array($value);
+        if (is_array($value) && isset($value['$oid'])) $value = [$value];
+        if (!is_array($value)) $value = [$value];
+        $ids = [];
+        foreach ($value as $id) {
+            if ($id instanceof Traversable) $id = iterator_to_array($id);
+            if (is_array($id)) $id = $id['$oid'] ?? null;
+            if ($id instanceof MongoDB\BSON\ObjectId) $id = (string) $id;
+            if (!is_string($id) || !DB::is_ObjectID($id)) continue;
+            $ids[strtolower($id)] = strtolower($id);
+        }
+        return array_values($ids);
+    }
+
+    /** Names for plain API/export values, or escaped links for HTML output. */
+    public static function formatLinks($database, $value, bool $html = true): string
+    {
+        if ($value instanceof Traversable) $value = iterator_to_array($value);
+        if (is_array($value) && isset($value['$oid'])) $value = [$value];
+        if (!is_array($value)) $value = [$value];
+        $labels = [];
+        foreach ($value as $item) {
+            $ids = self::normalizeLinks($item);
+            $id = $ids[0] ?? null;
+            $org = $id ? $database->organizations->findOne(['_id' => DB::to_ObjectID($id)]) : null;
+            $name = $org ? ($org['name'] ?? '') : (is_scalar($item) || $item instanceof Stringable ? (string) $item : '');
+            if ($name === '') continue;
+            $labels[(string) ($id ?? $name)] = $html && $org
+                ? '<a href="' . ROOTPATH . '/organizations/view/' . e($id) . '">' . e($name) . '</a>'
+                : ($html ? e($name) : $name);
+        }
+        return implode(', ', $labels);
+    }
+
+    /** Join string references to organization documents whose _id remains an ObjectId. */
+    public static function lookupStage(string $field, string $as, bool $multiple = false): array
+    {
+        return ['$lookup' => [
+            'from' => 'organizations',
+            'let' => ['ids' => ['$map' => [
+                'input' => $multiple ? ['$ifNull' => ['$' . $field, []]] : ['$' . $field],
+                'as' => 'id',
+                'in' => ['$convert' => ['input' => '$$id', 'to' => 'objectId', 'onError' => null, 'onNull' => null]],
+            ]]],
+            'pipeline' => [['$match' => ['$expr' => ['$in' => ['$_id', '$$ids']]]]],
+            'as' => $as,
+        ]];
+    }
+
     public static function getIcon($ico, $cls = null)
     {
         $icons = [

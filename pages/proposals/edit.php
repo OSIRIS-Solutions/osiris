@@ -228,7 +228,10 @@ if ($is_subproject) {
             return;
         }
         $fields = $phase === 'withdrawn' ? [] : ProjectForms::fields($project_type, $phase, $Project->FIELDS);
-        $fields = array_values(array_filter($fields, fn($field) => ($field['id'] ?? '') !== 'tags' || $Settings->hasPermission('projects.tags')));
+        // Images are managed in the project detail page's upload modal.
+        $fields = array_values(array_filter($fields, fn($field) =>
+            !(($field['type'] ?? 'field') === 'field' && ($field['id'] ?? '') === 'image')
+            && (($field['id'] ?? '') !== 'tags' || $Settings->hasPermission('projects.tags'))));
         $moduleForm = $form;
         $moduleForm['status'] = $phase;
         foreach ($fields as $field) {
@@ -237,7 +240,7 @@ if ($is_subproject) {
             }
         }
         if ($is_subproject && $new_project) $moduleForm['persons'] = $parent['persons'] ?? [];
-        $Modules = new Modules($moduleForm, false);
+        $Modules = new Modules($moduleForm, false, entity: $collection === 'proposals' ? 'proposals' : 'projects');
         $Modules->setFields($fields);
         ?>
 

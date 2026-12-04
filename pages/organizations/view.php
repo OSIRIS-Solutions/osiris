@@ -39,9 +39,9 @@ $projects = [];
 if ($Settings->featureEnabled('projects')) {
     $projects = $osiris->projects->find([
         '$or' => [
-            ['collaborators.organization' => $mongo_id],
-            ['funding_organization' => $mongo_id],
-            ['university' => $mongo_id],
+            ['collaborators.organization' => $str_id],
+            ['funding_organization' => $str_id],
+            ['university' => $str_id],
         ]
     ])->toArray();
 }
@@ -63,7 +63,7 @@ if ($Settings->featureEnabled('spectrum')) {
 }
 $infrastructures = [];
 if ($Settings->featureEnabled('infrastructures')) {
-    $infrastructures = $osiris->infrastructures->find(['collaborators' => $mongo_id])->toArray();
+    $infrastructures = $osiris->infrastructures->find(['collaborators' => $str_id])->toArray();
 }
 $teaching_modules = [];
 if ($Settings->featureEnabled('teaching-modules', true)) {

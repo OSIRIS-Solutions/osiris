@@ -223,7 +223,7 @@ if (!isset($project['collaborators']) || empty($project['collaborators'])) {
             </tr>
             <?php
             foreach ($collaborators as $i => $con) {
-                $org = $osiris->organizations->findOne(['_id' => $con['organization']]);
+                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($con['organization'])]);
                 if (empty($org)) { ?>
                     <tr>
                         <td colspan="2">

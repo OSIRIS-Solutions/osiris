@@ -424,7 +424,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                         <?= t('groups.about') ?>
                     </h5>
                     <div id="description">
-                        <?= RichText::render(localized($group['description'] ?? ''), shorten: true) ?>
+                        <?= RichText::render(localized($group['description'] ?? ''), shorten: false) ?>
                     </div>
                 <?php } ?>
 

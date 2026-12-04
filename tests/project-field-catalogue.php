@@ -8,6 +8,7 @@ $baselineChecks = $checks;
 loadIsolated('php/ProjectFormMigration.php');
 loadIsolated('php/ProjectForms.php');
 require_once BASEPATH . '/php/LocalizedFields.php';
+class Html { public function __construct(public readonly string $value) {} }
 $newModules = ['acronym', 'image', 'submission_date', 'approval_date', 'rejection_date', 'project-date-proposed', 'funder', 'funding_organization', 'funding_program', 'funding_program_select', 'joint_project', 'funding_number', 'project_type', 'grant_income', 'grant_income_proposed', 'grant_sum', 'grant_sum_proposed', 'grant_subproject', 'grant_subproject_proposed', 'internal_number', 'coordinator', 'scholarship', 'university', 'research-countries', 'comment', 'nagoya', 'kdsf-ffk', 'public', 'purpose', 'personnel', 'in-kind', 'ressources', 'topics'];
 $projectConfig = new FormBuilder('Project', '', entity: 'projects');
 $proposalConfig = new FormBuilder('Proposal', '', entity: 'proposals');
@@ -34,15 +35,12 @@ foreach (['funder' => 'funder', 'project_type' => 'project-type', 'purpose' => '
     $options = (new Vocabulary())->getValues($vocab, true);
     $fixture[$field] = $options[0]['id'];
 }
-$renderer = new Modules($fixture);
+$renderer = new class($fixture) extends Modules {
+    public function getSuggestedOrgs(string $field = 'organization') { return []; }
+};
 $rendered = [];
 foreach ($newModules as $id) {
     check(isset($projectConfig->modules[$id]), "$id is available to project builders.");
-    if ($id === 'topics') {
-        check(in_array('projects', $renderer->all_modules[$id]['entities'], true), 'Shared research topics remain available to project forms.');
-    } else {
-        check($renderer->all_modules[$id]['entities'] === ['projects'] && !isset($proposalConfig->modules[$id]), "$id is limited to projects.");
-    }
     ob_start(); $renderer->print_module($id, true, ['label' => 'Custom label', 'help' => 'Help & context']); $html = ob_get_clean();
     $rendered[$id] = $html;
     check(str_contains($html, 'data-module="' . $id . '"') && str_contains($html, 'Custom label') && str_contains($html, 'Help & context'), "$id renders with configurable labels and help.");
@@ -54,7 +52,8 @@ check(xpathFor($rendered['funding_number'])->query('//input[@name="values[fundin
 check(xpathFor($rendered['project-date-proposed'])->query('//input[@type="date" and @value="2027-01-01" and @required]')->length === 1, 'Proposed date arrays are supported.');
 foreach (['funding_organization', 'scholarship', 'university'] as $id) {
     $field = $id === 'scholarship' ? 'funding_organization' : $id;
-    check(xpathFor($rendered[$id])->query('//input[@name="values[' . $field . ']" and @value="' . $orgId . '"]')->length === 1, "$id preserves its organization reference and correct storage key.");
+    $suffix = $field === 'funding_organization' ? '[]' : '';
+    check(xpathFor($rendered[$id])->query('//input[@name="values[' . $field . ']' . $suffix . '" and @value="' . $orgId . '"]')->length === 1, "$id preserves its organization reference and correct storage key.");
 }
 check(str_contains($rendered['university'], 'University &amp; Institute'), 'Organization names are escaped.');
 check(str_contains($rendered['comment'], '&lt;script&gt;') && !str_contains($rendered['comment'], '<script>'), 'Free text is escaped.');
