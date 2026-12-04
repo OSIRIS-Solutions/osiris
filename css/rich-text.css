@@ -4,7 +4,6 @@
     overflow-wrap: anywhere;
 }
 .rich-text-content {
-    display: flow-root;
     max-width: 100%;
 }
 .rich-text-content img {
