@@ -50,6 +50,10 @@ Zur Einordnung: **Organisationseinheiten (Units)** bilden die organisatorische H
 
 Die Funktion lässt sich im Admin-Bereich aktivieren. Initiativen erhalten einen eigenen Navigationsbereich mit Übersichts- und Detailansichten. Ihr Erfassungsformular wird über den Form-Builder konfiguriert, einschließlich eigener Datenfelder, Beschriftungen und Pflichtfelder. Mehrsprachige Angaben sowie optionale Personenzuordnungen mit Rollen, etwa Mitglied oder Leitung, werden unterstützt.
 
+Die **Übersichtsseiten** bieten getrennte Reiter für Initiativen und Objectives, eine Tabellensuche, sortierbare Spalten und Exporte. Rechts lassen sich Laufzeitstatus und Archivierung filtern; bei Objectives stehen zusätzlich Typ und Initiative zur Auswahl. Standardmäßig ist der entfernbare Filter „Aktive Einträge“ gesetzt: Abgelaufene und archivierte Einträge sind zunächst ausgeblendet, zukünftige Einträge bleiben sichtbar. Der Objective-Typ wird direkt in der Tabelle angezeigt. Aktive Einträge stehen vor vergangenen und archivierten; Objectives werden natürlich nach Kennung, ersatzweise Titel sortiert, beispielsweise `26-2` vor `26-10`. Auch die Objective-Liste innerhalb einer Initiative verwendet diese Tabellenansicht.
+
+Die **Detailansicht einer Initiative** gliedert sich in Tabs für Details, Objectives, das verfügbare Forschungsspektrum und die jeweiligen verknüpften Inhalte. Metadaten, Beschreibungen und Zwischenüberschriften folgen der konfigurierten Formularreihenfolge. Leere Abschnitte werden ausgelassen, Rollenbeschränkungen bleiben berücksichtigt. Zugeordnete Personen erscheinen als Karten; darunter werden ausdrücklich zugeordnete Organisationseinheiten in der bereits bekannten Hierarchie dargestellt.
+
 **Objectives** gehören jeweils zu genau einer Initiative. Sie erhalten eine Kennung, einen Titel, eine Beschreibung, einen über das Vokabular konfigurierbaren Typ und eine Laufzeit. Objectives haben eigene Detail- und Bearbeitungsseiten. Von der Initiative aus führen Links direkt zu den zugehörigen Objectives und deren verknüpften Inhalten. Beim Anlegen wird die Laufzeit der Initiative als Vorgabe übernommen. Die Nutzung von Objectives ist optional. **Objective-Beschreibungen sind mehrsprachig und unterstützen Textformatierung**, etwa Hervorhebungen, Listen und Links. Eine ausgefüllte Sprache genügt; die Anzeige verwendet den gemeinsamen Sprach-Fallback. Bestehende Beschreibungen werden bei der Migration als englische Texte übernommen. Detailseiten und APIs unterstützen die formatierten Sprachwerte; in der Objective-Auswahl werden Beschreibungen weiterhin ohne HTML-Formatierung angezeigt.
 
 Über die neuen Formularmodule können **Aktivitäten, Projekte, Anträge, Events, Deadlines und Infrastrukturen** mehreren Initiativen oder Objectives zugeordnet werden. Bei der Auswahl von Objectives werden die zugehörigen Initiativen automatisch mitgespeichert; zusätzliche direkte Initiativenzuordnungen werden ohne Doppelungen ergänzt. Bei Aktivitäten, Projekten, Anträgen und Events stehen beide Zuordnungen in den erweiterten Suchen als Filter und Tabellenspalten zur Verfügung. Im Report-Builder können sie als zusätzliche Spalten und zur Gruppierung verwendet werden.
@@ -64,7 +68,7 @@ Die **Statistikseite** bietet Auswertungen für ein Jahr, einen frei gewählten 
 
 Gezählt werden Inhalte, deren Datum oder Laufzeit den gewählten Zeitraum überschneidet. Mehrfachzuordnungen werden je Initiative beziehungsweise Objective gezählt; Summen über mehrere Zeilen sind daher keine eindeutigen Gesamtzahlen. Nicht datierbare Inhalte werden mit einem Hinweis ausgelassen. Die Auswertung verwendet die aktuell gespeicherten Daten und Beziehungen und rekonstruiert keine früheren Datenstände.
 
-Initiativen und Objectives sind außerdem über die **OSIRIS-Suche** erreichbar. Die zugehörigen Inhaltstabellen auf den Detailseiten bieten Excel-Exporte.
+Initiativen und Objectives sind außerdem über die **OSIRIS-Suche** erreichbar. Die Übersichten und tabellarischen Inhaltslisten auf den Detailseiten bieten Excel-Exporte.
 
 ### Redaktioneller Workflow für Neuigkeiten
 
@@ -323,7 +327,15 @@ Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuor
 - Die Sophie-Illustrationen wurden in einem einheitlichen Stil überarbeitet. Auch die Darstellungen der Fehlerseiten wurden entsprechend aktualisiert und übersichtlicher angeordnet.
 - OSIRIS wird im Footer als eingetragene Marke gekennzeichnet. Lizenzseite und README enthalten einen separaten Hinweis auf die Markenrechte der OSIRIS Solutions GmbH mit Verweis auf den Registereintrag. Die MIT-Lizenz der Software bleibt unverändert.
 
+### Einheitliche Personenanzeige
+
+Initiativen, Projekte, Anträge, Events und Infrastrukturen verwenden gemeinsame Personenkarten. Rollen und vorhandene Zugehörigkeitszeiträume bleiben sichtbar; bei einem Beginn ohne Enddatum wird „– heute“ ergänzt. Die zusätzliche Personenausgabe in Detailtabellen entfällt dort, wo die Karten die Zuordnung bereits darstellen.
+
+Bei **Events** werden zugeordnete, teilnehmende und interessierte Personen in einer gemeinsamen Liste angezeigt. Ausschließlich interessierte Personen folgen am Ende. Die Kennzeichnungen „Teilnehmend“ und „Interessiert“ beziehungsweise „Participating“ und „Interested“ können gemeinsam erscheinen; ein separater Bereich für Interessierte entfällt. Die Teilnahme- und Interessenbuttons verwenden dieselben Bezeichnungen.
+
 ### Fehlerbehebungen
+
+- Der Excel-Export der Projektübersicht ordnet Spalten und Überschriften korrekt zu. Organisationseinheiten, Forschungsbereiche und Förderorganisationen werden mit ihren Namen ausgegeben; die Antrags-ID wird als Text statt als MongoDB-Objekt exportiert.
 
 - Fehlende oder nicht verfügbare Felder in der Form-Builder-Konfiguration führen zu verständlichen Hinweisen. Betroffene Felder werden in der Konfigurationsansicht übersprungen; die übrigen Bereiche bleiben zugänglich. Unvollständige Konfigurationen können nicht gespeichert werden. Gleichnamige eigene Datenfelder überschreiben keine eingebauten Module mehr.
 - Die zentrale Fehleranzeige bleibt auch bei einer bereits teilweise übertragenen Seite lesbar und wird unabhängig vom begonnenen Seitenlayout dargestellt. Technische Details erscheinen weiterhin nur im Entwicklungsmodus.

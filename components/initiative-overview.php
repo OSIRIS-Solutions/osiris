@@ -51,7 +51,7 @@ if ($overviewIsObjective) {
                 $url = ROOTPATH . '/initiatives/' . ($overviewIsObjective ? 'objectives/' : '') . 'view/' . rawurlencode($entryId);
             ?>
                 <tr data-state="<?= $state ?>" data-archive="<?= $archived ? '1' : '0' ?>" data-active="<?= $active ? '1' : '0' ?>" data-type="<?= e($type) ?>" data-initiative="<?= e($parentId) ?>">
-                    <td data-order="<?= e($code !== '' ? $code : $name) ?>" data-search="<?= e(trim($code . ' ' . $name . ' ' . (!$overviewIsObjective && !empty($overviewShowTitle) ? Initiatives::text($entry['title'] ?? '') : '') . ' ' . $description)) ?>">
+                    <td data-order="<?= e($code !== '' ? $code : $name) ?>" data-search="<?= e(trim($code . ' ' . $name . ' ' . (!$overviewIsObjective && !empty($overviewShowTitle) ? Initiatives::text($entry['title'] ?? '') : ''))) ?>">
                         <?php if ($code !== ''): ?><small class="badge"><?= e($code) ?></small><?php endif; ?>
                         <h6 class="m-0"><a href="<?= e($url) ?>"><?= e($name) ?></a></h6>
                         <?php if (!$overviewIsObjective && !empty($overviewShowTitle) && !empty($entry['title'])): ?><div><?= e(Initiatives::text($entry['title'])) ?></div><?php endif; ?>
