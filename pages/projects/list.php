@@ -514,6 +514,33 @@ $Vocabulary = new Vocabulary();
         return data;
     }
 
+    <?php
+    $projectExportNames = ['units' => [], 'topics' => [], 'funding_organization' => []];
+    foreach ($Groups->groups as $unit) $projectExportNames['units'][$unit['id']] = localized($unit['name'] ?? '');
+    foreach ($osiris->topics->find() as $topic) $projectExportNames['topics'][$topic['id']] = localized($topic['name'] ?? '') ?: lang($topic['en'] ?? $topic['id'], $topic['de'] ?? null);
+    foreach ($osiris->organizations->find([], ['projection' => ['name' => 1]]) as $organization) $projectExportNames['funding_organization'][(string) $organization['_id']] = $organization['name'] ?? '';
+    ?>
+    const projectExportNames = <?= je($projectExportNames) ?>;
+    function renderProjectReferences(data, type, field) {
+        const entries = (Array.isArray(data) ? data : (data ? [data] : [])).filter(item => item !== null);
+        const ids = entries.map(item => typeof item === 'object'
+            ? (item.id ?? item.unit ?? item.$oid ?? '') : String(item));
+        // Sidebar filters continue to match IDs instead of translated names.
+        if (type === 'filter') return ids.join(', ');
+        const names = entries.map((item, index) => {
+            const label = projectExportNames[field][ids[index]];
+            if (typeof label === 'string' && label) return label;
+            const name = typeof item === 'object' ? item.name : null;
+            if (typeof name === 'string') return name;
+            if (name && typeof name === 'object') {
+                return name[<?= je(currentLanguage()) ?>] || name.en
+                    || Object.values(name).find(value => typeof value === 'string' && value.trim()) || ids[index];
+            }
+            return ids[index];
+        }).filter(Boolean).join(', ');
+        return type === 'display' ? $('<div>').text(names).html() : names;
+    }
+
     function renderFunder(row) {
         if (!row.funder && row.scholarship) return row.scholarship;
         return row.funder ?? '';
@@ -620,12 +647,8 @@ $Vocabulary = new Vocabulary();
                 {
                     extend: 'excelHtml5',
                     exportOptions: {
-                        columns: [10, 1, 2, 9, 3, 4, 5, 6, 7],
-                        format: {
-                            header: function(html, index, node) {
-                                return headers[index].title ?? '';
-                            }
-                        }
+                        columns: [11, 1, 2, 10, 3, 4, 5, 6, 7, 8, 9],
+                        orthogonal: 'export'
                     },
                     className: 'btn small',
                     title: function() {
@@ -688,7 +711,7 @@ $Vocabulary = new Vocabulary();
                     data: 'type',
                     searchable: true,
                     visible: false,
-                    header: lang('common.type')
+                    title: lang('common.type')
                 },
                 {
                     target: 2,
@@ -696,7 +719,7 @@ $Vocabulary = new Vocabulary();
                     defaultContent: '',
                     searchable: true,
                     visible: false,
-                    header: <?= je(t('common.funder_42a12979')) ?>,
+                    title: <?= je(t('common.funder_42a12979')) ?>,
                     render: (data, type, row) => renderFunder(row)
                 },
                 {
@@ -704,14 +727,14 @@ $Vocabulary = new Vocabulary();
                     data: 'start_date',
                     searchable: true,
                     visible: false,
-                    header: lang('common.start_date')
+                    title: lang('common.start_date')
                 },
                 {
                     target: 4,
                     data: 'end_date',
                     searchable: true,
                     visible: false,
-                    header: lang('common.end_date')
+                    title: lang('common.end_date')
                 },
                 {
                     target: 5,
@@ -719,7 +742,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('common.role')
+                    title: lang('common.role')
                 },
                 {
                     target: 6,
@@ -727,23 +750,28 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= je(t('common.applicant')) ?>
+                    title: <?= je(t('common.applicant')) ?>
                 },
                 {
                     target: 7,
                     data: 'proposal_id',
+                    render: (data, type) => {
+                        const id = data && typeof data === 'object' ? (data.$oid ?? '') : (data ?? '');
+                        return type === 'display' ? $('<div>').text(id).html() : id;
+                    },
                     searchable: true,
                     visible: false,
-                    header: <?= je(t('projects.proposal_id')) ?>,
+                    title: <?= je(t('projects.proposal_id')) ?>,
                     defaultContent: '-',
                 },
                 {
                     target: 8,
                     data: 'units',
+                    render: (data, type) => renderProjectReferences(data, type, 'units'),
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('common.units')
+                    title: lang('common.units')
                 },
                 {
                     target: 9,
@@ -751,20 +779,17 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= je(t('common.topics')) ?>,
-                    render: (data, type, row) => {
-                        if (topicsEnabled && Array.isArray(data)) {
-                            return data.join(', ')
-                        }
-                    }
+                    title: <?= je(t('common.topics')) ?>,
+                    render: (data, type) => renderProjectReferences(data, type, 'topics')
                 },
                 {
                     target: 10,
                     data: 'funding_organization',
+                    render: (data, type) => renderProjectReferences(data, type, 'funding_organization'),
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('common.funding_organizations')
+                    title: lang('common.funding_organizations')
                 },
                 {
                     target: 11,
@@ -772,7 +797,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('common.project')
+                    title: lang('common.project')
                 },
                 {
                     target: 12,
@@ -780,7 +805,7 @@ $Vocabulary = new Vocabulary();
                     searchable: false,
                     visible: false,
                     defaultContent: '',
-                    header: lang('common.title')
+                    title: lang('common.title')
                 },
                 {
                     target: 13,
@@ -788,7 +813,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= je(t('projects.staff')) ?>,
+                    title: <?= je(t('projects.staff')) ?>,
                     render: (data, type, row) => {
                         if (Array.isArray(data)) {
                             return data.map(a => a.user).join(', ')
@@ -802,7 +827,7 @@ $Vocabulary = new Vocabulary();
                     defaultContent: false,
                     searchable: true,
                     visible: false,
-                    header: lang('common.subproject'),
+                    title: lang('common.subproject'),
                     render: (data, type, row) => {
                         if (data) {
                             return lang('common.subproject');
@@ -816,7 +841,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: <?= je(t('projects.timeline')) ?>,
+                    title: <?= je(t('projects.timeline')) ?>,
                     render: (data, type, row) => renderTimeline(data, type, row)
                 },
                 {
@@ -825,7 +850,7 @@ $Vocabulary = new Vocabulary();
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: '<?= $Settings->tagLabel() ?>',
+                    title: '<?= $Settings->tagLabel() ?>',
                 }
             ],
             order: [
