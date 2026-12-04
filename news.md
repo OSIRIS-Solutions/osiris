@@ -13,7 +13,7 @@ Als **zusätzliche Oberflächensprachen** stehen neben Englisch und Deutsch jetz
 
 **Einrichtungsspezifische Beschriftungen** lassen sich dort je Sprache suchen und für die eigene Einrichtung überschreiben. So können beispielsweise Initiativen als „Missionen“ oder „Arbeitsgruppen“ bezeichnet werden. Eigene Übersetzungen werden getrennt von den mitgelieferten Sprachdateien gespeichert und können wieder auf den Standard zurückgesetzt werden. Platzhalter in Meldungen bleiben bei der Bearbeitung erhalten.
 
-**Mehrsprachige Inhalte** erhalten einen gemeinsamen Sprachumschalter, wenn die entsprechenden Felder im Form-Builder direkt aufeinander folgen. Pflichtangaben beziehen sich auf die englische Ausgangssprache; weitere Übersetzungen sind optional. Die Anzeige berücksichtigt die gewählte Sprache und fällt bei fehlenden Übersetzungen auf die Ausgangssprache zurück.
+**Mehrsprachige Inhalte** erhalten einen gemeinsamen Sprachumschalter, wenn die entsprechenden Felder im Form-Builder direkt aufeinander folgen. Pflichtangaben beziehen sich auf die englische Ausgangssprache; weitere Übersetzungen sind optional. Die Anzeige berücksichtigt die gewählte Sprache und fällt bei fehlenden Übersetzungen auf die Ausgangssprache zurück. Ist auch diese leer, wird die erste vorhandene Übersetzung angezeigt.
 
 Auch **Personenprofile und Organisationseinheiten** unterstützen Sprachfelder: für Position, Forschungsprofil, Biografie, Ausbildung und Forschungsinteressen sowie Namen, Beschreibungen und Forschungsangaben von Einheiten. Für bestehende englische und deutsche Angaben steht eine Migration bereit.
 
@@ -31,6 +31,17 @@ Neben Aktivitäten und Initiativen verwenden jetzt auch Projekte, Anträge, Even
 
 Systemfelder können innerhalb des Formulars verschoben, aber nicht entfernt oder für einzelne Rollen ausgeblendet werden. Wo das System einen Wert benötigt, bleibt die Pflichtangabe erhalten. Andere Felder lassen sich als Pflicht- oder Kann-Feld konfigurieren. Einsprachige und mehrsprachige Varianten desselben Datenfelds können nicht gleichzeitig verwendet werden.
 
+#### Organisationseinheiten in Formularen
+
+Für **Initiativen und Infrastrukturen** stehen zwei neue Formularmodule zur expliziten Zuordnung von Organisationseinheiten zur Verfügung:
+
+- Das Modul **Abteilungen (`departments`)** bietet eine Mehrfachauswahl der Einheiten auf Level 1. Die Einträge und ausgewählten Einheiten zeigen die dort konfigurierte Farbe; ohne eigene Farbe wird die Primärfarbe verwendet.
+- Das Modul **Organisationseinheiten (`units`)** bietet die vollständige Hierarchie als durchsuchbare Mehrfachauswahl mit eingerückten Untereinheiten.
+
+Beide Varianten übernehmen bestehende Auswahlen beim Bearbeiten und zeigen die zugeordneten Einheiten in der Detailansicht mit Links zu deren Seiten. Gespeichert werden ausschließlich die ausdrücklich ausgewählten Einheiten; übergeordnete Einheiten werden nicht automatisch ergänzt. Da beide Module dieselbe Zuordnung speichern, kann pro Formular nur eines davon verwendet werden. Die bisher aus Personen abgeleitete Einheitenzuordnung bei Aktivitäten und Projekten bleibt unverändert. Rückverweise auf den Seiten der Organisationseinheiten sind noch nicht Bestandteil dieser Erweiterung.
+
+**Weitere Formularverbesserungen:** Förderkennzeichen werden als einzelne Listeneinträge erfasst: Enter fügt einen Eintrag hinzu, einzelne Kennzeichen lassen sich wieder entfernen. Projektbilder werden weiterhin über die Bildverwaltung auf der Projekt-Detailseite gepflegt und erscheinen nicht mehr als Upload-Feld im Hauptformular. Das einsprachige Beschreibungsfeld bietet eine vollständige Werkzeugleiste einschließlich „Formatierung entfernen“.
+
 ### Initiativen und Objectives
 
 Mit Initiativen lassen sich gemeinsame Vorhaben wie Missionen, strategische Programme oder bereichsübergreifende Arbeitsgruppen in OSIRIS abbilden. Sie bündeln Personen, Projekte und Aktivitäten rund um ein gemeinsames Anliegen und können durch konkrete Ziele – sogenannte Objectives – untergliedert werden.
@@ -39,7 +50,7 @@ Zur Einordnung: **Organisationseinheiten (Units)** bilden die organisatorische H
 
 Die Funktion lässt sich im Admin-Bereich aktivieren. Initiativen erhalten einen eigenen Navigationsbereich mit Übersichts- und Detailansichten. Ihr Erfassungsformular wird über den Form-Builder konfiguriert, einschließlich eigener Datenfelder, Beschriftungen und Pflichtfelder. Mehrsprachige Angaben sowie optionale Personenzuordnungen mit Rollen, etwa Mitglied oder Leitung, werden unterstützt.
 
-**Objectives** gehören jeweils zu genau einer Initiative. Sie erhalten eine Kennung, einen Titel, eine Beschreibung, einen über das Vokabular konfigurierbaren Typ und eine Laufzeit. Objectives haben eigene Detail- und Bearbeitungsseiten. Von der Initiative aus führen Links direkt zu den zugehörigen Objectives und deren verknüpften Inhalten. Beim Anlegen wird die Laufzeit der Initiative als Vorgabe übernommen. Die Nutzung von Objectives ist optional.
+**Objectives** gehören jeweils zu genau einer Initiative. Sie erhalten eine Kennung, einen Titel, eine Beschreibung, einen über das Vokabular konfigurierbaren Typ und eine Laufzeit. Objectives haben eigene Detail- und Bearbeitungsseiten. Von der Initiative aus führen Links direkt zu den zugehörigen Objectives und deren verknüpften Inhalten. Beim Anlegen wird die Laufzeit der Initiative als Vorgabe übernommen. Die Nutzung von Objectives ist optional. **Objective-Beschreibungen sind mehrsprachig und unterstützen Textformatierung**, etwa Hervorhebungen, Listen und Links. Eine ausgefüllte Sprache genügt; die Anzeige verwendet den gemeinsamen Sprach-Fallback. Bestehende Beschreibungen werden bei der Migration als englische Texte übernommen. Detailseiten und APIs unterstützen die formatierten Sprachwerte; in der Objective-Auswahl werden Beschreibungen weiterhin ohne HTML-Formatierung angezeigt.
 
 Über die neuen Formularmodule können **Aktivitäten, Projekte, Anträge, Events, Deadlines und Infrastrukturen** mehreren Initiativen oder Objectives zugeordnet werden. Bei der Auswahl von Objectives werden die zugehörigen Initiativen automatisch mitgespeichert; zusätzliche direkte Initiativenzuordnungen werden ohne Doppelungen ergänzt. Bei Aktivitäten, Projekten, Anträgen und Events stehen beide Zuordnungen in den erweiterten Suchen als Filter und Tabellenspalten zur Verfügung. Im Report-Builder können sie als zusätzliche Spalten und zur Gruppierung verwendet werden.
 
@@ -260,6 +271,8 @@ Der Form-Builder bietet zusätzliche Standardmodule für Texte, Personen und Ver
 | Personen (`persons`) | Personen zu Aktivitäten, Initiativen oder Events zuordnen, unabhängig von bibliografischen Autorenpositionen. |
 | Personen mit Rollen (`persons-role`) | Personenzuordnung für Aktivitäten, Initiativen und Events mit Rollen aus dem Vokabular „Personenrollen“. Vorgaben sind Mitglied, Leitung und Co-Leitung; das Vokabular kann erweitert werden. |
 | Projektpersonen (`persons-project`) | Personen mit Projektrolle und Organisationseinheiten zu Projekten oder Anträgen zuordnen. Bei Projekten lassen sich abweichende Mitgliedschaftszeiträume ergänzen. |
+| Abteilungen (`departments`) | Explizite Mehrfachzuordnung von Level-1-Einheiten zu Initiativen und Infrastrukturen, mit den konfigurierten Einheitenfarben. |
+| Organisationseinheiten (`units`) | Explizite Mehrfachzuordnung aus dem vollständigen, durchsuchbaren Organisationsbaum zu Initiativen und Infrastrukturen. Alternative zum Abteilungsmodul; beide speichern in `units`. |
 | Rolle des Instituts (`institute-role`) | Die Rolle des eigenen Instituts im Projekt über ein konfigurierbares Vokabular auswählen. |
 | Projektlaufzeit (`project-date`) | Projektbeginn und -ende gemeinsam erfassen, einschließlich der vorhandenen Hilfen zur Eingabe der Laufzeit. |
 | Beantragte Projektlaufzeit (`project-date-proposed`) | Beantragten Beginn und beantragtes Ende gemeinsam erfassen. Dieses Modul ist für die entsprechenden frühen Projektphasen vorgesehen. |
@@ -282,7 +295,7 @@ Die mehrsprachigen Textmodule ersetzen im jeweiligen Formular ihre einsprachige 
 
 Mit dem Umzug der Projektformulare sind außerdem die bisherigen projektspezifischen Eingaben als Module im Form-Builder verfügbar:
 
-- **Allgemeine Angaben:** Akronym (`acronym`), interne ID (`internal_number`), Zweck (`purpose`), Art des Projekts (`project_type`), Kommentar (`comment`), Projektbild (`image`) und Zustimmung zur öffentlichen Präsentation (`public`).
+- **Allgemeine Angaben:** Akronym (`acronym`), interne ID (`internal_number`), Zweck (`purpose`), Art des Projekts (`project_type`), Kommentar (`comment`) und Zustimmung zur öffentlichen Präsentation (`public`).
 - **Verfahrensdaten:** Einreichungsdatum (`submission_date`), Bewilligungsdatum (`approval_date`) und Ablehnungsdatum (`rejection_date`).
 - **Förderung und Zusammenarbeit:** Fördererkategorie (`funder`), Förderorganisation (`funding_organization`), Förderprogramm als Freitext oder Auswahl (`funding_program`, `funding_program_select`), Förderkennzeichen (`funding_number`), Verbundprojekt (`joint_project`) und Koordinator-Einrichtung (`coordinator`). Für Stipendien stehen die passende Förderorganisationsauswahl (`scholarship`) und die Universitätsauswahl aus dem Organisationskatalog (`university`) zur Verfügung.
 - **Fördersummen:** Beantragte und bewilligte Summen für das Gesamtprojekt, das eigene Institut und Teilprojekte (`grant_sum_proposed`, `grant_income_proposed`, `grant_subproject_proposed`, `grant_sum`, `grant_income`, `grant_subproject`).
@@ -311,6 +324,9 @@ Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuor
 - OSIRIS wird im Footer als eingetragene Marke gekennzeichnet. Lizenzseite und README enthalten einen separaten Hinweis auf die Markenrechte der OSIRIS Solutions GmbH mit Verweis auf den Registereintrag. Die MIT-Lizenz der Software bleibt unverändert.
 
 ### Fehlerbehebungen
+
+- Fehlende oder nicht verfügbare Felder in der Form-Builder-Konfiguration führen zu verständlichen Hinweisen. Betroffene Felder werden in der Konfigurationsansicht übersprungen; die übrigen Bereiche bleiben zugänglich. Unvollständige Konfigurationen können nicht gespeichert werden. Gleichnamige eigene Datenfelder überschreiben keine eingebauten Module mehr.
+- Die zentrale Fehleranzeige bleibt auch bei einer bereits teilweise übertragenen Seite lesbar und wird unabhängig vom begonnenen Seitenlayout dargestellt. Technische Details erscheinen weiterhin nur im Entwicklungsmodus.
 
 - **Aktivitätsformulare:** Beim Upgrade auf Version 3 werden alte `modules`-Listen einmalig in `fields` überführt. Reihenfolge, Pflichtfelder und eigene Datenfelder bleiben erhalten. Bestehende Formularlayouts werden beibehalten; die Laufzeitunterstützung für alte Listen entfällt. Fehlt die Formularkonfiguration, weist die Administration mit einem Link auf die Migration hin.
 
