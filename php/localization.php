@@ -85,6 +85,10 @@ function localized($value, ?string $language = null, ?string $fallbackLanguage =
         }
     }
 
+    // Content may have been entered in just one of the configured languages.
+    foreach ($value as $translation) {
+        if (is_string($translation) && trim($translation) !== '') return $translation;
+    }
     return '';
 }
 
