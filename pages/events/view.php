@@ -76,23 +76,24 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
         <?php } ?>
 
         <table class="table">
-            <?php $pendingHeading = null; foreach ($eventFields as $field):
+            <?php $pendingHeading = null;
+            foreach ($eventFields as $field):
                 $fieldType = $field['type'] ?? 'field';
                 $id = $field['id'] ?? '';
                 $props = $field['props'] ?? [];
                 if (in_array($id, ['event-title', 'title_full', 'persons', 'persons-role'], true)) continue;
-                    if ($fieldType === 'heading') {
-                        $pendingHeading = lang($props['text'] ?? '', $props['text_de'] ?? null);
-                        continue;
-                    }
-                    if (in_array($fieldType, ['field', 'custom'], true)) {
-                        $value = $eventFormat->getEventField(DB::doc2Arr($conference), $id);
-                        if ($value === null || $value === '' || $value === '-') continue;
-                    } elseif ($fieldType === 'paragraph' && trim(lang($props['text'] ?? '', $props['text_de'] ?? null)) === '') continue;
-                    if ($pendingHeading !== null && $fieldType !== 'hr') {
-                        if (trim($pendingHeading) !== '') echo '<tr class="project-detail-section"><td><strong>' . e($pendingHeading) . '</strong></td></tr>';
-                        $pendingHeading = null;
-                    } elseif ($pendingHeading !== null) continue;
+                if ($fieldType === 'heading') {
+                    $pendingHeading = lang($props['text'] ?? '', $props['text_de'] ?? null);
+                    continue;
+                }
+                if (in_array($fieldType, ['field', 'custom'], true)) {
+                    $value = $eventFormat->getEventField(DB::doc2Arr($conference), $id);
+                    if ($value === null || $value === '' || $value === '-') continue;
+                } elseif ($fieldType === 'paragraph' && trim(lang($props['text'] ?? '', $props['text_de'] ?? null)) === '') continue;
+                if ($pendingHeading !== null && $fieldType !== 'hr') {
+                    if (trim($pendingHeading) !== '') echo '<tr class="project-detail-section"><td><strong>' . e($pendingHeading) . '</strong></td></tr>';
+                    $pendingHeading = null;
+                } elseif ($pendingHeading !== null) continue;
 
             ?>
                 <tr>
@@ -105,7 +106,7 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
                             <hr>
                         <?php else: ?>
                             <span class="key"><?= e($eventModules->get_name($id)) ?></span>
-                            
+
                             <?= $id === 'event-description' || ($eventFormat->custom_fields[$id]['format'] ?? '') === 'text-format' ? (RichText::render((string) $value, shorten: true) ?: '-') : ($value ?: '-') ?>
                         <?php endif; ?>
                     </td>
@@ -168,6 +169,8 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
             }
         }
         foreach ($conference['participants'] ?? [] as $username) $eventPeople[$username] ??= ['user' => $username];
+        // Interest-only entries follow the members and participants.
+        foreach ($conference['interests'] ?? [] as $username) $eventPeople[$username] ??= ['user' => $username];
         $cardPersons = array_values($eventPeople);
         $cardDates = [];
         $cardRole = function ($person) use ($conference, $eventFields, $Vocabulary) {
@@ -179,15 +182,7 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
         };
         if ($cardPersons) include BASEPATH . '/components/person-cards.php';
         else echo '<p class="text-muted">' . t('common.no_persons_connected') . '</p>';
-        $remainingInterests = array_diff(DB::doc2Arr($conference['interests'] ?? []), array_column($cardPersons, 'user'));
-        if ($remainingInterests): ?>
-            <h3><?= t('events.interested_persons') ?></h3>
-            <?php
-            $cardPersons = array_values($remainingInterests);
-            $cardRole = null;
-            include BASEPATH . '/components/person-cards.php';
-            ?>
-        <?php endif; ?>
+        ?>
 
     </div>
 </div>
