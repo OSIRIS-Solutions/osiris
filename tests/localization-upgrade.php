@@ -51,21 +51,32 @@ $osiris = (object) [
 ];
 $created = [];
 try {
-    foreach (['php/init.php' => '<?php global $osiris, $Settings;', 'php/Render.php' => '<?php',
+    foreach (['php/init.php' => '<?php global $osiris, $Settings;', 'php/Render.php' => '<?php', 'php/Country.php' => '<?php',
+        'routes/migration/v3.0.0.php' => file_get_contents($repository . '/routes/migration/v3.0.0.php'),
         'php/DatabaseMigration.php' => '<?php require ' . var_export($repository . '/php/DatabaseMigration.php', true) . ';',
         'header.php' => '', 'footer.php' => ''] as $file => $contents) {
         file_put_contents($fixture . '/' . $file, $contents); $created[] = $fixture . '/' . $file;
     }
-    foreach (['languages', 'localization', 'activity-forms', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms'] as $migration) {
+    foreach (['languages', 'localization', 'activity-forms', 'project-forms', 'event-forms', 'deadline-forms', 'initiative-forms', 'infrastructure-forms', 'funding-organizations'] as $migration) {
         $file = $fixture . '/routes/migration/' . $migration . '.php';
         file_put_contents($file, $migration === 'localization' ? '<?php include ' . var_export($repository . '/routes/migration/localization.php', true) . ';' : '<?php');
         $created[] = $file;
     }
     require $repository . '/routes/migrate.php';
+    // The explicit version route must execute even when the beta already says 3.0.0.
+    $osiris->system->documents[0]['value'] = '3.0.0';
     ob_start(); ob_start();
-    (Route::$gets['/migrate'])();
+    (Route::$gets['/migrate/version/(.*)'])('3.0.0');
+    ob_end_clean(); ob_end_clean();
+    checkUpgrade($osiris->groups->documents[0]['name'] === ['en' => 'Water', 'de' => 'Wasser'], 'The explicit version route runs on an already migrated beta.');
+    checkUpgrade($osiris->system->documents === [['key' => 'version', 'value' => '3.0.0']], 'The explicit route does not change the stored version or update date.');
+    $beforeRepeat = serialize([$osiris->groups, $osiris->persons, $osiris->adminGeneral]);
+    $osiris->system->documents[0]['value'] = '2.2.0';
+    ob_start(); ob_start();
+    runDatabaseMigration();
     ob_end_clean(); ob_end_clean();
     checkUpgrade($osiris->system->findOne(['key' => 'version'])['value'] === '3.0.0', 'Upgrade must finish at the configured release version.');
+    checkUpgrade(serialize([$osiris->groups, $osiris->persons, $osiris->adminGeneral]) === $beforeRepeat, 'The regular upgrade repeats the same steps without changing migrated content.');
     $group = $osiris->groups->documents[0]; $person = $osiris->persons->documents[0];
     checkUpgrade($group['name'] === ['en' => 'Water', 'de' => 'Wasser'] && !isset($group['name_de']), 'The general upgrade must migrate group names and their German translations.');
     checkUpgrade($group['description']['de'] === 'Aktuell' && $group['research'][0]['title']['de'] === 'Klima', 'Existing translations must win and nested group research must be preserved.');

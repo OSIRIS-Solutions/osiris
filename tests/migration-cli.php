@@ -40,7 +40,7 @@ function cleanup(string $path): void {
 
 try {
     foreach (['bin', 'php', 'routes/migration'] as $directory) mkdir($root . '/' . $directory, 0700, true);
-    foreach (['bin/migrate.php', 'php/MigrationCli.php', 'php/DatabaseMigration.php',
+    foreach (['bin/migrate.php', 'php/MigrationCli.php', 'php/DatabaseMigration.php', 'routes/migration/v3.0.0.php',
         'php/localization.php', 'php/Language.php', 'php/LanguageOverrides.php', 'php/init.php'] as $file) {
         copy($repository . '/' . $file, $root . '/' . $file);
     }

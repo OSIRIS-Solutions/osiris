@@ -185,15 +185,7 @@ function runDatabaseMigration(): bool
         $rerender = false;
     }
     if (version_compare($DBversion, '3.0.0', '<')) {
-        require BASEPATH . "/routes/migration/languages.php";
-        require BASEPATH . "/routes/migration/localization.php";
-        require BASEPATH . "/routes/migration/activity-forms.php";
-        require BASEPATH . "/routes/migration/project-forms.php";
-        require BASEPATH . "/routes/migration/event-forms.php";
-        require BASEPATH . "/routes/migration/deadline-forms.php";
-        require BASEPATH . "/routes/migration/initiative-forms.php";
-        require BASEPATH . "/routes/migration/infrastructure-forms.php";
-        require BASEPATH . "/routes/migration/funding-organizations.php";
+        require BASEPATH . "/routes/migration/v3.0.0.php";
         flushMigrationOutput();
         $rerender = false;
     }
