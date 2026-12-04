@@ -21,10 +21,7 @@ $objectiveTypes = $objectiveTypes ?? [];
     <label class="required" for="<?= e($objectiveFormId) ?>-name"><?= t('initiatives.title') ?></label>
     <input id="<?= e($objectiveFormId) ?>-name" class="form-control" name="values[name]" value="<?= e($objectiveForm['name'] ?? '') ?>" required>
 </div>
-<div class="form-group">
-    <label for="<?= e($objectiveFormId) ?>-description"><?= t('initiatives.description') ?></label>
-    <textarea id="<?= e($objectiveFormId) ?>-description" class="form-control" name="values[description]" rows="4"><?= e($objectiveForm['description'] ?? '') ?></textarea>
-</div>
+<?php localizedField($objectiveForm, 'description', e(t('initiatives.description')), ['type' => 'richtext']); ?>
 <div class="row row-eq-spacing">
     <div class="col-sm-6">
         <label for="<?= e($objectiveFormId) ?>-start"><?= t('initiatives.start_date') ?></label>

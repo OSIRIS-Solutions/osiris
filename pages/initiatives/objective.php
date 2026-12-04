@@ -1,5 +1,6 @@
 <?php
 require_once BASEPATH . '/php/Vocabulary.php';
+require_once BASEPATH . '/php/RichText.php';
 $Vocabulary = new Vocabulary();
 $association = ['objectives' => (string) $objective['_id']];
 include BASEPATH . '/pages/initiatives/content-data.php';
@@ -22,7 +23,7 @@ include BASEPATH . '/pages/initiatives/content-data.php';
     <div class="row row-eq-spacing">
         <?php if (!empty($objective['description'])): ?>
         <div class="col-lg-8">
-            <?php if (!empty($objective['description'])): ?><div class="mb-20"><?= nl2br(e(Initiatives::text($objective['description']))) ?></div><?php endif; ?>
+            <?php if (!empty($objective['description'])): ?><div class="mb-20"><?= RichText::render(localized($objective['description'])) ?></div><?php endif; ?>
         </div>
         <?php endif; ?>
         <div class="<?= !empty($objective['description']) ? 'col-lg-4' : 'col' ?>">

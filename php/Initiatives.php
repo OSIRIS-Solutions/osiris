@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/FormBuilder.php';
+require_once __DIR__ . '/LocalizedFields.php';
 require_once __DIR__ . '/../setup/defaults.php';
 
 /** Shared rules for initiative forms and their simple objectives. */
@@ -141,7 +142,7 @@ final class Initiatives
 
     public static function objectiveValues(array $input): array
     {
-        foreach (['code', 'name', 'description', 'type', 'start_date', 'end_date'] as $field) {
+        foreach (['code', 'name', 'type', 'start_date', 'end_date'] as $field) {
             if (isset($input[$field]) && !is_string($input[$field])) {
                 throw new InvalidArgumentException(t('initiatives.invalid_objective_field') . ': ' . $field);
             }
@@ -149,6 +150,12 @@ final class Initiatives
         if (!is_string($input['name'] ?? null) || trim($input['name']) === '') {
             throw new InvalidArgumentException(t('initiatives.objective_title_required'));
         }
+        $description = $input['description'] ?? [];
+        if (is_string($description)) $description = ['en' => $description];
+        if (!is_array($description)) {
+            throw new InvalidArgumentException(t('initiatives.invalid_objective_field') . ': description');
+        }
+        $description = normalizeLocalizedValues($description);
         require_once __DIR__ . '/Vocabulary.php';
         $type = trim($input['type'] ?? '') ?: 'objective';
         $vocabulary = new Vocabulary();
@@ -164,7 +171,7 @@ final class Initiatives
             'code' => trim($input['code'] ?? ''),
             // Keep the existing name key as the objective title for compatibility.
             'name' => trim($input['name']),
-            'description' => trim($input['description'] ?? ''),
+            'description' => $description,
             'type' => $type,
             'start_date' => $start,
             'end_date' => $end,
@@ -176,9 +183,11 @@ final class Initiatives
     /** Retain only safe form inputs when redisplaying an invalid objective. */
     public static function objectiveDraft(array $input): array
     {
-        return array_filter(array_intersect_key($input, array_flip([
+        $draft = array_filter(array_intersect_key($input, array_flip([
             'code', 'name', 'description', 'type', 'start_date', 'end_date', 'public',
         ])), 'is_string');
+        if (is_array($input['description'] ?? null)) $draft['description'] = normalizeLocalizedValues($input['description']);
+        return $draft;
     }
 
     public static function dateInput($value): ?string

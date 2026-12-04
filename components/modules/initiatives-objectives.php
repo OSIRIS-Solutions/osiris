@@ -57,7 +57,7 @@ $labelId = uniqid('initiative-objectives-');
                     ?>
                         <label class="initiative-option<?= $inactive ? ' inactive' : '' ?>" data-selection-option
                             data-period="<?= e(je(Initiatives::selectionBounds($objective, $initiative))) ?>"
-                            data-search-text="<?= e($name . ' ' . Initiatives::text($objective['description'] ?? '')) ?>">
+                            data-search-text="<?= e($name . ' ' . html_entity_decode(strip_tags(localized($objective['description'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?>">
                             <input type="checkbox" name="values[objectives][]" value="<?= e($id) ?>"
                                 <?= in_array($id, $selectedObjectives, true) ? 'checked' : '' ?> <?= $parentId === $selectedParent ? '' : 'disabled' ?>>
                             <span class="initiative-option-name"><i class="ph ph-target" aria-hidden="true"></i> <?= e($name) ?>

@@ -2577,7 +2577,7 @@ class Modules
                     <?= $this->render_help($help) ?>
                 </div>
                 <script>
-                    initQuill(document.getElementById('description-editor-<?= $id ?>'));
+                    initQuill(document.getElementById('description-editor-<?= $id ?>'), 'full');
                 </script>
             <?php
                 break;

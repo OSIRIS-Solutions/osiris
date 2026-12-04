@@ -25,15 +25,19 @@ $input = [
     'start_date' => '2026-11-01', 'end_date' => '2027-12-31',
 ];
 $values = Initiatives::objectiveValues($input);
+$localized = Initiatives::objectiveValues(array_replace($input, ['description' => ['de' => '<p><strong>Ziel</strong><script>alert(1)</script></p>']]));
+check(str_contains($localized['description']['de'], '<strong>Ziel</strong>') && !str_contains($localized['description']['de'], '<script'), 'One translated rich description suffices and unsafe HTML is removed.');
+check(Initiatives::objectiveDraft(['description' => ['de' => '<p>Draft</p>']])['description']['de'] === '<p>Draft</p>', 'Failed submissions retain translated descriptions.');
+
 check($values['code'] === 'EA-01' && $values['name'] === 'Validate climate forecasts', 'Identifiers and titles are normalized.');
-check($values['description'] === $input['description'] && $values['type'] === 'research', 'Description and type are retained.');
+check($values['description'] === ['en' => $input['description']] && $values['type'] === 'research', 'Description and type are retained.');
 check($values['start'] === ['year' => 2026, 'month' => 11, 'day' => 1] && $values['end']['year'] === 2027, 'Objective periods include structured dates.');
 check($values['start_date'] === '2026-11-01' && $values['end_date'] === '2027-12-31', 'ISO dates support date inputs and expiry checks.');
 check(Initiatives::objectiveValues(['name' => 'Legacy title'])['start_date'] === null, 'New fields remain optional for existing objectives.');
 check(Initiatives::objectiveValues(['name' => 'Same day', 'start_date' => '2026-11-01', 'end_date' => '2026-11-01'])['end_date'] === '2026-11-01', 'A same-day period is valid.');
 rejects(fn() => Initiatives::objectiveValues(array_replace($input, ['start_date' => '2028-01-01'])), 'Reversed objective dates are rejected.');
 rejects(fn() => Initiatives::objectiveValues(array_replace($input, ['start_date' => '2026-02-30'])), 'Invalid start dates are rejected.');
-foreach (['code', 'name', 'description', 'type', 'start_date', 'end_date'] as $field) {
+foreach (['code', 'name', 'type', 'start_date', 'end_date'] as $field) {
     rejects(fn() => Initiatives::objectiveValues(array_replace($input, [$field => ['invalid']])), 'Malformed objective fields are rejected without warnings.');
 }
 check(Initiatives::period(['end_date' => '2027-12-31']) === 'End date: 31.12.2027', 'Existing objectives with only a deadline render correctly.');
@@ -48,7 +52,7 @@ postRoute('/crud/initiatives/(.*)/objectives/(update|archive)/(.*)', ['values' =
     'code' => 'EA-02', 'description' => 'Updated description', 'type' => 'validation', 'end_date' => '',
 ])], $id, 'update', $objectiveId);
 $updated = $osiris->objectives->findOne(['_id' => $objective['_id']]);
-check($updated['code'] === 'EA-02' && $updated['description'] === 'Updated description' && $updated['type'] === 'validation', 'Editing persists code, description and type.');
+check($updated['code'] === 'EA-02' && $updated['description'] === ['en' => 'Updated description'] && $updated['type'] === 'validation', 'Editing persists code, description and type.');
 check($updated['end'] === null && $updated['end_date'] === null && $updated['start_date'] === $input['start_date'], 'Clearing an end date clears both representations.');
 check($updated['created_by'] === 'reviewer' && $updated['initiative'] === (string) $parent['_id'], 'Editing preserves creation metadata and parentage.');
 
@@ -70,14 +74,17 @@ check(isset($_SESSION['objective_form'][$id]['new'], $_SESSION['objective_form']
 
 function renderObjectiveEditor(array $initiative, array $objective): string {
     global $Settings;
+    require_once BASEPATH . '/php/LocalizedFields.php';
     $source = str_replace("require_once BASEPATH . '/php/Vocabulary.php';", '', file_get_contents(BASEPATH . '/pages/initiatives/objective-edit.php'));
+    $source = str_replace("include_once BASEPATH . '/header-editor.php';", '', $source);
     ob_start(); eval('?>' . $source); return ob_get_clean();
 }
 $newHtml = renderObjectiveEditor($parent, []);
+check(str_contains($newHtml, 'values[description][en]') && str_contains($newHtml, 'localized-quill'), 'Objective descriptions use the existing localized rich-text editor.');
 $newDom = new DOMDocument(); @$newDom->loadHTML($newHtml); $newXpath = new DOMXPath($newDom);
 check($newXpath->query('//select[@id="new-objective-type"]/option[@value="research" and @selected]')->length === 1, 'The create page retains the chosen vocabulary key after failed validation.');
 check($newXpath->query('//select[@id="new-objective-type"]/option[@value="research"]')->item(0)->textContent === 'Research' && $newXpath->query('//option[@value="inactive"]')->length === 0, 'Vocabulary labels are shown and inactive choices omitted.');
-foreach (['code', 'name', 'description', 'type', 'start_date', 'end_date'] as $field) {
+foreach (['code', 'name', 'type', 'start_date', 'end_date'] as $field) {
     check($newXpath->query('//*[@name="values[' . $field . ']"]')->length === 1, 'The create page includes ' . $field . '.');
 }
 check($newXpath->query('//input[@id="new-objective-code" and @value=" EA-01 "]')->length === 1, 'Failed input is repopulated.');

@@ -51,6 +51,10 @@ function initQuill(element, controls = 'basic') {
     });
 
     quill.on('text-change', function () {
+        if (controls === 'full') {
+            $(element).next().val(quill.getSemanticHTML());
+            return;
+        }
         var str = ''
         $(element).find('.ql-editor p').each(function (i, el) {
             var el = $(el)

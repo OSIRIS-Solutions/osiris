@@ -1,5 +1,6 @@
 <?php
 require_once BASEPATH . '/php/Vocabulary.php';
+include_once BASEPATH . '/header-editor.php';
 $Vocabulary = new Vocabulary();
 $objectiveTypes = $Vocabulary->getValues('objective-type');
 $editing = isset($objective['_id']);
