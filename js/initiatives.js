@@ -17,9 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
         sections.forEach(section => {
             section.hidden = section.dataset.initiativeSection !== target.dataset.initiativeTab;
             if (!section.hidden && window.jQuery?.fn.DataTable) {
-                section.querySelectorAll('.initiative-content-table').forEach(table => {
-                    if (!jQuery.fn.DataTable.isDataTable(table)) jQuery(table).DataTable({ order: [] });
-                    else jQuery(table).DataTable().columns.adjust().responsive?.recalc();
+                section.querySelectorAll('.initiative-content-table, [data-overview-table]').forEach(table => {
+                    if (jQuery.fn.DataTable.isDataTable(table)) jQuery(table).DataTable().columns.adjust().responsive?.recalc();
+                    else if (table.matches('.initiative-content-table')) jQuery(table).DataTable({ order: [] });
                 });
             }
         });

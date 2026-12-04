@@ -47,7 +47,7 @@ function loadIsolated(string $file): void
     $source = file_get_contents(BASEPATH . '/' . $file);
     $source = str_replace("include_once BASEPATH . '/php/init.php';", 'global $DB, $osiris, $Settings;', $source);
     $source = str_replace('include_once BASEPATH . "/php/init.php";', 'global $DB, $osiris, $Settings;', $source);
-    $source = preg_replace('/^\s*(?:include|require)(?:_once)? (?![^\r\n]*(?:components\/(?:modules\/|organization-|person-cards\.php|unit-hierarchy\.php)|pages\/initiatives\/(?:objective-form|archive-controls|content-data|content-tabs|linked-content)\.php)).*;\R/m', '', $source);
+    $source = preg_replace('/^\s*(?:include|require)(?:_once)? (?![^\r\n]*(?:components\/(?:modules\/|organization-|person-cards\.php|unit-hierarchy\.php|initiative-overview\.php)|pages\/initiatives\/(?:objective-form|archive-controls|content-data|content-tabs|linked-content)\.php)).*;\R/m', '', $source);
     $source = str_replace('__DIR__', var_export(dirname(BASEPATH . '/' . $file), true), $source);
     eval('?>' . $source);
 }
@@ -365,8 +365,8 @@ $pastId = new MongoDB\BSON\ObjectId();
 $osiris->initiatives->insertOne(['_id' => $pastId, 'name' => 'Expired entry', 'end_date' => '2000-01-01']);
 $_GET = ['status' => 'current'];
 ob_start(); loadIsolated('pages/initiatives/list.php'); $currentHtml = ob_get_clean();
-check(!str_contains($currentHtml, 'Expired entry'), 'Current view excludes expired entries.');
+check(str_contains($currentHtml, 'Expired entry') && str_contains($currentHtml, 'data-initial-state="active"'), 'Expired entries remain available in the table while the active-only filter is initially selected.');
 $_GET = ['status' => 'past'];
 ob_start(); loadIsolated('pages/initiatives/list.php'); $pastHtml = ob_get_clean();
-check(str_contains($pastHtml, 'Expired entry'), 'Past view retains access to expired entries.');
+check(str_contains($pastHtml, 'Expired entry') && str_contains($pastHtml, 'data-initial-state="past"'), 'Past overview links initialize the matching filter without discarding records.');
 echo "Initiative regression tests passed ($checks checks).\n";

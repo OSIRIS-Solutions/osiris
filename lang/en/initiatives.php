@@ -81,4 +81,12 @@ return [
     'choose_initiative_first' => 'Choose an initiative first.',
     'combined_no_objectives' => 'No objectives available.',
     'no_details' => 'No further details have been entered.',
+    'lifetime_status' => 'Period status',
+    'ongoing' => 'Ongoing',
+    'archiving' => 'Archiving',
+    'not_archived' => 'Not archived',
+    'active_entries' => 'Active entries',
+    'add_objective_hint' => 'Open an initiative to add objectives in its Objectives tab.',
+    'new' => 'New initiative',
+    'edit' => 'Edit initiative',
 ];

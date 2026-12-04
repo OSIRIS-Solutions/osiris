@@ -77,17 +77,19 @@ include BASEPATH . '/pages/initiatives/content-data.php';
 
     <section id="objectives" class="py-5" data-initiative-section="objectives" hidden>
         <?php if ($canEdit): ?><a class="btn primary float-right mt-20" href="<?= ROOTPATH ?>/initiatives/<?= e($id) ?>/objectives/new"><i class="ph ph-plus"></i> <?= t('initiatives.add_objective') ?></a><?php endif; ?>
-        <h2><i class="ph-duotone ph-target"></i> <?= t('initiatives.objectives') ?> <small class="badge primary"><?= count($objectives) ?></small></h2>
-        <?php foreach ($objectives as $objective): ?>
-            <div class="box padded" id="objective-<?= e($objective['_id']) ?>">
-                <?php if (!empty($objective['code'])): ?><span class="badge"><?= e($objective['code']) ?></span><?php endif; ?>
-                <h4 class="title"><i class="ph ph-target"></i> <a class="colorless" href="<?= ROOTPATH ?>/initiatives/objectives/view/<?= e($objective['_id']) ?>"><?= e(Initiatives::text($objective['name'])) ?></a></h4>
-                <?php if (!empty($objective['inactive'])): ?><span class="badge muted"><?= t('initiatives.archived') ?></span><?php endif; ?>
-                <?php if (Initiatives::isExpired($objective)): ?><span class="badge warning"><?= t('initiatives.expired') ?></span><?php endif; ?>
-                <div class="text-muted"><?= e(Initiatives::period($objective)) ?></div>
-            </div>
-        <?php endforeach; ?>
-        <?php if (!$objectives): ?><p class="text-muted"><?= t('initiatives.no_objectives') ?></p><?php endif; ?>
+        <h2 class="mt-0">
+            <i class="ph-duotone ph-target"></i> <?= t('initiatives.objectives') ?> 
+            <small class="badge primary"><?= count($objectives) ?></small>
+        </h2>
+        <?php
+        $overviewIsObjective = true;
+        $overviewData = $objectives;
+        $overviewInitiatives = [$id => Initiatives::text($initiative['name'] ?? '')];
+        $overviewShowParent = false;
+        $overviewId = 'initiative-objectives';
+        $overviewInitialState = 'active';
+        include BASEPATH . '/components/initiative-overview.php';
+        ?>
     </section>
 
     <?php if ($spectrum): ?>

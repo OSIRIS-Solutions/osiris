@@ -81,4 +81,12 @@ return [
     'choose_initiative_first' => 'Bitte wähle zuerst eine Initiative.',
     'combined_no_objectives' => 'Keine Objectives vorhanden.',
     'no_details' => 'Es sind keine weiteren Angaben hinterlegt.',
+    'lifetime_status' => 'Laufzeitstatus',
+    'ongoing' => 'Laufend',
+    'archiving' => 'Archivierung',
+    'not_archived' => 'Nicht archiviert',
+    'active_entries' => 'Aktive Einträge',
+    'add_objective_hint' => 'Öffne eine Initiative, um in ihrem Objectives-Tab neue Objectives anzulegen.',
+    'new' => 'Neue Initiative',
+    'edit' => 'Initiative bearbeiten',
 ];

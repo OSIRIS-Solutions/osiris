@@ -3,14 +3,17 @@
 /** Routes for initiatives and their objectives. */
 require_once BASEPATH . '/php/Initiatives.php';
 
-Route::get('/initiatives', function () {
-    include_once BASEPATH . '/php/init.php';
-    Initiatives::requireAccess();
-    $breadcrumb = [['name' => t('common.initiatives')]];
-    include BASEPATH . '/header.php';
-    include BASEPATH . '/pages/initiatives/list.php';
-    include BASEPATH . '/footer.php';
-}, 'login');
+foreach (['/initiatives' => 'initiatives', '/initiatives/objectives' => 'objectives'] as $path => $overviewEntity) {
+    Route::get($path, function () use ($overviewEntity) {
+        include_once BASEPATH . '/php/init.php';
+        Initiatives::requireAccess();
+        $breadcrumb = [['name' => t('common.initiatives'), 'path' => '/initiatives']];
+        if ($overviewEntity === 'objectives') $breadcrumb[] = ['name' => t('initiatives.objectives')];
+        include BASEPATH . '/header.php';
+        include BASEPATH . '/pages/initiatives/list.php';
+        include BASEPATH . '/footer.php';
+    }, 'login');
+}
 
 Route::get('/initiatives/statistics', function () {
     include_once BASEPATH . '/php/init.php';

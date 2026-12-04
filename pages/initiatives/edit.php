@@ -19,7 +19,7 @@ $Modules->setFields($fields);
 <div class="container w-800 mw-full">
     <h1>
         <i class="ph-duotone ph-compass"></i>
-        <?= e(t($editing ? 'action.edit' : 'common.new')) ?>: <?= e(t('common.initiative')) ?>
+        <?= e(t($editing ? 'initiatives.edit' : 'initiatives.new')) ?>
     </h1>
 
     <?php if ($editing): ?><h2 class="subtitle"><?= e(Initiatives::text($initiative['name'] ?? '')) ?></h2><?php endif; ?>
