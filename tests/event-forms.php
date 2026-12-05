@@ -14,6 +14,13 @@ check($missing->errors !== [] && isset($missing->modules['event-title']), 'An un
 $visible = $missing->availableFields([['id' => 'missing-field', 'type' => 'field'], ['id' => 'event-title', 'type' => 'field']]);
 check(array_column($visible, 'id') === ['event-title'] && $missing->validateSchema($visible) !== [], 'Unavailable fields are skipped for display but incomplete configurations cannot be saved.');
 $config = EventForms::builder();
+$storedField = new MongoDB\Model\BSONDocument([
+    'id' => 'event-title', 'type' => 'field',
+    'props' => new MongoDB\Model\BSONDocument(['label' => 'Our title', 'required' => true]),
+]);
+$storedFields = $config->availableFields([$storedField]);
+check($config->errors === [] && count($storedFields) === 1, 'Stored BSON form fields are valid and remain visible in the data model.');
+check(is_array($storedFields[0]) && is_array($storedFields[0]['props']) && $storedFields[0]['props']['label'] === 'Our title', 'Stored fields and their properties become arrays without losing configuration.');
 check($config->modules['event-type']['type'] === 'field' && $config->modules['event-type']['fields'] === ['type'], 'A custom field with a reserved ID cannot replace the event system field or break the builder.');
 unset($osiris->adminFields->documents[(string) $collisionId]);
 check(array_diff(['event-title', 'event-description', 'event-public', 'event-type', 'title_full', 'url', 'initiatives', 'objectives', 'persons', 'persons-role'], array_keys($config->modules)) === [], 'Event fields and the new association modules are available.');

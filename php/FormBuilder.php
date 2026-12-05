@@ -162,6 +162,9 @@ final class FormBuilder
     {
         $available = [];
         foreach ($fields as $field) {
+            // MongoDB keeps nested fields and properties as BSON documents.
+            $field = DB::doc2Arr($field);
+            $field['props'] = DB::doc2Arr($field['props'] ?? []);
             if (!is_array($field) || (isset($field['id']) && !is_string($field['id']))) {
                 $this->errors[] = t('admin.invalid_form_schema');
                 continue;
