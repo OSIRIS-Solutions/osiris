@@ -8,7 +8,8 @@ $osiris->initiatives = new class extends MemoryCollection {
         $items = array_values(array_filter($this->documents, function ($row) use ($clauses) {
             foreach ($clauses as $clause) {
                 foreach ($clause as $key => $value) {
-                    if (in_array($value, (array) ($row[$key] ?? []), true)) return true;
+                    $values = is_array($value) && isset($value['$in']) ? $value['$in'] : [$value];
+                    if (array_intersect($values, (array) ($row[$key] ?? []))) return true;
                 }
             }
             return false;
@@ -20,6 +21,9 @@ foreach ([['Live & test', null, null, false, 'D1'], ['Past', null, '2000-01-01',
     $osiris->initiatives->insertOne(['name' => $name, 'units' => [$unit], 'start_date' => $start, 'end_date' => $end, 'inactive' => $archived]);
 }
 $group = ['id' => 'D1'];
+$level = 1;
+$children = ['D1'];
+$Groups = new class { public function getName($id) { return ['D1-child' => 'Team & One', 'D1-deep' => 'Subteam']['' . $id] ?? $id; } };
 $schema = [['id' => 'name', 'type' => 'field'], ['id' => 'units', 'type' => 'field']];
 $osiris->adminGeneral->updateOne(['id' => 'initiative-fields'], ['$set' => ['fields' => $schema]]);
 $osiris->persons->updateOne(['username' => 'reviewer'], ['$set' => ['roles' => []]]);
@@ -27,9 +31,13 @@ $Settings->permissions = ['initiatives.view'];
 $source = file_get_contents(BASEPATH . '/pages/groups/group.php');
 $start = strpos($source, '$unitInitiatives = [];');
 $source = substr($source, $start, strpos($source, '$edit_perm =', $start) - $start);
-$lookup = function () use ($source, &$group, &$Settings, &$osiris) { eval($source); return [$unitInitiatives, $unitInitiativeFields, $show_general]; };
+$lookup = function () use ($source, &$group, &$Settings, &$osiris, &$level, &$children, &$Groups) { eval($source); return [$unitInitiatives, $unitInitiativeFields, $show_general, $unitInitiativeRelationships]; };
 [$unitInitiatives, $unitInitiativeFields, $showGeneral] = $lookup();
 check(count($unitInitiatives) === 4 && $showGeneral, 'Only directly linked initiatives are loaded and keep the General tab accessible.');
+$linkedInitiatives = $unitInitiatives;
+$initiativeFields = $unitInitiativeFields;
+$initiativeRelationships = $lookup()[3];
+ob_start(); include BASEPATH . '/components/initiative-cards.php'; $html = ob_get_clean();
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
 check($xpath->query('//*[@id="linked-initiatives-current"]//a[contains(@class,"module")]')->length === 1, 'Only running, non-archived initiatives appear initially.');
 check($xpath->query('//*[@id="linked-initiatives-other" and @hidden]//a[contains(@class,"module")]')->length === 3 && str_contains($html, 'aria-expanded="false"'), 'Expired, future and archived initiatives are available behind Show all.');
@@ -95,4 +103,21 @@ $schema[3]['props']['roles'] = 'admin';
 $osiris->adminGeneral->updateOne(['id' => 'initiative-fields'], ['$set' => ['fields' => $schema]]);
 $relationships = $lookupOrganization()[2];
 check(!in_array('Potential funders', $relationships[(string) $multi['_id']], true), 'Hidden relationship labels remain hidden even when the initiative has another visible link.');
+// Descendant links are derived for display, while institute level zero stays empty.
+$schema = [['id' => 'name', 'type' => 'field'], ['id' => 'units', 'type' => 'field']];
+$osiris->adminGeneral->updateOne(['id' => 'initiative-fields'], ['$set' => ['fields' => $schema]]);
+$children = ['D1', 'D1-child', 'D1-deep'];
+$osiris->initiatives->insertOne(['name' => 'Child initiative', 'units' => ['D1-child', 'D1-deep']]);
+$osiris->initiatives->insertOne(['name' => 'Direct and child', 'units' => ['D1', 'D1-child']]);
+$before = serialize($osiris->initiatives->documents);
+[$linkedInitiatives, $initiativeFields, , $initiativeRelationships] = $lookup();
+$child = array_values(array_filter($linkedInitiatives, fn($row) => $row['name'] === 'Child initiative'))[0];
+check(count($linkedInitiatives) === 6 && $initiativeRelationships[(string) $child['_id']] === ['Via Team & One', 'Via Subteam'], 'Parent units show descendant initiatives once and name the assigned subunits.');
+$both = array_values(array_filter($linkedInitiatives, fn($row) => $row['name'] === 'Direct and child'))[0];
+check($initiativeRelationships[(string) $both['_id']] === ['Directly assigned', 'Via Team & One'], 'Direct and descendant relationships remain understandable on the same card.');
+ob_start(); include BASEPATH . '/components/initiative-cards.php'; $html = ob_get_clean();
+check(str_contains($html, 'Via Team &amp; One'), 'Subunit names in relationship badges are escaped.');
+$level = 0;
+check($lookup()[0] === [], 'Level zero never displays initiatives, including direct assignments.');
+check(serialize($osiris->initiatives->documents) === $before, 'Hierarchical display never stores derived assignments.');
 ob_end_clean(); echo $baseline; echo 'Unit and organization initiative link checks passed (' . ($checks - $baselineChecks) . " checks).\n";

@@ -796,7 +796,20 @@ Route::get('/api/dashboard/wordcloud', function () {
     if (isset($_GET['type'])) {
         $filter['type'] = $_GET['type'];
     }
-    if (isset($_GET['user'])) {
+    if (isset($_GET['initiative'])) {
+        if (!$Settings->featureEnabled('wordcloud') || !$Settings->featureEnabled('initiatives')
+            || (!$Settings->hasPermission('initiatives.view') && !$Settings->hasPermission('initiatives.edit'))) {
+            echo return_permission_denied();
+            return;
+        }
+        if (!is_string($_GET['initiative']) || !DB::is_ObjectID($_GET['initiative'])) {
+            http_response_code(400);
+            echo return_rest([], 0);
+            return;
+        }
+        $filter['initiatives'] = $_GET['initiative'];
+        $filter = $Settings->getActivityFilter($filter);
+    } else if (isset($_GET['user'])) {
         $filter['rendered.users'] = $_GET['user'];
     } else if (isset($_GET['units'])) {
         $units = $_GET['units'];

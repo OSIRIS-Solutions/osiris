@@ -38,14 +38,25 @@ $synonyms = DB::doc2Arr($group['synonyms'] ?? []);
 
 $unitInitiatives = [];
 $unitInitiativeFields = [];
-if ($Settings->featureEnabled('initiatives')) {
+$unitInitiativeRelationships = [];
+if ($level > 0 && $Settings->featureEnabled('initiatives')) {
     if (!class_exists('Initiatives')) require_once BASEPATH . '/php/Initiatives.php';
     if (Initiatives::canView($Settings)) {
         $viewer = $osiris->persons->findOne(['username' => $_SESSION['username']]);
         $unitInitiativeFields = array_column(Initiatives::visibleFields(Initiatives::fields($osiris), DB::doc2Arr($viewer['roles'] ?? [])), 'id');
         if (array_intersect(['units', 'departments'], $unitInitiativeFields)) {
-            // Explicit links to this unit; membership of a subunit is not an implicit link.
-            $unitInitiatives = Initiatives::sortCurrentFirst($osiris->initiatives->find(['units' => (string) $group['id']])->toArray());
+            $initiativeUnitIds = array_values(array_unique(array_map('strval', array_merge([$group['id']], $children))));
+            $unitInitiatives = Initiatives::sortCurrentFirst($osiris->initiatives->find(['units' => ['$in' => $initiativeUnitIds]])->toArray());
+            foreach ($unitInitiatives as $linkedInitiative) {
+                $assignments = [];
+                foreach (DB::doc2Arr($linkedInitiative['units'] ?? []) as $unitId) {
+                    if (!in_array((string) $unitId, $initiativeUnitIds, true)) continue;
+                    $assignments[] = (string) $unitId === (string) $group['id']
+                        ? t('initiatives.direct_assignment')
+                        : t('initiatives.via_unit', ['unit' => $Groups->getName($unitId)]);
+                }
+                $unitInitiativeRelationships[(string) $linkedInitiative['_id']] = array_values(array_unique($assignments));
+            }
         }
     }
 }
@@ -446,6 +457,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                 // Reuse the same cards on internal unit and external organization pages.
                 $linkedInitiatives = $unitInitiatives;
                 $initiativeFields = $unitInitiativeFields;
+                $initiativeRelationships = $unitInitiativeRelationships;
                 include BASEPATH . '/components/initiative-cards.php';
                 ?>
             </div>

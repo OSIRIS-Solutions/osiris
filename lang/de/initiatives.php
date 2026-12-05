@@ -89,5 +89,7 @@ return [
     'add_objective_hint' => 'Öffne eine Initiative, um in ihrem Objectives-Tab neue Objectives anzulegen.',
     'new' => 'Neue Initiative',
     'edit' => 'Initiative bearbeiten',
+    'direct_assignment' => 'Direkt zugeordnet',
+    'via_unit' => 'Über {{unit}}',
     'no_current_initiatives' => 'Derzeit gibt es keine laufenden Initiativen.',
 ];

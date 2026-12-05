@@ -22,7 +22,12 @@ if ($Settings->featureEnabled('spectrum')) {
     $spectrum = Spectrum::retrieve($osiris, 'initiatives', $id, $Settings->getActivityFilter(['initiatives' => $id]));
 }
 include BASEPATH . '/pages/initiatives/content-data.php';
+$showWordcloud = $Settings->featureEnabled('wordcloud') && (!empty($linkedContents['publications']) || !empty($linkedContents['activities']));
 ?>
+<?php if ($showWordcloud): ?>
+    <script src="<?= ROOTPATH ?>/js/d3.v4.min.js"></script>
+    <script src="<?= ROOTPATH ?>/js/d3.layout.cloud.js"></script>
+<?php endif; ?>
 <div data-initiative-page>
     <!-- <a class="" href="<?= ROOTPATH ?>/initiatives"><i class="ph ph-arrow-left"></i> <?= t('common.initiatives') ?></a> -->
     <!-- <div class="text-muted"><i class="ph ph-compass"></i> <?= t('common.initiative') ?></div> -->
@@ -45,6 +50,7 @@ include BASEPATH . '/pages/initiatives/content-data.php';
         <?php foreach ($contentSections as $key => [$label, $icon, $route]): if (!$linkedContents[$key]) continue; ?>
             <a class="btn" href="#contents-<?= $key ?>" data-initiative-tab="<?= $key ?>"><i class="ph <?= $icon ?>"></i> <?= t($label) ?> <span class="index"><?= count($linkedContents[$key]) ?></span></a>
         <?php endforeach; ?>
+        <?php if ($showWordcloud): ?><a class="btn" href="#wordcloud" data-initiative-tab="wordcloud"><i class="ph ph-cloud"></i> <?= t('common.word_cloud') ?></a><?php endif; ?>
     </nav>
     <section id="details" data-initiative-section="details">
         <div class="row row-eq-spacing">
@@ -101,6 +107,13 @@ include BASEPATH . '/pages/initiatives/content-data.php';
             <h2><?= t('common.research_spectrum') ?></h2>
             <p><?= t('common.research_spectrum_connected_description') ?></p>
             <?php Spectrum::render($spectrum, $spectrum[0]['total'], '', je($association)); ?>
+        </section>
+    <?php endif; ?>
+    <?php if ($showWordcloud): ?>
+        <section id="wordcloud" data-initiative-section="wordcloud" hidden>
+            <h2><?= t('common.word_cloud') ?></h2>
+            <p class="text-muted"><?= t('common.based_on_the_title_and_abstract_if_available_of_activities_in_osiris') ?></p>
+            <div id="wordcloud-chart" data-initiative-wordcloud="<?= e($id) ?>" style="max-width: 80rem"></div>
         </section>
     <?php endif; ?>
     <?php include BASEPATH . '/pages/initiatives/linked-content.php'; ?>

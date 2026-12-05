@@ -16,6 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         sections.forEach(section => {
             section.hidden = section.dataset.initiativeSection !== target.dataset.initiativeTab;
+            if (!section.hidden && section.dataset.initiativeSection === 'wordcloud' && !section.dataset.cloudInitialized) {
+                const chart = section.querySelector('[data-initiative-wordcloud]');
+                section.dataset.cloudInitialized = 'true';
+                wordcloud('#wordcloud-chart', { initiative: chart.dataset.initiativeWordcloud });
+            }
             if (!section.hidden && window.jQuery?.fn.DataTable) {
                 section.querySelectorAll('.initiative-content-table, [data-overview-table]').forEach(table => {
                     if (jQuery.fn.DataTable.isDataTable(table)) jQuery(table).DataTable().columns.adjust().responsive?.recalc();

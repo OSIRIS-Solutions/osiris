@@ -89,5 +89,7 @@ return [
     'add_objective_hint' => 'Open an initiative to add objectives in its Objectives tab.',
     'new' => 'New initiative',
     'edit' => 'Edit initiative',
+    'direct_assignment' => 'Directly assigned',
+    'via_unit' => 'Via {{unit}}',
     'no_current_initiatives' => 'No initiatives are currently running.',
 ];
