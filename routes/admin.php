@@ -349,8 +349,8 @@ Route::get('/admin/initiatives/fields', function () {
 
     $breadcrumb = [
         ['name' => t('common.settings'), 'path' => '/admin'],
-        ['name' => $name, 'path' => "/admin/data-model"],
-        ['name' => t('common.data_fields')]
+        ['name' => t('common.data_model'), 'path' => "/admin/data-model"],
+        ['name' => t('common.initiatives')]
     ];
 
     global $form;
