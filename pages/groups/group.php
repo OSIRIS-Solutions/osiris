@@ -442,7 +442,12 @@ if ($Settings->featureEnabled('wordcloud')) {
                 <?php } ?>
 
                 <?php include BASEPATH . '/pages/groups/images.php'; ?>
-                <?php include BASEPATH . '/pages/groups/initiatives.php'; ?>
+                <?php
+                // Reuse the same cards on internal unit and external organization pages.
+                $linkedInitiatives = $unitInitiatives;
+                $initiativeFields = $unitInitiativeFields;
+                include BASEPATH . '/components/initiative-cards.php';
+                ?>
             </div>
         </div>
 
@@ -547,7 +552,7 @@ if ($Settings->featureEnabled('wordcloud')) {
                     <?php
                     if (!empty($spectrum)) :
                         include_once BASEPATH . "/php/Spectrum.php";
-                        Spectrum::render($spectrum, $count_spectrum, '', '{"units":"'.$id.'"}');
+                        Spectrum::render($spectrum, $count_spectrum, '', '{"units":"' . $id . '"}');
                     else : ?>
                         <p>
                             <?= t('common.no_research_spectrum_is_assigned_to_this_unit') ?>

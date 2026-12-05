@@ -26,6 +26,33 @@ $mongo_id = $organization['_id'];
 $str_id = strval($mongo_id);
 
 
+$linkedInitiatives = [];
+$initiativeRelationships = [];
+$initiativeFields = [];
+if ($Settings->featureEnabled('initiatives')) {
+    if (!class_exists('Initiatives')) require_once BASEPATH . '/php/Initiatives.php';
+    if (Initiatives::canView($Settings)) {
+        $viewer = $osiris->persons->findOne(['username' => $_SESSION['username']]);
+        $visibleInitiativeFields = Initiatives::visibleFields(Initiatives::fields($osiris), DB::doc2Arr($viewer['roles'] ?? []));
+        $initiativeFields = array_column($visibleInitiativeFields, 'id');
+        $organizationFields = array_intersect(['organization', 'organizations', 'funding_organization'], $initiativeFields);
+        if ($organizationFields) {
+            $filter = ['$or' => array_values(array_map(fn($field) => [$field => $str_id], $organizationFields))];
+            $linkedInitiatives = Initiatives::sortCurrentFirst($osiris->initiatives->find($filter)->toArray());
+            if (!class_exists('Modules')) require_once BASEPATH . '/php/Modules.php';
+            $initiativeModules = new Modules();
+            $initiativeModules->setFields($visibleInitiativeFields);
+            foreach ($linkedInitiatives as $linkedInitiative) {
+                foreach ($organizationFields as $field) {
+                    if (in_array($str_id, (array) DB::doc2Arr($linkedInitiative[$field] ?? []), true)) {
+                        $initiativeRelationships[(string) $linkedInitiative['_id']][] = $initiativeModules->get_name($field);
+                    }
+                }
+            }
+        }
+    }
+}
+
 $activities = $osiris->activities->find([
     '$or' => [
         ['organization' => $str_id],
@@ -358,16 +385,17 @@ if ($edit_perm) { ?>
     </div>
 </div>
 
+<?php include BASEPATH . '/components/initiative-cards.php'; ?>
 
 <style>
-    .module {
+    .module:not(.initiative-card) {
         border: none;
         box-shadow: none;
         padding: 0;
         margin: 0;
     }
 
-    a.module:hover {
+    a.module:not(.initiative-card):hover {
         box-shadow: none;
         transform: none;
         color: var(--primary-color);
@@ -413,6 +441,9 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
         <h2>
             <?= t('organizations.associated_research_spectrum') ?>
         </h2>
+        <p>
+            <?= t('common.research_spectrum_connected_description') ?>
+        </p>
         <?php
         if (!empty($spectrum)) :
             include_once BASEPATH . "/php/Spectrum.php";
