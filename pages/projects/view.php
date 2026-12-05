@@ -750,6 +750,9 @@ if ($topicsEnabled) {
                 <h3>
                     <?= t('common.research_spectrum') ?>
                 </h3>
+                <p>
+                    <?= t('common.research_spectrum_connected_description') ?>
+                </p>
                 <?php
                 if (!empty($spectrum)) :
                     include_once BASEPATH . "/php/Spectrum.php";

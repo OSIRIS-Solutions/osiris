@@ -24,7 +24,7 @@ if ($Settings->featureEnabled('spectrum')) {
 include BASEPATH . '/pages/initiatives/content-data.php';
 ?>
 <div data-initiative-page>
-    <a class="" href="<?= ROOTPATH ?>/initiatives"><i class="ph ph-arrow-left"></i> <?= t('common.initiatives') ?></a>
+    <!-- <a class="" href="<?= ROOTPATH ?>/initiatives"><i class="ph ph-arrow-left"></i> <?= t('common.initiatives') ?></a> -->
     <!-- <div class="text-muted"><i class="ph ph-compass"></i> <?= t('common.initiative') ?></div> -->
     <h1><i class="ph-duotone ph-compass"></i> <?= e(Initiatives::text($initiative['name'] ?? '')) ?></h1>
     <?php if ($titleVisible && !empty($initiative['title'])): ?><h2 class="subtitle"><?= e(Initiatives::text($initiative['title'])) ?></h2><?php endif; ?>
@@ -34,7 +34,7 @@ include BASEPATH . '/pages/initiatives/content-data.php';
     </p>
     <?php if ($canEdit): ?>
         <div class="btn-toolbar my-20">
-            <a class="btn secondary" href="<?= ROOTPATH ?>/initiatives/edit/<?= e($id) ?>"><i class="ph ph-edit"></i> <?= t('action.edit') ?></a>
+            <a class="btn primary" href="<?= ROOTPATH ?>/initiatives/edit/<?= e($id) ?>"><i class="ph ph-edit"></i> <?= t('action.edit') ?></a>
         </div>
     <?php endif; ?>
 
@@ -49,38 +49,42 @@ include BASEPATH . '/pages/initiatives/content-data.php';
     <section id="details" data-initiative-section="details">
         <div class="row row-eq-spacing">
             <?php if ($details): ?><div class="<?= $hasSidebar ? 'col-lg-7' : 'col-12' ?>">
-                <table class="table"><tbody>
-                    <?php include BASEPATH . '/components/project-details.php'; ?>
-                </tbody></table>
-            </div>
+                    <table class="table">
+                        <tbody>
+                            <?php include BASEPATH . '/components/project-details.php'; ?>
+                        </tbody>
+                    </table>
+                </div>
             <?php endif; ?>
             <?php if (!$details && !$hasSidebar): ?><p class="text-muted"><?= t('initiatives.no_details') ?></p><?php endif; ?>
             <?php if ($hasSidebar): ?>
-            <aside class="<?= $details ? 'col-lg-5' : 'col-12' ?>">
-                <?php if ($showPersons && !empty($initiative['persons'])): ?>
-                    <h2 class="mt-0"><i class="ph ph-users text-primary"></i> <?= t('common.persons') ?></h2>
-                    <?php
-                    $cardPersons = DB::doc2Arr($initiative['persons']);
-                    $personVocabulary = new Vocabulary();
-                    $cardRole = in_array('persons-role', $fieldIds, true) ? fn($person) => $personVocabulary->getValue('persons-role', $person['role'] ?? 'member', $person['role'] ?? 'member') : null;
-                    $cardDates = [];
-                    include BASEPATH . '/components/person-cards.php';
-                    ?>
-                <?php endif; ?>
-                <?php if ($showUnits && !empty($initiative['units'])): ?>
-                    <?php $widgetUnits = DB::doc2Arr($initiative['units']); include BASEPATH . '/components/unit-hierarchy.php'; ?>
-                <?php endif; ?>
-            </aside>
+                <aside class="<?= $details ? 'col-lg-5' : 'col-12' ?>">
+                    <?php if ($showPersons && !empty($initiative['persons'])): ?>
+                        <h2 class="mt-0"><i class="ph ph-users text-primary"></i> <?= t('common.persons') ?></h2>
+                        <?php
+                        $cardPersons = DB::doc2Arr($initiative['persons']);
+                        $personVocabulary = new Vocabulary();
+                        $cardRole = in_array('persons-role', $fieldIds, true) ? fn($person) => $personVocabulary->getValue('persons-role', $person['role'] ?? 'member', $person['role'] ?? 'member') : null;
+                        $cardDates = [];
+                        include BASEPATH . '/components/person-cards.php';
+                        ?>
+                    <?php endif; ?>
+                    <?php if ($showUnits && !empty($initiative['units'])): ?>
+                        <?php $widgetUnits = DB::doc2Arr($initiative['units']);
+                        include BASEPATH . '/components/unit-hierarchy.php'; ?>
+                    <?php endif; ?>
+                </aside>
             <?php endif; ?>
         </div>
     </section>
 
     <section id="objectives" class="py-5" data-initiative-section="objectives" hidden>
-        <?php if ($canEdit): ?><a class="btn primary float-right mt-20" href="<?= ROOTPATH ?>/initiatives/<?= e($id) ?>/objectives/new"><i class="ph ph-plus"></i> <?= t('initiatives.add_objective') ?></a><?php endif; ?>
         <h2 class="mt-0">
-            <i class="ph-duotone ph-target"></i> <?= t('initiatives.objectives') ?> 
+            <i class="ph-duotone ph-target"></i> <?= t('initiatives.objectives') ?>
             <small class="badge primary"><?= count($objectives) ?></small>
         </h2>
+        <?php if ($canEdit): ?><a class="btn primary" href="<?= ROOTPATH ?>/initiatives/<?= e($id) ?>/objectives/new"><i class="ph ph-plus"></i> <?= t('initiatives.add_objective') ?></a><?php endif; ?>
+
         <?php
         $overviewIsObjective = true;
         $overviewData = $objectives;
@@ -93,10 +97,11 @@ include BASEPATH . '/pages/initiatives/content-data.php';
     </section>
 
     <?php if ($spectrum): ?>
-    <section id="research-spectrum" data-initiative-section="research-spectrum" hidden>
-        <h2><?= t('common.research_spectrum') ?></h2>
-        <?php Spectrum::render($spectrum, $spectrum[0]['total'], '', je($association)); ?>
-    </section>
+        <section id="research-spectrum" data-initiative-section="research-spectrum" hidden>
+            <h2><?= t('common.research_spectrum') ?></h2>
+            <p><?= t('common.research_spectrum_connected_description') ?></p>
+            <?php Spectrum::render($spectrum, $spectrum[0]['total'], '', je($association)); ?>
+        </section>
     <?php endif; ?>
     <?php include BASEPATH . '/pages/initiatives/linked-content.php'; ?>
 </div>

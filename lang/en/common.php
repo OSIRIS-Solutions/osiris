@@ -825,4 +825,5 @@ return [
     'trademark_register_entry' => 'Trademark register entry',
     'show_more' => 'Show more',
     'show_less' => 'Show less',
+    'research_spectrum_connected_description' => 'This research spectrum is based on the thematic topics of the connected publications.',
 ];

@@ -826,4 +826,5 @@ return [
     'trademark_register_entry' => 'Eintrag im Markenregister',
     'show_more' => 'Mehr anzeigen',
     'show_less' => 'Weniger anzeigen',
+    'research_spectrum_connected_description' => 'Dieses Forschungsspektrum basiert auf den thematischen Schwerpunkten der verknüpften Publikationen.',
 ];
