@@ -40,6 +40,7 @@ $labelId = uniqid('initiative-objectives-');
                 </label>
             <?php endforeach; ?>
         </div>
+        <p class="text-muted mb-0" data-combined-empty role="status" hidden></p>
         <div data-combined-objectives role="group" aria-labelledby="<?= $labelId ?>-objectives">
             <div class="initiative-objectives-divider"><span id="<?= $labelId ?>-objectives"><?= t('initiatives.objectives') ?></span></div>
             <p class="text-muted mb-0" data-combined-prompt role="status" <?= $selectedParent ? 'hidden' : '' ?>><?= t('initiatives.choose_initiative_first') ?></p>

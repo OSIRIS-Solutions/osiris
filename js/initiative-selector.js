@@ -93,6 +93,12 @@
             status.textContent = !options.length ? controls.dataset.noEntries
                 : (activity && !dates && !showAll ? controls.dataset.chooseDate : (!visible.length ? controls.dataset.noMatches : hint));
             if (combined) {
+                const noInitiatives = !radios.some(input => !input.closest('[data-selection-option]').hidden);
+                const combinedEmpty = widget.querySelector('[data-combined-empty]');
+                combinedEmpty.hidden = !noInitiatives;
+                combinedEmpty.textContent = activity && !dates && !showAll ? controls.dataset.chooseDate : status.textContent;
+                if (noInitiatives) status.hidden = true;
+                widget.querySelector('[data-combined-objectives]').hidden = noInitiatives && !parent;
                 const group = groups.find(group => group.dataset.initiativeId === parent);
                 widget.querySelector('[data-combined-prompt]').hidden = Boolean(parent);
                 widget.querySelector('[data-combined-no-objectives]').hidden = !parent || Boolean(group);
