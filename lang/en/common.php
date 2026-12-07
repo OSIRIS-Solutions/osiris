@@ -177,7 +177,7 @@ return [
     'synchronize_users' => 'Synchronize users',
     'view_scientist_page_of' => 'View scientist page of ',
     'achievements' => 'Achievements',
-    'congratulation_you_achieved_something_new' => 'Congratulation, you achieved something new: ',
+    'congratulation_you_achieved_something_new' => 'Congratulations! You achieved something new: ',
     'in_preparation' => 'In Preparation',
     'in_progress' => 'In Progress',
     'cancelled' => 'Cancelled',
