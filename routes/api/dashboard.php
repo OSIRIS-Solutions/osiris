@@ -37,7 +37,14 @@ Route::get('/api/dashboard/timeline', function () {
             $filter['projects'] = $mongo_id;
         }
     }
-    // dump($filter);
+    if (isset($filter['initiatives'])) {
+        if (!$Settings->featureEnabled('initiatives')
+            || (!$Settings->hasPermission('initiatives.view') && !$Settings->hasPermission('initiatives.edit'))) {
+            echo return_permission_denied();
+            return;
+        }
+        $filter = $Settings->getActivityFilter($filter);
+    }
 
     $typeInfo = $Settings->getActivities(null);
     $typeInfo = array_column($typeInfo, null, 'id');

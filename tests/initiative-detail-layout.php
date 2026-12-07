@@ -39,6 +39,21 @@ check(!str_contains($hidden, 'Alex &lt;test&gt;') && !str_contains($hidden, '/gr
 $osiris->activities->insertOne(['title' => 'Climate research', 'type' => 'publication', 'initiatives' => (string) $initiative['_id']]);
 ob_start(); loadIsolated('pages/initiatives/view.php'); $withCloud = ob_get_clean();
 check(str_contains($withCloud, 'data-initiative-tab="wordcloud"') && str_contains($withCloud, 'data-initiative-wordcloud="' . (string) $initiative['_id'] . '"') && str_contains($withCloud, '/js/d3.layout.cloud.js'), 'An enabled Word Cloud uses the current initiative and loads the existing renderer for linked activities.');
+$osiris->activities->insertOne(['title' => 'Climate workshop', 'type' => 'lecture', 'initiatives' => (string) $initiative['_id'], 'start_date' => '2026-03-10']);
+ob_start(); loadIsolated('pages/initiatives/view.php'); $withTimeline = ob_get_clean();
+$timelineDom = new DOMDocument(); @$timelineDom->loadHTML($withTimeline); $timelineXpath = new DOMXPath($timelineDom);
+check($timelineXpath->query('//*[@data-initiative-section="activities"]//*[@data-initiative-timeline]')->length === 1
+    && $timelineXpath->query('//*[@data-initiative-section="publications"]//*[@data-initiative-timeline]')->length === 0,
+    'The timeline appears in the activities tab, not in publications.');
+check(str_contains($withTimeline, '/js/my-year.js') && str_contains($withTimeline, 'data-timeline-year="-1"') && str_contains($withTimeline, 'data-timeline-year="1"'), 'The shared confetti timeline and both year controls are available.');
+check($timelineXpath->query('//table[contains(@class,"initiative-activity-table")]/thead/tr[count(th)=3]')->length === 2
+    && $timelineXpath->query('//table[contains(@class,"initiative-activity-table")]/tbody/tr')->length === 0,
+    'Publications and activities use the shared three-column AJAX table instead of custom rows.');
+$publicationTable = $timelineXpath->query('//*[@id="initiative-publications-table"]')->item(0);
+$activityTable = $timelineXpath->query('//*[@id="initiative-activities-table"]')->item(0);
+check(json_decode($publicationTable->getAttribute('data-activity-filter'), true) === ['initiatives' => (string) $initiative['_id'], 'type' => 'publication']
+    && json_decode($activityTable->getAttribute('data-activity-filter'), true) === ['initiatives' => (string) $initiative['_id'], 'type' => ['$ne' => 'publication']],
+    'The shared tables keep initiative association and publication/activity separation.');
 $Settings->enabled = false;
 ob_start(); loadIsolated('pages/initiatives/view.php'); $withoutCloud = ob_get_clean();
 check(!str_contains($withoutCloud, 'data-initiative-tab="wordcloud"') && !str_contains($withoutCloud, '/js/d3.layout.cloud.js'), 'Disabling the feature removes both the Word Cloud tab and its libraries.');

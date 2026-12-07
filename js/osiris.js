@@ -2110,7 +2110,7 @@ function toggleTimelineActivity(type) {
     $('.badge.' + type).toggleClass('active');
     $('.event-circle.' + type).toggle();
 
-    if (activitiesTable) {
+    if (typeof activitiesTable !== 'undefined' && activitiesTable) {
         // activitiesTable.columns(5).search(type, true, false, true).draw();
         if (active) {
             activeCategories.add(type);

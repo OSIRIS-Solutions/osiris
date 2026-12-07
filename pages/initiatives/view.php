@@ -22,10 +22,17 @@ if ($Settings->featureEnabled('spectrum')) {
     $spectrum = Spectrum::retrieve($osiris, 'initiatives', $id, $Settings->getActivityFilter(['initiatives' => $id]));
 }
 include BASEPATH . '/pages/initiatives/content-data.php';
+$showTimeline = !empty($linkedContents['activities']);
 $showWordcloud = $Settings->featureEnabled('wordcloud') && (!empty($linkedContents['publications']) || !empty($linkedContents['activities']));
 ?>
-<?php if ($showWordcloud): ?>
+<?php if ($showWordcloud || $showTimeline): ?>
     <script src="<?= ROOTPATH ?>/js/d3.v4.min.js"></script>
+<?php endif; ?>
+<?php if ($showTimeline): ?>
+    <script src="<?= ROOTPATH ?>/js/popover.js"></script>
+    <script src="<?= ROOTPATH ?>/js/my-year.js?v=<?= OSIRIS_BUILD ?>"></script>
+<?php endif; ?>
+<?php if ($showWordcloud): ?>
     <script src="<?= ROOTPATH ?>/js/d3.layout.cloud.js"></script>
 <?php endif; ?>
 <div data-initiative-page>

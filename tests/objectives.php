@@ -91,11 +91,15 @@ check($newXpath->query('//input[@id="new-objective-code" and @value=" EA-01 "]')
 check(!isset($_SESSION['objective_form'][$id]['new']) && isset($_SESSION['objective_form'][$id][$objectiveId]), 'Only the displayed form draft is consumed.');
 check(str_contains($newHtml, ROOTPATH . '/initiatives/view/' . $id . '#objectives') && !str_contains($newHtml, '/objectives/archive/'), 'Cancel returns to the parent objectives and new records have no archive control.');
 $editHtml = renderObjectiveEditor($parent, DB::doc2Arr($updated));
-$editDom = new DOMDocument(); @$editDom->loadHTML($editHtml); $editXpath = new DOMXPath($editDom);
+$editDom = new DOMDocument(); @$editDom->loadHTML('<meta charset="utf-8">' . $editHtml); $editXpath = new DOMXPath($editDom);
 check($editXpath->query('//input[@id="edit-objective-code" and @value="Keep input"]')->length === 1, 'The edit page retains failed input.');
 check(str_contains($editHtml, ROOTPATH . '/initiatives/objectives/view/' . $objectiveId), 'Edit cancellation returns to the objective detail page.');
 check($editXpath->query('//form//form')->length === 0 && str_contains($editHtml, '/objectives/archive/' . $objectiveId), 'Archiving is a separate form outside normal saving.');
-check(str_contains($editHtml, 'Archive “Validate climate forecasts”?') && $editXpath->query('//div[contains(@class,"dropdown-menu")]//form')->length === 1, 'Archiving requires opening a named confirmation before submitting.');
+$archiveModal = $editXpath->query('//div[@id="archiveModal" and @role="dialog"]')->item(0);
+check($editXpath->query('//a[@href="#archiveModal" and @data-toggle="modal"]')->length === 1
+    && $archiveModal !== null && str_contains($archiveModal->textContent, 'Archive “Validate climate forecasts”?')
+    && $editXpath->query('//div[@id="archiveModal"]//form[@method="post"]//input[@name="inactive" and @value="1"]')->length === 1,
+    'Archiving opens a modal with a named confirmation and a separate archive form.');
 
 // Initiative dates are defaults only for new objectives; explicit draft/record values win.
 $parent['start_date'] = '2026-01-01';
