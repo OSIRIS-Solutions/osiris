@@ -74,7 +74,7 @@ final class InfrastructureForms
     {
         require_once __DIR__ . '/Modules.php';
         $fields = self::visibleFields($database, $settings);
-        $modules = new Modules($values);
+        $modules = new Modules($values, entity: 'infrastructures');
         $modules->setFields($fields);
         $modules->render_form($fields);
     }

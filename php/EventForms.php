@@ -69,7 +69,7 @@ final class EventForms
     {
         require_once __DIR__ . '/Modules.php';
         $fields = self::visibleFields($database, $settings, true);
-        $modules = new Modules($values);
+        $modules = new Modules($values, entity: 'events');
         $modules->setFields($fields);
         $modules->render_form($fields);
     }

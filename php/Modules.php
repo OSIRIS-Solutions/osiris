@@ -1738,7 +1738,7 @@ class Modules
             return $fields;
         }
         foreach ($this->fields as $module => $props) {
-            $default = $this->all_modules[$module]['portfolio'] ?? false;
+            $default = self::isModuleAllowed($module, $this->entity) ? ($this->all_modules[$module]['portfolio'] ?? false) : false;
             if ($default === 'always') {
                 $fields[] = $module;
                 continue;
@@ -1787,7 +1787,7 @@ class Modules
 
     function get_name($module)
     {
-        if (isset($this->all_modules[$module]['label'])) {
+        if (self::isModuleAllowed($module, $this->entity) && isset($this->all_modules[$module]['label'])) {
             $label = t($this->all_modules[$module]['label']);
         } else {
             $field = $this->DB->db->adminFields->findOne(['id' => $module]);
@@ -2313,9 +2313,16 @@ class Modules
         return valueFromDateArray($this->val($type, ''));
     }
 
+    /** Match the module catalogue, while proposals share project form modules. */
+    public static function isModuleAllowed(string $module, string $entity): bool
+    {
+        if ($entity === 'proposals') $entity = 'projects';
+        return in_array($entity, get_class_vars(self::class)['all_modules'][$module]['entities'] ?? [], true);
+    }
+
     function print_module($module, $req = false, $props = [])
     {
-        if (!array_key_exists($module, $this->all_modules)) {
+        if (!self::isModuleAllowed($module, $this->entity)) {
             return $this->custom_field($module, $req, $props);
         }
         global $Settings;

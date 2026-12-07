@@ -21,7 +21,7 @@
             continue;
         }
         if (in_array($field_id, $hidden_fields)) continue;
-        if (!array_key_exists($field_id, $Modules->all_modules)) {
+        if (!Modules::isModuleAllowed($field_id, 'activities')) {
             $section = 'others';
             $custom_field = $osiris->adminFields->findOne(['id' => $field_id]);
             if ($custom_field) {

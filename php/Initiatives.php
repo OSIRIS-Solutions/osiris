@@ -13,7 +13,7 @@ final class Initiatives
         global $Settings;
         if ($entity === 'initiatives') {
             require_once BASEPATH . '/php/Modules.php';
-            $modules = new Modules($document);
+            $modules = new Modules($document, entity: 'initiatives');
             $fields = array_values(array_filter(self::fields($database), fn($field) => empty($field['props']['roles'])));
             $modules->setFields($fields);
             $keys = [];
@@ -61,7 +61,7 @@ final class Initiatives
         include_once __DIR__ . '/Modules.php';
         include_once __DIR__ . '/Document.php';
 
-        $modules = new Modules($initiative);
+        $modules = new Modules($initiative, entity: 'initiatives');
         $modules->setFields($fields);
         $format = new Document(false, 'list');
         // This is entity data, so activity type/schema initialization is unnecessary.
@@ -92,7 +92,7 @@ final class Initiatives
             if (in_array($id, ['name', 'name-loc', 'persons', 'persons-role', 'units', 'departments'], true)) continue;
             global $Settings;
             if ($id === 'topics' && (!$Settings->featureEnabled('topics') || empty($initiative['topics']))) continue;
-            $value = $id === 'topics' ? $Settings->printTopics($initiative['topics'] ?? [], '', false) : $format->get_field($id);
+            $value = $id === 'topics' ? $Settings->printTopics($initiative['topics'] ?? [], '', false) : $format->get_field($id, '', 'initiatives');
             if ($value === null || $value === '' || $value === '-') continue;
             $customFormat = $format->custom_fields[$id]['format'] ?? null;
             $richtext = in_array($id, ['abstract', 'description', 'details', 'abstract-loc', 'description-loc'], true)

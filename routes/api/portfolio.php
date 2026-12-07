@@ -92,8 +92,8 @@ function portfolio_form_output(array $output, array $fields, string $entity, ?ar
     global $osiris, $Settings, $Translations;
     require_once BASEPATH . '/php/Modules.php';
     require_once BASEPATH . '/php/Language.php';
-    static $modules, $customFields;
-    $modules ??= new Modules();
+    static $moduleInstances = [], $customFields;
+    $modules = $moduleInstances[$entity] ??= new Modules(entity: $entity);
     $customFields ??= array_column($osiris->adminFields->find()->toArray(), null, 'id');
     $fields = array_values(array_filter($fields, fn($field) => empty($field['props']['roles'])));
     $modules->setFields($fields);
@@ -186,7 +186,7 @@ function portfolio_form_output(array $output, array $fields, string $entity, ?ar
             $value = match ($entity) {
                 'projects' => $format->getProjectField($project, $id),
                 'infrastructures' => $format->getInfrastructureField($document, $id),
-                default => $format->getEventField($document, $id),
+                default => $format->getEventField($document, $id, $entity),
             };
         }
         if (in_array($id, ['title', 'title-loc'], true)) $value = RichText::sanitize((string) $value);

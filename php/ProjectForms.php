@@ -164,7 +164,7 @@ final class ProjectForms
         require_once __DIR__ . '/Document.php';
         $definition = $project->getProjectType($project->project['type'] ?? 'third-party');
         $fields = self::fields($definition, $phase, $project->FIELDS);
-        $modules = new Modules(DB::doc2Arr($project->project));
+        $modules = new Modules(DB::doc2Arr($project->project), entity: 'projects');
         $modules->setFields($fields);
         $format = new Document(false, 'list');
         global $Settings;

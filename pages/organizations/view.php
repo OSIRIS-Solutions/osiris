@@ -40,7 +40,7 @@ if ($Settings->featureEnabled('initiatives')) {
             $filter = ['$or' => array_values(array_map(fn($field) => [$field => $str_id], $organizationFields))];
             $linkedInitiatives = Initiatives::sortCurrentFirst($osiris->initiatives->find($filter)->toArray());
             if (!class_exists('Modules')) require_once BASEPATH . '/php/Modules.php';
-            $initiativeModules = new Modules();
+            $initiativeModules = new Modules(entity: 'initiatives');
             $initiativeModules->setFields($visibleInitiativeFields);
             foreach ($linkedInitiatives as $linkedInitiative) {
                 foreach ($organizationFields as $field) {

@@ -946,7 +946,8 @@ $fields = $config->availableFields($fields);
             $.ajax({
                 url: ROOTPATH + '/get-module/' + id,
                 data: {
-                    description: true
+                    description: true,
+                    entity: <?= je($config->entity) ?>
                 },
                 success: function(data) {
                     $('#field-preview').html(data);
@@ -966,7 +967,8 @@ $fields = $config->availableFields($fields);
             $.ajax({
                 url: ROOTPATH + '/get-form-preview',
                 data: {
-                    schema: JSON.stringify(schema)
+                    schema: JSON.stringify(schema),
+                    entity: <?= je($config->entity) ?>
                 },
                 success: function(data) {
                     $('#data-modules').html(data);

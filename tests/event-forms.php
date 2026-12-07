@@ -79,7 +79,7 @@ check($osiris->conferences->findOne(['_id' => $id])['participants'] === ['collea
 $format = new Document(false, 'list');
 check($format->getEventField($saved, 'event-type') === (new Vocabulary())->getValue('event-type', $type), 'Event types are rendered using vocabulary labels.');
 check(str_contains($format->getEventField($saved, 'url'), 'href="https://example.org"'), 'Existing event URLs are rendered as links.');
-check($format->get_field('event-title') === $saved['title'] && $format->get_field('event-description') === $saved['description'] && str_contains($format->get_field('event-public'), 'badge'), 'The event module renderers read the original storage keys without an event flag.');
+check($format->get_field('event-title', '', 'events') === $saved['title'] && $format->get_field('event-description', '', 'events') === $saved['description'] && str_contains($format->get_field('event-public', '', 'events'), 'badge'), 'The event module renderers read the original storage keys with an explicit event context.');
 $osiris->adminGeneral->insertOne(['id' => 'event-fields', 'fields' => array_values(array_filter($fields, fn($field) => !in_array($field['id'], ['topics', 'tags'], true)))]);
 $conference = array_replace($saved, ['participants' => [], 'interests' => []]);
 $activities = [];

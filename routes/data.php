@@ -74,7 +74,7 @@ Route::get('/get-form-preview', function () {
         $schema = json_decode($schema, true);
     }
     $form = array();
-    $Modules = new Modules($form);
+    $Modules = new Modules($form, entity: is_string($_GET['entity'] ?? null) ? $_GET['entity'] : 'activities');
 
     $fields = $schema['items'];
     if (empty($fields)) {
@@ -117,8 +117,10 @@ Route::get('/get-form-preview', function () {
 Route::get('/get-module/(.*)', function ($key) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Modules.php";
-    $Modules = new Modules();
-    $vals = $Modules->all_modules[$key] ?? null;
+    $definition = get_class_vars(Modules::class)['all_modules'][$key] ?? null;
+    $entity = is_string($_GET['entity'] ?? null) ? $_GET['entity'] : ($definition['entities'][0] ?? 'activities');
+    $Modules = new Modules(entity: $entity);
+    $vals = Modules::isModuleAllowed($key, $entity) ? $definition : null;
     $custom = false;
     if (empty($vals)) {
         // check if it is a custom field

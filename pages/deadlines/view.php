@@ -17,7 +17,7 @@ require_once BASEPATH . '/php/DeadlineForms.php';
 require_once BASEPATH . '/php/Modules.php';
 require_once BASEPATH . '/php/Document.php';
 $fields = DeadlineForms::visibleFields($osiris, $Settings);
-$modules = new Modules(DB::doc2Arr($deadline));
+$modules = new Modules(DB::doc2Arr($deadline), entity: 'deadlines');
 $modules->setFields($fields);
 $document = new Document(false, 'list');
 ?>

@@ -53,7 +53,7 @@ final class DeadlineForms
     {
         require_once __DIR__ . '/Modules.php';
         $fields = self::visibleFields($database, $settings);
-        $modules = new Modules($values);
+        $modules = new Modules($values, entity: 'deadlines');
         $modules->setFields($fields);
         $modules->render_form($fields);
     }

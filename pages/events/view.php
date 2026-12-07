@@ -5,7 +5,7 @@ require_once BASEPATH . '/php/EventForms.php';
 require_once BASEPATH . '/php/Modules.php';
 require_once BASEPATH . '/php/Document.php';
 $eventFields = EventForms::visibleFields($osiris, $Settings);
-$eventModules = new Modules(DB::doc2Arr($conference));
+$eventModules = new Modules(DB::doc2Arr($conference), entity: 'events');
 $eventModules->setFields($eventFields);
 $eventFormat = new Document(false, 'list');
 

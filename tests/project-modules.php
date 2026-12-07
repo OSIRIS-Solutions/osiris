@@ -29,7 +29,7 @@ foreach (['projects', 'proposals'] as $entity) {
 check(ProjectPersons::normalize('', $DB) === [], 'An empty project persons input becomes an empty list.');
 check(ProjectPersons::normalize([['user' => 'reviewer', 'start' => '2026-02-30', 'units' => 'bad']], $DB)[0]['start'] === null, 'Invalid membership dates and malformed unit lists are handled.');
 check(ProjectPersons::normalize([['user' => 'removed', 'name' => 'Former colleague', 'role' => 'custom', 'units' => ['OLD']]], $DB)[0]['name'] === 'Former colleague', 'Existing references to removed accounts are preserved.');
-$renderer = new Modules(['persons' => $values['persons'], 'role' => 'associated', 'start_date' => '2026-01-01', 'end_date' => '2027-12-31', 'website' => 'https://example.org/?a=1&b=2']);
+$renderer = new Modules(['persons' => $values['persons'], 'role' => 'associated', 'start_date' => '2026-01-01', 'end_date' => '2027-12-31', 'website' => 'https://example.org/?a=1&b=2'], entity: 'projects');
 foreach (['persons-project', 'institute-role', 'project-date', 'website'] as $id) {
     ob_start(); $renderer->print_module($id, true, ['help' => 'Help']); $html = ob_get_clean();
     check(str_contains($html, 'Help'), "$id retains configured help text.");
@@ -48,7 +48,7 @@ foreach (['persons-project', 'institute-role', 'project-date', 'website'] as $id
 }
 // Project dates are opt-in; proposals retain their data without showing date controls.
 foreach (['project', 'proposed'] as $status) {
-    $renderer = new Modules(['status' => $status, 'persons' => $persons, 'start_date' => '2026-01-01', 'end_date' => '2027-12-31']);
+    $renderer = new Modules(['status' => $status, 'persons' => $persons, 'start_date' => '2026-01-01', 'end_date' => '2027-12-31'], entity: 'projects');
     ob_start(); $renderer->print_module('persons-project', true); $html = ob_get_clean();
     $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
     if ($status === 'proposed') {
@@ -59,18 +59,18 @@ foreach (['project', 'proposed'] as $status) {
     }
 }
 $persons[0]['start'] = '2026-06-01';
-$renderer = new Modules(['status' => 'project', 'persons' => $persons, 'start_date' => '2026-01-01', 'end_date' => '2027-12-31']);
+$renderer = new Modules(['status' => 'project', 'persons' => $persons, 'start_date' => '2026-01-01', 'end_date' => '2027-12-31'], entity: 'projects');
 ob_start(); $renderer->print_module('persons-project', true); $html = ob_get_clean();
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
 check($xpath->query('//div[@id="project-person-dates-0" and not(@hidden)]//input[@data-person-date="start" and @value="2026-06-01"]')->length === 1, 'Existing individual dates are visible and retained.');
 $format = new Document(false, 'web');
 $format->doc = $values;
-check(str_contains($format->get_field('persons-project'), 'Rae Reviewer') && str_contains($format->get_field('persons-project'), '/profile/reviewer'), 'Document renders linked project persons.');
-check($format->get_field('institute-role') !== 'associated', 'Document resolves institute role labels.');
-check(str_contains($format->get_field('website'), 'href="https://example.org"'), 'Document links websites.');
-check(str_contains($format->get_field('project-date'), '2026') && str_contains($format->get_field('project-date'), '2027'), 'Document formats project dates.');
+check(str_contains($format->get_field('persons-project', '', 'projects'), 'Rae Reviewer') && str_contains($format->get_field('persons-project', '', 'projects'), '/profile/reviewer'), 'Document renders linked project persons.');
+check($format->get_field('institute-role', '', 'projects') !== 'associated', 'Document resolves institute role labels.');
+check(str_contains($format->get_field('website', '', 'projects'), 'href="https://example.org"'), 'Document links websites.');
+check(str_contains($format->get_field('project-date', '', 'projects'), '2026') && str_contains($format->get_field('project-date', '', 'projects'), '2027'), 'Document formats project dates.');
 $format->doc['website'] = 'javascript:alert(1)';
-check(!str_contains($format->get_field('website'), '<a'), 'Unsafe URL schemes do not become links.');
+check(!str_contains($format->get_field('website', '', 'projects'), '<a'), 'Unsafe URL schemes do not become links.');
 loadIsolated('php/Render.php');
 $Groups = new class { public function getParents($unit, $includeSelf = false) { return ['ROOT']; } };
 $rendered = renderProject(['start' => ['year' => 2026, 'month' => 1, 'day' => 1], 'persons' => $values['persons']]);

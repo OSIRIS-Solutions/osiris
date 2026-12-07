@@ -37,6 +37,7 @@
         // include_once BASEPATH . '/php/example-document.php';
         $Modules = new Modules();
         foreach ($Modules->all_modules as $key => $vals) {
+            $Modules = new Modules(entity: $vals['entities'][0] ?? 'activities');
             if ($key == 'journal') {
                 // get any journal from collection
                 $journal = $osiris->journals->findOne();

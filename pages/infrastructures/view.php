@@ -230,7 +230,7 @@ if ($edit_perm) { ?>
                 <?php
                 require_once BASEPATH . '/php/Modules.php';
                 require_once BASEPATH . '/php/Document.php';
-                $modules = new Modules(DB::doc2Arr($infrastructure));
+                $modules = new Modules(DB::doc2Arr($infrastructure), entity: 'infrastructures');
                 $modules->setFields($infrastructureFields);
                 $document = new Document(false, 'list');
                 $pendingHeading = null;

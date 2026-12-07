@@ -1328,22 +1328,22 @@ class Document extends Settings
             return preg_match('~^https?://~i', $url) ? '<a href="' . e($url) . '" target="_blank" rel="noopener noreferrer">' . e($url) . '</a>' : e($url);
         }
         if ($module === 'contact-email') return empty($infrastructure['contact_email']) ? '' : '<a href="mailto:' . e($infrastructure['contact_email']) . '">' . e($infrastructure['contact_email']) . '</a>';
-        return $this->getEventField($infrastructure, $module);
+        return $this->getEventField($infrastructure, $module, 'infrastructures');
     }
 
     /** Deadline modules and custom fields use the same field formatting as events. */
     public function getDeadlineField(array $deadline, string $module)
     {
-        return $this->getEventField($deadline, $module);
+        return $this->getEventField($deadline, $module, 'deadlines');
     }
 
     /** Render event fields without activity-specific initialization. */
-    public function getEventField(array $event, string $module)
+    public function getEventField(array $event, string $module, string $entity = 'events')
     {
         $this->doc = $event;
         if ($module === 'topics') return $this->printTopics($event['topics'] ?? [], '', false);
         if ($module === 'tags') return $this->printTags($event['tags'] ?? [], 'conferences');
-        $value = $this->get_field($module);
+        $value = $this->get_field($module, '', $entity);
         $customFormat = $this->custom_fields[$module]['format'] ?? null;
         if (($customFormat !== null && !in_array($customFormat, ['url', 'text-format'], true))
             || in_array($module, ['title', 'title_full', 'name', 'subtitle', 'subtitle-loc', 'location', 'country', 'event-type'], true)
@@ -1385,7 +1385,7 @@ class Document extends Settings
         ], true)) {
             return $project->printField($module, $this->doc[$module] ?? null);
         }
-        $value = $this->get_field($module);
+        $value = $this->get_field($module, '', 'projects');
         $customFormat = $this->custom_fields[$module]['format'] ?? null;
         if (($customFormat !== null && !in_array($customFormat, ['url', 'text-format'], true))
             || in_array($module, [
@@ -1414,7 +1414,7 @@ class Document extends Settings
         return $value;
     }
 
-    public function get_field($module, $default = '')
+    public function get_field($module, $default = '', string $entity = 'activities')
     {
         if ($this->usecase == 'list') $default = '-';
         if (in_array($module, ['title-loc', 'name-loc', 'subtitle-loc', 'abstract-loc', 'description-loc'], true)) $module = substr($module, 0, -4);
@@ -1431,7 +1431,11 @@ class Document extends Settings
             return $this->formatDate($field, $format);
         }
         $Vocabulary = new Vocabulary();
-        switch ($module) {
+        if (!class_exists('Modules')) require_once __DIR__ . '/Modules.php';
+        $definition = get_class_vars(Modules::class)['all_modules'][$module] ?? null;
+        // A system module belonging to another entity must not capture a custom field.
+        $systemModule = $definition === null || Modules::isModuleAllowed($module, $entity);
+        switch ($systemModule ? $module : null) {
             case 'departments':
             case 'units':
                 if (!class_exists('Groups')) require_once __DIR__ . '/Groups.php';
