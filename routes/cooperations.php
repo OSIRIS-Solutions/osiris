@@ -70,8 +70,12 @@ Route::get('/cooperations/view/([a-fA-F0-9]{24})', function ($id) {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = Cooperations::find($osiris, $id);
+
     $breadcrumb = [
         ['name' => t('admin.cooperations'), 'path' => '/cooperations'],
+        ['name' => Cooperations::title($cooperation, $osiris)],
     ];
     include BASEPATH . '/header.php';
     include BASEPATH . '/pages/cooperations/view.php';
@@ -185,7 +189,7 @@ Route::post('/crud/cooperations/create', function () {
     unset($_SESSION['cooperation_form'][$formKey]);
     $_SESSION['msg'] = t('cooperations.saved');
     $_SESSION['msg_type'] = 'success';
-    header('Location: ' . ROOTPATH . '/cooperations/edit/' . $id);
+    header('Location: ' . ROOTPATH . '/cooperations/view/' . $id);
 }, 'login');
 
 Route::post('/crud/cooperations/update/([a-fA-F0-9]{24})', function ($id) {
@@ -221,7 +225,7 @@ Route::post('/crud/cooperations/update/([a-fA-F0-9]{24})', function ($id) {
     unset($_SESSION['cooperation_form'][$formKey]);
     $_SESSION['msg'] = t('cooperations.saved');
     $_SESSION['msg_type'] = 'success';
-    header('Location: ' . ROOTPATH . '/cooperations/edit/' . $id);
+    header('Location: ' . ROOTPATH . '/cooperations/view/' . $id);
 }, 'login');
 
 Route::post('/crud/cooperations/delete/([a-fA-F0-9]{24})', function ($id) {

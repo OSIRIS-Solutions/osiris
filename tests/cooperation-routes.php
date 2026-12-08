@@ -119,7 +119,7 @@ $cooperation = $updated;
 $editor = file_get_contents(BASEPATH . '/pages/cooperations/edit.php');
 $editor = preg_replace('/^(?:include_once|require_once) .*;\R/m', '', $editor);
 ob_start(); eval('?>' . $editor); $html = ob_get_clean();
-check(str_contains($html, '/crud/cooperations/update/' . $id) && str_contains($html, '/crud/cooperations/delete/' . $id), 'The editor offers POST save and a separate confirmed deletion form.');
+check(str_contains($html, '/crud/cooperations/update/' . $id) && str_contains($html, '/cooperations/view/' . $id), 'The editor offers POST save and cancellation back to the detail page.');
 check(str_contains($html, 'data-organization-search') && str_contains($html, 'data-multiple="false"') && str_contains($html, 'ROR'), 'The shared single-organisation chooser and ROR workflow are reused.');
 check(str_contains($html, 'Round trip') && str_contains($html, 'value="2026-01-01"'), 'Stored custom fields and dates round-trip through the editor.');
 $Settings->permissions[] = 'organizations.edit';
@@ -129,9 +129,38 @@ $cooperation = [];
 ob_start(); eval('?>' . $editor); $html = ob_get_clean();
 check(str_contains($html, '/crud/cooperations/create') && !str_contains($html, '/crud/cooperations/delete/'), 'The creation form has no deletion action.');
 
-foreach (['GET /cooperations/edit/([a-fA-F0-9]{24})', 'POST /crud/cooperations/update/([a-fA-F0-9]{24})', 'POST /crud/cooperations/delete/([a-fA-F0-9]{24})'] as $key) {
+foreach (['GET /cooperations/view/([a-fA-F0-9]{24})', 'GET /cooperations/edit/([a-fA-F0-9]{24})', 'POST /crud/cooperations/update/([a-fA-F0-9]{24})', 'POST /crud/cooperations/delete/([a-fA-F0-9]{24})'] as $key) {
     aborts(fn() => Route::$routes[$key][0](str_repeat('f', 24)), 404);
 }
+// Real detail rendering: metadata, escaping, role visibility and action permissions.
+$cooperation = $updated;
+$cooperation['persons'] = [['first' => 'Ada', 'last' => 'Example', 'user' => null]];
+$cooperation['cooperation-note'] = '<img src=x onerror=attack()>Plain note';
+$cooperation['documents'] = ['secret-contract.pdf'];
+$view = preg_replace('/^require_once .*;\R/m', '', file_get_contents(BASEPATH . '/pages/cooperations/view.php'));
+ob_start(); eval('?>' . $view); $html = ob_get_clean();
+check(str_contains($html, 'Cooperation with Cooperation partner') && str_contains($html, '/organizations/view/' . $organizationId), 'The detail page shows its generated title and links the partner organisation.');
+check(str_contains($html, 'Active') && str_contains($html, 'open-ended'), 'The page displays date-derived status and an open-ended duration.');
+check(str_contains($html, '/cooperations/edit/' . $id) && str_contains($html, '/crud/cooperations/delete/' . $id), 'Editors receive edit and confirmed POST deletion actions.');
+check(str_contains($html, 'Ada Example') && str_contains($html, '&lt;img') && !str_contains($html, '<img src=x'), 'Shared person cards and escaped custom metadata are displayed.');
+check(!str_contains($html, 'secret-contract.pdf') && !str_contains($html, 'Safe'), 'Documents and role-restricted metadata stay hidden.');
+$Settings->permissions = ['cooperations.view'];
+ob_start(); eval('?>' . $view); $html = ob_get_clean();
+check(!str_contains($html, '/cooperations/edit/') && !str_contains($html, '/crud/cooperations/delete/'), 'Read-only viewers receive no edit or deletion actions.');
+$Settings->permissions = ['cooperations.view', 'cooperations.edit'];
+$fields = array_values(array_filter($fields, fn($field) => $field['id'] !== 'description'));
+$fields[] = ['id' => 'description', 'type' => 'field', 'props' => ['label' => 'Agreement details']];
+$osiris->adminGeneral->updateOne(['id' => 'cooperation-fields'], ['$set' => ['fields' => $fields]]);
+$cooperation['description'] = '<p onclick="attack()"><strong>Agreement body</strong><script>attack()</script></p>';
+ob_start(); eval('?>' . $view); $html = ob_get_clean();
+check(str_contains($html, 'Agreement details') && str_contains($html, '<strong>Agreement body</strong>') && !str_contains($html, 'onclick="attack()"'), 'Configured labels and sanitized rich text use the existing detail renderer.');
+$cooperation['start'] = '2099-01-01';
+ob_start(); eval('?>' . $view); $html = ob_get_clean();
+check(str_contains($html, 'Future'), 'Future cooperations are shown with their own status.');
+$cooperation['start'] = '2000-01-01'; $cooperation['end'] = '2001-01-01';
+ob_start(); eval('?>' . $view); $html = ob_get_clean();
+check(str_contains($html, 'Expired') && !str_contains($html, 'open-ended'), 'Expired cooperations show their finite duration.');
+
 $organizationCount = count($osiris->organizations->documents);
 $delete($id);
 check($osiris->cooperations->findOne(['_id' => $saved['_id']]) === null && count($osiris->cooperations->documents) === 1, 'Deletion removes only the chosen cooperation.');

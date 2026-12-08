@@ -29,24 +29,8 @@ $Modules->setFields($fields);
             <button class="btn success" type="submit" <?= $config->errors ? 'disabled' : '' ?>>
                 <i class="ph ph-floppy-disk"></i> <?= t('action.save') ?>
             </button>
-            <a class="btn" href="<?= ROOTPATH ?>/cooperations"><?= t('action.cancel') ?></a>
-            <?php if ($editing): ?>
-                <a class="btn text-danger ml-auto" href="#deleteCooperationModal"><i class="ph ph-trash"></i> <?= t('action.delete') ?></a>
-            <?php endif; ?>
+            <a class="btn" href="<?= ROOTPATH ?>/cooperations<?= $editing ? '/view/' . e($form['_id']) : '' ?>"><?= t('action.cancel') ?></a>
         </div>
     </form>
 
-    <?php if ($editing): ?>
-        <div class="modal" id="deleteCooperationModal" tabindex="-1" role="dialog" aria-labelledby="delete-cooperation-title">
-            <div class="modal-dialog"><div class="modal-content">
-                <a href="#close-modal" class="close" aria-label="<?= e(t('action.close')) ?>">&times;</a>
-                <h2 id="delete-cooperation-title"><?= t('action.delete') ?></h2>
-                <p><?= e(t('cooperations.delete_confirm')) ?></p>
-                <form action="<?= ROOTPATH ?>/crud/cooperations/delete/<?= e($form['_id']) ?>" method="post">
-                    <button class="btn danger" type="submit"><i class="ph ph-trash"></i> <?= t('action.delete') ?></button>
-                    <a class="btn" href="#close-modal"><?= t('action.cancel') ?></a>
-                </form>
-            </div></div>
-        </div>
-    <?php endif; ?>
 </div>

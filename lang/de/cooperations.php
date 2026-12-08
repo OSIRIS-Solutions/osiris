@@ -14,4 +14,8 @@ return [
     'saved' => 'Die Kooperation wurde gespeichert.',
     'deleted' => 'Die Kooperation wurde gelöscht.',
     'delete_confirm' => 'Möchtest du diese Kooperation wirklich löschen? Die verknüpfte Organisation bleibt erhalten.',
+    'active' => 'Laufend',
+    'future' => 'Zukünftig',
+    'expired' => 'Abgelaufen',
+    'unlimited' => 'unbefristet',
 ];

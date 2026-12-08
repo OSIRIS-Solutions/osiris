@@ -14,4 +14,8 @@ return [
     'saved' => 'The cooperation has been saved.',
     'deleted' => 'The cooperation has been deleted.',
     'delete_confirm' => 'Do you really want to delete this cooperation? The linked organisation will be kept.',
+    'active' => 'Active',
+    'future' => 'Future',
+    'expired' => 'Expired',
+    'unlimited' => 'open-ended',
 ];
