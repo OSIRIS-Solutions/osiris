@@ -143,6 +143,89 @@ final class Cooperations
         return 'active';
     }
 
+    /** Read-only overview adapter; partner lists remain authoritative in their source modules. */
+    public static function overviewRows($database, $settings): iterable
+    {
+        require_once __DIR__ . '/Organization.php';
+        $organizations = [];
+        foreach ($database->organizations->find([], ['projection' => ['name' => 1]]) as $organization) {
+            $organizations[(string) $organization['_id']] = localized($organization['name'] ?? '');
+        }
+        $vocabulary = new Vocabulary();
+        $sources = ['cooperation' => 'cooperations'];
+        if ($settings->featureEnabled('projects')) $sources['project'] = 'projects';
+        if ($settings->featureEnabled('infrastructures')) $sources['infrastructure'] = 'infrastructures';
+        foreach ($sources as $origin => $collection) {
+            $projection = $origin === 'cooperation'
+                ? ['organization' => 1, 'type' => 1, 'start' => 1, 'end' => 1]
+                : ['name' => 1, 'title' => 1, 'acronym' => 1, 'collaborators' => 1, 'start_date' => 1, 'end_date' => 1];
+            if ($origin === 'infrastructure') $projection += ['collaborative' => 1, 'coordinator_organization' => 1, 'persons' => 1];
+            foreach ($database->$collection->find([], ['projection' => $projection]) as $source) {
+                $source = DB::doc2Arr($source);
+                $sourceId = (string) $source['_id'];
+                $partners = [];
+                if ($origin === 'cooperation') {
+                    foreach (Organization::normalizeLinks($source['organization'] ?? null) as $partner) $partners[$partner] = null;
+                } elseif ($origin === 'project') {
+                    // No inherited partners: subprojects without their own list produce no rows.
+                    foreach ($source['collaborators'] ?? [] as $collaborator) {
+                        $collaborator = DB::doc2Arr($collaborator);
+                        foreach (Organization::normalizeLinks($collaborator['organization'] ?? null) as $partner) {
+                            $partners[$partner] = $collaborator['role'] ?? 'partner';
+                        }
+                    }
+                } else {
+                    if (isset($source['collaborative']) && !in_array($source['collaborative'], [true, 1, 'true', '1', 'yes'], true)) continue;
+                    if (!$settings->hasPermission('infrastructures.view')) {
+                        $member = false;
+                        foreach ($source['persons'] ?? [] as $person) {
+                            if (($person['user'] ?? null) === ($_SESSION['username'] ?? null)) $member = true;
+                        }
+                        if (!$member) continue;
+                    }
+                    foreach (Organization::normalizeLinks($source['collaborators'] ?? []) as $partner) $partners[$partner] = 'partner';
+                    // Normally selected from collaborators; include a missing external coordinator once.
+                    foreach (Organization::normalizeLinks($source['coordinator_organization'] ?? null) as $partner) $partners[$partner] = 'coordinator';
+                }
+                if (!$partners) continue;
+                $start = $end = null;
+                $datesKnown = true;
+                try {
+                    $start = Initiatives::dateInput(valueFromDateArray($source[$origin === 'cooperation' ? 'start' : 'start_date'] ?? null));
+                    $end = Initiatives::dateInput(valueFromDateArray($source[$origin === 'cooperation' ? 'end' : 'end_date'] ?? null));
+                    $datesKnown = $start !== null && ($end === null || $end >= $start);
+                } catch (InvalidArgumentException $error) {
+                    $datesKnown = false;
+                }
+                $status = $datesKnown ? self::status(['start' => $start, 'end' => $end]) : 'unknown';
+                $type = $origin === 'cooperation' ? ($source['type'] ?? '') : null;
+                $typeLabel = $type === null ? '' : $vocabulary->getValue('cooperation-type', $type, $type);
+                $context = trim((string) ($source['acronym'] ?? '')) ?: localized($source['name'] ?? $source['title'] ?? '');
+                $url = match ($origin) {
+                    'project' => '/projects/view/' . $sourceId . '#section-collabs',
+                    'infrastructure' => '/infrastructures/view/' . $sourceId . '#collaborative',
+                    default => '/cooperations/view/' . $sourceId,
+                };
+                foreach ($partners as $organizationId => $role) {
+                    $organizationName = $organizations[$organizationId] ?? t('common.unknown');
+                    yield [
+                        'key' => $origin . ':' . $sourceId . ($origin === 'cooperation' ? '' : ':' . $organizationId),
+                        'origin' => $origin, 'source_id' => $sourceId,
+                        'organization_id' => $organizationId, 'organization' => $organizationName,
+                        'type' => $type, 'type_label' => $typeLabel, 'role' => $role,
+                        'context' => $context,
+                        'title' => $origin === 'cooperation'
+                            ? t('cooperations.title', ['type' => $typeLabel, 'organization' => $organizationName])
+                            : ($context ?: t('cooperations.origin_' . $origin)) . ' · ' . $organizationName,
+                        'url' => $url, 'start' => $start, 'end' => $end,
+                        'dates_known' => $datesKnown, 'status' => $status,
+                        'rank' => match ($status) { 'active' => 0, 'future' => 1, 'expired' => 2, default => 3 },
+                    ];
+                }
+            }
+        }
+    }
+
     /** Plain text, localized at display time; escape in the rendering context. */
     public static function title(array $cooperation, $database): string
     {

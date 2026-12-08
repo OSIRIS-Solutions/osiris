@@ -21,4 +21,10 @@ return [
     'designation' => 'Designation',
     'origin' => 'Origin',
     'independent' => 'Independent',
+    'origin_cooperation' => 'Independent',
+    'origin_project' => 'Project',
+    'origin_infrastructure' => 'Infrastructure',
+    'period_filter_hint' => 'Includes cooperations whose duration overlaps the selected period. Entries without a valid duration are excluded when a period filter is applied.',
+    'unknown' => 'Unknown duration',
+    'kind' => 'Kind of cooperation',
 ];

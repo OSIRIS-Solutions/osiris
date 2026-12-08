@@ -21,4 +21,10 @@ return [
     'designation' => 'Bezeichnung',
     'origin' => 'Herkunft',
     'independent' => 'Eigenständig',
+    'origin_cooperation' => 'Eigenständig',
+    'origin_project' => 'Projekt',
+    'origin_infrastructure' => 'Infrastruktur',
+    'period_filter_hint' => 'Zeigt alle Kooperationen, deren Laufzeit den Zeitraum berührt. Einträge ohne gültige Laufzeit bleiben bei einem Zeitraumfilter unberücksichtigt.',
+    'unknown' => 'Laufzeit unbekannt',
+    'kind' => 'Kooperationsart',
 ];
