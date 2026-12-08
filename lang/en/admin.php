@@ -871,4 +871,6 @@ return [
     'form_field_unavailable' => 'The field “{{field}}” is unavailable and has been skipped. Check the installed modules or contact your administrator. Saving is disabled until the configuration is complete.',
     'form_system_field_invalid' => 'The required system field “{{field}}” is missing or incorrectly configured. Restore it and keep it visible and mandatory before saving.',
     'use_either_units_or_departments' => 'Use either Organisational units or Departments; both store the same selection.',
+    'cooperations' => 'Cooperations',
+    'cooperations_feature_description' => 'Manage cooperations with external organisations and view them alongside project and infrastructure partnerships.',
 ];

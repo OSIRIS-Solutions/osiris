@@ -873,4 +873,6 @@ return [
     'form_field_unavailable' => 'Das Feld „{{field}}“ ist nicht verfügbar und wird übersprungen. Prüfe die installierten Module oder wende dich an die Administration. Speichern ist erst mit einer vollständigen Konfiguration möglich.',
     'form_system_field_invalid' => 'Das Systemfeld „{{field}}“ fehlt oder ist falsch konfiguriert. Stelle es vor dem Speichern wieder her und behalte die vorgeschriebenen Pflichtfeld- und Sichtbarkeitseinstellungen bei.',
     'use_either_units_or_departments' => 'Verwende entweder Organisationseinheiten oder Abteilungen; beide speichern dieselbe Zuordnung.',
+    'cooperations' => 'Kooperationen',
+    'cooperations_feature_description' => 'Verwalte Kooperationen mit externen Organisationen und betrachte sie gemeinsam mit Projekt- und Infrastrukturpartnerschaften.',
 ];

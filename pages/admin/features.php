@@ -279,6 +279,20 @@
                 </div>
 
                 <div class="box padded">
+                    <h4 class="title" id="cooperations">
+                        <?= t('admin.cooperations') ?>
+                    </h4>
+                    <p class="description">
+                        <?= t('admin.cooperations_feature_description') ?>
+                    </p>
+                    <div class="form-group">
+                        <?php
+                        renderCheckbox('cooperations', false);
+                        ?>
+                    </div>
+                </div>
+
+                <div class="box padded">
                     <h4 class="title" id="calendar">
                         <?= t('admin.calendar_and_events') ?>
                     </h4>
