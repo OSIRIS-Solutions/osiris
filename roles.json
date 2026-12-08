@@ -405,6 +405,32 @@
         ]
     },
     {
+        "de": "Kooperationen",
+        "en": "Cooperations",
+        "icon": "handshake",
+        "fields": [
+            {
+                "id": "cooperations.view",
+                "de": "Alle Kooperationen sehen",
+                "en": "See all cooperations",
+                "comment_de": "Erlaubt den Zugriff auf die Kooperationsübersicht, Detailansichten und Statistiken. Kooperationsdokumente benötigen ein separates Recht.",
+                "comment_en": "Allows access to the cooperation overview, detail views and statistics. Cooperation documents require a separate permission."
+            },
+            {
+                "id": "cooperations.edit",
+                "de": "Kooperationen hinzufügen und bearbeiten",
+                "en": "Add and edit cooperations"
+            },
+            {
+                "id": "cooperations.documents",
+                "de": "Kooperationsdokumente sehen und verwalten",
+                "en": "View and manage cooperation documents",
+                "comment_de": "Erlaubt das Anzeigen, Herunterladen, Hochladen und Löschen vertraulicher Kooperationsdokumente. Zusätzlich ist das Recht zum Sehen der Kooperationen erforderlich.",
+                "comment_en": "Allows viewing, downloading, uploading and deleting confidential cooperation documents. Permission to view cooperations is also required."
+            }
+        ]
+    },
+    {
         "de": "Organisationen",
         "en": "Organizations",
         "icon": "building-office",
