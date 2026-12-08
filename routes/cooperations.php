@@ -27,6 +27,7 @@ Route::get('/cooperations', function () {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
+    require_once BASEPATH . '/php/Cooperations.php';
     $breadcrumb = [
         ['name' => t('admin.cooperations'), 'path' => '/cooperations'],
     ];
@@ -248,7 +249,7 @@ Route::post('/crud/cooperations/delete/([a-fA-F0-9]{24})', function ($id) {
     unset($_SESSION['cooperation_form'][$id]);
     $_SESSION['msg'] = t('cooperations.deleted');
     $_SESSION['msg_type'] = 'success';
-    header('Location: ' . ROOTPATH . '/cooperations/new');
+    header('Location: ' . ROOTPATH . '/cooperations');
 }, 'login');
 
 Route::post('/crud/cooperations/extend/([a-fA-F0-9]{24})', function ($id) {

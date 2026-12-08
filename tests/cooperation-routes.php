@@ -161,6 +161,33 @@ $cooperation['start'] = '2000-01-01'; $cooperation['end'] = '2001-01-01';
 ob_start(); eval('?>' . $view); $html = ob_get_clean();
 check(str_contains($html, 'Expired') && !str_contains($html, 'open-ended'), 'Expired cooperations show their finite duration.');
 
+// The overview lists all independent relationships with ongoing entries first.
+$beforeOverview = $osiris->cooperations->documents;
+$today = new DateTimeImmutable('today');
+foreach (['active' => [$today->format('Y-m-d'), null], 'future' => [$today->modify('+1 year')->format('Y-m-d'), null], 'expired' => [$today->modify('-2 years')->format('Y-m-d'), $today->modify('-1 year')->format('Y-m-d')]] as $state => [$start, $end]) {
+    $osiris->cooperations->insertOne(['organization' => (string) $organizationId, 'type' => 'cooperation', 'start' => $start, 'end' => $end, 'documents' => ['overview-secret.pdf']]);
+}
+$list = file_get_contents(BASEPATH . '/pages/cooperations/list.php');
+ob_start(); eval('?>' . $list); $html = ob_get_clean();
+$overviewDom = new DOMDocument(); @$overviewDom->loadHTML($html); $overviewXpath = new DOMXPath($overviewDom);
+$overviewRows = $overviewXpath->query('//table[@id="cooperations-table"]/tbody/tr');
+check($overviewRows->length === count($osiris->cooperations->documents), 'The overview preserves every cooperation, including multiple entries for one organisation.');
+$states = array_map(fn($row) => $row->getAttribute('data-status'), iterator_to_array($overviewRows));
+$ranks = array_map(fn($row) => (int) $row->lastElementChild->textContent, iterator_to_array($overviewRows));
+check($ranks === array_map(fn($state) => match ($state) { 'active' => 0, 'future' => 1, default => 2 }, $states), 'Rows provide the status ranks used by DataTables ordering.');
+check($overviewXpath->query('//table[@id="cooperations-table"]/thead/tr/th')->length === 6, 'The four visible columns, hidden type and internal ordering column are present.');
+check(str_contains($html, '/cooperations/view/' . $id) && !str_contains($html, '/organizations/view/') && str_contains($html, 'Independent'), 'Detail links and provenance are displayed without a duplicate organisation column.');
+check(!str_contains($html, '/cooperations/edit/') && !str_contains($html, '/crud/cooperations/') && !str_contains($html, 'overview-secret.pdf'), 'The overview contains no editing actions or document metadata.');
+check(str_contains($html, '/cooperations/new'), 'Editors receive the add button.');
+$Settings->permissions = ['cooperations.view'];
+ob_start(); eval('?>' . $list); $html = ob_get_clean();
+check(!str_contains($html, '/cooperations/new'), 'View-only users do not receive the add button.');
+$osiris->cooperations->documents = [];
+ob_start(); eval('?>' . $list); $html = ob_get_clean();
+check(str_contains($html, 'cooperations-table') && !str_contains($html, '<tr data-status='), 'The empty overview remains a valid table.');
+$osiris->cooperations->documents = $beforeOverview;
+$Settings->permissions = ['cooperations.view', 'cooperations.edit'];
+
 $organizationCount = count($osiris->organizations->documents);
 $delete($id);
 check($osiris->cooperations->findOne(['_id' => $saved['_id']]) === null && count($osiris->cooperations->documents) === 1, 'Deletion removes only the chosen cooperation.');

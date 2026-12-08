@@ -18,4 +18,7 @@ return [
     'future' => 'Future',
     'expired' => 'Expired',
     'unlimited' => 'open-ended',
+    'designation' => 'Designation',
+    'origin' => 'Origin',
+    'independent' => 'Independent',
 ];

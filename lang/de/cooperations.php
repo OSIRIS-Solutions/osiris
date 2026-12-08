@@ -18,4 +18,7 @@ return [
     'future' => 'Zukünftig',
     'expired' => 'Abgelaufen',
     'unlimited' => 'unbefristet',
+    'designation' => 'Bezeichnung',
+    'origin' => 'Herkunft',
+    'independent' => 'Eigenständig',
 ];
