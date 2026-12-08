@@ -9,4 +9,9 @@ return [
     'configure_types' => 'Kooperationstypen konfigurieren',
     'invalid_organization' => 'Bitte wähle genau eine bestehende Organisation aus.',
     'invalid_type' => 'Bitte wähle einen gültigen Kooperationstyp aus.',
+    'new' => 'Kooperation hinzufügen',
+    'edit' => 'Kooperation bearbeiten',
+    'saved' => 'Die Kooperation wurde gespeichert.',
+    'deleted' => 'Die Kooperation wurde gelöscht.',
+    'delete_confirm' => 'Möchtest du diese Kooperation wirklich löschen? Die verknüpfte Organisation bleibt erhalten.',
 ];

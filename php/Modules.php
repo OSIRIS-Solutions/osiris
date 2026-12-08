@@ -507,7 +507,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['software', 'publication'],
             "section" => "key",
-            "entities" => ['activities']
+            "entities" => ['activities', 'initiatives']
         ],
         "link" => [
             "fields" => ["link" => 'https://osiris-app.de'],
@@ -4206,7 +4206,7 @@ class Modules
                         'field' => $module, 'multiple' => $module === 'organizations',
                         'value' => $this->form[$module] ?? null, 'label' => $label,
                         'required' => $req || !empty($props['required']), 'database' => $this->DB->db,
-                        'suggestions' => $this->getSuggestedOrgs($module),
+                        'suggestions' => $this->entity === 'cooperations' ? [] : $this->getSuggestedOrgs($module),
                     ];
                     include BASEPATH . '/components/organization-field.php';
                     ?>

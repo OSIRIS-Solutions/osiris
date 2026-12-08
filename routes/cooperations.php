@@ -91,6 +91,10 @@ Route::get('/cooperations/new', function () {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = $_SESSION['cooperation_form']['new'] ?? [];
+    unset($_SESSION['cooperation_form']['new']);
+
     $breadcrumb = [
         ['name' => t('admin.cooperations'), 'path' => '/cooperations'],
         ['name' => t('common.new')],
@@ -111,6 +115,13 @@ Route::get('/cooperations/edit/([a-fA-F0-9]{24})', function ($id) {
     if (!$Settings->hasPermission('cooperations.view') || !$Settings->hasPermission('cooperations.edit')) {
         http_response_code(403);
         return abortwith(403, t('cooperations.no_permission'), '/');
+    }
+
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = Cooperations::find($osiris, $id);
+    if (isset($_SESSION['cooperation_form'][$id])) {
+        $cooperation = array_replace($cooperation, $_SESSION['cooperation_form'][$id]);
+        unset($_SESSION['cooperation_form'][$id]);
     }
 
     $breadcrumb = [
@@ -135,13 +146,9 @@ Route::get('/cooperations/follow-up/([a-fA-F0-9]{24})', function ($id) {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    $breadcrumb = [
-        ['name' => t('admin.cooperations'), 'path' => '/cooperations'],
-        ['name' => t('cooperations.follow_up')],
-    ];
-    include BASEPATH . '/header.php';
-    include BASEPATH . '/pages/cooperations/edit.php';
-    include BASEPATH . '/footer.php';
+    // Follow-up creation is implemented in its own development step.
+    http_response_code(501);
+    return abortwith(501, t('cooperations.not_implemented'), '/cooperations');
 }, 'login');
 
 Route::post('/crud/cooperations/create', function () {
@@ -157,9 +164,28 @@ Route::post('/crud/cooperations/create', function () {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Create an independent cooperation.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = [];
+    $formKey = 'new';
+    $input = $_POST['values'] ?? null;
+    try {
+        if (!is_array($input)) throw new InvalidArgumentException(t('error.no_values'));
+        $values = Cooperations::values($input, $osiris);
+    } catch (InvalidArgumentException $error) {
+        $_SESSION['cooperation_form'][$formKey] = is_array($input) ? Cooperations::redisplay($input, $osiris) : [];
+        $_SESSION['msg'] = e($error->getMessage());
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/cooperations/new');
+        return;
+    }
+    $objectId = new MongoDB\BSON\ObjectId();
+    $values += ['_id' => $objectId, 'created' => date('Y-m-d'), 'created_by' => $_SESSION['username']];
+    $osiris->cooperations->insertOne($values);
+    $id = (string) $objectId;
+    unset($_SESSION['cooperation_form'][$formKey]);
+    $_SESSION['msg'] = t('cooperations.saved');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/cooperations/edit/' . $id);
 }, 'login');
 
 Route::post('/crud/cooperations/update/([a-fA-F0-9]{24})', function ($id) {
@@ -175,9 +201,27 @@ Route::post('/crud/cooperations/update/([a-fA-F0-9]{24})', function ($id) {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Update an independent cooperation.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = Cooperations::find($osiris, $id);
+    $formKey = $id;
+    $input = $_POST['values'] ?? null;
+    try {
+        if (!is_array($input)) throw new InvalidArgumentException(t('error.no_values'));
+        $values = Cooperations::values($input, $osiris);
+    } catch (InvalidArgumentException $error) {
+        $_SESSION['cooperation_form'][$formKey] = is_array($input) ? Cooperations::redisplay($input, $osiris) : [];
+        $_SESSION['msg'] = e($error->getMessage());
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/cooperations/edit/' . $id);
+        return;
+    }
+    $values['updated'] = date('Y-m-d');
+    $values['updated_by'] = $_SESSION['username'];
+    $osiris->cooperations->updateOne(['_id' => $cooperation['_id']], ['$set' => $values]);
+    unset($_SESSION['cooperation_form'][$formKey]);
+    $_SESSION['msg'] = t('cooperations.saved');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/cooperations/edit/' . $id);
 }, 'login');
 
 Route::post('/crud/cooperations/delete/([a-fA-F0-9]{24})', function ($id) {
@@ -193,9 +237,14 @@ Route::post('/crud/cooperations/delete/([a-fA-F0-9]{24})', function ($id) {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Delete an independent cooperation and clean up its references/documents; keep linked resources.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = Cooperations::find($osiris, $id);
+    // Document storage and resource associations are introduced in later steps.
+    $osiris->cooperations->deleteOne(['_id' => $cooperation['_id']]);
+    unset($_SESSION['cooperation_form'][$id]);
+    $_SESSION['msg'] = t('cooperations.deleted');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/cooperations/new');
 }, 'login');
 
 Route::post('/crud/cooperations/extend/([a-fA-F0-9]{24})', function ($id) {

@@ -9,4 +9,9 @@ return [
     'configure_types' => 'Configure cooperation types',
     'invalid_organization' => 'Please select exactly one existing organisation.',
     'invalid_type' => 'Please select a valid cooperation type.',
+    'new' => 'Add cooperation',
+    'edit' => 'Edit cooperation',
+    'saved' => 'The cooperation has been saved.',
+    'deleted' => 'The cooperation has been deleted.',
+    'delete_confirm' => 'Do you really want to delete this cooperation? The linked organisation will be kept.',
 ];

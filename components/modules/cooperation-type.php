@@ -3,7 +3,9 @@
 $options = $Vocabulary->getValues('cooperation-type');
 $selected = $this->form['type'] ?? '';
 if ($selected === '' && count($options) === 1) $selected = reset($options)['id'];
-?>
+if (count($options) === 1) { ?>
+    <input type="hidden" name="values[type]" value="<?= e($selected) ?>">
+<?php } else { ?>
 <div class="data-module floating-form col-sm-<?= $width ?>" data-module="cooperation-type">
     <select class="form-control" name="values[type]" id="cooperation-type" <?= $labelClass ?> placeholder=" ">
         <option value="" <?= $selected === '' ? 'selected' : '' ?>></option>
@@ -16,3 +18,4 @@ if ($selected === '' && count($options) === 1) $selected = reset($options)['id']
     <label for="cooperation-type" class="<?= $labelClass ?>"><?= e($label) ?></label>
     <?= $this->render_help($help) ?>
 </div>
+<?php } ?>

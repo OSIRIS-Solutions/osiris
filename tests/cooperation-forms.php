@@ -20,6 +20,16 @@ foreach (array_keys(Cooperations::SYSTEM_FIELDS) as $systemField) {
     check($config->validateSchema($optional) !== [], 'Cannot make ' . $systemField . ' optional.');
 }
 check($config->validateSchema(array_slice($fields, 0, 3)) === [], 'Description can be removed.');
+$storedDatabase = (object) ['adminGeneral' => new MemoryCollection()];
+$storedDatabase->adminGeneral->insertOne([
+    'id' => 'cooperation-fields',
+    'fields' => new MongoDB\Model\BSONArray(array_map(static fn($field) => new MongoDB\Model\BSONDocument([
+        'id' => $field['id'], 'type' => $field['type'],
+        'props' => new MongoDB\Model\BSONDocument($field['props']),
+    ]), setupDefinition('cooperations')['fields'])),
+]);
+$storedFields = Cooperations::fields($storedDatabase);
+check($storedFields === $fields && $config->validateSchema($storedFields) === [], 'MongoDB BSON field definitions and nested properties normalize to a valid form.');
 $osiris->adminFields->insertOne(['id' => 'cooperation-note', 'name' => 'Cooperation note', 'format' => 'text']);
 $customFields = [...$fields, ['id' => 'cooperation-note', 'type' => 'custom', 'props' => []]];
 check(Cooperations::builder()->validateSchema($customFields) === [], 'Existing custom fields can be configured.');
@@ -43,7 +53,8 @@ check(Cooperations::title($values, $osiris) === 'Cooperation with Updated organi
 
 $modules = new Modules([], entity: 'cooperations');
 ob_start(); $modules->print_module('cooperation-type', true); $html = ob_get_clean();
-check(str_contains($html, 'value="cooperation" selected') && str_contains($html, 'name="values[type]"'), 'The single default type is preselected.');
+$typeDom = new DOMDocument(); @$typeDom->loadHTML($html); $typeXpath = new DOMXPath($typeDom);
+check($typeXpath->query('//input[@type="hidden" and @name="values[type]" and @value="cooperation"] | //select[@name="values[type]"]/option[@value="cooperation" and @selected]')->length === 1, 'The single default type is preselected.');
 ob_start(); $modules->print_module('date-range-ongoing', true); $html = ob_get_clean();
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
 check($xpath->query('//input[@name="values[start]" and @required]')->length === 1 && $xpath->query('//input[@name="values[end]" and @required]')->length === 0, 'Start is required and end is optional in the rendered widget.');

@@ -8,6 +8,7 @@ require_once __DIR__ . '/../setup/defaults.php';
 /** Form configuration and derived metadata for independent cooperations. */
 final class Cooperations
 {
+    private const PROTECTED_FIELDS = ['_id', 'id', 'name', 'title', 'status', 'created', 'created_by', 'updated', 'updated_by', 'documents', 'projects', 'infrastructures', 'activities'];
     public const SYSTEM_FIELDS = [
         'organization' => ['required' => true],
         'cooperation-type' => ['required' => true],
@@ -28,10 +29,79 @@ final class Cooperations
     public static function fields($database): array
     {
         $definition = $database->adminGeneral->findOne(['id' => 'cooperation-fields']);
+        // DB::doc2Arr converts only one level; MongoDB also wraps each field and its props.
+        $fields = array_map(static function ($field) {
+            $field = DB::doc2Arr($field);
+            $field['props'] = DB::doc2Arr($field['props'] ?? []);
+            return $field;
+        }, DB::doc2Arr($definition['fields'] ?? setupDefinition('cooperations')['fields']));
         return FormBuilder::prepareFields(
-            DB::doc2Arr($definition['fields'] ?? setupDefinition('cooperations')['fields']),
+            $fields,
             self::SYSTEM_FIELDS
         );
+    }
+
+    public static function find($database, string $id): array
+    {
+        $document = DB::is_ObjectID($id) ? $database->cooperations->findOne(['_id' => DB::to_ObjectID($id)]) : null;
+        if ($document === null) {
+            http_response_code(404);
+            abortwith(404, t('admin.cooperations'), '/cooperations');
+        }
+        return DB::doc2Arr($document);
+    }
+
+    public static function visibleFields($database): array
+    {
+        $user = $database->persons->findOne(['username' => $_SESSION['username']]);
+        return Initiatives::visibleFields(self::fields($database), DB::doc2Arr($user['roles'] ?? []));
+    }
+
+    public static function editableValues(array $input, array $fields, array $modules): array
+    {
+        return array_diff_key(Initiatives::editableValues($input, $fields, $modules), array_flip(self::PROTECTED_FIELDS));
+    }
+
+    /** Only configured, visible metadata can be written; other stored metadata stays untouched. */
+    public static function values(array $input, $database): array
+    {
+        $config = self::builder();
+        $fields = self::visibleFields($database);
+        $errors = $config->validateSchema($fields);
+        if ($errors) throw new InvalidArgumentException(implode(' ', $errors));
+        $raw = self::editableValues($input, $fields, $config->modules);
+        $core = self::coreValues($raw, $database);
+        foreach ($fields as $field) {
+            if (empty($field['props']['required'])) continue;
+            $module = $config->modules[$field['id']] ?? [];
+            foreach ($module['fields'] ?? [] as $key) {
+                if ($key === 'end') continue;
+                $value = $raw[$key] ?? null;
+                if (!empty($module['localized']) && is_array($value)) $value = $value[OSIRIS_BASE_LANGUAGE] ?? '';
+                if ($value === null || $value === [] || (is_string($value) && trim(strip_tags($value)) === '')) {
+                    throw new InvalidArgumentException(t('initiatives.required_field') . ': ' . ($module['label'] ?? $key));
+                }
+            }
+        }
+        if (array_key_exists('units', $raw)) {
+            require_once __DIR__ . '/Groups.php';
+            $raw['units'] = Groups::normalizeLinks($raw['units'], $database, in_array('departments', array_column($fields, 'id'), true));
+        }
+        // Keep ISO dates and vocabulary IDs out of activity-specific date/numeric normalization.
+        $unitValues = array_intersect_key($raw, ['units' => true]);
+        $values = validateValues(array_diff_key($raw, $core, $unitValues), new DB(), 'cooperations');
+        $values = array_replace($values, $unitValues);
+        return array_replace($values, $core);
+    }
+
+    /** Preserve safe editable input after validation errors, never identity or audit fields. */
+    public static function redisplay(array $input, $database): array
+    {
+        $values = self::editableValues($input, self::visibleFields($database), self::builder()->modules);
+        foreach (['organization', 'type', 'start', 'end'] as $key) {
+            if (isset($values[$key]) && !is_string($values[$key])) $values[$key] = null;
+        }
+        return $values;
     }
 
     /** Core validation for the future editor; no persistence or derived fields. */

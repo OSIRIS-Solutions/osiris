@@ -81,7 +81,7 @@ function validateValues($values, $DB, ?string $entity = null)
         } else if ($key === 'persons' && in_array($entity, ['projects', 'proposals'], true)) {
             require_once __DIR__ . '/ProjectPersons.php';
             $values[$key] = ProjectPersons::normalize($value, $DB);
-        } else if ($key === 'persons' && in_array($entity, ['activities', 'initiatives', 'conferences', 'events', 'deadlines'], true)) {
+        } else if ($key === 'persons' && in_array($entity, ['activities', 'initiatives', 'conferences', 'events', 'deadlines', 'cooperations'], true)) {
             require_once __DIR__ . '/PersonField.php';
             $values[$key] = PersonField::normalize($value, $DB);
         } else if (in_array($entity, ['projects', 'proposals'], true) && in_array($key, ['topics', 'kdsf-ffk', 'nagoya_countries', 'tags', 'countries'], true)) {
