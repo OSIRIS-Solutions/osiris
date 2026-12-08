@@ -253,6 +253,37 @@ Route::post('/crud/admin/infrastructuresFields', function () {
     header('Location: ' . ROOTPATH . '/admin/data-model#infrastructures');
 }, 'login');
 
+Route::get('/admin/cooperations/fields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/Cooperations.php';
+    $config = Cooperations::builder();
+    $fields = Cooperations::fields($osiris);
+    $name = t('admin.cooperations');
+    $type = ['id' => 'cooperation-fields', 'name' => $name];
+    $color = '#000000';
+    $copy = false;
+    $breadcrumb = [['name' => t('common.settings'), 'path' => '/admin'], ['name' => t('common.data_model'), 'path' => '/admin/data-model'], ['name' => $name]];
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/pages/admin/form-builder.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
+
+Route::post('/crud/admin/cooperationsFields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/Cooperations.php';
+    $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
+    $fields = $schema['items'] ?? null;
+    if (!is_array($fields) || !array_is_list($fields)) return abortwith(400, t('error.no_values'));
+    $config = Cooperations::builder();
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+
+    $osiris->adminGeneral->updateOne(['id' => 'cooperation-fields'], ['$set' => ['fields' => $fields]], ['upsert' => true]);
+    header('Location: ' . ROOTPATH . '/admin/data-model#cooperations');
+}, 'login');
+
 Route::get('/admin/events/fields', function () {
     include_once BASEPATH . '/php/init.php';
     if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));

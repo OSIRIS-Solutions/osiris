@@ -27,6 +27,10 @@ $categories = [
         'label' => t('common.infrastructures'),
         'icon' => 'ph ph-cube-transparent'
     ],
+    'Cooperations' => [
+        'label' => t('admin.cooperations'),
+        'icon' => 'ph ph-handshake'
+    ],
     'Event' => [
         'label' => t('common.events'),
         'icon' => 'ph ph-calendar'

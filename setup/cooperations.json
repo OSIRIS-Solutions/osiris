@@ -1,0 +1,9 @@
+{
+  "id": "cooperation-fields",
+  "fields": [
+    {"id": "organization", "type": "field", "props": {"required": true}},
+    {"id": "cooperation-type", "type": "field", "props": {"required": true}},
+    {"id": "date-range-ongoing", "type": "field", "props": {"required": true}},
+    {"id": "description", "type": "field", "props": {}}
+  ]
+}

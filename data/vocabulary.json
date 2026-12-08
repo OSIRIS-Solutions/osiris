@@ -973,5 +973,20 @@
         "de": "Objective"
       }
     ]
+  },
+  {
+    "id": "cooperation-type",
+    "category": "Cooperations",
+    "name": "Cooperation types",
+    "name_de": "Kooperationstypen",
+    "description": "Types of independently managed cooperations with external organisations.",
+    "description_de": "Typen eigenständig gepflegter Kooperationen mit externen Organisationen.",
+    "values": [
+      {
+        "id": "cooperation",
+        "en": "Cooperation",
+        "de": "Kooperation"
+      }
+    ]
   }
 ]

@@ -7,7 +7,7 @@ function setupDefinition(string $name): array
 }
 
 /** Only fill missing configurations; never replace institutional settings. */
-function setupDefaults($database, array $models = ['projects', 'events', 'deadlines', 'initiatives', 'infrastructures']): void
+function setupDefaults($database, array $models = ['projects', 'events', 'deadlines', 'initiatives', 'infrastructures', 'cooperations']): void
 {
     foreach ($models as $model) {
         if ($model === 'projects') {
