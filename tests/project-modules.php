@@ -78,6 +78,17 @@ check($rendered['persons'][0]['units'] === ['SCI'] && in_array('ROOT', $rendered
 $personsWithoutUnits = $values['persons']; $personsWithoutUnits[0]['units'] = [];
 $rendered = renderProject(['start' => ['year' => 2026, 'month' => 1, 'day' => 1], 'persons' => $personsWithoutUnits]);
 check($rendered['persons'][0]['units'] === [], 'Explicitly clearing membership units is respected.');
+$bsonPersons = new MongoDB\Model\BSONArray([new MongoDB\Model\BSONDocument([
+    'user' => 'reviewer', 'units' => new MongoDB\Model\BSONArray(['SCI']),
+])]);
+$rendered = renderProject(['start_date' => '2026-01-01', 'persons' => $bsonPersons]);
+check($rendered['persons'][0]['units'] === ['SCI'] && $rendered['units'] === ['SCI', 'ROOT'], 'BSON persons and unit lists are supported when creating a project.');
+$rendered = renderProject(['persons' => $bsonPersons]);
+check($rendered['units'] === ['SCI', 'ROOT'], 'BSON lists also work in the existing-membership branch without a start date.');
+$rendered = renderProject(['start_date' => '2026-01-01', 'persons' => new MongoDB\Model\BSONArray([
+    new MongoDB\Model\BSONDocument(['user' => 'reviewer', 'units' => new MongoDB\Model\BSONArray([])]),
+])]);
+check($rendered['persons'][0]['units'] === [] && $rendered['units'] === [], 'Explicitly empty BSON membership units remain empty.');
 ob_end_clean();
 echo $baselineOutput;
 echo 'Project module tests passed (' . ($checks - $baselineChecks) . " checks).\n";
