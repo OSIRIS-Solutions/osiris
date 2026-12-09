@@ -102,6 +102,20 @@ foreach ($fields as $field) {
         <?php endif; ?>
     </div>
 
+    <section id="activities" class="mt-20">
+        <h2><i class="ph ph-book-bookmark text-primary"></i> <?= t('common.connected_activities') ?></h2>
+        <p class="text-muted"><?= t('cooperations.activity_hint') ?></p>
+        <table class="table dataTable responsive w-full" id="cooperation-activities-table">
+            <thead><tr><th><?= t('common.type') ?></th><th><?= t('common.activity') ?></th><th></th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <script>
+            $(function () {
+                initActivities('#cooperation-activities-table', {filter: <?= je(['cooperations' => $id]) ?>});
+            });
+        </script>
+    </section>
+
     <?php if ($linkedInfrastructures || $canConnectInfrastructures): ?>
         <section id="infrastructures" class="mt-20">
             <h2><i class="ph-duotone ph-cube-transparent"></i> <?= t('common.infrastructures') ?></h2>

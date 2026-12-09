@@ -31,4 +31,8 @@ return [
     'no_infrastructures' => 'Es sind noch keine Infrastrukturen verknüpft.',
     'invalid_infrastructure' => 'Bitte wähle gültige Infrastrukturen aus, auf die du Zugriff hast.',
     'infrastructures_saved' => 'Die verknüpften Infrastrukturen wurden gespeichert.',
+    'invalid_connection' => 'Bitte wähle gültige eigenständige Kooperationen aus.',
+    'activity_hint' => 'Du kannst Aktivitäten auf ihrer Aktivitätsseite über „Verknüpfungen bearbeiten“ einer Kooperation zuordnen.',
+    'no_activities' => 'Es sind noch keine für dich sichtbaren Aktivitäten zugeordnet.',
+    'select' => 'Kooperation auswählen',
 ];

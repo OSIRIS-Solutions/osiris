@@ -293,6 +293,61 @@
 
 
 
+        <?php if ($Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view')):
+            require_once BASEPATH . '/php/Cooperations.php';
+            $cooperationLabels = [];
+            foreach ($osiris->cooperations->find([], ['projection' => ['organization' => 1, 'type' => 1, 'start' => 1, 'end' => 1]]) as $choice) {
+                $cooperationLabels[(string) $choice['_id']] = Cooperations::title(DB::doc2Arr($choice), $osiris)
+                    . ' (' . format_date(valueFromDateArray($choice['start'])) . ' – '
+                    . (empty($choice['end']) ? t('cooperations.unlimited') : format_date(valueFromDateArray($choice['end']))) . ')';
+            }
+        ?>
+            <details class="collapse-panel cooperation-panel" open>
+                <summary class="collapse-header"><?= t('admin.cooperations') ?></summary>
+                <div class="collapse-content">
+                    <div class="d-flex gap-10 mb-20">
+                        <select id="cooperation-select" class="form-control" aria-label="<?= e(t('cooperations.select')) ?>">
+                            <option value=""><?= t('cooperations.select') ?></option>
+                            <?php foreach ($cooperationLabels as $choiceId => $choiceLabel): ?>
+                                <option value="<?= e($choiceId) ?>"><?= e($choiceLabel) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn primary" type="button" id="add-cooperation"><i class="ph ph-plus-circle"></i> <?= t('action.add') ?></button>
+                    </div>
+                    <input type="hidden" name="cooperations[]" value="">
+                    <table class="table"><thead><tr><th><?= t('admin.cooperations') ?></th><th></th></tr></thead>
+                        <tbody id="cooperation-list">
+                            <?php foreach ($cooperations ?? [] as $linkedCooperation): $choiceId = (string) $linkedCooperation['_id']; ?>
+                                <tr><td class="w-full">
+                                    <input type="hidden" name="cooperations[]" value="<?= e($choiceId) ?>">
+                                    <a href="<?= ROOTPATH ?>/cooperations/view/<?= e($choiceId) ?>"><?= e($cooperationLabels[$choiceId]) ?></a>
+                                </td><td class="w-50"><button class="btn link text-danger" type="button" data-remove-cooperation aria-label="<?= e(t('action.remove')) ?>"><i class="ph ph-trash"></i></button></td></tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+            <script>
+                $(function () {
+                    const selector = $('#cooperation-select').selectize()[0].selectize;
+                    $('#add-cooperation').on('click', function () {
+                        const id = selector.getValue();
+                        if (!id || $('#cooperation-list input').filter(function () { return this.value === id; }).length) return;
+                        const row = $('<tr>');
+                        const cell = $('<td>', {class: 'w-full'});
+                        cell.append($('<input>', {type: 'hidden', name: 'cooperations[]', value: id}));
+                        cell.append($('<a>', {href: ROOTPATH + '/cooperations/view/' + encodeURIComponent(id)}).text(selector.options[id].text));
+                        row.append(cell);
+                        const button = $('<button>', {type: 'button', class: 'btn link text-danger', 'data-remove-cooperation': '', 'aria-label': <?= je(t('action.remove')) ?>}).append($('<i>', {class: 'ph ph-trash'}));
+                        row.append($('<td>', {class: 'w-50'}).append(button));
+                        $('#cooperation-list').append(row);
+                        selector.clear();
+                    });
+                    $('#cooperation-list').on('click', '[data-remove-cooperation]', function () { $(this).closest('tr').remove(); });
+                });
+            </script>
+        <?php endif; ?>
+
         <details class="collapse-panel activity-panel" open>
             <summary class="collapse-header">
                 <?= t('common.activities') ?>

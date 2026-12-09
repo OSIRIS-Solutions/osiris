@@ -244,7 +244,8 @@ Route::post('/crud/cooperations/delete/([a-fA-F0-9]{24})', function ($id) {
 
     require_once BASEPATH . '/php/Cooperations.php';
     $cooperation = Cooperations::find($osiris, $id);
-    // Document storage and resource associations are introduced in later steps.
+    $osiris->activities->updateMany(['cooperations' => $id], ['$pull' => ['cooperations' => $id]]);
+    // Document storage is introduced in a later step.
     $osiris->cooperations->deleteOne(['_id' => $cooperation['_id']]);
     unset($_SESSION['cooperation_form'][$id]);
     $_SESSION['msg'] = t('cooperations.deleted');

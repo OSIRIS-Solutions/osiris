@@ -31,4 +31,8 @@ return [
     'no_infrastructures' => 'No infrastructures have been linked yet.',
     'invalid_infrastructure' => 'Please select valid infrastructures that you can access.',
     'infrastructures_saved' => 'The linked infrastructures have been saved.',
+    'invalid_connection' => 'Please select valid independent cooperations.',
+    'activity_hint' => 'Assign activities to a cooperation using “Edit connections” on the activity page.',
+    'no_activities' => 'No activities visible to you have been assigned yet.',
+    'select' => 'Select cooperation',
 ];

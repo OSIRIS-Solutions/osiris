@@ -8,12 +8,13 @@ $Settings = new class {
     public array $permissions = ['cooperations.view', 'cooperations.edit'];
     public function featureEnabled($feature): bool { return $feature === 'cooperations' ? $this->cooperations : ($feature === 'infrastructures' && $this->infrastructures); }
     public function hasPermission($permission): bool { return in_array($permission, $this->permissions, true); }
+    public function getActivityFilter($filter) { return $filter; }
     public function infrastructureLabel(): string { return t('common.infrastructures'); }
     public function contentLanguages(): array { return ['en', 'de']; }
     public function get($key, $default = null) { return $default; }
 };
 $osiris = (object) [];
-foreach (['persons', 'organizations', 'infrastructures', 'cooperations', 'projects', 'adminGeneral', 'adminFields', 'adminTypes'] as $collection) $osiris->$collection = new CooperationCollection();
+foreach (['persons', 'organizations', 'infrastructures', 'cooperations', 'activities', 'projects', 'adminGeneral', 'adminFields', 'adminTypes'] as $collection) $osiris->$collection = new CooperationCollection();
 DB::$database = $osiris; $DB = new DB();
 $osiris->persons->insertOne(['username' => 'reviewer', 'roles' => []]);
 setupDefaults($osiris, ['cooperations']);

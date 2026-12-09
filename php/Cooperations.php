@@ -51,6 +51,32 @@ final class Cooperations
         return DB::doc2Arr($document);
     }
 
+    /** Only independent cooperation records can be linked from an activity. */
+    public static function activityConnections(array $activity, $database, $settings): array
+    {
+        if (!$settings->featureEnabled('cooperations') || !$settings->hasPermission('cooperations.view')) return [];
+        $ids = Initiatives::normalizeLinks($activity['cooperations'] ?? []);
+        if (!$ids) return [];
+        return $database->cooperations->find(['_id' => ['$in' => array_map([DB::class, 'to_ObjectID'], $ids)]], [
+            'projection' => ['organization' => 1, 'type' => 1, 'start' => 1, 'end' => 1],
+        ])->toArray();
+    }
+
+    public static function activityConnectionValues($input, $database): array
+    {
+        if (!is_array($input)) throw new InvalidArgumentException(t('cooperations.invalid_connection'));
+        $ids = [];
+        foreach ($input as $id) {
+            if ($id === '') continue;
+            if (!is_string($id) || !DB::is_ObjectID($id)
+                || !$database->cooperations->findOne(['_id' => DB::to_ObjectID($id)])) {
+                throw new InvalidArgumentException(t('cooperations.invalid_connection'));
+            }
+            $ids[strtolower($id)] = strtolower($id);
+        }
+        return array_values($ids);
+    }
+
     public static function visibleFields($database): array
     {
         $user = $database->persons->findOne(['username' => $_SESSION['username']]);

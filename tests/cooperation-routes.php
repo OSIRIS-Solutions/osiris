@@ -8,12 +8,26 @@ loadIsolated('php/Infrastructure.php');
 class Html { public function __construct(public readonly string $value) {} }
 class CooperationCollection extends SetupCollection
 {
+    public function updateMany(array $filter, array $update): void
+    {
+        foreach ($this->documents as &$document) {
+            foreach ($update['$pull'] ?? [] as $field => $value) {
+                if (!in_array($filter[$field], DB::doc2Arr($document[$field] ?? []), true)) continue;
+                $document[$field] = array_values(array_filter(DB::doc2Arr($document[$field]), fn($id) => $id !== $value));
+            }
+        }
+        unset($document);
+    }
+
     public function deleteOne(array $filter): void
     {
         $document = $this->findOne($filter);
         if ($document !== null) unset($this->documents[(string) $document['_id']]);
     }
 }
+$activityReferences = new CooperationCollection();
+$activityReferences->documents = $osiris->activities->documents;
+$osiris->activities = $activityReferences;
 $osiris->cooperations = new CooperationCollection();
 $osiris->adminGeneral = new SetupCollection();
 setupDefaults($osiris, ['cooperations']);

@@ -323,6 +323,9 @@ Route::get('/activities/view/([a-zA-Z0-9]*)', function ($id) {
         )->toArray();
     }
 
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperations = Cooperations::activityConnections(DB::doc2Arr($activity), $osiris, $Settings);
+
     $connected_activities = $osiris->activitiesConnections->find(
         ['$or' => [['source_id' => $id], ['target_id' => $id]]]
     )->toArray();
@@ -414,6 +417,8 @@ Route::get('/activities/edit-connections/([a-zA-Z0-9]*)', function ($id) {
         abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
+    if (!empty($doc['locked']) && !$Settings->hasPermission('activities.edit-locked')) return abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'));
+
     $Format = new Document;
     $Format->setDocument($doc);
 
@@ -435,6 +440,9 @@ Route::get('/activities/edit-connections/([a-zA-Z0-9]*)', function ($id) {
             ['projection' => ['_id' => 1, 'id' => 1, 'name' => 1, 'subtitle' => 1, 'start_date' => 1, 'end_date' => 1]]
         )->toArray();
     }
+
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperations = Cooperations::activityConnections(DB::doc2Arr($doc), $osiris, $Settings);
 
     $connected_activities = $osiris->activitiesConnections->find(
         ['$or' => [['source_id' => $id], ['target_id' => $id]]]
@@ -1016,6 +1024,7 @@ Route::post('/crud/activities/connections/(.*)', function ($id) {
     if (!$DB->isUserActivity($activity, $_SESSION['username']) && !$Settings->hasPermission('activities.edit')) {
         return abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'));
     }
+    if (!empty($activity['locked']) && !$Settings->hasPermission('activities.edit-locked')) return abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'));
     $mongoid = $DB->to_ObjectID($id);
     $update = [];
     if (isset($_POST['projects'])) {
@@ -1031,6 +1040,16 @@ Route::post('/crud/activities/connections/(.*)', function ($id) {
         if (!$Settings->featureEnabled('infrastructures')) return abortwith(404, t('common.infrastructures'));
         try {
             $update['infrastructures'] = Infrastructure::connectionValues($_POST['infrastructures'], $activity['infrastructures'] ?? [], $osiris, $Settings);
+        } catch (InvalidArgumentException $error) {
+            return abortwith(400, e($error->getMessage()));
+        }
+    }
+    if (isset($_POST['cooperations'])) {
+        if (!$Settings->featureEnabled('cooperations')) return abortwith(404, t('admin.cooperations'));
+        if (!$Settings->hasPermission('cooperations.view')) return abortwith(403, t('cooperations.no_permission'));
+        require_once BASEPATH . '/php/Cooperations.php';
+        try {
+            $update['cooperations'] = Cooperations::activityConnectionValues($_POST['cooperations'], $osiris);
         } catch (InvalidArgumentException $error) {
             return abortwith(400, e($error->getMessage()));
         }
