@@ -75,6 +75,9 @@ foreach ($fields as $field) {
     <?php if ($canEdit): ?>
         <div class="btn-toolbar my-20">
             <a class="btn primary" href="<?= ROOTPATH ?>/cooperations/edit/<?= e($id) ?>"><i class="ph ph-edit"></i> <?= t('action.edit') ?></a>
+            <?php if (!empty($cooperation['end'])): ?>
+                <a class="btn" href="#extendCooperationModal"><i class="ph ph-calendar-plus"></i> <?= t('cooperations.extend') ?></a>
+            <?php endif; ?>
             <a class="btn text-danger" href="#deleteCooperationModal"><i class="ph ph-trash"></i> <?= t('action.delete') ?></a>
         </div>
     <?php endif; ?>
@@ -157,6 +160,23 @@ foreach ($fields as $field) {
     <?php endif; ?>
 
     <?php if ($canEdit): ?>
+        <?php if (!empty($cooperation['end'])): ?>
+            <div class="modal" id="extendCooperationModal" tabindex="-1" role="dialog" aria-labelledby="extend-cooperation-title">
+                <div class="modal-dialog"><div class="modal-content">
+                    <a href="#close-modal" class="close" aria-label="<?= e(t('action.close')) ?>">&times;</a>
+                    <h2 class="title" id="extend-cooperation-title"><?= t('cooperations.extend') ?></h2>
+                    <p><?= t('cooperations.extend_hint', ['end' => format_date(valueFromDateArray($cooperation['end']))]) ?></p>
+                    <form action="<?= ROOTPATH ?>/crud/cooperations/extend/<?= e($id) ?>" method="post">
+                        <div class="form-group">
+                            <label for="cooperation-new-end" class="required"><?= t('cooperations.new_end') ?></label>
+                            <input type="date" class="form-control" id="cooperation-new-end" name="end" required min="<?= e((new DateTimeImmutable(valueFromDateArray($cooperation['end'])))->modify('+1 day')->format('Y-m-d')) ?>">
+                        </div>
+                        <button class="btn success" type="submit"><i class="ph ph-calendar-plus"></i> <?= t('cooperations.extend') ?></button>
+                        <a class="btn" href="#close-modal"><?= t('action.cancel') ?></a>
+                    </form>
+                </div></div>
+            </div>
+        <?php endif; ?>
         <div class="modal" id="deleteCooperationModal" tabindex="-1" role="dialog" aria-labelledby="delete-cooperation-title">
             <div class="modal-dialog"><div class="modal-content">
                 <a href="#close-modal" class="close" aria-label="<?= e(t('action.close')) ?>">&times;</a>

@@ -305,9 +305,27 @@ Route::post('/crud/cooperations/extend/([a-fA-F0-9]{24})', function ($id) {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Update the end date of an independent cooperation.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = Cooperations::find($osiris, $id);
+    try {
+        $end = Initiatives::dateInput($_POST['end'] ?? null);
+        $previousEnd = Initiatives::dateInput(valueFromDateArray($cooperation['end'] ?? null));
+        $start = Initiatives::dateInput(valueFromDateArray($cooperation['start'] ?? null));
+        if ($end === null || $previousEnd === null || $end <= $previousEnd || $start === null || $end < $start) {
+            throw new InvalidArgumentException(t('cooperations.invalid_extension'));
+        }
+    } catch (InvalidArgumentException $error) {
+        $_SESSION['msg'] = e($error->getMessage());
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/cooperations/view/' . $id);
+        return;
+    }
+    $osiris->cooperations->updateOne(['_id' => $cooperation['_id']], ['$set' => [
+        'end' => $end, 'updated' => date('Y-m-d'), 'updated_by' => $_SESSION['username'],
+    ]]);
+    $_SESSION['msg'] = t('cooperations.extended');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/cooperations/view/' . $id);
 }, 'login');
 
 Route::post('/crud/cooperations/update-resources/([a-fA-F0-9]{24})', function ($id) {
