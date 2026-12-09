@@ -25,7 +25,8 @@ $viewerRoles = DB::doc2Arr($USER['roles'] ?? []);
 $typeFields = array_filter($typeFields, fn($props) => empty($props['roles']) || in_array($props['roles'], $viewerRoles, true));
 $fields = array_keys($typeFields);
 
-$legacyCooperations = $Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view') ? ($cooperations ?? []) : [];
+$showCooperations = $Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view');
+$legacyCooperations = $showCooperations ? ($cooperations ?? []) : [];
 $legacyNews = $Settings->featureEnabled('news', true) ? ($connected_news ?? []) : [];
 
 // User context
@@ -593,10 +594,17 @@ if ($edit_perm) {
             <span class="index"><?= count($connected_activities) ?></span>
         </a>
 
-        <?php if ($legacyCooperations || $legacyNews): ?>
+        <?php if ($showCooperations): ?>
+            <a onclick="navigate('cooperations')" id="btn-cooperations" class="btn">
+                <i class="ph ph-handshake" aria-hidden="true"></i> <?= t('admin.cooperations') ?>
+                <span class="index"><?= count($legacyCooperations) ?></span>
+            </a>
+        <?php endif; ?>
+
+        <?php if ($legacyNews): ?>
             <a onclick="navigate('connections')" id="btn-connections" class="btn">
                 <i class="ph ph-link" aria-hidden="true"></i> <?= t('activities.connections') ?>
-                <span class="index"><?= count($legacyCooperations) + count($legacyNews) ?></span>
+                <span class="index"><?= count($legacyNews) ?></span>
             </a>
         <?php endif; ?>
 
@@ -1403,9 +1411,16 @@ if ($edit_perm) {
         </div>
     <?php } ?>
 
-    <?php if ($legacyCooperations || $legacyNews): ?>
-        <section id="connections" style="display: none;">
-            <h2 class="title"><?= t('activities.connections') ?></h2>
+    <?php if ($showCooperations): ?>
+        <section id="cooperations" style="display: none;">
+            <?php if ($canEdit): ?>
+                <div class="btn-toolbar float-sm-right">
+                    <a href="<?= ROOTPATH ?>/activities/edit-connections/<?= e($id) ?>" class="btn secondary mr-5">
+                        <i class="ph ph-link"></i> <?= t('activities.edit_connections') ?>
+                    </a>
+                </div>
+            <?php endif; ?>
+            <h2 class="title"><?= t('admin.cooperations') ?></h2>
             <?php foreach ($legacyCooperations as $linkedCooperation): ?>
                 <div class="module">
                     <span class="badge cooperation-badge"><i class="ph ph-handshake"></i> <?= t('admin.cooperations') ?></span>
@@ -1413,6 +1428,15 @@ if ($edit_perm) {
                     <p class="text-muted"><?= e(format_date(valueFromDateArray($linkedCooperation['start']))) ?> – <?= empty($linkedCooperation['end']) ? e(t('cooperations.unlimited')) : e(format_date(valueFromDateArray($linkedCooperation['end']))) ?></p>
                 </div>
             <?php endforeach; ?>
+            <?php if (!$legacyCooperations): ?>
+                <p class="text-muted"><?= t('cooperations.no_cooperations') ?></p>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($legacyNews): ?>
+        <section id="connections" style="display: none;">
+            <h2 class="title"><?= t('activities.connections') ?></h2>
             <?php foreach ($legacyNews as $news): ?>
                 <div class="module">
                     <span class="badge news-badge"><i class="ph ph-newspaper"></i> <?= t('common.news') ?></span>

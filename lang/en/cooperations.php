@@ -35,4 +35,5 @@ return [
     'activity_hint' => 'Assign activities to a cooperation using “Edit connections” on the activity page.',
     'no_activities' => 'No activities visible to you have been assigned yet.',
     'select' => 'Select cooperation',
+    'no_cooperations' => 'No cooperations have been linked yet.',
 ];

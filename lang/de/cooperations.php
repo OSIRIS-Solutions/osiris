@@ -35,4 +35,5 @@ return [
     'activity_hint' => 'Du kannst Aktivitäten auf ihrer Aktivitätsseite über „Verknüpfungen bearbeiten“ einer Kooperation zuordnen.',
     'no_activities' => 'Es sind noch keine für dich sichtbaren Aktivitäten zugeordnet.',
     'select' => 'Kooperation auswählen',
+    'no_cooperations' => 'Es sind noch keine Kooperationen verknüpft.',
 ];
