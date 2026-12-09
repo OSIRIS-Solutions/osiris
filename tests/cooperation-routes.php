@@ -137,12 +137,14 @@ ob_start(); eval('?>' . $editor); $html = ob_get_clean();
 check(str_contains($html, '/crud/cooperations/update/' . $id) && str_contains($html, '/cooperations/view/' . $id), 'The editor offers POST save and cancellation back to the detail page.');
 check(str_contains($html, 'data-organization-search') && str_contains($html, 'data-multiple="false"') && str_contains($html, 'ROR'), 'The shared single-organisation chooser and ROR workflow are reused.');
 check(str_contains($html, 'Round trip') && str_contains($html, 'value="2026-01-01"'), 'Stored custom fields and dates round-trip through the editor.');
+check(!str_contains($html, 'data-existing-cooperations') && !str_contains($html, 'js/cooperation-form.js'), 'The existing-cooperation preview is absent when editing.');
 $Settings->permissions[] = 'organizations.edit';
 ob_start(); eval('?>' . $editor); $html = ob_get_clean();
 check(str_contains($html, 'data-can-create="true"'), 'Creating organisations remains subject to its existing permission.');
 $cooperation = [];
 ob_start(); eval('?>' . $editor); $html = ob_get_clean();
 check(str_contains($html, '/crud/cooperations/create') && !str_contains($html, '/crud/cooperations/delete/'), 'The creation form has no deletion action.');
+check(str_contains($html, 'data-existing-cooperations') && str_contains($html, 'js/cooperation-form.js'), 'Only the creation form includes the organization cooperation preview.');
 
 foreach (['GET /cooperations/view/([a-fA-F0-9]{24})', 'GET /cooperations/edit/([a-fA-F0-9]{24})', 'POST /crud/cooperations/update/([a-fA-F0-9]{24})', 'POST /crud/cooperations/delete/([a-fA-F0-9]{24})'] as $key) {
     aborts(fn() => Route::$routes[$key][0](str_repeat('f', 24)), 404);

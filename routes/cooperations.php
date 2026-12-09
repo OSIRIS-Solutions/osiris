@@ -36,6 +36,36 @@ Route::get('/cooperations', function () {
     include BASEPATH . '/footer.php';
 }, 'login');
 
+Route::get('/api/cooperations/organization/([a-fA-F0-9]{24})', function ($id) {
+    include_once BASEPATH . '/php/init.php';
+    global $Settings;
+
+    if (!$Settings->featureEnabled('cooperations')) return abortwith(404, t('admin.cooperations'));
+    if (!$Settings->hasPermission('cooperations.view') || !$Settings->hasPermission('cooperations.edit')) {
+        return abortwith(403, t('cooperations.no_permission'));
+    }
+    if (!$osiris->organizations->findOne(['_id' => DB::to_ObjectID($id)])) {
+        return abortwith(404, t('cooperations.invalid_organization'));
+    }
+
+    require_once BASEPATH . '/php/Cooperations.php';
+    $rows = [];
+    foreach (Cooperations::overviewRows($osiris, $Settings, strtolower($id)) as $row) {
+        $rows[] = [
+            'title' => $row['title'], 'url' => ROOTPATH . $row['url'],
+            'origin' => t('cooperations.origin_' . $row['origin']),
+            'status' => t('cooperations.' . $row['status']),
+            'period' => $row['dates_known']
+                ? format_date($row['start']) . ' – ' . ($row['end'] ? format_date($row['end']) : t('cooperations.unlimited'))
+                : t('cooperations.unknown'),
+            'rank' => $row['rank'],
+        ];
+    }
+    usort($rows, static fn($a, $b) => $a['rank'] <=> $b['rank'] ?: strnatcasecmp($a['title'], $b['title']));
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['data' => $rows]);
+}, 'login');
+
 Route::get('/cooperations/statistics', function () {
     include_once BASEPATH . '/php/init.php';
     global $Settings;

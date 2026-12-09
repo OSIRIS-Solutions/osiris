@@ -36,4 +36,7 @@ return [
     'no_activities' => 'No activities visible to you have been assigned yet.',
     'select' => 'Select cooperation',
     'no_cooperations' => 'No cooperations have been linked yet.',
+    'existing_title' => 'Existing cooperations with this organization',
+    'existing_loading' => 'Loading cooperations …',
+    'existing_error' => 'Existing cooperations could not be loaded.',
 ];

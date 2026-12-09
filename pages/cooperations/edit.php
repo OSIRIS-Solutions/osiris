@@ -24,6 +24,19 @@ $Modules->setFields($fields);
     <form action="<?= e($formaction) ?>" method="post" id="cooperation-form">
         <div id="data-modules" class="row row-eq-spacing">
             <?php $Modules->render_form($fields); ?>
+            <?php if (!$editing): ?>
+                <section class="col-12" data-existing-cooperations hidden data-labels="<?= e(je([
+                    'loading' => t('cooperations.existing_loading'),
+                    'empty' => t('cooperations.no_cooperations'),
+                    'error' => t('cooperations.existing_error'),
+                ])) ?>">
+                    <div class="card primary">
+                        <h3 class="title"><?= t('cooperations.existing_title') ?></h3>
+                        <p data-existing-status role="status" class="mb-0"></p>
+                        <ul data-existing-list class="mb-0" hidden></ul>
+                    </div>
+                </section>
+            <?php endif; ?>
         </div>
         <div class="bottom-buttons d-flex gap-10">
             <button class="btn success" type="submit" <?= $config->errors ? 'disabled' : '' ?>>
@@ -34,3 +47,6 @@ $Modules->setFields($fields);
     </form>
 
 </div>
+<?php if (!$editing): ?>
+    <script src="<?= ROOTPATH ?>/js/cooperation-form.js?v=<?= OSIRIS_BUILD ?>" defer></script>
+<?php endif; ?>

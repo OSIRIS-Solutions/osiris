@@ -36,4 +36,7 @@ return [
     'no_activities' => 'Es sind noch keine für dich sichtbaren Aktivitäten zugeordnet.',
     'select' => 'Kooperation auswählen',
     'no_cooperations' => 'Es sind noch keine Kooperationen verknüpft.',
+    'existing_title' => 'Bestehende Kooperationen mit dieser Organisation',
+    'existing_loading' => 'Kooperationen werden geladen …',
+    'existing_error' => 'Die bestehenden Kooperationen konnten nicht geladen werden.',
 ];
