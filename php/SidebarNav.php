@@ -207,6 +207,18 @@ class SidebarNav
                         'permission' => null,
                         'favoritable' => true,
                         'hasSearch' => false
+                    ],
+                    [
+                        'id' => 'cooperations',
+                        'label' => t('admin.cooperations'),
+                        'icon' => 'handshake',
+                        'url' => '/cooperations',
+                        'active' => ['^/cooperations($|/)'],
+                        'feature' => 'cooperations',
+                        'default' => false,
+                        'permission' => 'cooperations.view',
+                        'favoritable' => true,
+                        'hasSearch' => false
                     ]
                 ]
             ],

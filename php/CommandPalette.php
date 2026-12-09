@@ -326,6 +326,16 @@ class CommandPalette
                 "priority" => 60
             ],
             [
+                'url' => '/cooperations',
+                'type' => 'Navigation',
+                'icon' => 'handshake',
+                'label' => t('admin.cooperations'),
+                'feature' => 'cooperations',
+                'permission' => 'cooperations.view',
+                'keywords' => ['cooperations', 'cooperation', 'collaborations', 'partnerships', 'kooperationen', 'kooperation', 'zusammenarbeit', 'partnerschaften'],
+                'priority' => 60,
+            ],
+            [
                 "url" => "/guests",
                 "type" => "Navigation",
                 "icon" => "user-switch",
