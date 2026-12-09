@@ -1,6 +1,7 @@
 /** ISO dates allow inclusive comparisons without timezone conversion. */
 function cooperationMatchesFilters(row, selected) {
     if (selected.type && row.type !== selected.type) return false;
+    if (selected.status && row.status !== selected.status) return false;
     if (selected.organization && row.organization !== selected.organization) return false;
     if (selected.from && selected.to && selected.from > selected.to) return false;
     if (selected.from || selected.to) {
@@ -14,7 +15,7 @@ function cooperationMatchesFilters(row, selected) {
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.querySelector('[data-cooperation-overview]');
     if (!root) return;
-    const selected = {type: '', organization: '', from: '', to: ''};
+    const selected = {type: '', status: '', organization: '', from: '', to: ''};
     const organization = root.querySelector('#cooperation-organization');
     const from = root.querySelector('#filter-from');
     const to = root.querySelector('#filter-to');
@@ -58,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         applyFilters();
     });
     root.querySelector('[data-reset-cooperation-filters]').addEventListener('click', () => {
-        selected.type = '';
+        selected.type = selected.status = '';
         organization.value = organization.type === 'hidden' ? organization.defaultValue : '';
         from.value = to.value = '';
         table.search('');

@@ -92,6 +92,8 @@ $view = preg_replace('/^require_once .*;\R/m', '', file_get_contents(BASEPATH . 
 ob_start(); eval('?>' . $view); $html = ob_get_clean();
 check(str_contains($html, 'data-activity-filter="' . e(je(['cooperations' => (string) $first])) . '"') && str_contains($html, '/js/organization.js'), 'The cooperation page uses shared tab navigation and lazy activity initialization with its cooperation filter.');
 check(str_contains($html, '<tbody></tbody>') && !str_contains($html, 'Confidential activity') && !str_contains($html, '<strong>Visible activity</strong>'), 'Activity rows are loaded through the shared API rather than rendered separately.');
+$dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
+check($xpath->query('//*[@data-cooperation-tab="activities"]/span[@class="index"]')->item(0)->textContent === '1', 'The activity tab index counts visible assignments only.');
 $delete = Route::$routes['POST /crud/cooperations/delete/([a-fA-F0-9]{24})'][0];
 $delete((string) $first);
 check($osiris->activities->findOne(['_id' => $activityId])['cooperations'] === [(string) $second] && $osiris->activities->findOne(['_id' => $hiddenActivity])['cooperations'] === [], 'Cooperation deletion removes its references while preserving activities and other associations.');

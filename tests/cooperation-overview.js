@@ -27,6 +27,12 @@ assert(!matches(open, {to: '2020-01-01'}));
 assert(!matches(open, {from: '2026-12-31', to: '2026-01-01'}), 'Reversed period');
 assert(matches({...open, datesKnown: '0'}, {}), 'Unknown duration stays visible without a time filter');
 assert(!matches({...open, datesKnown: '0'}, {from: '2026-01-01'}));
+for (const status of ['active', 'future', 'expired']) {
+    assert(matches({...independent, status}, {status}), 'Each status can be selected');
+    assert(!matches({...independent, status: 'unknown'}, {status}), 'Unknown status is excluded by a specific status filter');
+}
+assert(!matches({...independent, status: 'expired'}, {status: 'active'}));
+assert(matches({...independent, status: 'expired'}, {}), 'No initial status filter');
 
 // Exercise the real table binding and click/change/reset handlers.
 function element(value = '') {
@@ -42,8 +48,9 @@ function link(group, value) {
     return result;
 }
 const typeLink = link('type', 'origin:project'); const infrastructureLink = link('type', 'origin:infrastructure');
+const statusLink = link('status', 'active');
 const controls = {'#cooperation-organization': organization, '#filter-from': from, '#filter-to': to, '[data-period-error]': error, '[data-reset-period]': periodReset, '[data-reset-cooperation-filters]': reset};
-context.document.querySelector = () => ({querySelector: selector => controls[selector], querySelectorAll: () => [typeLink, infrastructureLink]});
+context.document.querySelector = () => ({querySelector: selector => controls[selector], querySelectorAll: () => [typeLink, infrastructureLink, statusLink]});
 let options; let predicate; let visible; let searchTerm = '';
 context.DataTable = function (_selector, config) {
     options = config;
@@ -71,6 +78,10 @@ reset.handlers.click();
 assert.equal(visible.length, 3);
 assert.equal(searchTerm, '');
 assert.equal(error.hidden, true);
+statusLink.handlers.click({preventDefault() {}});
+assert.equal(visible.length, 0, 'Status selection is applied through the shared filter controls');
+reset.handlers.click();
+assert.equal(visible.length, 3, 'Reset clears the status filter too');
 organization.type = 'hidden'; organization.defaultValue = 'A'; organization.value = 'A';
 reset.handlers.click();
 assert.equal(organization.value, 'A', 'Reset preserves a server-scoped organization');

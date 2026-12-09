@@ -8,6 +8,15 @@ loadIsolated('php/Infrastructure.php');
 class Html { public function __construct(public readonly string $value) {} }
 class CooperationCollection extends SetupCollection
 {
+    public function countDocuments(array $filter = [])
+    {
+        if (!isset($filter['cooperations']) || !is_string($filter['cooperations'])) return parent::countDocuments($filter);
+        $id = $filter['cooperations'];
+        unset($filter['cooperations']);
+        return count(array_filter(parent::find($filter)->toArray(),
+            fn($document) => in_array($id, DB::doc2Arr($document['cooperations'] ?? []), true)));
+    }
+
     public function updateMany(array $filter, array $update): void
     {
         foreach ($this->documents as &$document) {

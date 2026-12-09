@@ -40,6 +40,14 @@ $filterTypes = $filterOrganizations = [];
     <aside class="col-lg-3 filter-wrapper">
         <div class="filters content">
             <div class="title"><?= t('search.filter') ?></div>
+            <h6><?= t('common.status') ?></h6>
+            <div class="filter">
+                <table class="table small simple"><tbody>
+                    <?php foreach (['active', 'future', 'expired'] as $statusFilter): ?>
+                        <tr><td><a href="#" class="item" data-cooperation-filter="status" data-value="<?= $statusFilter ?>"><span><?= t('cooperations.' . $statusFilter) ?></span></a></td></tr>
+                    <?php endforeach; ?>
+                </tbody></table>
+            </div>
             <h6><?= t('cooperations.kind') ?></h6>
             <div class="filter">
                 <table class="table small simple"><tbody>
