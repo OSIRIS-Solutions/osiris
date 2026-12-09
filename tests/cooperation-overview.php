@@ -73,4 +73,11 @@ check(str_contains($html, 'data-value="origin:project"') && str_contains($html, 
 check(str_contains($html, 'id="filter-from"') && str_contains($html, 'id="filter-to"'), 'The period control follows the activity overview inputs.');
 check(str_contains($html, '&lt;script&gt;Partner B&lt;/script&gt;') && !str_contains($html, '<script>Partner B</script>'), 'Partner and context labels are escaped.');
 check(!str_contains($html, '/projects/collaborators/') && !str_contains($html, '/cooperations/edit/'), 'Derived rows link to display areas without inline editing actions.');
+$scopedRows = iterator_to_array(Cooperations::overviewRows($overviewDatabase, $overviewSettings, (string) $partnerA), false);
+check(count($scopedRows) === 4 && count(array_unique(array_column($scopedRows, 'organization_id'))) === 1
+    && $scopedRows[0]['organization_id'] === (string) $partnerA, 'An organization scope includes all three cooperation sources and excludes other partners.');
+$cooperationOrganizationId = (string) $partnerA;
+ob_start(); include BASEPATH . '/components/cooperation-overview.php'; $scopedHtml = ob_get_clean();
+check(!str_contains($scopedHtml, 'Partner B') && str_contains($scopedHtml, 'type="hidden" id="cooperation-organization"'), 'The shared organization overview cannot expose or select another organization.');
+unset($cooperationOrganizationId);
 ob_end_clean(); echo $baselineOutput; echo 'Mixed overview checks passed (' . ($checks - $baselineChecks) . " checks).\n";

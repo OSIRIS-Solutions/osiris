@@ -99,6 +99,15 @@ Route::get('/cooperations/new', function () {
     require_once BASEPATH . '/php/Cooperations.php';
     $cooperation = $_SESSION['cooperation_form']['new'] ?? [];
     unset($_SESSION['cooperation_form']['new']);
+    if (!array_key_exists('organization', $cooperation) && isset($_GET['organization'])) {
+        $organizationId = $_GET['organization'];
+        if (!is_string($organizationId) || !DB::is_ObjectID($organizationId)
+            || !$osiris->organizations->findOne(['_id' => DB::to_ObjectID($organizationId)])) {
+            http_response_code(400);
+            return abortwith(400, t('cooperations.invalid_organization'), '/cooperations');
+        }
+        $cooperation['organization'] = strtolower($organizationId);
+    }
 
     $breadcrumb = [
         ['name' => t('admin.cooperations'), 'path' => '/cooperations'],

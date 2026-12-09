@@ -53,12 +53,13 @@ if ($Settings->featureEnabled('initiatives')) {
     }
 }
 
-$activities = $osiris->activities->find([
+$activityFilter = [
     '$or' => [
         ['organization' => $str_id],
         ['organizations' => $str_id]
     ]
-], ['projection' => ['rendered' => 1]])->toArray();
+];
+$activities = $osiris->activities->find($Settings->getActivityFilter($activityFilter), ['projection' => ['_id' => 1]])->toArray();
 
 $count_spectrum = 0;
 $spectrum_filter = null;
@@ -86,6 +87,7 @@ if ($Settings->featureEnabled('spectrum')) {
         }, $projects);
         $spectrum_filter['$or'][] = ['projects' => ['$in' => $project_ids]];
     }
+    $spectrum_filter = $Settings->getActivityFilter($spectrum_filter);
     $count_spectrum = $osiris->activities->count($spectrum_filter);
 }
 $infrastructures = [];
@@ -96,6 +98,19 @@ $teaching_modules = [];
 if ($Settings->featureEnabled('teaching-modules', true)) {
     $teaching_modules = $osiris->teaching->find(['organization' => $str_id])->toArray();
 }
+$showCooperations = $Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view');
+$organizationTabs = ['general' => ['label' => t('common.general'), 'icon' => 'info']];
+if ($showCooperations) {
+    require_once BASEPATH . '/php/Cooperations.php';
+    $organizationCooperations = iterator_to_array(Cooperations::overviewRows($osiris, $Settings, $str_id), false);
+    $organizationTabs['cooperations'] = ['label' => t('admin.cooperations'), 'icon' => 'handshake', 'count' => count($organizationCooperations)];
+}
+if ($activities) $organizationTabs['activities'] = ['label' => t('common.activities'), 'icon' => 'book-bookmark', 'count' => count($activities)];
+if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) $organizationTabs['spectrum'] = ['label' => t('common.research_spectrum'), 'icon' => 'chart-polar'];
+if ($projects) $organizationTabs['projects'] = ['label' => t('common.projects'), 'icon' => 'tree-structure', 'count' => count($projects)];
+if ($infrastructures) $organizationTabs['infrastructures'] = ['label' => $Settings->infrastructureLabel(), 'icon' => 'cube-transparent', 'count' => count($infrastructures)];
+if ($teaching_modules) $organizationTabs['teaching'] = ['label' => t('organizations.connected_teaching_modules'), 'icon' => 'chalkboard-teacher', 'count' => count($teaching_modules)];
+if ($linkedInitiatives) $organizationTabs['initiatives'] = ['label' => t('common.initiatives'), 'icon' => 'compass', 'count' => count($linkedInitiatives)];
 ?>
 <style>
     .org-logo {
@@ -187,6 +202,7 @@ if ($edit_perm) { ?>
 
 
 
+<div data-organization-page>
 <div class="organization">
     <div class="d-flex align-items-center mb-20">
         <div class="position-relative mr-20">
@@ -211,6 +227,15 @@ if ($edit_perm) { ?>
         <?php } ?>
     </div>
 
+    <nav class="pills my-20" aria-label="<?= e(t('common.organization')) ?>">
+        <?php foreach ($organizationTabs as $tabId => $tab): ?>
+            <a href="#section-<?= e($tabId) ?>" class="btn <?= $tabId === 'general' ? 'active' : '' ?>" data-organization-tab="<?= e($tabId) ?>" <?= $tabId === 'general' ? 'aria-current="page"' : '' ?>>
+                <i class="ph ph-<?= e($tab['icon']) ?>" aria-hidden="true"></i> <?= e($tab['label']) ?>
+                <?php if (isset($tab['count'])): ?><span class="index"><?= (int) $tab['count'] ?></span><?php endif; ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <section id="section-general" data-organization-section="general">
     <div class="row row-eq-spacing">
         <div class="col-md-6">
 
@@ -383,9 +408,30 @@ if ($edit_perm) { ?>
         </div>
 
     </div>
+    </section>
 </div>
 
-<?php include BASEPATH . '/components/initiative-cards.php'; ?>
+<?php if ($showCooperations): ?>
+    <section id="section-cooperations" data-organization-section="cooperations" hidden>
+        <h2><?= t('admin.cooperations') ?></h2>
+        <?php if ($Settings->hasPermission('cooperations.edit')): ?>
+            <div class="btn-toolbar my-20">
+                <a class="btn primary" href="<?= ROOTPATH ?>/cooperations/new?organization=<?= e($str_id) ?>"><i class="ph ph-plus"></i> <?= t('cooperations.new') ?></a>
+            </div>
+        <?php endif; ?>
+        <?php
+        $cooperationOrganizationId = $str_id;
+        $cooperationOverviewRows = $organizationCooperations;
+        include BASEPATH . '/components/cooperation-overview.php';
+        unset($cooperationOrganizationId, $cooperationOverviewRows);
+        ?>
+    </section>
+<?php endif; ?>
+<?php if ($linkedInitiatives): ?>
+    <section id="section-initiatives" data-organization-section="initiatives" hidden>
+        <?php include BASEPATH . '/components/initiative-cards.php'; ?>
+    </section>
+<?php endif; ?>
 
 <style>
     .module:not(.initiative-card) {
@@ -437,6 +483,7 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
         ['$limit' => 25]
     ])->toArray();
 ?>
+    <section id="section-spectrum" data-organization-section="spectrum" hidden>
     <div id="spectrum-container">
         <h2>
             <?= t('organizations.associated_research_spectrum') ?>
@@ -454,54 +501,22 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
             </p>
         <?php endif; ?>
     </div>
+    </section>
 <?php } ?>
 
 
-<?php if (!empty($activities)) { ?>
-
-    <h2>
-        <?= t('common.connected_activities') ?>
-    </h2>
-    <div class="mt-20 w-full">
-        <table class="table dataTable responsive" id="activities-table">
-            <thead>
-                <tr>
-                    <th><?= t('common.type') ?></th>
-                    <th><?= t('common.activity') ?></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                foreach ($activities as $doc) {
-                ?>
-                    <tr>
-                        <td class="w-50">
-                            <?= $doc['rendered']['icon'] ?>
-                        </td>
-                        <td>
-                            <?= $doc['rendered']['web'] ?>
-                        </td>
-                    </tr>
-                <?php } ?>
-            </tbody>
+<?php if (!empty($activities)): ?>
+    <section id="section-activities" data-organization-section="activities" hidden>
+        <h2><?= t('common.connected_activities') ?></h2>
+        <table class="table dataTable responsive w-full" id="activities-table" data-organization-activities="<?= e(je($activityFilter)) ?>">
+            <thead><tr><th><?= t('common.type') ?></th><th><?= t('common.activity') ?></th><th></th></tr></thead>
+            <tbody></tbody>
         </table>
-    </div>
-    <script>
-        $('#activities-table').DataTable({
-            "order": [
-                [0, "asc"]
-            ],
-            "columnDefs": [{
-                "targets": 0,
-                "orderable": false
-            }]
-        });
-    </script>
-<?php } ?>
-
-
+    </section>
+<?php endif; ?>
 
 <?php if ($Settings->featureEnabled('projects') && !empty($projects)) { ?>
+    <section id="section-projects" data-organization-section="projects" hidden>
     <h2>
         <?= t('common.connected_projects') ?>
     </h2>
@@ -534,11 +549,13 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
     <script>
         $('#projects-table').DataTable({});
     </script>
+    </section>
 <?php } ?>
 
 
 
 <?php if ($Settings->featureEnabled('infrastructures') && !empty($infrastructures)) { ?>
+    <section id="section-infrastructures" data-organization-section="infrastructures" hidden>
     <h2>
         <?= t('organizations.connected_infrastructures') ?>
     </h2>
@@ -582,9 +599,11 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
     <script>
         $('#infrastructures-table').DataTable({});
     </script>
+    </section>
 <?php } ?>
 
 <?php if ($Settings->featureEnabled('teaching-modules', true) && !empty($teaching_modules)) { ?>
+    <section id="section-teaching" data-organization-section="teaching" hidden>
     <h2>
         <?= t('organizations.connected_teaching_modules') ?>
     </h2>
@@ -619,6 +638,7 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
     <script>
         $('#teaching-modules-table').DataTable({});
     </script>
+    </section>
 <?php } ?>
 
 
@@ -648,3 +668,5 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
 <?php if (isset($_GET['verbose'])) {
     dump($organization, true);
 } ?>
+</div>
+<script src="<?= ROOTPATH ?>/js/organization.js?v=<?= OSIRIS_BUILD ?>" defer></script>

@@ -59,7 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     root.querySelector('[data-reset-cooperation-filters]').addEventListener('click', () => {
         selected.type = '';
-        organization.value = from.value = to.value = '';
+        organization.value = organization.type === 'hidden' ? organization.defaultValue : '';
+        from.value = to.value = '';
         table.search('');
         applyFilters();
     });

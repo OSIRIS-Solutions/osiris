@@ -194,7 +194,7 @@ final class Cooperations
     }
 
     /** Read-only overview adapter; partner lists remain authoritative in their source modules. */
-    public static function overviewRows($database, $settings): iterable
+    public static function overviewRows($database, $settings, ?string $organizationFilter = null): iterable
     {
         require_once __DIR__ . '/Organization.php';
         $organizations = [];
@@ -257,6 +257,7 @@ final class Cooperations
                     default => '/cooperations/view/' . $sourceId,
                 };
                 foreach ($partners as $organizationId => $role) {
+                    if ($organizationFilter !== null && $organizationId !== $organizationFilter) continue;
                     $organizationName = $organizations[$organizationId] ?? t('common.unknown');
                     yield [
                         'key' => $origin . ':' . $sourceId . ($origin === 'cooperation' ? '' : ':' . $organizationId),

@@ -71,4 +71,7 @@ reset.handlers.click();
 assert.equal(visible.length, 3);
 assert.equal(searchTerm, '');
 assert.equal(error.hidden, true);
+organization.type = 'hidden'; organization.defaultValue = 'A'; organization.value = 'A';
+reset.handlers.click();
+assert.equal(organization.value, 'A', 'Reset preserves a server-scoped organization');
 console.log('Cooperation filter and table binding checks passed.');
