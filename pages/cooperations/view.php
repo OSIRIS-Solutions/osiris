@@ -115,7 +115,7 @@ foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], '
             <a href="#section-infrastructures" class="btn" data-cooperation-tab="infrastructures"><i class="ph ph-cube-transparent" aria-hidden="true"></i> <?= t('common.infrastructures') ?> <span class="index"><?= count($linkedInfrastructures) ?></span></a>
         <?php endif; ?>
         <?php if ($canManageDocuments): ?>
-            <a href="#section-documents" class="btn" data-cooperation-tab="documents"><i class="ph ph-lock" aria-hidden="true"></i> <?= t('common.documents') ?> <span class="index"><?= count($documents) ?></span></a>
+            <a href="#section-documents" class="btn" data-cooperation-tab="documents"><i class="ph ph-file-text" aria-hidden="true"></i> <?= t('common.documents') ?> <span class="index"><?= count($documents) ?></span></a>
         <?php endif; ?>
     </nav>
     <section id="section-details" data-cooperation-section="details">
@@ -190,7 +190,7 @@ foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], '
     <?php endif; ?>
     <?php if ($canManageDocuments): ?>
         <section id="section-documents" data-cooperation-section="documents" hidden class="w-800 mw-full">
-            <h2 class="mt-0"><i class="ph ph-lock text-primary"></i> <?= t('common.documents') ?></h2>
+            <h2 class="mt-0"><i class="ph-duotone ph-file-text"></i> <?= t('common.documents') ?></h2>
             <table class="table">
                 <tbody>
                     <?php if (!$documents): ?>
