@@ -8,7 +8,7 @@ require_once __DIR__ . '/../setup/defaults.php';
 /** Form configuration and derived metadata for independent cooperations. */
 final class Cooperations
 {
-    private const PROTECTED_FIELDS = ['_id', 'id', 'name', 'title', 'status', 'created', 'created_by', 'updated', 'updated_by', 'documents', 'projects', 'infrastructures', 'activities'];
+    private const PROTECTED_FIELDS = ['_id', 'id', 'name', 'title', 'status', 'created', 'created_by', 'updated', 'updated_by', 'documents', 'projects', 'infrastructures', 'activities', 'predecessor'];
     public const SYSTEM_FIELDS = [
         'organization' => ['required' => true],
         'cooperation-type' => ['required' => true],
@@ -86,6 +86,13 @@ final class Cooperations
     public static function editableValues(array $input, array $fields, array $modules): array
     {
         return array_diff_key(Initiatives::editableValues($input, $fields, $modules), array_flip(self::PROTECTED_FIELDS));
+    }
+
+    public static function followUpForm(array $source, $database): array
+    {
+        $values = self::editableValues($source, self::visibleFields($database), self::builder()->modules);
+        unset($values['start'], $values['end']);
+        return $values;
     }
 
     /** Only configured, visible metadata can be written; other stored metadata stays untouched. */

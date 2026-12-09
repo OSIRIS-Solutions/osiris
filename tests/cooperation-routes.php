@@ -49,7 +49,7 @@ foreach ($routes as $key => [$callback, $middleware]) {
     check($middleware === 'login', 'The route requires login: ' . $key);
     $documentRoute = str_contains($key, '/documents/');
     $editRoute = !$documentRoute && (str_starts_with($key, 'POST ') || preg_match('#/cooperations/(new|edit|follow-up)(/|$)#', $key));
-    $implemented = !str_contains($key, '/follow-up/') && !$documentRoute;
+    $implemented = !$documentRoute;
     foreach ([false, true] as $enabled) {
         for ($mask = 0; $mask < 8; $mask++) {
             $Settings->enabled = $enabled;

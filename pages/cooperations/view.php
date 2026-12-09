@@ -65,6 +65,23 @@ foreach ($fields as $field) {
     $heading = null;
     $details[] = ['type' => 'field', 'id' => $fieldId, 'label' => $modules->get_name($fieldId), 'value' => $value, 'richtext' => $richtext];
 }
+$previousCooperation = !empty($cooperation['predecessor']) && DB::is_ObjectID($cooperation['predecessor'])
+    ? $osiris->cooperations->findOne(['_id' => DB::to_ObjectID($cooperation['predecessor'])]) : null;
+$followUpCooperations = $osiris->cooperations->find(['predecessor' => $id], [
+    'projection' => ['organization' => 1, 'type' => 1, 'start' => 1, 'end' => 1],
+    'sort' => ['start' => 1, '_id' => 1],
+])->toArray();
+foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], 'follow_ups' => $followUpCooperations] as $relationship => $relatedCooperations) {
+    if (!$relatedCooperations) continue;
+    $links = [];
+    foreach ($relatedCooperations as $relatedCooperation) {
+        $links[] = '<a href="' . ROOTPATH . '/cooperations/view/' . e($relatedCooperation['_id']) . '">'
+            . e(Cooperations::title(DB::doc2Arr($relatedCooperation), $osiris)) . '</a> <span class="text-muted">('
+            . e(format_date(valueFromDateArray($relatedCooperation['start']))) . ' – '
+            . (empty($relatedCooperation['end']) ? e(t('cooperations.unlimited')) : e(format_date(valueFromDateArray($relatedCooperation['end'])))) . ')</span>';
+    }
+    $details[] = ['type' => 'field', 'id' => $relationship, 'label' => t('cooperations.' . $relationship), 'value' => implode('<br>', $links)];
+}
 ?>
 <div data-cooperation-page>
     <h1><i class="ph-duotone ph-handshake"></i> <?= e(Cooperations::title($cooperation, $osiris)) ?></h1>
@@ -75,6 +92,7 @@ foreach ($fields as $field) {
     <?php if ($canEdit): ?>
         <div class="btn-toolbar my-20">
             <a class="btn primary" href="<?= ROOTPATH ?>/cooperations/edit/<?= e($id) ?>"><i class="ph ph-edit"></i> <?= t('action.edit') ?></a>
+            <a class="btn" href="<?= ROOTPATH ?>/cooperations/follow-up/<?= e($id) ?>"><i class="ph ph-copy"></i> <?= t('cooperations.follow_up') ?></a>
             <?php if (!empty($cooperation['end'])): ?>
                 <a class="btn" href="#extendCooperationModal"><i class="ph ph-calendar-plus"></i> <?= t('cooperations.extend') ?></a>
             <?php endif; ?>

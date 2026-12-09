@@ -190,9 +190,18 @@ Route::get('/cooperations/follow-up/([a-fA-F0-9]{24})', function ($id) {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // Follow-up creation is implemented in its own development step.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/cooperations');
+    require_once BASEPATH . '/php/Cooperations.php';
+    $predecessor = Cooperations::find($osiris, $id);
+    $formKey = 'follow-up:' . (string) $predecessor['_id'];
+    $cooperation = $_SESSION['cooperation_form'][$formKey] ?? Cooperations::followUpForm($predecessor, $osiris);
+    unset($_SESSION['cooperation_form'][$formKey]);
+    $breadcrumb = [
+        ['name' => t('admin.cooperations'), 'path' => '/cooperations'],
+        ['name' => t('cooperations.follow_up')],
+    ];
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/pages/cooperations/edit.php';
+    include BASEPATH . '/footer.php';
 }, 'login');
 
 Route::post('/crud/cooperations/create', function () {
@@ -211,6 +220,15 @@ Route::post('/crud/cooperations/create', function () {
     require_once BASEPATH . '/php/Cooperations.php';
     $cooperation = [];
     $formKey = 'new';
+    $predecessor = null;
+    if (isset($_POST['predecessor'])) {
+        if (!is_string($_POST['predecessor']) || !DB::is_ObjectID($_POST['predecessor'])) {
+            http_response_code(400);
+            return abortwith(400, t('cooperations.invalid_predecessor'), '/cooperations');
+        }
+        $predecessor = Cooperations::find($osiris, $_POST['predecessor']);
+        $formKey = 'follow-up:' . (string) $predecessor['_id'];
+    }
     $input = $_POST['values'] ?? null;
     try {
         if (!is_array($input)) throw new InvalidArgumentException(t('error.no_values'));
@@ -219,8 +237,11 @@ Route::post('/crud/cooperations/create', function () {
         $_SESSION['cooperation_form'][$formKey] = is_array($input) ? Cooperations::redisplay($input, $osiris) : [];
         $_SESSION['msg'] = e($error->getMessage());
         $_SESSION['msg_type'] = 'error';
-        header('Location: ' . ROOTPATH . '/cooperations/new');
+        header('Location: ' . ROOTPATH . ($predecessor ? '/cooperations/follow-up/' . $predecessor['_id'] : '/cooperations/new'));
         return;
+    }
+    if ($predecessor) {
+        $values['predecessor'] = (string) $predecessor['_id'];
     }
     $objectId = new MongoDB\BSON\ObjectId();
     $values += ['_id' => $objectId, 'created' => date('Y-m-d'), 'created_by' => $_SESSION['username']];
