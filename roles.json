@@ -388,6 +388,13 @@
                 "en": "Edit all infrastructures"
             },
             {
+                "id": "infrastructures.connect",
+                "de": "Alle Infrastrukturen verknüpfen",
+                "en": "Link all infrastructures",
+                "comment_de": "Erlaubt die Verknüpfung aller Infrastrukturen. Ohne dieses Recht oder das Recht zum Bearbeiten aller Infrastrukturen sind nur eigene Beteiligungen auswählbar.",
+                "comment_en": "Allows linking all infrastructures. Without this permission or permission to edit all infrastructures, only infrastructures in which the user participates can be selected."
+            },
+            {
                 "id": "infrastructures.edit-own",
                 "de": "Eigene Infrastrukturen bearbeiten",
                 "en": "Edit own infrastructures"

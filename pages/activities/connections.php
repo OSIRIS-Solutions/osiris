@@ -214,11 +214,8 @@
                 </summary>
                 <div class="collapse-content">
                     <?php
-                    $filter = [];
-                    $all_infrastructures = $osiris->infrastructures->find(
-                        $filter,
-                        ['sort' => ['end_date' => -1, 'start_date' => 1], 'projection' => ['id' => 1, 'name' => 1]]
-                    )->toArray();
+                    require_once BASEPATH . '/php/Infrastructure.php';
+                    $all_infrastructures = Infrastructure::connectionOptions($osiris, $Settings);
                     ?>
                     <div class="d-flex gap-10 mb-20">
                         <select id="infrastructure-select" class="form-control" placeholder="<?= e(t('forms.select_infrastructure')) ?>">
@@ -242,7 +239,7 @@
                             </tr>
                         </thead>
                         <tbody id="infrastructure-list"><?php
-                                                        foreach ($infrastructures as $infra) { ?>
+                                                        foreach ($infrastructures as $infra) { if (!isset($all_infrastructures[$infra['id']])) continue; ?>
                                 <tr>
                                     <td class="w-full">
                                         <input type="hidden" name="infrastructures[]" value="<?= e($infra['id']) ?>">

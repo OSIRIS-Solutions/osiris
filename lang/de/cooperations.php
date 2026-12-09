@@ -27,4 +27,8 @@ return [
     'period_filter_hint' => 'Zeigt alle Kooperationen, deren Laufzeit den Zeitraum berührt. Einträge ohne gültige Laufzeit bleiben bei einem Zeitraumfilter unberücksichtigt.',
     'unknown' => 'Laufzeit unbekannt',
     'kind' => 'Kooperationsart',
+    'connect_infrastructures' => 'Infrastrukturen verknüpfen',
+    'no_infrastructures' => 'Es sind noch keine Infrastrukturen verknüpft.',
+    'invalid_infrastructure' => 'Bitte wähle gültige Infrastrukturen aus, auf die du Zugriff hast.',
+    'infrastructures_saved' => 'Die verknüpften Infrastrukturen wurden gespeichert.',
 ];

@@ -2,6 +2,7 @@
 
 /** Cooperation details, using the same metadata rows and sidebar widgets as initiatives. */
 require_once BASEPATH . '/php/Modules.php';
+require_once BASEPATH . '/php/Infrastructure.php';
 require_once BASEPATH . '/php/Document.php';
 require_once BASEPATH . '/php/RichText.php';
 
@@ -19,6 +20,10 @@ $status = Cooperations::status($cooperation);
 $showPersons = (bool) array_intersect(['persons', 'persons-role'], $fieldIds) && !empty($cooperation['persons']);
 $showUnits = (bool) array_intersect(['units', 'departments'], $fieldIds) && !empty($cooperation['units']);
 $hasSidebar = $showPersons || $showUnits;
+$availableInfrastructures = Cooperations::readableInfrastructures($osiris, $Settings);
+$linkedInfrastructures = array_intersect_key($availableInfrastructures, array_flip(DB::doc2Arr($cooperation['infrastructures'] ?? [])));
+$connectableInfrastructures = Infrastructure::connectionOptions($osiris, $Settings);
+$canConnectInfrastructures = $canEdit && $connectableInfrastructures;
 $details = [];
 $heading = null;
 foreach ($fields as $field) {
@@ -96,6 +101,46 @@ foreach ($fields as $field) {
             </aside>
         <?php endif; ?>
     </div>
+
+    <?php if ($linkedInfrastructures || $canConnectInfrastructures): ?>
+        <section id="infrastructures" class="mt-20">
+            <h2><i class="ph-duotone ph-cube-transparent"></i> <?= t('common.infrastructures') ?></h2>
+            <?php if ($canConnectInfrastructures): ?>
+                <a class="btn primary mb-10" href="#connectInfrastructuresModal"><i class="ph ph-link"></i> <?= t('cooperations.connect_infrastructures') ?></a>
+            <?php endif; ?>
+            <?php if ($linkedInfrastructures): ?>
+                <div class="row row-eq-spacing my-0">
+                    <?php foreach ($linkedInfrastructures as $linkedInfrastructure): ?>
+                        <div class="col-md-6">
+                            <a class="module d-block h-full" href="<?= ROOTPATH ?>/infrastructures/view/<?= e($linkedInfrastructure['_id']) ?>">
+                                <span class="badge signal mb-5"><i class="ph ph-cube-transparent" aria-hidden="true"></i> <?= t('common.infrastructure') ?></span>
+                                <h5 class="my-0"><?= e(localized($linkedInfrastructure['name'])) ?></h5>
+                                <?php if (!empty(localized($linkedInfrastructure['subtitle'] ?? ''))): ?>
+                                    <p class="text-muted mt-5 mb-0"><?= e(localized($linkedInfrastructure['subtitle'])) ?></p>
+                                <?php endif; ?>
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <p class="text-muted"><?= t('cooperations.no_infrastructures') ?></p>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+    <?php if ($canConnectInfrastructures): ?>
+        <div class="modal modal-lg" id="connectInfrastructuresModal" tabindex="-1" role="dialog" aria-labelledby="connect-infrastructures-title">
+            <div class="modal-dialog"><div class="modal-content">
+                <a href="#close-modal" class="close" aria-label="<?= e(t('action.close')) ?>">&times;</a>
+                <h2 class="title" id="connect-infrastructures-title"><?= t('cooperations.connect_infrastructures') ?></h2>
+                <?php
+                $doc = ['infrastructures' => array_values(array_intersect(DB::doc2Arr($cooperation['infrastructures'] ?? []), array_keys($connectableInfrastructures)))];
+                $user = $_SESSION['username'];
+                $infrastructureConnectionAction = ROOTPATH . '/crud/cooperations/update-resources/' . $id;
+                include BASEPATH . '/components/connect-infrastructures.php';
+                ?>
+            </div></div>
+        </div>
+    <?php endif; ?>
 
     <?php if ($canEdit): ?>
         <div class="modal" id="deleteCooperationModal" tabindex="-1" role="dialog" aria-labelledby="delete-cooperation-title">

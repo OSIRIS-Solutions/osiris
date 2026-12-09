@@ -61,6 +61,35 @@ class Infrastructure extends DB
         return $this->roles[$role][t('common.this_language')] ?? $role;
     }
 
+    public static function connectionOptions($database, $settings): array
+    {
+        if (!$settings->featureEnabled('infrastructures')) return [];
+        $all = $settings->hasPermission('infrastructures.connect') || $settings->hasPermission('infrastructures.edit');
+        $options = [];
+        foreach ($database->infrastructures->find([], ['projection' => ['id' => 1, 'name' => 1, 'subtitle' => 1, 'persons' => 1]]) as $infrastructure) {
+            $allowed = $all;
+            foreach ($infrastructure['persons'] ?? [] as $person) {
+                if (($person['user'] ?? null) === ($_SESSION['username'] ?? null)) $allowed = true;
+            }
+            if ($allowed && is_string($infrastructure['id'] ?? null) && $infrastructure['id'] !== '') $options[$infrastructure['id']] = $infrastructure;
+        }
+        return $options;
+    }
+
+    public static function connectionValues($input, $previous, $database, $settings): array
+    {
+        if ($input === '' || $input === null) $input = [];
+        if (!is_array($input)) throw new InvalidArgumentException(t('infrastructures.invalid_connection'));
+        $available = self::connectionOptions($database, $settings);
+        $selected = [];
+        foreach ($input as $id) {
+            if ($id === '') continue; // Empty-selection sentinel used by the activity editor.
+            if (!is_string($id) || !isset($available[$id])) throw new InvalidArgumentException(t('infrastructures.invalid_connection'));
+            $selected[] = $id;
+        }
+        $hidden = array_diff(DB::doc2Arr($previous ?? []), array_keys($available));
+        return array_values(array_unique(array_merge($hidden, $selected)));
+    }
 
     public static function getLogo($infrastructure, $class = "infrastructure-logo", $alt = "")
     {

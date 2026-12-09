@@ -27,4 +27,8 @@ return [
     'period_filter_hint' => 'Includes cooperations whose duration overlaps the selected period. Entries without a valid duration are excluded when a period filter is applied.',
     'unknown' => 'Unknown duration',
     'kind' => 'Kind of cooperation',
+    'connect_infrastructures' => 'Link infrastructures',
+    'no_infrastructures' => 'No infrastructures have been linked yet.',
+    'invalid_infrastructure' => 'Please select valid infrastructures that you can access.',
+    'infrastructures_saved' => 'The linked infrastructures have been saved.',
 ];

@@ -143,6 +143,30 @@ final class Cooperations
         return 'active';
     }
 
+    /** Use the infrastructure module's view rule, including membership-based access. */
+    public static function readableInfrastructures($database, $settings): array
+    {
+        if (!$settings->featureEnabled('infrastructures')) return [];
+        $infrastructures = [];
+        foreach ($database->infrastructures->find([], ['projection' => ['id' => 1, 'name' => 1, 'subtitle' => 1, 'persons' => 1]]) as $infrastructure) {
+            $readable = $settings->hasPermission('infrastructures.view');
+            foreach ($infrastructure['persons'] ?? [] as $person) {
+                if (($person['user'] ?? null) === ($_SESSION['username'] ?? null)) $readable = true;
+            }
+            if ($readable && is_string($infrastructure['id'] ?? null) && $infrastructure['id'] !== '') {
+                $infrastructures[$infrastructure['id']] = $infrastructure;
+            }
+        }
+        return $infrastructures;
+    }
+
+    /** Public infrastructure IDs match the existing activity connection workflow. */
+    public static function infrastructureLinks($input, array $cooperation, $database, $settings): array
+    {
+        require_once __DIR__ . '/Infrastructure.php';
+        return Infrastructure::connectionValues($input, $cooperation['infrastructures'] ?? [], $database, $settings);
+    }
+
     /** Read-only overview adapter; partner lists remain authoritative in their source modules. */
     public static function overviewRows($database, $settings): iterable
     {

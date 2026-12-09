@@ -538,6 +538,12 @@ Route::post('/crud/infrastructures/delete/([A-Za-z0-9]*)', function ($id) {
     //     ['$pull' => ['infrastructures' => $infrastructure['id']]]
     // );
 
+    // Cooperation resource links use the same public infrastructure IDs as activities.
+    $osiris->cooperations->updateMany(
+        ['infrastructures' => $infrastructure['id']],
+        ['$pull' => ['infrastructures' => $infrastructure['id']]]
+    );
+
     // remove infrastructure
     $osiris->infrastructures->deleteOne(
         ['_id' => $DB::to_ObjectID($id)]

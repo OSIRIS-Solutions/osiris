@@ -283,9 +283,26 @@ Route::post('/crud/cooperations/update-resources/([a-fA-F0-9]{24})', function ($
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Update project/infrastructure links, respecting the linked entities' permissions.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    if (!$Settings->featureEnabled('infrastructures')) {
+        http_response_code(404);
+        return abortwith(404, t('common.infrastructures'), '/cooperations/view/' . $id);
+    }
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperation = Cooperations::find($osiris, $id);
+    try {
+        $infrastructures = Cooperations::infrastructureLinks($_POST['infrastructures'] ?? [], $cooperation, $osiris, $Settings);
+    } catch (InvalidArgumentException $error) {
+        http_response_code(400);
+        return abortwith(400, e($error->getMessage()), '/cooperations/view/' . $id);
+    }
+    $osiris->cooperations->updateOne(['_id' => $cooperation['_id']], ['$set' => [
+        'infrastructures' => $infrastructures,
+        'updated' => date('Y-m-d'),
+        'updated_by' => $_SESSION['username'],
+    ]]);
+    $_SESSION['msg'] = t('cooperations.infrastructures_saved');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/cooperations/view/' . $id . '#infrastructures');
 }, 'login');
 
 Route::get('/cooperations/documents/([a-fA-F0-9]{24})/download/([a-fA-F0-9]{24})', function ($id, $documentId) {
