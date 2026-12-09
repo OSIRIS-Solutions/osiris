@@ -677,6 +677,7 @@ return [
     'please_click_on_the_button_above_to_update_automatically' => 'Please click on the button above to update automatically.',
     'standard_rest_api' => 'Standard REST API',
     'mcp_api' => 'MCP API',
+    'execute_aggregations' => 'Execute aggregation queries',
     'read_activities' => 'Read activities',
     'read_catalogs_e_g_organizational_groups' => 'Read catalogs (e.g. organizational groups)',
     'read_dashboard_data' => 'Read dashboard data',

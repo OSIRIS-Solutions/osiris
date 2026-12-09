@@ -2080,7 +2080,13 @@ Route::post('/api/aggregate', function () {
     $collectionName = $body['collection'] ?? '';
     $pipeline = $body['pipeline'] ?? [];
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    // Sessions require the tool permission; external clients require an explicit scope.
+    $sessionAllowed = ($_SESSION['loggedin'] ?? false) === true
+        && !empty($_SESSION['username'])
+        && $Settings->hasPermission('aggregate.see')
+        && apikey_check();
+    $clientKey = is_string($_GET['apikey'] ?? null) ? $_GET['apikey'] : null;
+    if (!$sessionAllowed && !(new ApiClient())->authenticate('api', ['aggregate.execute'], $clientKey)) {
         echo return_permission_denied();
         die;
     }

@@ -679,6 +679,7 @@ return [
     'please_click_on_the_button_above_to_update_automatically' => 'Bitte click auf den Knopf oben, um die Liste automatisch zu aktualisieren.',
     'standard_rest_api' => 'Standard-REST-API',
     'mcp_api' => 'MCP-API',
+    'execute_aggregations' => 'Aggregationsabfragen ausführen',
     'read_activities' => 'Aktivitäten lesen',
     'read_catalogs_e_g_organizational_groups' => 'Kataloge lesen (z.B. Organisationsgruppen)',
     'read_dashboard_data' => 'Dashboard-Daten lesen',
