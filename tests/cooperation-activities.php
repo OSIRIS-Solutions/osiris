@@ -90,7 +90,7 @@ $osiris->activities->insertOne(['_id' => $hiddenActivity, 'cooperations' => [(st
 $cooperation = Cooperations::find($osiris, (string) $first);
 $view = preg_replace('/^require_once .*;\R/m', '', file_get_contents(BASEPATH . '/pages/cooperations/view.php'));
 ob_start(); eval('?>' . $view); $html = ob_get_clean();
-check(str_contains($html, "initActivities('#cooperation-activities-table', {filter: " . je(['cooperations' => (string) $first])), 'The cooperation page uses the shared activity initializer with its cooperation filter.');
+check(str_contains($html, 'data-activity-filter="' . e(je(['cooperations' => (string) $first])) . '"') && str_contains($html, '/js/organization.js'), 'The cooperation page uses shared tab navigation and lazy activity initialization with its cooperation filter.');
 check(str_contains($html, '<tbody></tbody>') && !str_contains($html, 'Confidential activity') && !str_contains($html, '<strong>Visible activity</strong>'), 'Activity rows are loaded through the shared API rather than rendered separately.');
 $delete = Route::$routes['POST /crud/cooperations/delete/([a-fA-F0-9]{24})'][0];
 $delete((string) $first);

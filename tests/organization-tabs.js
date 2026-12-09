@@ -19,7 +19,7 @@ const sections = tabs.map(item => ({
     querySelectorAll: () => item.dataset.organizationTab === 'activities' ? [table] : [],
     querySelector: () => null
 }));
-const page = {querySelectorAll: selector => selector === '[data-organization-tab]' ? tabs : sections};
+const page = {querySelectorAll: selector => selector.includes('[data-organization-tab]') ? tabs : sections};
 function jQuery() { return {DataTable: () => ({columns: {adjust: () => { adjustments++; return {}; }}})}; }
 jQuery.fn = {DataTable: {isDataTable: target => initialized.has(target)}};
 const window = {location: {hash: '#section-cooperations'}, addEventListener: (event, handler) => { handlers[event] = handler; }};
@@ -38,4 +38,14 @@ assert.equal(loads.length, 1, 'Revisiting a tab does not reload the table');
 assert(adjustments > 0, 'Existing tables adjust after becoming visible');
 window.location.hash = '#section-general'; handlers.hashchange();
 assert.deepEqual(sections.map(section => section.hidden), [false, true, true], 'Hash navigation returns to general information');
+tabs.forEach(item => { item.dataset.cooperationTab = item.dataset.organizationTab; delete item.dataset.organizationTab; });
+sections.forEach(item => { item.dataset.cooperationSection = item.dataset.organizationSection; delete item.dataset.organizationSection; });
+sections[2].querySelectorAll = () => [table];
+table.dataset.activityFilter = JSON.stringify({cooperations: 'cooperation-A'});
+delete table.dataset.organizationActivities;
+initialized.clear();
+window.location.hash = '#section-activities'; handlers.ready();
+assert.equal(loads.at(-1).data.filter.cooperations, 'cooperation-A', 'The same tab controller initializes cooperation activities');
+window.location.hash = '#section-general'; handlers.hashchange();
+assert.deepEqual(sections.map(section => section.hidden), [false, true, true], 'Shared navigation also handles cooperation sections');
 console.log('Organization tab navigation checks passed.');
