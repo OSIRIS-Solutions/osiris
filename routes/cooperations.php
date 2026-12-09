@@ -305,7 +305,10 @@ Route::post('/crud/cooperations/delete/([a-fA-F0-9]{24})', function ($id) {
     require_once BASEPATH . '/php/Cooperations.php';
     $cooperation = Cooperations::find($osiris, $id);
     $osiris->activities->updateMany(['cooperations' => $id], ['$pull' => ['cooperations' => $id]]);
-    // Document storage is introduced in a later step.
+    require_once BASEPATH . '/php/UploadedDocuments.php';
+    foreach ($osiris->uploads->find(['type' => 'cooperations', 'id' => (string) $cooperation['_id']]) as $document) {
+        UploadedDocuments::delete($osiris, DB::doc2Arr($document));
+    }
     $osiris->cooperations->deleteOne(['_id' => $cooperation['_id']]);
     unset($_SESSION['cooperation_form'][$id]);
     $_SESSION['msg'] = t('cooperations.deleted');
@@ -397,9 +400,10 @@ Route::get('/cooperations/documents/([a-fA-F0-9]{24})/download/([a-fA-F0-9]{24})
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Validate that the document belongs to this cooperation, then serve the protected file.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    require_once BASEPATH . '/php/Cooperations.php';
+    require_once BASEPATH . '/php/UploadedDocuments.php';
+    $document = Cooperations::document($osiris, $id, $documentId);
+    UploadedDocuments::serve(UploadedDocuments::path($document), $document['filename'], ($_GET['download'] ?? '') === '1', true);
 }, 'login');
 
 Route::post('/crud/cooperations/([a-fA-F0-9]{24})/documents/upload', function ($id) {
@@ -415,9 +419,36 @@ Route::post('/crud/cooperations/([a-fA-F0-9]{24})/documents/upload', function ($
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Upload a confidential document for this cooperation.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    require_once BASEPATH . '/php/Cooperations.php';
+    require_once BASEPATH . '/php/UploadedDocuments.php';
+    $cooperation = Cooperations::find($osiris, $id);
+    $documentId = new MongoDB\BSON\ObjectId();
+    $target = null;
+    try {
+        $name = $_POST['name'] ?? '';
+        $description = $_POST['description'] ?? '';
+        if (!is_string($name) || !is_string($description)) throw new InvalidArgumentException(t('error.no_values'));
+        [$file, $filename, $extension, $mime] = UploadedDocuments::upload();
+        $document = [
+            '_id' => $documentId, 'type' => 'cooperations', 'id' => (string) $cooperation['_id'],
+            'filename' => $filename, 'extension' => $extension, 'mimetype' => $mime,
+            'size' => filesize($file['tmp_name']), 'confidential' => true,
+            'name' => mb_substr(trim(strip_tags($name)), 0, 200) ?: $filename,
+            'description' => mb_substr(trim(strip_tags($description)), 0, 500),
+            'uploaded' => date('Y-m-d H:i:s'), 'uploaded_by' => $_SESSION['username'],
+        ];
+        $target = UploadedDocuments::path($document);
+        if (!move_uploaded_file($file['tmp_name'], $target)) throw new RuntimeException();
+        if (!chmod($target, 0600)) throw new RuntimeException();
+        $osiris->uploads->insertOne($document);
+        $_SESSION['msg'] = t('common.document_uploaded_successfully');
+        $_SESSION['msg_type'] = 'success';
+    } catch (Throwable $error) {
+        if ($target !== null && is_file($target)) unlink($target);
+        $_SESSION['msg'] = $error instanceof InvalidArgumentException ? e($error->getMessage()) : t('common.the_document_could_not_be_saved');
+        $_SESSION['msg_type'] = 'error';
+    }
+    header('Location: ' . ROOTPATH . '/cooperations/view/' . $id . '#section-documents');
 }, 'login');
 
 Route::post('/crud/cooperations/([a-fA-F0-9]{24})/documents/delete/([a-fA-F0-9]{24})', function ($id, $documentId) {
@@ -433,7 +464,16 @@ Route::post('/crud/cooperations/([a-fA-F0-9]{24})/documents/delete/([a-fA-F0-9]{
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
-    // TODO: Validate that the document belongs to this cooperation, then delete it.
-    http_response_code(501);
-    return abortwith(501, t('cooperations.not_implemented'), '/');
+    require_once BASEPATH . '/php/Cooperations.php';
+    require_once BASEPATH . '/php/UploadedDocuments.php';
+    $document = Cooperations::document($osiris, $id, $documentId);
+    try {
+        UploadedDocuments::delete($osiris, $document);
+        $_SESSION['msg'] = t('common.document_deleted_successfully');
+        $_SESSION['msg_type'] = 'success';
+    } catch (RuntimeException $error) {
+        $_SESSION['msg'] = e($error->getMessage());
+        $_SESSION['msg_type'] = 'error';
+    }
+    header('Location: ' . ROOTPATH . '/cooperations/view/' . $id . '#section-documents');
 }, 'login');

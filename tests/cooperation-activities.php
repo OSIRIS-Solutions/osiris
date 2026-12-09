@@ -29,7 +29,7 @@ $Settings = new class {
     public function contentLanguages() { return ['en', 'de']; }
 };
 $osiris = (object) [];
-foreach (['activities', 'cooperations', 'organizations', 'persons', 'adminGeneral', 'adminFields', 'adminTypes'] as $collection) $osiris->$collection = new CooperationActivityCollection();
+foreach (['uploads', 'activities', 'cooperations', 'organizations', 'persons', 'adminGeneral', 'adminFields', 'adminTypes'] as $collection) $osiris->$collection = new CooperationActivityCollection();
 DB::$database = $osiris; $DB = new DB();
 $osiris->persons->insertOne(['username' => 'reviewer', 'roles' => []]);
 setupDefaults($osiris, ['cooperations']);

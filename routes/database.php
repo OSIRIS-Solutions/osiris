@@ -41,7 +41,7 @@ Route::get('/uploads/(.*)', function ($requestedPath) {
 
     // Files created by the generic upload are named after their MongoDB ID.
     // Apply the same permissions that are used in the corresponding views.
-    if (preg_match('/^([a-f0-9]{24})\.[a-z0-9]+$/i', $requestedPath, $matches)) {
+    if (preg_match('/^([a-f0-9]{24})\.[a-z0-9]+$/i', basename($filePath), $matches)) {
         $document = $osiris->uploads->findOne(['_id' => DB::to_ObjectID($matches[1])]);
         if (empty($document)) {
             return abortwith(404, t('common.file'));
@@ -51,7 +51,13 @@ Route::get('/uploads/(.*)', function ($requestedPath) {
         $type = (string) ($document['type'] ?? '');
         $allowed = false;
 
-        if ($type === 'central') {
+        if ($type === 'cooperations') {
+            $allowed = $Settings->featureEnabled('cooperations')
+                && $Settings->hasPermission('cooperations.view')
+                && $Settings->hasPermission('cooperations.documents')
+                && DB::is_ObjectID((string) ($document['id'] ?? ''))
+                && $osiris->cooperations->findOne(['_id' => DB::to_ObjectID($document['id'])]) !== null;
+        } elseif ($type === 'central') {
             $allowed = $Settings->hasPermission('documents.central')
                 || $Settings->hasPermission('documents.manage');
         } elseif ($type === 'activities') {
@@ -106,7 +112,8 @@ Route::get('/uploads/(.*)', function ($requestedPath) {
     header('Content-Type: ' . $mimeType);
     header('Content-Length: ' . filesize($filePath));
     header('X-Content-Type-Options: nosniff');
-    header('Cache-Control: private, max-age=3600');
+    header('Cache-Control: ' . (($document['type'] ?? '') === 'cooperations' ? 'private, no-store, max-age=0' : 'private, max-age=3600'));
+    if (($document['type'] ?? '') === 'cooperations') header("Content-Security-Policy: sandbox; default-src 'none'");
     header("Content-Disposition: $disposition; filename=\"file\"; filename*=UTF-8''" . rawurlencode($downloadFilename));
     readfile($filePath);
     die;
@@ -300,7 +307,7 @@ Route::get('/documents/?(central|connected)?', function ($type = null) {
         $filter = ['type' => 'central'];
     } elseif ($type === 'connected' && ($connectPerm)) {
         $filter = [
-            'type' => ['$ne' => 'central']
+            'type' => ['$nin' => ['central', 'cooperations']]
         ];
     } else {
         return abortwith(403, t('common.you_do_not_have_permission_to_view_this_type_of_documents'), '/');
@@ -376,101 +383,12 @@ function centralDocumentMetadata(array $values): array
 
 function centralDocumentUpload(): array
 {
-    $fileSizeLimit = Settings::getMaxFileSize('25M');
-    $postSizeLimit = Settings::convertToBytes(ini_get('post_max_size'));
-    $contentLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    if ($postSizeLimit > 0 && $contentLength > $postSizeLimit) {
-        redirectFromCentralDocuments(t('common.files_may_be_up_to_filesizelimit_in_size', replace: ['fileSizeLimit' => $fileSizeLimit['human']]));
+    require_once BASEPATH . '/php/UploadedDocuments.php';
+    try {
+        return UploadedDocuments::upload();
+    } catch (InvalidArgumentException $error) {
+        redirectFromCentralDocuments($error->getMessage());
     }
-
-    if (!isset($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) {
-        redirectFromCentralDocuments(t('common.please_select_a_file'));
-    }
-
-    $file = $_FILES['file'];
-    if ($file['error'] !== UPLOAD_ERR_OK) {
-        $message = match ($file['error']) {
-            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => t('common.the_file_is_too_large'),
-            UPLOAD_ERR_PARTIAL => t('common.the_file_was_only_partially_uploaded'),
-            UPLOAD_ERR_NO_TMP_DIR => t('common.the_temporary_upload_directory_is_missing'),
-            UPLOAD_ERR_CANT_WRITE => t('common.the_file_could_not_be_written_to_disk'),
-            UPLOAD_ERR_EXTENSION => t('common.a_php_extension_stopped_the_upload'),
-            default => t('common.the_file_could_not_be_uploaded'),
-        };
-        redirectFromCentralDocuments($message);
-    }
-
-    if ((int) $file['size'] <= 0 || ($fileSizeLimit['bytes'] > 0 && (int) $file['size'] > $fileSizeLimit['bytes'])) {
-        redirectFromCentralDocuments(t('common.files_may_be_up_to_filesizelimit_in_size', replace: ['fileSizeLimit' => $fileSizeLimit['human']]));
-    }
-
-    $filename = trim(basename((string) $file['name']));
-    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-    $allowedExtensions = [
-        'pdf',
-        'doc',
-        'docx',
-        'xls',
-        'xlsx',
-        'ppt',
-        'pptx',
-        'odt',
-        'ods',
-        'odp',
-        'rtf',
-        'txt',
-        'csv',
-        'zip',
-        'jpg',
-        'jpeg',
-        'png',
-        'svg',
-    ];
-    if ($filename === '' || !in_array($extension, $allowedExtensions, true)) {
-        redirectFromCentralDocuments(t('common.this_file_type_is_not_supported_please_upload_a_common_document_spreadsheet'));
-    }
-
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: 'application/octet-stream';
-    $blockedMimes = ['text/html', 'application/x-httpd-php', 'application/x-php', 'application/x-executable'];
-    if (in_array($mime, $blockedMimes, true)) {
-        redirectFromCentralDocuments(t('common.this_file_type_is_not_supported'));
-    }
-
-    if (in_array($extension, ['jpg', 'jpeg', 'png'], true)) {
-        $expectedMime = $extension === 'png' ? 'image/png' : 'image/jpeg';
-        $image = @getimagesize($file['tmp_name']);
-        if ($image === false || $mime !== $expectedMime || ($image['mime'] ?? null) !== $expectedMime) {
-            redirectFromCentralDocuments(t('common.the_selected_image_is_invalid_or_does_not_match_its_file_extension'));
-        }
-    }
-
-    if ($extension === 'svg') {
-        $allowedSvgMimes = ['image/svg+xml', 'application/xml', 'text/xml', 'text/plain'];
-        $svgSource = file_get_contents($file['tmp_name']);
-        $containsDocumentType = $svgSource !== false && preg_match('/<!DOCTYPE|<!ENTITY/i', $svgSource);
-
-        $previousLibxmlState = libxml_use_internal_errors(true);
-        $svgDocument = new DOMDocument();
-        $svgLoaded = $svgSource !== false
-            && !$containsDocumentType
-            && $svgDocument->loadXML($svgSource, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_COMPACT);
-        libxml_clear_errors();
-        libxml_use_internal_errors($previousLibxmlState);
-
-        $root = $svgLoaded ? $svgDocument->documentElement : null;
-        $isSvg = $root !== null
-            && strtolower($root->localName) === 'svg'
-            && $root->namespaceURI === 'http://www.w3.org/2000/svg';
-
-        if (!in_array($mime, $allowedSvgMimes, true) || !$isSvg) {
-            redirectFromCentralDocuments(t('common.the_selected_svg_file_is_invalid_or_does_not_match_its_file_extens'));
-        }
-
-        // Keep metadata consistent across systems where finfo reports SVG as XML or text.
-        $mime = 'image/svg+xml';
-    }
-
-    return [$file, $filename, $extension, $mime];
 }
 
 function centralDocumentById($osiris, string $id)
@@ -678,6 +596,7 @@ Route::post('/data/upload', function () {
     include_once BASEPATH . "/php/init.php";
 
     $values = $_POST['values'] ?? [];
+    if (($values['type'] ?? null) === 'cooperations') return abortwith(403, t('cooperations.no_permission'));
 
     if (!isset($values['type']) || !isset($values['id'])) {
         die(t('common.invalid_request_missing_type_or_id'));
@@ -792,6 +711,7 @@ Route::post('/data/delete', function () {
 
     // get the document from the database
     $document = $osiris->uploads->findOne(['_id' => DB::to_ObjectID($id)]);
+    if (($document['type'] ?? null) === 'cooperations') return abortwith(403, t('cooperations.no_permission'));
     if (empty($document)) {
         die("Dokument nicht gefunden");
     }
@@ -823,6 +743,7 @@ Route::post('/data/document/update', function () {
     }
     $id = $_POST['id'];
     $document = $osiris->uploads->findOne(['_id' => DB::to_ObjectID($id)]);
+    if (($document['type'] ?? null) === 'cooperations') return abortwith(403, t('cooperations.no_permission'));
     if (empty($document)) {
         die("Dokument nicht gefunden");
     }

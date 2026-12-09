@@ -5,6 +5,7 @@ ob_start(); require __DIR__ . '/cooperation-forms.php'; $baselineOutput = ob_get
 ob_start(); $baselineChecks = $checks;
 loadIsolated('php/Groups.php');
 loadIsolated('php/Infrastructure.php');
+require_once BASEPATH . '/php/UploadedDocuments.php';
 class Html { public function __construct(public readonly string $value) {} }
 class CooperationCollection extends SetupCollection
 {
@@ -37,6 +38,7 @@ class CooperationCollection extends SetupCollection
 $activityReferences = new CooperationCollection();
 $activityReferences->documents = $osiris->activities->documents;
 $osiris->activities = $activityReferences;
+$osiris->uploads = new CooperationCollection();
 $osiris->cooperations = new CooperationCollection();
 $osiris->adminGeneral = new SetupCollection();
 setupDefaults($osiris, ['cooperations']);
@@ -58,7 +60,6 @@ foreach ($routes as $key => [$callback, $middleware]) {
     check($middleware === 'login', 'The route requires login: ' . $key);
     $documentRoute = str_contains($key, '/documents/');
     $editRoute = !$documentRoute && (str_starts_with($key, 'POST ') || preg_match('#/cooperations/(new|edit|follow-up)(/|$)#', $key));
-    $implemented = !$documentRoute;
     foreach ([false, true] as $enabled) {
         for ($mask = 0; $mask < 8; $mask++) {
             $Settings->enabled = $enabled;
@@ -70,7 +71,7 @@ foreach ($routes as $key => [$callback, $middleware]) {
             $_POST = ['values' => $input];
             $before = serialize($osiris->cooperations);
             $allowed = ($mask & 1) && (!$editRoute || ($mask & 2)) && (!$documentRoute || ($mask & 4));
-            $expected = !$enabled ? 404 : (!$allowed ? 403 : ($implemented ? (str_starts_with($key, 'POST ') ? 302 : 200) : 501));
+            $expected = !$enabled ? 404 : (!$allowed ? 403 : ($documentRoute && !str_ends_with($key, '/upload') ? 404 : (str_starts_with($key, 'POST ') ? 302 : 200)));
             http_response_code(200);
             try {
                 $callback(...array_fill(0, substr_count($key, '([a-fA-F0-9]{24})'), $id));

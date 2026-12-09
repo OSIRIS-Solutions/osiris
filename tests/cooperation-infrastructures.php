@@ -14,7 +14,7 @@ $Settings = new class {
     public function get($key, $default = null) { return $default; }
 };
 $osiris = (object) [];
-foreach (['persons', 'organizations', 'infrastructures', 'cooperations', 'activities', 'projects', 'adminGeneral', 'adminFields', 'adminTypes'] as $collection) $osiris->$collection = new CooperationCollection();
+foreach (['uploads', 'persons', 'organizations', 'infrastructures', 'cooperations', 'activities', 'projects', 'adminGeneral', 'adminFields', 'adminTypes'] as $collection) $osiris->$collection = new CooperationCollection();
 DB::$database = $osiris; $DB = new DB();
 $osiris->persons->insertOne(['username' => 'reviewer', 'roles' => []]);
 setupDefaults($osiris, ['cooperations']);

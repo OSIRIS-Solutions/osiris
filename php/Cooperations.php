@@ -51,6 +51,19 @@ final class Cooperations
         return DB::doc2Arr($document);
     }
 
+    public static function document($database, string $id, string $documentId): array
+    {
+        $cooperation = self::find($database, $id);
+        $document = $database->uploads->findOne([
+            '_id' => DB::to_ObjectID($documentId), 'type' => 'cooperations', 'id' => (string) $cooperation['_id'],
+        ]);
+        if ($document === null) {
+            http_response_code(404);
+            abortwith(404, t('common.document_not_found'));
+        }
+        return DB::doc2Arr($document);
+    }
+
     /** Only independent cooperation records can be linked from an activity. */
     public static function activityConnections(array $activity, $database, $settings): array
     {

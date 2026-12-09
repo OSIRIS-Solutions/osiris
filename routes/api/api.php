@@ -2139,6 +2139,23 @@ Route::post('/api/aggregate', function () {
             }
         }
 
+        // Validate nested collection reads too: the root whitelist alone does not cover joins.
+        $nodesToCheck = [$pipeline];
+        while ($nodesToCheck) {
+            foreach (array_pop($nodesToCheck) as $operator => $value) {
+                if (in_array($operator, $forbiddenStages, true)) {
+                    throw new InvalidArgumentException('Write stages are not allowed.');
+                }
+                $referencedCollection = null;
+                if (in_array($operator, ['$lookup', '$graphLookup'], true)) $referencedCollection = $value['from'] ?? null;
+                if ($operator === '$unionWith') $referencedCollection = is_string($value) ? $value : ($value['coll'] ?? null);
+                if ($referencedCollection !== null && (!is_string($referencedCollection) || !in_array($referencedCollection, $allowedCollections, true))) {
+                    throw new InvalidArgumentException('The referenced collection is not available through this API.');
+                }
+                if (is_array($value)) $nodesToCheck[] = $value;
+            }
+        }
+
         $collection = $osiris->selectCollection($collectionName);
 
         $cursor = $collection->aggregate(

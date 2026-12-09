@@ -19,6 +19,7 @@ return [
     'follow_up' => 'Folgekooperation erstellen',
     'predecessor' => 'Vorgängerkooperation',
     'follow_ups' => 'Folgekooperationen',
+    'confidential_documents' => 'Alle Kooperationsdokumente sind vertraulich und nur mit dem Recht zur Verwaltung von Kooperationsdokumenten zugänglich.',
     'invalid_predecessor' => 'Bitte wähle eine gültige Vorgängerkooperation aus.',
     'follow_up_hint' => 'Die konfigurierten Stammdaten sind vorausgefüllt. Bitte erfasse einen neuen Zeitraum. Dokumente sowie Verknüpfungen zu Infrastrukturen und Aktivitäten werden nicht übernommen. Die bisherige Laufzeit findest du in der Übersicht der bestehenden Kooperationen.',
     'saved' => 'Die Kooperation wurde gespeichert.',

@@ -19,6 +19,7 @@ return [
     'follow_up' => 'Create follow-up cooperation',
     'predecessor' => 'Predecessor cooperation',
     'follow_ups' => 'Follow-up cooperations',
+    'confidential_documents' => 'All cooperation documents are confidential and require permission to manage cooperation documents.',
     'invalid_predecessor' => 'Please select a valid predecessor cooperation.',
     'follow_up_hint' => 'Configured metadata is prefilled. Please enter a new period. Documents and links to infrastructures and activities are not copied. The previous period is shown in the existing cooperations overview.',
     'saved' => 'The cooperation has been saved.',

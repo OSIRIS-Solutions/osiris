@@ -8,6 +8,8 @@ require_once BASEPATH . '/php/RichText.php';
 
 $id = (string) $cooperation['_id'];
 $canEdit = $Settings->hasPermission('cooperations.edit');
+$canManageDocuments = $Settings->hasPermission('cooperations.documents');
+$documents = $canManageDocuments ? $osiris->uploads->find(['type' => 'cooperations', 'id' => $id], ['sort' => ['uploaded' => -1]])->toArray() : [];
 $fields = Cooperations::visibleFields($osiris);
 $fieldIds = array_column($fields, 'id');
 $modules = new Modules($cooperation, entity: 'cooperations');
@@ -112,6 +114,9 @@ foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], '
         <?php if ($linkedInfrastructures || $canConnectInfrastructures): ?>
             <a href="#section-infrastructures" class="btn" data-cooperation-tab="infrastructures"><i class="ph ph-cube-transparent" aria-hidden="true"></i> <?= t('common.infrastructures') ?> <span class="index"><?= count($linkedInfrastructures) ?></span></a>
         <?php endif; ?>
+        <?php if ($canManageDocuments): ?>
+            <a href="#section-documents" class="btn" data-cooperation-tab="documents"><i class="ph ph-lock" aria-hidden="true"></i> <?= t('common.documents') ?> <span class="index"><?= count($documents) ?></span></a>
+        <?php endif; ?>
     </nav>
     <section id="section-details" data-cooperation-section="details">
         <div class="row row-eq-spacing mt-0">
@@ -160,7 +165,7 @@ foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], '
 
     <?php if ($linkedInfrastructures || $canConnectInfrastructures): ?>
         <section id="section-infrastructures" data-cooperation-section="infrastructures" hidden>
-             <?php if ($canConnectInfrastructures): ?>
+            <?php if ($canConnectInfrastructures): ?>
                 <a class="btn primary float-right" href="#connectInfrastructuresModal"><i class="ph ph-link"></i> <?= t('cooperations.connect_infrastructures') ?></a>
             <?php endif; ?>
             <h2 class="mt-0"><i class="ph-duotone ph-cube-transparent"></i> <?= t('common.infrastructures') ?></h2>
@@ -181,6 +186,58 @@ foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], '
             <?php else: ?>
                 <p class="text-muted"><?= t('cooperations.no_infrastructures') ?></p>
             <?php endif; ?>
+        </section>
+    <?php endif; ?>
+    <?php if ($canManageDocuments): ?>
+        <section id="section-documents" data-cooperation-section="documents" hidden class="w-800 mw-full">
+            <h2 class="mt-0"><i class="ph ph-lock text-primary"></i> <?= t('common.documents') ?></h2>
+            <table class="table">
+                <tbody>
+                    <?php if (!$documents): ?>
+                        <tr>
+                            <td><?= t('common.no_documents_available') ?></td>
+                        </tr>
+                    <?php endif; ?>
+                    <?php foreach ($documents as $document):
+                        $fileUrl = ROOTPATH . '/cooperations/documents/' . $id . '/download/' . $document['_id']; ?>
+                        <tr>
+                            <td>
+                                <div class="dropdown float-right">
+                                    <button class="btn link" data-toggle="dropdown" type="button" id="delete-doc-<?= e($document['_id']) ?>" aria-haspopup="true" aria-expanded="false" aria-label="<?= e(t('action.delete')) ?>"><i class="ph ph-trash text-danger"></i></button>
+                                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="delete-doc-<?= e($document['_id']) ?>">
+                                        <div class="content">
+                                            <form action="<?= ROOTPATH ?>/crud/cooperations/<?= e($id) ?>/documents/delete/<?= e($document['_id']) ?>" method="post">
+                                                <span class="text-danger"><?= t('common.do_you_want_to_delete_this_document') ?></span>
+                                                <button class="btn btn-block danger" type="submit"><?= t('action.delete') ?></button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <h6 class="m-0"><a href="<?= e($fileUrl) ?>" target="_blank" rel="noopener noreferrer"><?= e($document['name'] ?: $document['filename']) ?></a></h6>
+                                <p class="mb-0"><?= e($document['description'] ?? '') ?></p>
+                                <div class="font-size-12 text-muted">
+                                    <?= e($document['filename']) ?> (<?= (int) $document['size'] ?> Bytes)<br>
+                                    <?= t('common.uploaded_by') ?> <?= e($document['uploaded_by'] ?? '') ?> <?= t('common.on') ?> <?= e(format_date($document['uploaded'])) ?>
+                                </div>
+                                <a class="btn small mt-5" href="<?= e($fileUrl) ?>?download=1"><i class="ph ph-download"></i> <?= t('common.download') ?></a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <form action="<?= ROOTPATH ?>/crud/cooperations/<?= e($id) ?>/documents/upload" method="post" enctype="multipart/form-data" class="box padded mt-20">
+                <h5 class="title font-size-16"><?= t('common.upload_document') ?></h5>
+                <p class="text-muted"><?= t('cooperations.confidential_documents') ?></p>
+                <div class="form-group">
+                    <div class="custom-file">
+                        <input type="file" id="cooperation-upload-file" name="file" class="custom-file-input" required>
+                        <label for="cooperation-upload-file" class="custom-file-label"><?= t('common.choose_a_file') ?></label>
+                    </div>
+                </div>
+                <div class="form-group"><label for="cooperation-document-name"><?= t('common.name') ?></label><input type="text" class="form-control" id="cooperation-document-name" name="name" maxlength="200"></div>
+                <div class="form-group"><label for="cooperation-document-description"><?= t('common.description') ?></label><input type="text" class="form-control" id="cooperation-document-description" name="description" maxlength="500"></div>
+                <button class="btn primary" type="submit"><i class="ph ph-upload"></i> <?= t('action.upload') ?></button>
+            </form>
         </section>
     <?php endif; ?>
     <?php if ($canConnectInfrastructures): ?>
