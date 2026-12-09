@@ -24,6 +24,7 @@ $availableInfrastructures = Cooperations::readableInfrastructures($osiris, $Sett
 $linkedInfrastructures = array_intersect_key($availableInfrastructures, array_flip(DB::doc2Arr($cooperation['infrastructures'] ?? [])));
 $connectableInfrastructures = Infrastructure::connectionOptions($osiris, $Settings);
 $canConnectInfrastructures = $canEdit && $connectableInfrastructures;
+$activityCount = $osiris->activities->countDocuments($Settings->getActivityFilter(['cooperations' => $id]));
 $details = [];
 $heading = null;
 foreach ($fields as $field) {
@@ -107,9 +108,9 @@ foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], '
     <?php endif; ?>
     <nav class="pills my-20" aria-label="<?= e(t('admin.cooperations')) ?>">
         <a href="#section-details" class="btn active" data-cooperation-tab="details" aria-current="page"><i class="ph ph-info" aria-hidden="true"></i> <?= t('common.details') ?></a>
-        <a href="#section-activities" class="btn" data-cooperation-tab="activities"><i class="ph ph-book-bookmark" aria-hidden="true"></i> <?= t('common.activities') ?></a>
+        <a href="#section-activities" class="btn" data-cooperation-tab="activities"><i class="ph ph-book-bookmark" aria-hidden="true"></i> <?= t('common.activities') ?> <span class="index"><?= $activityCount ?></span></a>
         <?php if ($linkedInfrastructures || $canConnectInfrastructures): ?>
-            <a href="#section-infrastructures" class="btn" data-cooperation-tab="infrastructures"><i class="ph ph-cube-transparent" aria-hidden="true"></i> <?= t('common.infrastructures') ?></a>
+            <a href="#section-infrastructures" class="btn" data-cooperation-tab="infrastructures"><i class="ph ph-cube-transparent" aria-hidden="true"></i> <?= t('common.infrastructures') ?> <span class="index"><?= count($linkedInfrastructures) ?></span></a>
         <?php endif; ?>
     </nav>
     <section id="section-details" data-cooperation-section="details">
