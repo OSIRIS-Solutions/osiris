@@ -13,6 +13,8 @@ $missing = new FormBuilder('Events', '', entity: 'events', systemFields: ['missi
 check($missing->errors !== [] && isset($missing->modules['event-title']), 'An unavailable system field yields a message while the rest of the catalogue remains usable.');
 $visible = $missing->availableFields([['id' => 'missing-field', 'type' => 'field'], ['id' => 'event-title', 'type' => 'field']]);
 check(array_column($visible, 'id') === ['event-title'] && $missing->validateSchema($visible) !== [], 'Unavailable fields are skipped for display but incomplete configurations cannot be saved.');
+$legacyCustomId = new MongoDB\BSON\ObjectId();
+$osiris->adminFields->insertOne(['_id' => $legacyCustomId, 'id' => 'legacy-custom-id', 'name' => 'Legacy custom ID', 'format' => 'string']);
 $config = EventForms::builder();
 $storedField = new MongoDB\Model\BSONDocument([
     'id' => 'event-title', 'type' => 'field',
@@ -22,6 +24,11 @@ $storedFields = $config->availableFields([$storedField]);
 check($config->errors === [] && count($storedFields) === 1, 'Stored BSON form fields are valid and remain visible in the data model.');
 check(is_array($storedFields[0]) && is_array($storedFields[0]['props']) && $storedFields[0]['props']['label'] === 'Our title', 'Stored fields and their properties become arrays without losing configuration.');
 check($config->modules['event-type']['type'] === 'field' && $config->modules['event-type']['fields'] === ['type'], 'A custom field with a reserved ID cannot replace the event system field or break the builder.');
+$legacyCustom = ['id' => 'legacy-custom-id', 'type' => 'field', 'props' => ['label' => 'Our identifier', 'required' => true, 'width' => 6]];
+$recognized = $config->availableFields([$legacyCustom]);
+check($recognized === [array_replace($legacyCustom, ['type' => 'custom'])] && $config->errors === [], 'Existing custom fields are recognized despite an outdated field type, preserving their settings.');
+check($config->validateSchema(array_merge($fields, $recognized)) === [], 'A loaded and corrected custom field can be saved with the form.');
+unset($osiris->adminFields->documents[(string) $legacyCustomId]);
 unset($osiris->adminFields->documents[(string) $collisionId]);
 check(array_diff(['event-title', 'event-description', 'event-public', 'event-type', 'title_full', 'url', 'initiatives', 'objectives', 'persons', 'persons-role'], array_keys($config->modules)) === [], 'Event fields and the new association modules are available.');
 check(array_intersect(['title', 'description', 'public'], array_keys($config->modules)) === [], 'Event forms offer explicit event modules instead of context-dependent generic variants.');
