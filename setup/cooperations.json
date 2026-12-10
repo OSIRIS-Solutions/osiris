@@ -1,5 +1,7 @@
 {
   "id": "cooperation-fields",
+  "name": "Cooperations",
+  "name_de": "Kooperationen",
   "fields": [
     {"id": "organization", "type": "field", "props": {"required": true}},
     {"id": "cooperation-type", "type": "field", "props": {"required": true}},

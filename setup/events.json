@@ -1,5 +1,7 @@
 {
   "id": "event-fields",
+  "name": "Events",
+  "name_de": "Veranstaltungen",
   "fields": [
     {"id": "event-title", "type": "field", "props": {"required": true}},
     {"id": "title_full", "type": "field", "props": {}},

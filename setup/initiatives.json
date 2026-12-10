@@ -1,5 +1,7 @@
 {
   "id": "initiative-fields",
+  "name": "Initiatives",
+  "name_de": "Initiativen",
   "fields": [
     {"id": "name", "type": "field", "props": {"required": true}},
     {"id": "title", "type": "field", "props": {}},
