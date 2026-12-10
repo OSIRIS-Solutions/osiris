@@ -134,6 +134,7 @@ class Document extends Settings
         "student-category" => ["category"],
         "subtitle" => ["subtitle"],
         "subtype" => ["subtype"],
+        "supervisor-thesis-details" => ["supervisors"],
         "supervisor-thesis" => ["supervisors"],
         "supervisor" => ["supervisors"],
         "tags" => ["tags"],
@@ -260,7 +261,7 @@ class Document extends Settings
     public static function author_role_from_field(string $field_id): ?string
     {
         return match ($field_id) {
-            'supervisor', 'supervisor-thesis' => 'supervisors',
+            'supervisor', 'supervisor-thesis', 'supervisor-thesis-details' => 'supervisors',
             'editor' => 'editors',
             'authors', 'author-table', 'scientist' => 'authors',
             default => null,
@@ -1285,6 +1286,7 @@ class Document extends Settings
             case "supervisor": // ["authors"],
             case "supervisors": // ["authors"],
             case "supervisor-thesis": // ["authors"],
+            case "supervisor-thesis-details": // ["authors"],
                 return $this->formatAuthorsNew('supervisors-last-f.');
             case "book-series": // ["series"],
                 return $this->getVal('series');
@@ -1782,6 +1784,7 @@ class Document extends Settings
 
     public function customVal($field)
     {
+        if (!empty($field['conditional']) && ConditionalFields::answer($field, $this->doc) !== true) return '';
         $format = $field['format'] ?? '';
         $default = $field['default'] ?? '';
         if (!array_key_exists($field['id'], $this->doc)) return $default;
