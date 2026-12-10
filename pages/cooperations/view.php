@@ -96,7 +96,7 @@ foreach (['predecessor' => $previousCooperation ? [$previousCooperation] : [], '
     </h1>
     <h2 class="subtitle">
         <span class="badge <?= $status === 'active' ? 'primary' : ($status === 'future' ? 'signal' : 'muted') ?>"><?= t('cooperations.' . $status) ?></span>
-        <span class="ml-10" title="<?= e($modules->get_name('date-range-ongoing')) ?>"><?= e(fromToDate($cooperation['start'], $cooperation['end'] ?? null)) ?></span>
+        <span class="ml-10" title="<?= e($modules->get_name('date-range-ongoing')) ?>"><?= e(fromToDate($cooperation['start'], $cooperation['end'] ?? null, true)) ?></span>
     </h2>
     <?php if ($canEdit): ?>
         <div class="btn-toolbar my-20">
