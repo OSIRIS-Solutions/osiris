@@ -245,6 +245,10 @@ Die Personenübersicht **merkt sich Suche, Filter, Sortierung, Seitengröße und
 
 **Profilbilder** werden in der Personenübersicht als kleine, bei Bedarf geladene **Vorschaubilder** angezeigt und im Browser zwischengespeichert. Bei Datenbankbildern wird das Thumbnail zusammen mit dem Original gespeichert: bei neuen Uploads sofort, bei bestehenden Bildern beim ersten Abruf. Neue Uploads erhalten eine neue Bildversion, sodass aktualisierte Bilder trotz Zwischenspeicherung erscheinen.
 
+#### Akademische Titel im Vokabular
+
+Unter „Administration → Vokabular → Allgemein → Akademische Titel“ lässt sich die Auswahlliste für Personenprofile, Kontoanlage und Registrierung erweitern, sortieren und bearbeiten. Bereits zugewiesene Titel bleiben auch nach einer Deaktivierung erhalten.
+
 ### Darstellung und Dokumentation
 
 #### Formatierte Beschreibungstexte
