@@ -804,6 +804,8 @@ return [
     'language_override_description' => 'Add only the texts you want to customize. All other texts continue to use the supplied translation. Texts containing HTML are not available for overrides yet.',
     'language_override_count' => 'There are currently {{count}} overrides for this language.',
     'add_language_override' => 'Add language override',
+    'language_override_search_by_text' => 'Search by text',
+    'language_override_search_by_key' => 'Search by key',
     'select_language_key' => 'Search for a language key …',
     'language_key' => 'Language key',
     'standard_translation' => 'Standard translation',

@@ -806,6 +806,8 @@ return [
     'language_override_description' => 'Füge nur die Texte hinzu, die du anpassen möchtest. Für alle anderen Texte wird weiterhin die mitgelieferte Übersetzung verwendet. Texte mit HTML können derzeit noch nicht angepasst werden.',
     'language_override_count' => 'Derzeit gibt es {{count}}-Überschreibungen für diese Sprache.',
     'add_language_override' => 'Sprachanpassung hinzufügen',
+    'language_override_search_by_text' => 'Nach Text suchen',
+    'language_override_search_by_key' => 'Nach Key suchen',
     'select_language_key' => 'Sprachschlüssel suchen …',
     'language_key' => 'Sprachschlüssel',
     'standard_translation' => 'Standardübersetzung',

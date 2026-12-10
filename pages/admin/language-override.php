@@ -56,13 +56,23 @@ natcasesort($rows);
 
     <?php if (!empty($available)) { ?>
         <form action="<?= ROOTPATH ?>/admin/language-override/<?= e($lang) ?>" method="get" class="box padded mb-20">
-            <label for="language-override-key"><?= t('admin.add_language_override') ?></label>
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-5">
+                <label for="language-override-key"><?= t('admin.add_language_override') ?></label>
+                <select id="language-override-search-mode" class="form-control w-auto" aria-label="<?= e(t('common.search')) ?>" hidden>
+                    <option value="text"><?= t('admin.language_override_search_by_text') ?></option>
+                    <option value="key"><?= t('admin.language_override_search_by_key') ?></option>
+                </select>
+            </div>
             <div class="d-flex align-items-end">
                 <div class="flex-grow-1 mr-10">
                     <select name="key" id="language-override-key" class="form-control" required>
-                        <option value=""><?= t('admin.select_language_key') ?></option>
+                        <option value=""><?= t('navigation.search') ?></option>
                         <?php foreach ($available as $key => $entry) { ?>
-                            <option value="<?= e($key) ?>" <?= $selectedKey === $key ? 'selected' : '' ?>>
+                            <option
+                                value="<?= e($key) ?>"
+                                data-data="<?= e(je(['sourceText' => $entry['source'], 'translatedText' => $entry['default']])) ?>"
+                                <?= $selectedKey === $key ? 'selected' : '' ?>
+                            >
                                 <?= e($key . ' — ' . $entry['source']) ?>
                             </option>
                         <?php } ?>
@@ -162,10 +172,22 @@ natcasesort($rows);
 
 <script>
     $(function () {
-        $('#language-override-key').selectize({
+        const keySelect = $('#language-override-key').get(0);
+        if (!keySelect) return;
+
+        const textFields = ['sourceText', 'translatedText'];
+        $(keySelect).selectize({
             create: false,
             maxOptions: 5000,
+            searchField: textFields,
             sortField: [{ field: 'text', direction: 'asc' }]
+        });
+        const selectize = keySelect.selectize;
+        const searchMode = $('#language-override-search-mode');
+        searchMode.prop('hidden', false).on('change', function () {
+            selectize.settings.searchField = this.value === 'key' ? ['value'] : textFields;
+            selectize.lastQuery = null;
+            selectize.refreshOptions(false);
         });
     });
 </script>
