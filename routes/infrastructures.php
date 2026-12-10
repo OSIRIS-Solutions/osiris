@@ -413,9 +413,9 @@ Route::get('/api/infrastructure/stats', function () {
     $statistic_fields = DB::doc2Arr($infrastructure['statistic_fields'] ?? ['internal', 'national', 'international', 'hours', 'accesses']);
 
     $fields = $Vocabulary->getVocabulary('infrastructure-stats');
-    $fields = $fields['values'] ?? [];
+    $fields = DB::doc2Arr($fields['values'] ?? []);
     $fields = array_filter($fields, function ($field) use ($statistic_fields) {
-        return in_array($field['id'], $statistic_fields);
+        return in_array($field['id'],$statistic_fields);
     });
 
     // get statistics ordered by year desc that are in the selected fields
