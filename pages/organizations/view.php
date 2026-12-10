@@ -320,17 +320,6 @@ if ($edit_perm) { ?>
                                     <?php } ?>
                                 </td>
                             </tr>
-                            <tr>
-                                <!-- is_collaborator -->
-                                <td>
-                                    <span class="key"><?= t('organizations.collaborator') ?></span>
-                                    <?= isset($organization['is_collaborator']) && $organization['is_collaborator'] ? t('common.yes') : t('common.no') ?>
-                                </td>
-                                <td>
-                                    <span class="key"><?= t('organizations.collaboration_timeframe') ?></span>
-                                    <?= fromToYear($organization['collaboration_start_date'] ?? null, $organization['collaboration_end_date'] ?? null, true) ?>
-                                </td>
-                            </tr>
                         </tbody>
                     </table>
                 </div>

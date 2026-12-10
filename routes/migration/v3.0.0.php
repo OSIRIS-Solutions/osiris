@@ -12,5 +12,6 @@ require BASEPATH . "/routes/migration/event-forms.php";
 require BASEPATH . "/routes/migration/deadline-forms.php";
 require BASEPATH . "/routes/migration/initiative-forms.php";
 require BASEPATH . "/routes/migration/cooperation-forms.php";
+require BASEPATH . "/routes/migration/cooperations.php";
 require BASEPATH . "/routes/migration/infrastructure-forms.php";
 require BASEPATH . "/routes/migration/funding-organizations.php";

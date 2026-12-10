@@ -8,7 +8,7 @@ require_once __DIR__ . '/../setup/defaults.php';
 /** Form configuration and derived metadata for independent cooperations. */
 final class Cooperations
 {
-    private const PROTECTED_FIELDS = ['_id', 'id', 'name', 'title', 'status', 'created', 'created_by', 'updated', 'updated_by', 'documents', 'projects', 'infrastructures', 'activities', 'predecessor'];
+    private const PROTECTED_FIELDS = ['_id', 'id', 'name', 'title', 'status', 'created', 'created_by', 'updated', 'updated_by', 'documents', 'projects', 'infrastructures', 'activities', 'predecessor', 'legacy_organization_id', 'legacy_cooperation'];
     public const SYSTEM_FIELDS = [
         'organization' => ['required' => true],
         'cooperation-type' => ['required' => true],

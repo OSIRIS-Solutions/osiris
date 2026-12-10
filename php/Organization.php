@@ -18,6 +18,7 @@ include_once 'DB.php';
 
 class Organization
 {
+    public const LEGACY_COOPERATION_FIELDS = ['is_collaborator', 'collaboration_start_date', 'collaboration_end_date'];
 
     function __construct() {}
 

@@ -70,7 +70,7 @@ aborts(fn() => Route::$routes['POST /crud/admin/cooperationsFields'][0](), 400);
 $_POST = ['schema' => json_encode(['items' => $customFields])];
 Route::$routes['POST /crud/admin/cooperationsFields'][0]();
 check(Cooperations::fields($osiris) === $customFields, 'Saving the schema preserves configured custom fields.');
-function migrationCard(...$args): void {}
+function migrationCard(...$args): void { $GLOBALS['migrationCards'][] = $args; }
 loadIsolated('routes/migration/cooperation-forms.php');
 loadIsolated('routes/migration/cooperation-forms.php');
 check(count($osiris->adminGeneral->documents) === 1 && Cooperations::fields($osiris) === $customFields, 'Repeated migration preserves the existing form.');
