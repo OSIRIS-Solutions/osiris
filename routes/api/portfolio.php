@@ -2962,6 +2962,7 @@ Route::get('/portfolio/infrastructures', function () {
         'sort' => ['name.en' => 1],
         'projection' => [
             'id' => 1,
+            '_id' => 0,
             'name' => 1,
             'name_de' => 1,
             'subtitle' => 1,
@@ -3223,6 +3224,8 @@ Route::get('/portfolio/infrastructure/([^/]*)/activities', function ($id) {
     $options = [
         'sort' => ['year' => -1, 'month' => -1],
         'projection' => [
+            'id' => ['$toString' => '$_id'],
+            '_id' => 0,
             'html' => '$rendered.portfolio',
             'print' => '$rendered.print',
             'search' => '$rendered.plain',
