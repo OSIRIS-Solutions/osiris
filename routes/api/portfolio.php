@@ -2722,86 +2722,46 @@ Route::get('/portfolio/collaborators-map', function () {
         die;
     }
 
-    $result = [];
-    $filter = ['collaborators' => ['$exists' => 1]];
-    $result = $osiris->projects->aggregate([
-        ['$match' => $filter],
-        ['$project' => ['collaborators' => 1, 'public' => 1]],
-        ['$unwind' => '$collaborators'],
-        [
-            '$group' => [
-                '_id' => '$collaborators.organization',
-                'count' => ['$sum' => 1],
-                'public_count' => [
-                    '$sum' => [
-                        '$cond' => [
-                            'if' => ['$eq' => ['$public', true]],
-                            'then' => 1,
-                            'else' => 0
-                        ]
-                    ]
-                ],
-                'data' => [
-                    '$first' => '$collaborators'
-                ]
-            ]
-        ],
-        Organization::lookupStage('_id', 'org', false),
-        ['$unwind' => '$org'],
-        ['$project' => [
-            '_id' => 0,
-            'id' => ['$toString' => '$_id'],
-            'count' => 1,
-            'public_count' => 1,
-            'data.name' => '$org.name',
-            'data.type' => '$org.type',
-            'data.location' => '$org.location',
-            'data.country' => '$org.country',
-            'data.ror' => '$org.ror',
-            'data.lat' => '$org.lat',
-            'data.lng' => '$org.lng',
-            // 'data.role' => 'partner'
-        ]],
-        ['$sort' => ['count' => -1]]
-
-    ])->toArray();
-
-    // add all organizations with is_collaborator = true that are not already in the list
-    $collaborators = $osiris->organizations->find(
-        ['is_collaborator' => true],
-        ['projection' => ['_id' => 0, 'id' => ['$toString' => '$_id'], 'name' => 1, 'type' => 1, 'location' => 1, 'country' => 1, 'ror' => 1, 'lat' => 1, 'lng' => 1]]
-    )->toArray();
-    $existing_ids = array_column($result, 'id');
-    foreach ($collaborators as $c) {
-        if (!in_array($c['id'], $existing_ids)) {
-            $result[] = [
-                'id' => $c['id'],
-                'count' => 0,
-                'data' => [
-                    'name' => $c['name'],
-                    'type' => $c['type'] ?? null,
-                    'location' => $c['location'] ?? null,
-                    'country' => $c['country'] ?? null,
-                    'ror' => $c['ror'] ?? null,
-                    'lat' => $c['lat'] ?? null,
-                    'lng' => $c['lng'] ?? null,
-                    'role' => 'partner'
-                ]
-            ];
-        }
+    require_once BASEPATH . '/php/Cooperations.php';
+    $partners = [];
+    // Portfolio access is checked above; the public map must not depend on a browser session.
+    foreach (Cooperations::overviewRows($osiris, $Settings, checkInfrastructurePermissions: false) as $row) {
+        if ($row['status'] !== 'active') continue;
+        if ($row['origin'] === 'cooperation' && !$Settings->featureEnabled('cooperations')) continue;
+        $id = $row['organization_id'];
+        $partners[$id] ??= ['count' => 0, 'public_count' => 0];
+        $partners[$id]['count']++;
+        // Explicit cooperations have no publication flag; derived partnerships use their source's flag.
+        if ($row['origin'] === 'cooperation' || $row['public']) $partners[$id]['public_count']++;
     }
 
+    $result = [];
+    $institute = DB::doc2Arr($Settings->get('affiliation_details') ?? []);
+    $selfOnMap = isset($institute['lat'], $institute['lng']);
+    $rorId = static fn($ror) => preg_replace('~^https?://ror\.org/~i', '', rtrim((string) $ror, '/'));
+    $fields = ['name', 'type', 'location', 'country', 'ror', 'lat', 'lng'];
+    $organizationIds = array_map(static fn($id) => DB::to_ObjectID((string) $id), array_keys($partners));
+    if ($organizationIds) {
+        foreach ($osiris->organizations->find(['_id' => ['$in' => $organizationIds]], ['projection' => array_fill_keys($fields, 1)]) as $organization) {
+            $organization = DB::doc2Arr($organization);
+            // Keep the institute's existing self marker, rather than a second partner marker.
+            if ($selfOnMap && !empty($institute['ror']) && $rorId($organization['ror'] ?? '') === $rorId($institute['ror'])) continue;
+            $id = (string) $organization['_id'];
+            $data = [];
+            foreach ($fields as $field) $data[$field] = $organization[$field] ?? null;
+            $result[] = ['id' => $id] + $partners[$id] + ['data' => $data];
+        }
+    }
+    usort($result, static fn($a, $b) => ($b['count'] <=> $a['count']) ?: strcmp($a['id'], $b['id']));
 
-    $institute = $Settings->get('affiliation_details');
-    $institute['role'] = $project['role'] ?? 'coordinator';
+    $institute['role'] = 'coordinator';
     $institute['current'] = true;
-    if (isset($institute['lat']) && isset($institute['lng'])) {
+    if ($selfOnMap) {
         $result[] = [
             '_id' => $institute['ror'] ?? '',
             'count' => 1,
             'data' => $institute,
             'self' => true,
-            // 'color' => 'secondary'
         ];
     }
     echo rest($result, count($result));

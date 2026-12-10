@@ -681,6 +681,7 @@ return [
     'mcp_api' => 'MCP-API',
     'execute_aggregations' => 'Aggregationsabfragen ausführen',
     'read_activities' => 'Aktivitäten lesen',
+    'read_cooperations' => 'Kooperationen lesen',
     'read_catalogs_e_g_organizational_groups' => 'Kataloge lesen (z.B. Organisationsgruppen)',
     'read_dashboard_data' => 'Dashboard-Daten lesen',
     'read_events_and_calendar_data' => 'Veranstaltungs- und Kalenderdaten lesen',

@@ -213,8 +213,8 @@ final class Cooperations
         return Infrastructure::connectionValues($input, $cooperation['infrastructures'] ?? [], $database, $settings);
     }
 
-    /** Read-only overview adapter; partner lists remain authoritative in their source modules. */
-    public static function overviewRows($database, $settings, ?string $organizationFilter = null, ?string $referenceDate = null): iterable
+    /** Read-only adapter. Only trusted aggregate exports may bypass infrastructure session permissions. */
+    public static function overviewRows($database, $settings, ?string $organizationFilter = null, ?string $referenceDate = null, bool $checkInfrastructurePermissions = true): iterable
     {
         require_once __DIR__ . '/Organization.php';
         $organizations = [];
@@ -228,7 +228,7 @@ final class Cooperations
         foreach ($sources as $origin => $collection) {
             $projection = $origin === 'cooperation'
                 ? ['organization' => 1, 'type' => 1, 'start' => 1, 'end' => 1]
-                : ['name' => 1, 'title' => 1, 'acronym' => 1, 'collaborators' => 1, 'start_date' => 1, 'end_date' => 1];
+                : ['name' => 1, 'title' => 1, 'acronym' => 1, 'collaborators' => 1, 'start_date' => 1, 'end_date' => 1, 'public' => 1];
             if ($origin === 'infrastructure') $projection += ['collaborative' => 1, 'coordinator_organization' => 1, 'persons' => 1];
             foreach ($database->$collection->find([], ['projection' => $projection]) as $source) {
                 $source = DB::doc2Arr($source);
@@ -246,7 +246,7 @@ final class Cooperations
                     }
                 } else {
                     if (isset($source['collaborative']) && !in_array($source['collaborative'], [true, 1, 'true', '1', 'yes'], true)) continue;
-                    if (!$settings->hasPermission('infrastructures.view')) {
+                    if ($checkInfrastructurePermissions && !$settings->hasPermission('infrastructures.view')) {
                         $member = false;
                         foreach ($source['persons'] ?? [] as $person) {
                             if (($person['user'] ?? null) === ($_SESSION['username'] ?? null)) $member = true;
@@ -282,6 +282,7 @@ final class Cooperations
                     yield [
                         'key' => $origin . ':' . $sourceId . ($origin === 'cooperation' ? '' : ':' . $organizationId),
                         'origin' => $origin, 'source_id' => $sourceId,
+                        'public' => ($source['public'] ?? false) === true,
                         'organization_id' => $organizationId, 'organization' => $organizationName,
                         'type' => $type, 'type_label' => $typeLabel, 'role' => $role,
                         'context' => $context,

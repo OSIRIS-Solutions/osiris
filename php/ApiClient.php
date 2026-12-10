@@ -16,6 +16,7 @@ class ApiClient
         'activities.write',
         'aggregate.execute',
         'catalogs.read',
+        'cooperations.read',
         'dashboards.read',
         'events.read',
         'infrastructures.read',

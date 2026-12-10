@@ -679,6 +679,7 @@ return [
     'mcp_api' => 'MCP API',
     'execute_aggregations' => 'Execute aggregation queries',
     'read_activities' => 'Read activities',
+    'read_cooperations' => 'Read cooperations',
     'read_catalogs_e_g_organizational_groups' => 'Read catalogs (e.g. organizational groups)',
     'read_dashboard_data' => 'Read dashboard data',
     'read_events_and_calendar_data' => 'Read events and calendar data',
