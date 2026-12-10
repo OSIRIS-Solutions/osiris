@@ -4,7 +4,7 @@ ob_start(); require __DIR__ . '/cooperation-routes.php'; $baselineOutput = ob_ge
 ob_start(); $baselineChecks = $checks;
 $overviewSettings = new class {
     public array $features = ['projects', 'infrastructures'];
-    public array $permissions = ['cooperations.view', 'cooperations.edit', 'infrastructures.view'];
+    public array $permissions = ['cooperations.view', 'cooperations.edit', 'infrastructures.view', 'projects.view'];
     public function featureEnabled($feature): bool { return in_array($feature, $this->features, true); }
     public function hasPermission($permission): bool { return in_array($permission, $this->permissions, true); }
 };
@@ -43,7 +43,7 @@ $infrastructures = array_values(array_filter($rows, fn($row) => $row['origin'] =
 check($infrastructures[0]['role'] === 'coordinator' && $infrastructures[0]['end'] === null && $infrastructures[0]['url'] === '/infrastructures/view/' . $infrastructureId . '#collaborative', 'Infrastructure coordinators occur once and links target the existing partnership section.');
 $overviewDatabase->infrastructures->updateOne(['_id' => $infrastructureId], ['$set' => ['collaborators' => [(string) $partnerB]]]);
 check(count(iterator_to_array(Cooperations::overviewRows($overviewDatabase, $overviewSettings), false)) === 6, 'An external coordinator missing from collaborators is still included once.');
-$overviewSettings->permissions = ['cooperations.view'];
+$overviewSettings->permissions = ['cooperations.view', 'projects.view'];
 $rows = iterator_to_array(Cooperations::overviewRows($overviewDatabase, $overviewSettings), false);
 check(count($rows) === 6, 'Infrastructure members can see their own infrastructure partnerships without the global view right.');
 $overviewDatabase->infrastructures->updateOne(['_id' => $infrastructureId], ['$set' => ['persons' => [['user' => 'someone-else']]]]);
@@ -80,4 +80,29 @@ $cooperationOrganizationId = (string) $partnerA;
 ob_start(); include BASEPATH . '/components/cooperation-overview.php'; $scopedHtml = ob_get_clean();
 check(!str_contains($scopedHtml, 'Partner B') && str_contains($scopedHtml, 'type="hidden" id="cooperation-organization"'), 'The shared organization overview cannot expose or select another organization.');
 unset($cooperationOrganizationId);
+// Project visibility must match the project overview in every consumer of this adapter.
+$permissionsBefore = $overviewSettings->permissions;
+$projectDocumentsBefore = $overviewDatabase->projects->documents;
+$overviewSettings->permissions = ['cooperations.view'];
+$projectRows = static fn(...$args) => array_values(array_filter(iterator_to_array(Cooperations::overviewRows($overviewDatabase, $overviewSettings, ...$args), false), fn($row) => $row['origin'] === 'project'));
+check($projectRows() === [], 'Project partnerships are hidden without the project view right or a personal relation.');
+check($projectRows((string) $partnerA, '2026-01-01') === [], 'Organization and snapshot scopes cannot bypass project visibility.');
+foreach (['persons', 'created_by', 'contact', 'supervisor'] as $relation) {
+    $value = $relation === 'persons' ? new MongoDB\Model\BSONArray([new MongoDB\Model\BSONDocument(['user' => 'reviewer'])]) : 'reviewer';
+    $overviewDatabase->projects->updateOne(['_id' => $projectId], ['$set' => [$relation => $value]]);
+    check(count($projectRows()) === 2, 'The same personal relation as on the project overview allows access: ' . $relation);
+    $value = $relation === 'persons' ? [['user' => 'someone-else']] : 'someone-else';
+    $overviewDatabase->projects->updateOne(['_id' => $projectId], ['$set' => [$relation => $value]]);
+    check($projectRows() === [], 'An unrelated person does not grant access: ' . $relation);
+}
+$overviewSettings->permissions[] = 'projects.view';
+check(count($projectRows()) === 2, 'The global project view right allows all project partnerships.');
+$overviewSettings->permissions = ['cooperations.view'];
+check(count($projectRows(checkSourcePermissions: false)) === 2, 'Trusted Portfolio aggregation remains independent of session rights.');
+$overviewDatabase->projects->documents = $projectDocumentsBefore;
+$usernameBefore = $_SESSION['username'];
+unset($_SESSION['username']);
+check($projectRows() === [], 'Missing session identity never matches missing project responsibility fields.');
+$_SESSION['username'] = $usernameBefore;
+$overviewSettings->permissions = $permissionsBefore;
 ob_end_clean(); echo $baselineOutput; echo 'Mixed overview checks passed (' . ($checks - $baselineChecks) . " checks).\n";

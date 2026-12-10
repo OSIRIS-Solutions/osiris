@@ -213,8 +213,8 @@ final class Cooperations
         return Infrastructure::connectionValues($input, $cooperation['infrastructures'] ?? [], $database, $settings);
     }
 
-    /** Read-only adapter. Only trusted aggregate exports may bypass infrastructure session permissions. */
-    public static function overviewRows($database, $settings, ?string $organizationFilter = null, ?string $referenceDate = null, bool $checkInfrastructurePermissions = true): iterable
+    /** Read-only adapter. Only trusted aggregate exports may bypass source session permissions. */
+    public static function overviewRows($database, $settings, ?string $organizationFilter = null, ?string $referenceDate = null, bool $checkSourcePermissions = true): iterable
     {
         require_once __DIR__ . '/Organization.php';
         $organizations = [];
@@ -230,6 +230,7 @@ final class Cooperations
                 ? ['organization' => 1, 'type' => 1, 'start' => 1, 'end' => 1]
                 : ['name' => 1, 'title' => 1, 'acronym' => 1, 'collaborators' => 1, 'start_date' => 1, 'end_date' => 1, 'public' => 1];
             if ($origin === 'infrastructure') $projection += ['collaborative' => 1, 'coordinator_organization' => 1, 'persons' => 1];
+            if ($origin === 'project') $projection += ['persons' => 1, 'created_by' => 1, 'contact' => 1, 'supervisor' => 1];
             foreach ($database->$collection->find([], ['projection' => $projection]) as $source) {
                 $source = DB::doc2Arr($source);
                 $sourceId = (string) $source['_id'];
@@ -237,6 +238,15 @@ final class Cooperations
                 if ($origin === 'cooperation') {
                     foreach (Organization::normalizeLinks($source['organization'] ?? null) as $partner) $partners[$partner] = null;
                 } elseif ($origin === 'project') {
+                    if ($checkSourcePermissions && !$settings->hasPermission('projects.view')) {
+                        // Same visibility as the project overview: membership, creator, contact or supervisor.
+                        $username = $_SESSION['username'] ?? '';
+                        $readable = $username !== '' && in_array($username, [$source['created_by'] ?? null, $source['contact'] ?? null, $source['supervisor'] ?? null], true);
+                        foreach ($source['persons'] ?? [] as $person) {
+                            if ($username !== '' && ($person['user'] ?? null) === $username) $readable = true;
+                        }
+                        if (!$readable) continue;
+                    }
                     // No inherited partners: subprojects without their own list produce no rows.
                     foreach ($source['collaborators'] ?? [] as $collaborator) {
                         $collaborator = DB::doc2Arr($collaborator);
@@ -246,7 +256,7 @@ final class Cooperations
                     }
                 } else {
                     if (isset($source['collaborative']) && !in_array($source['collaborative'], [true, 1, 'true', '1', 'yes'], true)) continue;
-                    if ($checkInfrastructurePermissions && !$settings->hasPermission('infrastructures.view')) {
+                    if ($checkSourcePermissions && !$settings->hasPermission('infrastructures.view')) {
                         $member = false;
                         foreach ($source['persons'] ?? [] as $person) {
                             if (($person['user'] ?? null) === ($_SESSION['username'] ?? null)) $member = true;

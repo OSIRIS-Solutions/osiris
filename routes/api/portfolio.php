@@ -2725,7 +2725,7 @@ Route::get('/portfolio/collaborators-map', function () {
     require_once BASEPATH . '/php/Cooperations.php';
     $partners = [];
     // Portfolio access is checked above; the public map must not depend on a browser session.
-    foreach (Cooperations::overviewRows($osiris, $Settings, checkInfrastructurePermissions: false) as $row) {
+    foreach (Cooperations::overviewRows($osiris, $Settings, checkSourcePermissions: false) as $row) {
         if ($row['status'] !== 'active') continue;
         if ($row['origin'] === 'cooperation' && !$Settings->featureEnabled('cooperations')) continue;
         $id = $row['organization_id'];

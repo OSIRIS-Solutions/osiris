@@ -6,7 +6,7 @@ $osiris = (object) [];
 foreach (['cooperations', 'projects', 'infrastructures', 'organizations', 'countries'] as $collection) $osiris->$collection = new CooperationCollection();
 $Settings = $overviewSettings;
 $Settings->features = ['cooperations', 'projects', 'infrastructures'];
-$Settings->permissions = ['cooperations.view', 'infrastructures.view'];
+$Settings->permissions = ['cooperations.view', 'infrastructures.view', 'projects.view'];
 $osiris->organizations->insertOne(['_id' => $partnerA, 'name' => 'Institute A', 'country' => 'DE']);
 $osiris->organizations->insertOne(['_id' => $partnerB, 'name' => 'Institute B']);
 $osiris->countries->insertOne(['iso' => 'DE', 'iso3' => 'DEU', 'name' => 'Germany', 'name_de' => 'Deutschland']);
@@ -51,7 +51,7 @@ check($xpath->query('//table[@id="cooperations-table"]/tbody/tr')->length === 0 
 $Settings->features = ['cooperations'];
 check(count($snapshot('2020-12-31')) === 2, 'Disabled source modules do not appear in the snapshot.');
 $Settings->features = ['cooperations', 'projects', 'infrastructures'];
-$Settings->permissions = ['cooperations.view'];
+$Settings->permissions = ['cooperations.view', 'projects.view'];
 check(count($snapshot('2020-12-31')) === 4, 'Infrastructure visibility permissions also apply to historical snapshots.');
 $statistics = Route::$routes['GET /cooperations/statistics'][0];
 foreach (['2026-02-30', 'not-a-date', ['2020-12-31']] as $invalid) {

@@ -100,6 +100,8 @@ function validateValues($values, $DB, ?string $entity = null)
                 if (!is_string($iso) || !preg_match('/^[A-Z]{2}$/', $iso)) continue;
                 $values[$key][] = ['iso' => $iso, 'role' => is_string($role) ? $role : 'both'];
             }
+        } else if ($entity === 'cooperations' && $key === 'internal_number' && is_string($value)) {
+            $values[$key] = trim($value);
         } else if (in_array($entity, ['projects', 'proposals'], true) && in_array($key, ['acronym', 'internal_number', 'funding_number'], true) && is_string($value)) {
             $values[$key] = trim($value);
         } else if ($key == 'id') {
