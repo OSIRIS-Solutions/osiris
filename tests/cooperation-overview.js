@@ -50,7 +50,8 @@ function link(group, value) {
 const typeLink = link('type', 'origin:project'); const infrastructureLink = link('type', 'origin:infrastructure');
 const statusLink = link('status', 'active');
 const controls = {'#cooperation-organization': organization, '#filter-from': from, '#filter-to': to, '[data-period-error]': error, '[data-reset-period]': periodReset, '[data-reset-cooperation-filters]': reset};
-context.document.querySelector = () => ({querySelector: selector => controls[selector], querySelectorAll: () => [typeLink, infrastructureLink, statusLink]});
+const root = {dataset: {}, querySelector: selector => controls[selector], querySelectorAll: () => [typeLink, infrastructureLink, statusLink]};
+context.document.querySelector = () => root;
 let options; let predicate; let visible; let searchTerm = '';
 context.DataTable = function (_selector, config) {
     options = config;
@@ -88,9 +89,17 @@ assert.equal(organization.value, 'A', 'Reset preserves a server-scoped organizat
 // Reporting-date pages reuse the same filters without overlap-period inputs.
 delete controls['#filter-from']; delete controls['#filter-to'];
 delete controls['[data-period-error]']; delete controls['[data-reset-period]'];
+const emitted = [];
+root.dataset.reportDate = '2020-12-31';
+root.dispatchEvent = event => emitted.push(event);
+context.CustomEvent = class { constructor(type, options) { this.type = type; this.detail = options.detail; } };
 initialize();
+assert.equal(options.pageLength, 5, 'Statistics keep the evidence table compact');
 typeLink.handlers.click({preventDefault() {}});
 assert.equal(visible.length, 1, 'Kind filters work on reporting-date pages');
+assert.equal(emitted.at(-1).type, 'cooperation:filters');
+assert.equal(emitted.at(-1).detail.type, 'origin:project', 'Shared filters notify all statistics of the selected kind');
 reset.handlers.click();
 assert.equal(visible.length, 3, 'Reset works without changing the server-selected snapshot');
+assert.equal(emitted.at(-1).detail.type, '', 'Reset also refreshes the aggregations');
 console.log('Cooperation filter and table binding checks passed.');

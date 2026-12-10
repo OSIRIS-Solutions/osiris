@@ -3,12 +3,13 @@
 ob_start(); require __DIR__ . '/cooperation-overview.php'; $baselineOutput = ob_get_clean();
 ob_start(); $baselineChecks = $checks;
 $osiris = (object) [];
-foreach (['cooperations', 'projects', 'infrastructures', 'organizations'] as $collection) $osiris->$collection = new CooperationCollection();
+foreach (['cooperations', 'projects', 'infrastructures', 'organizations', 'countries'] as $collection) $osiris->$collection = new CooperationCollection();
 $Settings = $overviewSettings;
 $Settings->features = ['cooperations', 'projects', 'infrastructures'];
 $Settings->permissions = ['cooperations.view', 'infrastructures.view'];
-$osiris->organizations->insertOne(['_id' => $partnerA, 'name' => 'Institute A']);
+$osiris->organizations->insertOne(['_id' => $partnerA, 'name' => 'Institute A', 'country' => 'DE']);
 $osiris->organizations->insertOne(['_id' => $partnerB, 'name' => 'Institute B']);
+$osiris->countries->insertOne(['iso' => 'DE', 'iso3' => 'DEU', 'name' => 'Germany', 'name_de' => 'Deutschland']);
 $base = ['organization' => (string) $partnerA, 'type' => 'cooperation', 'documents' => ['statistics-secret.pdf']];
 foreach ([['2020-01-01', '2020-12-31'], ['2020-06-01', null], ['2021-01-01', null], ['2018-01-01', '2019-12-31'], [null, null], ['2020-01-01', '2019-01-01'], ['2020-02-29', '2020-02-29']] as [$start, $end]) {
     $osiris->cooperations->insertOne($base + ['start' => $start, 'end' => $end]);
@@ -34,6 +35,15 @@ check($xpath->query('//table[@id="cooperations-table"]/tbody/tr')->length === 6,
 check(str_contains($html, 'name="reportdate" value="2020-12-31"') && str_contains($html, 'cooperation-organization') && str_contains($html, 'data-value="origin:project"') && str_contains($html, 'data-value="origin:infrastructure"'), 'The reporting-date form and existing organization and kind filters are available.');
 check(!str_contains($html, 'data-cooperation-filter="status"') && !str_contains($html, 'id="filter-from"'), 'Current-status and overlap filters do not contradict the fixed active-on-date snapshot.');
 check(!str_contains($html, 'statistics-secret.pdf') && str_contains($html, '#section-collabs') && str_contains($html, '#collaborative'), 'The shared view retains source links and protects document metadata.');
+$data = json_decode($xpath->query('//*[@id="cooperation-statistics-data"]')->item(0)->textContent, true, flags: JSON_THROW_ON_ERROR);
+check(count($data['rows']) === 11 && $data['reportdate'] === '2020-12-31', 'Analytics receive all accessible periods, including expired and future rows, rather than only the current cohort.');
+check(count(array_filter($data['rows'], fn($row) => $row['iso3'] === 'DEU')) > 0
+    && count(array_filter($data['rows'], fn($row) => $row['countryName'] === 'Unknown')) > 0, 'Country metadata supports mapping while retaining unknown countries.');
+check($xpath->query('//*[@data-cooperation-statistics]//section')->length === 4
+    && $xpath->query('//nav/a[@href="#cooperation-timeline"]')->length === 1, 'Analytics are organized into navigable sections.');
+check(!str_contains($html, 'cooperation-origin-statistics') && !str_contains($html, 'cooperation-origin-chart')
+    && $xpath->query('//nav/a[@href="#cooperation-countries"]')->length === 1,
+    'Origins are covered by the unified kind breakdown while geography retains its own section.');
 $reportdate = '1900-01-01';
 ob_start(); include BASEPATH . '/pages/cooperations/statistics.php'; $html = ob_get_clean();
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);

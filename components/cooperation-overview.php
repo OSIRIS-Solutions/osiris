@@ -2,8 +2,14 @@
 
 /** Shared cooperation overview; an optional organization scope is applied on the server. */
 $filterTypes = $filterOrganizations = [];
+// Statistics can offer historical partners/types as filters for their timeline too.
+foreach ($cooperationFilterRows ?? [] as $filterRow) {
+    $filterKey = $filterRow['type'] === null ? 'origin:' . $filterRow['origin'] : 'type:' . $filterRow['type'];
+    $filterTypes[$filterKey] = $filterRow['type'] === null ? t('cooperations.origin_' . $filterRow['origin']) : $filterRow['type_label'];
+    $filterOrganizations[$filterRow['organization_id']] = $filterRow['organization'];
+}
 ?>
-<div class="row row-eq-spacing" data-cooperation-overview>
+<div class="row row-eq-spacing" data-cooperation-overview <?= isset($cooperationReportDate) ? 'data-report-date="' . e($cooperationReportDate) . '"' : '' ?>>
     <div class="col-lg-9 order-last order-sm-first">
         <table class="table w-full" id="cooperations-table">
             <thead><tr>

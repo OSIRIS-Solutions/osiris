@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const periodError = root.querySelector('[data-period-error]');
     const table = new DataTable('#cooperations-table', {
         responsive: true,
-        pageLength: 25,
+        pageLength: root.dataset?.reportDate ? 5 : 25,
         order: [[5, 'asc'], [3, 'desc'], [0, 'asc']],
         columnDefs: [
             {targets: 1, visible: false},
@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
             else link.removeAttribute('aria-current');
         });
         table.draw();
+        if (root.dataset?.reportDate) root.dispatchEvent(new CustomEvent('cooperation:filters', {detail: {...selected}}));
     }
     root.querySelectorAll('[data-cooperation-filter]').forEach(link => {
         link.addEventListener('click', event => {
