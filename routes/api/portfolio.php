@@ -2822,6 +2822,8 @@ Route::get('/portfolio/infrastructure/([^/]*)/activities', function ($id) {
     $options = [
         'sort' => ['year' => -1, 'month' => -1],
         'projection' => [
+            'id' => ['$toString' => '$_id'],
+            '_id' => 0,
             'html' => '$rendered.portfolio',
             'print' => '$rendered.print',
             'search' => '$rendered.plain',

@@ -1,3 +1,17 @@
+<time datetime="2026-12-10">10.12.2026</time>
+<a class="anchor" href="#version-2.1.6" id="version-2.1.6"></a>
+
+## Version 2.1.6
+
+### Feature Verbesserungen:
+- Neue Option in Visualisierungen -> Aktivitäten-Netzwerk um Aktivitäten ohne Beteiligung anderer Abteilungen (Solo-Aktivitäten) in der Grafik auszublenden
+
+### Bug fixes:
+- Verbesserungen bei der Validierung von Social Media Profilen im User-Editor
+- In allen Custom Feldern, die nicht von Typ Zahl sind, werden Zahlenwerte nun nicht mehr automatisch als Zahl interpretiert, z.B. wird 1.0 nicht mehr automatisch zu 1
+- Custom Felder für Personen werden nun korrekt in der Advanced-Search angezeigt
+
+
 <time datetime="2026-11-12">12.11.2026</time>
 <a class="anchor" href="#version-2.1.5" id="version-2.1.5"></a>
 

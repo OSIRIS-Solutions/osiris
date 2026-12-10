@@ -1251,4 +1251,19 @@ class DB
         return $text;
     }
 
+    private $customFieldFormats = null;
+
+    function getCustomFieldFormat($fieldName)
+    {
+        if ($this->customFieldFormats === null) {
+            $this->customFieldFormats = [];
+            foreach ($this->db->adminFields->find([], ['projection' => ['_id' => 0, 'id' => 1, 'format' => 1]]) as $field) {
+                if (isset($field['id'])) {
+                    $this->customFieldFormats[$field['id']] = $field['format'] ?? null;
+                }
+            }
+        }
+        return $this->customFieldFormats[$fieldName] ?? null;
+    }
+
 }
