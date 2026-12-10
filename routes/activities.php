@@ -775,7 +775,7 @@ Route::post('/crud/activities/save-draft', function () {
     $collection = $osiris->activitiesDrafts;
 
     $old = empty($_POST['values']['draft_id']) ? [] : $collection->findOne(['_id' => $DB->to_ObjectID($_POST['values']['draft_id'])]);
-    $values = validateValues($_POST['values'], $DB, $old);
+    $values = validateValues($_POST['values'], $DB, old:$old);
 
     $values['created'] = date('Y-m-d');
     $values['created_by'] = ($_SESSION['username']);
@@ -899,7 +899,7 @@ Route::post('/crud/activities/update/([A-Za-z0-9]*)', function ($id) {
     if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
     $collection = $osiris->activities;
     $old = $collection->findOne(['_id' => $DB->to_ObjectID($id)]);
-    $values = validateValues($_POST['values'], $DB, $old);
+    $values = validateValues($_POST['values'], $DB, old:$old);
 
     if (isset($_POST['minor']) && $_POST['minor'] == 1) {
         unset($values['authors']);

@@ -517,7 +517,7 @@ Route::post('/crud/journal/update/([A-Za-z0-9]*)', function ($id) {
 
     $values = $_POST['values'];
     $old = $osiris->journals->findOne(['_id' => $DB->to_ObjectID($id)]);
-    $values = validateValues($values, $DB, $old);
+    $values = validateValues($values, $DB, old:$old);
 
     $collection = $osiris->journals;
     $mongoid = $DB->to_ObjectID($id);

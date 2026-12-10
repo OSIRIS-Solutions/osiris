@@ -67,11 +67,11 @@ foreach ([true, false, null] as $answer) {
     $values = validateValues(['archive' => 'NEW'], $db, $old);
     check('An omitted answer preserves the stored state', $values['archive--confirmed'], $answer);
     check('Only an active field accepts the new value', $values['archive'], $answer === true ? 'NEW' : null);
-    $values = validateValues(['archive' => 'NEW', 'archive--confirmed' => 'true'], $db, $old);
+    $values = validateValues(['archive' => 'NEW', 'archive--confirmed' => 'true'], $db, old:$old);
     check('A submitted answer overrides the stored state', $values['archive--confirmed'], true);
 }
 check('A partial edit does not touch omitted custom fields', validateValues(['title' => 'ABC'], $db,
-    ['archive' => 'OLD', 'archive--confirmed' => false]), ['title' => 'ABC']);
+    old:['archive' => 'OLD', 'archive--confirmed' => false]), ['title' => 'ABC']);
 check('Nested values do not get independent answer flags', validateValues(['details' => ['archive' => 'ABC']], $db),
     ['details' => ['archive' => 'ABC']]);
 check('Cleared list does not retain an old value', validateValues(

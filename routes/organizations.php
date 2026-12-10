@@ -214,7 +214,7 @@ Route::post('/crud/organizations/update/([A-Za-z0-9]*)', function ($id) {
     $collection = $osiris->organizations;
 
     $old = $osiris->organizations->findOne(['_id' => $DB->to_ObjectID($id)]);
-    $values = validateValues($_POST['values'], $DB, $old);
+    $values = validateValues($_POST['values'], $DB, old:$old);
     // add information on creating process
     $values['updated'] = date('Y-m-d');
     $values['updated_by'] = $_SESSION['username'];
