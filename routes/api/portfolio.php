@@ -466,25 +466,17 @@ Route::get('/portfolio/settings', function () {
         ]
     ];
 
-    $labels = [
-        'topics' => ['en' => 'Research Topics', 'de' => 'Forschungsbereiche'],
-        'journals' => ['en' => 'Journals', 'de' => 'Journale'],
-        'infrastructures' => ['en' => 'Infrastructures', 'de' => 'Infrastrukturen'],
+    $labelKeys = [
+        'topics' => 'common.research_topics',
+        'journals' => 'common.journals',
+        'infrastructures' => 'common.infrastructures',
+        'initiatives' => 'common.initiatives',
+        'objectives' => 'initiatives.objectives',
     ];
-    $topicLabel = $Settings->get('topics_label');
-    if (!empty($topicLabel) && isset($topicLabel['en'])) {
-        $labels['topics'] = $topicLabel;
-    }
-    $journalLabel = $Settings->get('journals_label');
-    if (!empty($journalLabel) && isset($journalLabel['en'])) {
-        $labels['journals'] = $journalLabel;
-    }
-    $infrastructureLabel = $Settings->get('infrastructures_label');
-    if (!empty($infrastructureLabel) && isset($infrastructureLabel['en'])) {
-        $labels['infrastructures'] = $infrastructureLabel;
-    }
-    foreach (['initiatives' => 'common.initiatives', 'objectives' => 'initiatives.objectives'] as $key => $translationKey) {
-        foreach (array_unique(array_merge(['en', 'de'], $Settings->contentLanguages())) as $language) {
+    $labels = [];
+    $languages = array_unique(array_merge(['en', 'de'], $Settings->contentLanguages()));
+    foreach ($labelKeys as $key => $translationKey) {
+        foreach ($languages as $language) {
             $labels[$key][$language] = $Translations->resolve($translationKey, $language, OSIRIS_BASE_LANGUAGE);
         }
     }

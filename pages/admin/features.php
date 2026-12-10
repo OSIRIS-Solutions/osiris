@@ -224,19 +224,7 @@
                         ?>
                     </div>
                     <div class="form-group">
-                        <?php
-                        $label = $Settings->get('topics_label');
-                        ?>
-                        <div class="row row-eq-spacing my-0">
-                            <div class="col-md-6">
-                                <label for="topics_label" class="d-flex"><?= t('common.label') ?> (English) <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                                <input name="general[topics_label][en]" id="topics_label" type="text" class="form-control" value="<?= e($label['en'] ?? 'Research topics') ?>">
-                            </div>
-                            <div class="col-md-6">
-                                <label for="topics_label_de" class="d-flex"><?= t('common.label') ?> (Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                                <input name="general[topics_label][de]" id="topics_label_de" type="text" class="form-control" value="<?= e($label['de'] ?? 'Forschungsbereiche') ?>">
-                            </div>
-                        </div>
+                        <a href="<?= ROOTPATH ?>/admin/languages"><?= t('admin.language_override') ?></a>
                     </div>
 
                     <?php
@@ -261,20 +249,7 @@
                         ?>
                     </div>
                     <div class="form-group">
-                        <?php
-                        $label = $Settings->get('infrastructures_label');
-                        ?>
-
-                        <div class="row row-eq-spacing my-0">
-                            <div class="col-md-6">
-                                <label for="infrastructures_label" class="d-flex"><?= t('common.label') ?> (English) <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                                <input name="general[infrastructures_label][en]" id="infrastructures_label" type="text" class="form-control" value="<?= e($label['en'] ?? 'Infrastructures') ?>">
-                            </div>
-                            <div class="col-md-6">
-                                <label for="infrastructures_label_de" class="d-flex"><?= t('common.label') ?> (Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                                <input name="general[infrastructures_label][de]" id="infrastructures_label_de" type="text" class="form-control" value="<?= e($label['de'] ?? 'Infrastrukturen') ?>">
-                            </div>
-                        </div>
+                        <a href="<?= ROOTPATH ?>/admin/languages"><?= t('admin.language_override') ?></a>
                     </div>
                 </div>
 
@@ -336,19 +311,7 @@
                     </div>
 
                     <div class="form-group">
-                        <?php
-                        $label = $Settings->get('tags_label');
-                        ?>
-                        <div class="row row-eq-spacing my-0">
-                            <div class="col-md-6">
-                                <label for="tags_label" class="d-flex"><?= t('common.label') ?> (English) <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                                <input name="general[tags_label][en]" id="tags_label" type="text" class="form-control" value="<?= e($label['en'] ?? 'Tags') ?>">
-                            </div>
-                            <div class="col-md-6">
-                                <label for="tags_label_de" class="d-flex"><?= t('common.label') ?> (Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                                <input name="general[tags_label][de]" id="tags_label_de" type="text" class="form-control" value="<?= e($label['de'] ?? 'Schlagwörter') ?>">
-                            </div>
-                        </div>
+                        <a href="<?= ROOTPATH ?>/admin/languages"><?= t('admin.language_override') ?></a>
                     </div>
                 </div>
 

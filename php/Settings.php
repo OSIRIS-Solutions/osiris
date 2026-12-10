@@ -775,44 +775,26 @@ class Settings
 
     function infrastructureLabel()
     {
-        // if (!$this->featureEnabled('infrastructures')) return '';
-        // $settings = $this->get('infrastructures_label');
-        // if (empty($settings) || !isset($settings['en'])) return lang('common.infrastructures');
-        // return lang($settings['en'], $settings['de'] ?? null);
         return t('common.infrastructures');
     }
 
     function topicLabel()
     {
-        // if (!$this->featureEnabled('topics')) return '';
-        // $settings = $this->get('topics_label');
-        // if (empty($settings) || !isset($settings['en'])) return lang('Research Topics', 'Forschungsbereiche');
-        // return lang($settings['en'], $settings['de'] ?? null);
         return t('common.research_topics');
     }
 
     function tagLabel()
     {
-        // if (!$this->featureEnabled('tags')) return '';
-        // $settings = $this->get('tags_label');
-        // if (empty($settings) || !isset($settings['en'])) return lang('common.tags');
-        // return lang($settings['en'], $settings['de'] ?? null);
         return t('common.tags');
     }
 
     function journalLabel()
     {
-        // $settings = $this->get('journals_label');
-        // if (empty($settings) || !isset($settings['en'])) return lang('Journals', 'Journale');
-        // return lang($settings['en'], $settings['de'] ?? null);
         return t('common.journals');
     }
 
     function impactLabel()
     {
-        // $settings = $this->get('impact_label');
-        // if (empty($settings) || !isset($settings['en'])) return lang('Cite factor', 'Cite Factor');
-        // return lang($settings['en'], $settings['de'] ?? null);
         return t('common.cite_factor');
     }
 
@@ -842,27 +824,6 @@ class Settings
     }
 
 
-    function getLabels()
-    {
-        // defaultLabels
-        $raw = [
-            'infrastructures_label' => ['en' => 'Infrastructures', 'de' => 'Infrastrukturen'],
-            'topics_label' => ['en' => 'Research Topics', 'de' => 'Forschungsbereiche'],
-            'tags_label' => ['en' => 'Tags', 'de' => 'Schlagwörter'],
-            'journals_label' => ['en' => 'Journals', 'de' => 'Journale'],
-            'impact_label' => ['en' => 'Cite factor', 'de' => 'Cite Factor'],
-        ];
-        // find all adminGeneral with key ending with "_label"
-        $labels = $this->osiris->adminGeneral->find(['key' => ['$in' => array_keys($raw)]])->toArray();
-        foreach ($labels as $label) {
-            $raw[$label['key']] = $label['value'];
-        }
-        $result = [];
-        foreach ($raw as $key => $value) {
-            $result[str_replace('_label', '', $key)] = lang($value['en'], $value['de'] ?? null);
-        }
-        return $result;
-    }
 
 
     function topicChooser($selected = [], $key = 'values[topics]', ?string $label = null)

@@ -1196,7 +1196,7 @@ function impactfactors(containerID, canvasID, data = {}) {
                             stacked: true,
                             title: {
                                 display: true,
-                                text: LABELS['impact'] ?? lang('common.cite_factor')
+                                text: lang('common.cite_factor')
                             },
                         },
                         y: {

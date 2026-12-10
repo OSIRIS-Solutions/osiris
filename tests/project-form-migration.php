@@ -93,7 +93,15 @@ foreach (['en', 'de'] as $locale) {
 $testLanguage = 'fr';
 check($legacy->printLabel('name') === $language->resolve('projects.short_title', 'fr', 'en'), 'Project labels follow the interface language.');
 $testLanguage = 'en';
-check($legacy->printLabel('custom-first') === 'First' && $legacy->printLabel('topics') === 'Research areas', 'Institutional field names are retained.');
+check($legacy->printLabel('custom-first') === 'First' && $legacy->printLabel('topics') === 'Research Topics',
+    'Custom field names are retained and topics use the catalogue while legacy settings await migration.');
+$osiris->languageOverrides->documents[] = [
+    'language' => 'en', 'key' => 'common.research_topics', 'value' => 'Research themes',
+];
+$language->useDatabase($osiris);
+check($legacy->printLabel('topics') === 'Research themes'
+    && $osiris->adminGeneral->findOne(['key' => 'topics_label'])['value']['en'] === 'Research areas',
+    'The topic label follows the override and keeps the original setting available for migration.');
 $migration = new ProjectFormMigration($legacy->FIELDS, $language);
 $modules = [
     ['module' => 'abstract_de', 'required' => true],
@@ -122,7 +130,8 @@ check(!isset($byId['abstract_de'], $byId['name_de'], $byId['title_de']), 'Legacy
 check($byId['website']['props']['required'] && $byId['comment']['props']['required'], 'Configured optional fields keep their required flags.');
 check($byId['custom-first']['type'] === 'custom' && $byId['custom-second']['props']['required'], 'Custom fields retain type and requirements.');
 check($byId['name-loc']['props']['label'] === 'Short title' && $byId['name-loc']['props']['label_de'] === 'Kurztitel', 'Project-specific labels survive generic module reuse.');
-check($byId['topics']['props']['label'] === 'Research areas', 'Institutional topic labels are retained.');
+check(!isset($byId['topics']['props']['label'], $byId['topics']['props']['label_de']),
+    'Generated topic fields inherit the shared label, so later overrides apply.');
 $headings = array_values(array_filter($fields, fn($f) => $f['type'] === 'heading'));
 check(array_column(array_column($headings, 'props'), 'text') === ['Submission', 'General information', 'Persons', 'Funding', 'Project description', 'Institutional fields', 'Nagoya Protocol', 'Resources and Personnel'], 'Existing section headings are explicit ordered builder elements.');
 check($headings[1]['props']['text_de'] === $language->resolve('projects.general_information', 'de', 'en'), 'Headings include German translations.');

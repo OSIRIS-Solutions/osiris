@@ -70,6 +70,10 @@ final class ProjectFormMigration
                     ? $this->language->resolve($definition['label'], 'de', 'en')
                     : ($definition['de'] ?? $definition['en'] ?? $base),
             ];
+            if ($id === 'topics') {
+                // Inherit the shared module label so future language overrides apply.
+                unset($props['label'], $props['label_de']);
+            }
             $fields[] = ['id' => $target, 'type' => !empty($definition['custom']) ? 'custom' : 'field', 'props' => $props];
             $emitted[$target] = true;
         };
