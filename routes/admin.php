@@ -885,6 +885,7 @@ Route::get('/admin/osirisinfo', function () {
 
 Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
     include_once BASEPATH . "/php/init.php";
+    global $Translations;
     if (!$Settings->hasPermission('admin.see')) {
         abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
@@ -895,13 +896,13 @@ Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function 
     ];
 
     include BASEPATH . "/header.php";
-    include_once BASEPATH . '/header-editor.php';
     include BASEPATH . "/pages/admin/language-override.php";
     include BASEPATH . "/footer.php";
 }, 'login');
 
 Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
     include_once BASEPATH . "/php/init.php";
+    global $Translations;
     if (!$Settings->hasPermission('admin.see')) {
         abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
@@ -909,6 +910,14 @@ Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', fun
     require_once BASEPATH . '/php/LanguageOverrides.php';
     $overrides = new LanguageOverrides($osiris, BASEPATH . '/lang');
     $redirect = ROOTPATH . '/admin/language-override/' . $lang;
+    $key = is_string($_POST['key'] ?? null) ? $_POST['key'] : '';
+    $search = is_array($_POST['search'] ?? null) ? $_POST['search'] : [];
+    $search = array_filter(array_intersect_key($search, array_flip(['q', 'mode', 'only_overrides', 'page'])), 'is_string');
+    if ($key !== '') {
+        $redirect .= '?' . http_build_query($search + ['key' => $key]) . '#language-override-editor';
+    }
+    unset($_SESSION['language_override_draft']);
+    $draft = null;
 
     try {
         $submittedToken = (string) ($_POST['csrf_token'] ?? '');
@@ -917,24 +926,29 @@ Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', fun
             throw new InvalidArgumentException('language_override_invalid_data');
         }
         if (isset($_POST['delete'])) {
-            $key = (string) $_POST['delete'];
-            if (!isset($overrides->catalogue($lang)[$key])) {
+            if ($_POST['delete'] !== $key || $overrides->value($lang, $key) === null) {
                 throw new InvalidArgumentException('language_override_unknown_key');
             }
             $overrides->delete($lang, $key);
             $_SESSION['msg'] = t('admin.language_override_removed');
         } else {
-            $values = $_POST['overrides'] ?? [];
-            if (!is_array($values)) {
+            $value = $_POST['value'] ?? null;
+            if (!is_string($value) || trim($value) === '') {
                 throw new InvalidArgumentException('language_override_invalid_data');
             }
-            foreach ($values as $key => $value) {
-                if (!is_string($key) || !is_string($value)) {
-                    throw new InvalidArgumentException('language_override_invalid_data');
-                }
-                $overrides->save($lang, $key, $value, (string) ($_SESSION['username'] ?? ''));
+            if (empty($overrides->catalogue($lang)[$key]['editable'])) {
+                throw new InvalidArgumentException('language_override_unknown_key');
             }
-            $_SESSION['msg'] = t('admin.language_overrides_saved');
+            $value = str_replace("\r\n", "\n", trim($value));
+            if (strlen($value) <= 20000) {
+                $draft = ['language' => $lang, 'key' => $key, 'value' => $value];
+            }
+            $current = $Translations->resolve($key, $lang, OSIRIS_BASE_LANGUAGE);
+            if ($value !== str_replace("\r\n", "\n", trim($current))) {
+                $default = $Translations->resolve($key, $lang, OSIRIS_BASE_LANGUAGE, useOverride: false);
+                $overrides->save($lang, $key, $value, (string) ($_SESSION['username'] ?? ''), defaultValue: str_replace("\r\n", "\n", $default));
+                $_SESSION['msg'] = t('admin.language_overrides_saved');
+            }
         }
         $_SESSION['msg_type'] = 'success';
     } catch (InvalidArgumentException $exception) {
@@ -946,6 +960,9 @@ Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', fun
         $_SESSION['msg_type'] = 'error';
     }
 
+    if ($draft !== null && $_SESSION['msg_type'] === 'error') {
+        $_SESSION['language_override_draft'] = $draft;
+    }
     header('Location: ' . $redirect);
     die;
 }, 'login');
