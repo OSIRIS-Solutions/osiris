@@ -1,6 +1,10 @@
 <?php
 require_once BASEPATH . "/php/Project.php";
 $Project = new Project($project);
+require_once BASEPATH . "/php/ProjectForms.php";
+$detailUser = $osiris->persons->findOne(['username' => $_SESSION['username']]);
+$detailRoles = DB::doc2Arr($detailUser['roles'] ?? []);
+
 $Project->isProposal = true;
 
 $project = DB::doc2Arr($project);
@@ -74,23 +78,23 @@ if ($nagoyaRelevant) {
 
     <div class="d-flex align-items-center justify-content-between">
         <div class="title">
-            <b class="badge text-uppercase primary"><?= lang('Proposal', 'Antrag') ?></b>
+            <b class="badge text-uppercase primary"><?= t('common.proposal') ?></b>
             <h1 class="mt-0">
                 <?php if (isset($project['acronym'])) { ?>
                     <?= e($project['acronym']) ?> –
                 <?php } ?>
-                <?= e($project['name']) ?>
+                <?= e(localized($project['name'] ?? '')) ?>
             </h1>
 
             <h2 class="subtitle">
-                <?= $project['title'] ?>
+                <?= RichText::sanitize(localized($project['title'] ?? '')) ?>
             </h2>
 
             <?php if ($status == 'withdrawn') { ?>
                 <p class="text-danger">
-                    <?= lang('This proposal has been withdrawn with the following reason:', 'Dieser Antrag wurde zurückgezogen mit folgendem Grund:') ?>
+                    <?= t('projects.this_proposal_has_been_withdrawn_with_the_following_reason') ?>
                     <br>
-                    <b><?= $project['withdrawn_reason'] ?? lang('No reason given', 'Kein Grund angegeben') ?></b>
+                    <b><?= $project['withdrawn_reason'] ?? t('projects.no_reason_given') ?></b>
                 </p>
             <?php } ?>
 
@@ -101,28 +105,28 @@ if ($nagoyaRelevant) {
                     <div class="dropdown">
                         <button class="badge status signal text-uppercase cursor-pointer" data-toggle="dropdown" type="button" id="dropdown-1" aria-haspopup="true" aria-expanded="false">
                             <i class="ph ph-edit" aria-hidden="true"></i>
-                            <?= lang('Proposed', 'Beantragt') ?>
+                            <?= t('projects.proposed') ?>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right w-250" aria-labelledby="dropdown-1">
-                            <a href="<?= ROOTPATH ?>/proposals/edit/<?= $id ?>?phase=approved" class="item badge status success mb-5"><?= lang('Approved', 'Bewilligt') ?></a>
-                            <a href="<?= ROOTPATH ?>/proposals/edit/<?= $id ?>?phase=rejected" class="item badge status danger mb-5"><?= lang('Rejected', 'Abgelehnt') ?></a>
-                            <a href="<?= ROOTPATH ?>/proposals/edit/<?= $id ?>?phase=withdrawn" class="item badge status muted"><?= lang('Withdrawn', 'Zurückgezogen') ?></a>
+                            <a href="<?= ROOTPATH ?>/proposals/edit/<?= $id ?>?phase=approved" class="item badge status success mb-5"><?= t('projects.approved') ?></a>
+                            <a href="<?= ROOTPATH ?>/proposals/edit/<?= $id ?>?phase=rejected" class="item badge status danger mb-5"><?= t('projects.rejected') ?></a>
+                            <a href="<?= ROOTPATH ?>/proposals/edit/<?= $id ?>?phase=withdrawn" class="item badge status muted"><?= t('projects.withdrawn') ?></a>
                         </div>
                     </div>
                 <?php } else if ($status == 'approved') { ?>
                     <span class="badge status success">
                         <i class="ph ph-check-circle" aria-hidden="true"></i>
-                        <?= lang('Approved', 'Bewilligt') ?>
+                        <?= t('projects.approved') ?>
                     </span>
                 <?php } else if ($status == 'rejected') { ?>
                     <span class="badge status danger">
                         <i class="ph ph-x-circle" aria-hidden="true"></i>
-                        <?= lang('Rejected', 'Abgelehnt') ?>
+                        <?= t('projects.rejected') ?>
                     </span>
                 <?php } else if ($status == 'withdrawn') { ?>
                     <span class="badge status muted">
                         <i class="ph ph-x-circle" aria-hidden="true"></i>
-                        <?= lang('Withdrawn', 'Zurückgezogen') ?>
+                        <?= t('projects.withdrawn') ?>
                     </span>
                 <?php } ?>
 
@@ -133,20 +137,20 @@ if ($nagoyaRelevant) {
                     <?php
                     switch ($status) {
                         case 'proposed':
-                            echo "<span class='badge status signal'>" . lang('Proposed', 'Beantragt') . "</span>";
+                            echo "<span class='badge status signal'>" . t('projects.proposed') . "</span>";
                             break;
                         case 'approved':
-                            echo "<span class='badge status success'>" . lang('Approved', 'Bewilligt') . "</span>";
+                            echo "<span class='badge status success'>" . t('projects.approved') . "</span>";
                             break;
                         case 'rejected':
-                            echo "<span class='badge status danger'>" . lang('Rejected', 'Abgelehnt') . "</span>";
+                            echo "<span class='badge status danger'>" . t('projects.rejected') . "</span>";
                             break;
                         default:
                             break;
                     } ?>
                     <br>
                     <small class="text-muted">
-                        <?= lang('You don\'t have permission<br>to change the status', 'Du hast keine Berechtigung,<br>um den Status zu ändern') ?>
+                        <?= t('projects.you_don_t_have_permissionto_change_the_status') ?>
                     </small>
                 </div>
             <?php  } ?>
@@ -157,10 +161,10 @@ if ($nagoyaRelevant) {
         // if project is not connected yet
     ?>
         <div class="box signal padded mt-0" style="background-color: var(--signal-color-10);">
-            <?= lang('This proposal has been approved but is not yet converted to a project. Please convert it into a project to manage it further.', 'Dieser Antrag wurde bewilligt, ist aber noch nicht in ein Projekt umgewandelt worden. Bitte wandle ihn in ein Projekt um, um dieses weiter zu verwalten.') ?>
+            <?= t('projects.this_proposal_has_been_approved_but_is_not_yet_converted_to_a_project_pleas') ?>
             <br>
             <a href="<?= ROOTPATH ?>/projects/create-from-proposal/<?= $id ?>" class="btn signal">
-                <?= lang('Convert into project', 'In Projekt umwandeln') ?>
+                <?= t('projects.convert_into_project') ?>
             </a>
         </div>
     <?php } ?>
@@ -169,13 +173,27 @@ if ($nagoyaRelevant) {
         <?php if ($edit_perm) { ?>
             <a href="<?= ROOTPATH ?>/proposals/edit/<?= $id ?>" class="btn primary">
                 <i class="ph ph-edit"></i>
-                <?= lang('Edit current state', 'Aktuellen Status bearbeiten') ?>
+                <?= t('projects.edit_current_state') ?>
             </a>
+            <?php
+            $pastPhases = array_filter(ProjectForms::pastPhases($project), fn($phase) => ProjectForms::canEditPhase($project, $phase, $Settings, $_SESSION['username'], true));
+            if ($pastPhases): ?>
+                <div class="dropdown">
+                    <button type="button" class="btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="ph ph-clock-counter-clockwise"></i> <?= t('projects.edit_past_phase') ?> <i class="ph ph-caret-down"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <?php foreach ($pastPhases as $phase): ?>
+                            <a class="item" href="<?= ROOTPATH ?>/proposals/edit/<?= e($id) ?>?edit_phase=<?= e($phase) ?>"><?= t('projects.' . $phase) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
             <!-- dropdown -->
             <div class="dropdown">
                 <button class="btn primary" data-toggle="dropdown" type="button" id="dropdown-download" aria-haspopup="true" aria-expanded="false">
                     <i class="ph ph-download"></i>
-                    <?= lang('Download', 'Herunterladen') ?>
+                    <?= t('common.download') ?>
                     <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu p-10" aria-labelledby="dropdown-download">
@@ -187,7 +205,7 @@ if ($nagoyaRelevant) {
                         </select>
                         <button class="btn primary" type="submit">
                             <i class="ph ph-download"></i>
-                            <?= lang('Download', 'Herunterladen') ?>
+                            <?= t('common.download') ?>
                         </button>
                     </form>
                 </div>
@@ -202,28 +220,22 @@ if ($nagoyaRelevant) {
             <div class="dropdown">
                 <button class="btn danger" data-toggle="dropdown" type="button" id="dropdown-1" aria-haspopup="true" aria-expanded="false">
                     <i class="ph ph-trash"></i>
-                    <?= lang('Delete', 'Löschen') ?>
+                    <?= t('action.delete') ?>
                     <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu" aria-labelledby="dropdown-1">
                     <div class="content">
                         <?php if (!empty($connected_project)) { ?>
                             <b>
-                                <?= lang(
-                                    'Deleting this proposal is not possible while it is connected to a project. Delete the connected project first.',
-                                    'Das Löschen dieses Antrags ist nicht möglich, solange er mit einem Projekt verbunden ist. Lösche zuerst das verbundene Projekt.'
-                                ) ?>
+                                <?= t('projects.deleting_this_proposal_is_not_possible_while_it_is_connected_to_a_project_d') ?>
                             </b>
                         <?php } else { ?>
-                            <b class="text-danger"><?= lang('Attention', 'Achtung') ?>!</b><br>
+                            <b class="text-danger"><?= t('common.attention') ?>!</b><br>
                             <small>
-                                <?= lang(
-                                    'The proposal is permanently deleted and the connection to all associated persons, documents, etc. is also removed. This cannot be undone.',
-                                    'Der Antrag wird permanent gelöscht und auch die Verbindung zu allen zugehörigen Personen, Dokumenten usw. entfernt. Dies kann nicht rückgängig gemacht werden.'
-                                ) ?>
+                                <?= t('projects.the_proposal_is_permanently_deleted_and_the_connection_to_all_associated_pe') ?>
                             </small>
                             <form action="<?= ROOTPATH ?>/crud/proposals/delete/<?= $project['_id'] ?>" method="post">
-                                <button class="btn btn-block danger" type="submit"><?= lang('Delete permanently', 'Permanent löschen') ?></button>
+                                <button class="btn btn-block danger" type="submit"><?= t('common.delete_permanently') ?></button>
                             </form>
                         <?php } ?>
                     </div>
@@ -237,12 +249,12 @@ if ($nagoyaRelevant) {
     <nav class="pills mt-20" id="nav-tabs">
         <button class="btn font-weight-bold active" id="general-btn" onclick="navigate('general')">
             <i class="ph ph-file-text"></i>
-            <?= lang('Proposal', 'Antragsdetails') ?>
+            <?= t('projects.proposal') ?>
         </button>
         <?php if (!empty($connected_project)) { ?>
             <a href="<?= ROOTPATH ?>/projects/view/<?= $connected_project['_id'] ?>" class="btn font-weight-bold">
                 <i class="ph ph-link m-0"></i>
-                <?= lang('Project', 'Projekt') ?>
+                <?= t('common.project') ?>
             </a>
         <?php } ?>
 
@@ -252,14 +264,14 @@ if ($nagoyaRelevant) {
         ?>
             <button onclick="navigate('history')" id="btn-history" class="btn">
                 <i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>
-                <?= lang('History', 'Historie') ?>
+                <?= t('common.history') ?>
                 <span class="index"><?= $count_history ?></span>
             </button>
         <?php endif; ?>
         <?php if ($Settings->hasPermission('raw-data')) { ?>
             <button class="btn" style="--primary-color: var(--muted-color);--primary-color-20: var(--muted-color-20);" onclick="navigate('raw-data')" id="raw-data-btn">
                 <i class="ph ph-code"></i>
-                <?= lang('Raw data', 'Rohdaten') ?>
+                <?= t('common.raw_data') ?>
             </button>
         <?php } ?>
     </nav>
@@ -271,12 +283,12 @@ if ($nagoyaRelevant) {
             $whoIsNext = Nagoya::whoIsNext($project);
             if ($whoIsNext === 'researcher-required' && $user_project) { ?>
                 <div class="alert danger mt-20">
-                    <h5 class="title"><?= lang('Nagoya Protocol review', 'Nagoya-Protokoll Bewertung') ?></h5>
-                    <?= lang('You are required to provide additional Nagoya Protocol information.', 'Sie sind verpflichtet, zusätzliche Nagoya-Protokoll Informationen bereitzustellen.') ?>
+                    <h5 class="title"><?= t('common.nagoya_protocol_review') ?></h5>
+                    <?= t('common.you_are_required_to_provide_additional_nagoya_protocol_information') ?>
                     <br>
                     <a href="<?= ROOTPATH ?>/proposals/nagoya-scope/<?= $id ?>" class="btn danger">
                         <i class="ph ph-clipboard-text"></i>
-                        <?= lang('Provide information', 'Informationen bereitstellen') ?>
+                        <?= t('common.provide_information') ?>
                     </a>
                 </div>
             <?php } ?>
@@ -287,34 +299,33 @@ if ($nagoyaRelevant) {
 
     <section id="general">
         <?php
-        $mentioned_fields = [];
         ?>
         <div class="row row-eq-spacing mt-0">
             <div class="col-md-8">
                 <h2>
-                    <?= lang('Proposal details', 'Antragsdetails') ?>
+                    <?= t('projects.proposal_details') ?>
                 </h2>
 
                 <div class="tabs" id="status-tabs">
                     <button class="btn font-weight-bold active" style="--primary-color: var(--signal-color);--primary-color-20: var(--signal-color-20);" onclick="selectTab('proposal')" id="proposal-btn">
                         <i class="ph ph-file-text"></i>
-                        <?= lang('Proposal', 'Antrag') ?>
+                        <?= t('common.proposal') ?>
                     </button>
                     <?php if ($status == 'approved') { ?>
                         <button class="btn font-weight-bold" style="--primary-color: var(--success-color);--primary-color-20: var(--success-color-20);" onclick="selectTab('approval')" id="approval-btn">
                             <i class="ph ph-check-circle"></i>
-                            <?= lang('Approval', 'Bewilligung') ?>
+                            <?= t('common.approval') ?>
                         </button>
                         <!-- finance -->
                         <button class="btn font-weight-bold" onclick="selectTab('finance')" id="finance-btn">
                             <i class="ph ph-money"></i>
-                            <?= lang('Finance', 'Finanzen') ?>
+                            <?= t('common.finance') ?>
                         </button>
                     <?php } ?>
                     <?php if ($status == 'rejected') { ?>
                         <button class="btn font-weight-bold" style="--primary-color: var(--danger-color);--primary-color-20: var(--danger-color-20);" onclick="selectTab('rejection')" id="rejection-btn">
                             <i class="ph ph-x-circle"></i>
-                            <?= lang('Rejection', 'Ablehnung') ?>
+                            <?= t('common.rejection') ?>
                         </button>
                     <?php } ?>
 
@@ -322,7 +333,7 @@ if ($nagoyaRelevant) {
                     <?php if ($Settings->hasPermission('proposals.view-documents') || $user_project) { ?>
                         <button class="btn font-weight-bold" onclick="selectTab('documents')" id="documents-btn">
                             <i class="ph ph-file-text"></i>
-                            <?= lang('Documents', 'Dokumente') ?>
+                            <?= t('common.documents') ?>
                             <span class="index"><?= count($documents) ?></span>
                         </button>
                     <?php } ?>
@@ -330,7 +341,7 @@ if ($nagoyaRelevant) {
                     <?php if ($nagoyaRelevant) { ?>
                         <button class="btn font-weight-bold" onclick="selectTab('nagoya')" id="nagoya-btn" style="--primary-color: var(--<?= $nagoya_status_color ?>-color);--primary-color-20: var(--<?= $nagoya_status_color ?>-color-20);">
                             <span><?= Nagoya::icon($project) ?></span>
-                            <?= lang('Nagoya Protocol', 'Nagoya-Protokoll') ?>
+                            <?= t('common.nagoya_protocol') ?>
                         </button>
                     <?php } ?>
 
@@ -338,27 +349,12 @@ if ($nagoyaRelevant) {
                 <table class="table" id="proposal-details">
                     <tbody>
                         <?php
-                        $fields = $Project->getFields($type, 'proposed');
-                        foreach ($fields as $f) {
-                            $key = $f['module'];
-                            if ($key == 'nagoya') {
-                                continue;
-                            }
-                            if ($key == 'status') continue;
-                            $mentioned_fields[] = $key;
+                        $details = ProjectForms::details($Project, 'proposed', $detailRoles);
+                        include BASEPATH . '/components/project-details.php';
                         ?>
-                            <tr>
-                                <td>
-                                    <?php
-                                    echo "<span class='key'>" . $Project->printLabel($key) . "</span>";
-                                    echo $Project->printField($key, $project[$key] ?? null);
-                                    ?>
-                                </td>
-                            </tr>
-                        <?php } ?>
                         <tr>
                             <td>
-                                <span class="key"><?= lang('Created by', 'Erstellt von') ?></span>
+                                <span class="key"><?= t('common.created_by_view') ?></span>
                                 <?php if (!isset($project['created_by']) || $project['created_by'] == 'system') {
                                     echo 'System';
                                 } else {
@@ -378,24 +374,12 @@ if ($nagoyaRelevant) {
                     <table class="table" id="approval-details" style="display:none;">
                         <tbody>
                             <?php
-                            $fields = $Project->getFields($type, 'approved');
-                            foreach ($fields as $f) {
-                                $key = $f['module'];
-                                if ($key == 'nagoya') {
-                                    continue;
-                                }
+                            $details = ProjectForms::details($Project, 'approved', $detailRoles);
+                            include BASEPATH . '/components/project-details.php';
                             ?>
-                                <tr>
-                                    <td>
-                                        <?php
-                                        echo "<span class='key'>" . $Project->printLabel($key) . "</span>";
-                                        echo $Project->printField($key, $project[$key] ?? null);
-                                        ?>
-                                    </td>
-                                </tr>
-                            <?php } ?> <tr>
+                            <tr>
                                 <td>
-                                    <span class="key"><?= lang('Updated by', 'Aktualisiert von') ?></span>
+                                    <span class="key"><?= t('projects.updated_by') ?></span>
                                     <?php if (!isset($project['updated_by']) || $project['updated_by'] == 'system') {
                                         echo 'System';
                                     } else {
@@ -436,7 +420,7 @@ if ($nagoyaRelevant) {
                         </table>
 
                         <h5 class="mb-0">
-                            <?= lang('Third-party funding per year', 'Drittmitteleinnahmen pro Jahr') ?>
+                            <?= t('common.third_party_funding_per_year') ?>
 
                             <a href="<?= ROOTPATH ?>/proposals/finance/<?= $id ?>">
                                 <i class="ph ph-edit"></i>
@@ -445,17 +429,17 @@ if ($nagoyaRelevant) {
 
                         <table class="table">
                             <thead>
-                                <th style="width:90px;"><?= lang('Year', 'Jahr') ?></th>
-                                <th class="text-right"><?= lang('Planned', 'Soll') ?> in EUR</th>
-                                <th class="text-right"><?= lang('Actual', 'Ist') ?> in EUR</th>
-                                <th class="text-right"><?= lang('Delta', 'Delta') ?> in EUR</th>
-                                <th class="text-right"><?= lang('Fulfillment', 'Erfüllung') ?></th>
+                                <th style="width:90px;"><?= t('common.year') ?></th>
+                                <th class="text-right"><?= t('common.planned') ?> in EUR</th>
+                                <th class="text-right"><?= t('common.actual') ?> in EUR</th>
+                                <th class="text-right"><?= t('common.delta') ?> in EUR</th>
+                                <th class="text-right"><?= t('common.fulfillment') ?></th>
                             </thead>
                             <tbody>
                                 <?php
                                 $finance = $project['grant_years'] ?? [];
                                 if (empty($finance)) {
-                                    echo '<tr><td>' . lang('No funding information available.', 'Keine Drittmitteleinnahmen verfügbar.') . '</td></tr>';
+                                    echo '<tr><td>' . t('common.no_funding_information_available') . '</td></tr>';
                                 } else foreach ($finance as $grant) {
                                     $year = $grant['year'] ?? '';
                                     $planned = $grant['planned'] ?? 0;
@@ -497,7 +481,7 @@ if ($nagoyaRelevant) {
                             <script src="<?= ROOTPATH ?>/js/chart.min.js"></script>
                             <script src="<?= ROOTPATH ?>/js/chartjs-plugin-datalabels.min.js"></script>
                             <script>
-                                const finance = <?= json_encode($finance) ?>;
+                                const finance = <?= je($finance) ?>;
                                 $(document).ready(function() {
                                     const ctx = document.getElementById('finance-chart').getContext('2d');
 
@@ -510,12 +494,12 @@ if ($nagoyaRelevant) {
                                         data: {
                                             labels: years,
                                             datasets: [{
-                                                    label: '<?= lang('Planned', 'Soll') ?>',
+                                                    label: '<?= t('common.planned') ?>',
                                                     data: plannedData,
                                                     backgroundColor: OSIRIS_PRIMARY,
                                                 },
                                                 {
-                                                    label: '<?= lang('Actual', 'Ist') ?>',
+                                                    label: '<?= t('common.actual') ?>',
                                                     data: spentData,
                                                     backgroundColor: OSIRIS_ACCENT,
                                                 }
@@ -529,7 +513,7 @@ if ($nagoyaRelevant) {
                                                 },
                                                 title: {
                                                     display: true,
-                                                    text: '<?= lang('Third-party funding per year', 'Drittmitteleinnahmen pro Jahr') ?>'
+                                                    text: '<?= t('common.third_party_funding_per_year') ?>'
                                                 },
                                                 datalabels: {
                                                     anchor: 'end',
@@ -566,22 +550,9 @@ if ($nagoyaRelevant) {
                     <table class="table" id="rejection-details" style="display:none;">
                         <tbody>
                             <?php
-                            $fields = $Project->getFields($type, 'rejected');
-                            foreach ($fields as $f) {
-                                $key = $f['module'];
-                                if ($key == 'nagoya') {
-                                    continue;
-                                }
+                            $details = ProjectForms::details($Project, 'rejected', $detailRoles);
+                            include BASEPATH . '/components/project-details.php';
                             ?>
-                                <tr>
-                                    <td>
-                                        <?php
-                                        echo "<span class='key'>" . $Project->printLabel($key) . "</span>";
-                                        echo $Project->printField($key, $project[$key] ?? null);
-                                        ?>
-                                    </td>
-                                </tr>
-                            <?php } ?>
                         </tbody>
                     </table>
                 <?php } ?>
@@ -593,7 +564,7 @@ if ($nagoyaRelevant) {
                             <tbody>
                                 <?php
                                 if (empty($documents)) {
-                                    echo '<tr><td>' . lang('No documents available.', 'Keine Dokumente verfügbar.') . '</td></tr>';
+                                    echo '<tr><td>' . t('common.no_documents_available') . '</td></tr>';
                                 } else {
                                     foreach ($documents as $doc) {
                                         $file_url = ROOTPATH . '/uploads/' . $doc['_id'] . '.' . $doc['extension'];
@@ -607,9 +578,9 @@ if ($nagoyaRelevant) {
                                                     <div class="dropdown-menu dropdown-menu-right" aria-labelledby="delete-doc-<?= $doc['_id'] ?>">
                                                         <div class="content">
                                                             <form action="<?= ROOTPATH ?>/data/delete" method="post">
-                                                                <span class="text-danger"><?= lang('Do you want to delete this document?', 'Möchtest du dieses Dokument wirklich löschen?') ?></span>
+                                                                <span class="text-danger"><?= t('common.do_you_want_to_delete_this_document') ?></span>
                                                                 <input type="hidden" name="id" value="<?= $doc['_id'] ?>">
-                                                                <button class="btn btn-block danger" type="submit"><?= lang('Delete', 'Löschen') ?></button>
+                                                                <button class="btn btn-block danger" type="submit"><?= t('action.delete') ?></button>
                                                             </form>
                                                         </div>
                                                     </div>
@@ -617,9 +588,9 @@ if ($nagoyaRelevant) {
                                                 <a href="<?= $file_url ?>" class="">
                                                     <h6 class="m-0">
                                                         <?php if (isset($doc['permit_id'])) {
-                                                            echo $Vocabulary->getValue('nagoya-document-types', $doc['name'] ?? '-', lang('Other', 'Sonstiges'));
+                                                            echo $Vocabulary->getValue('nagoya-document-types', $doc['name'] ?? '-', t('common.other'));
                                                         } else {
-                                                            echo $Vocabulary->getValue('proposal-document-types', $doc['name'] ?? '', lang('Other', 'Sonstiges'));
+                                                            echo $Vocabulary->getValue('proposal-document-types', $doc['name'] ?? '', t('common.other'));
                                                         } ?>
                                                         <i class="ph ph-download"></i>
                                                     </h6>
@@ -630,14 +601,14 @@ if ($nagoyaRelevant) {
                                                     <div>
                                                         <?= $doc['filename'] ?> (<?= $doc['size'] ?> Bytes)
                                                         <br>
-                                                        <?= lang('Uploaded by', 'Hochgeladen von') ?> <?= $DB->getNameFromId($doc['uploaded_by']) ?>
-                                                        <?= lang('on', 'am') ?> <?= date('d.m.Y', strtotime($doc['uploaded'])) ?>
+                                                        <?= t('common.uploaded_by') ?> <?= $DB->getNameFromId($doc['uploaded_by']) ?>
+                                                        <?= t('common.on') ?> <?= date('d.m.Y', strtotime($doc['uploaded'])) ?>
                                                     </div>
                                                     <?php if (isset($doc['country_code'])) { ?>
 
                                                         <a href="<?= ROOTPATH ?>/proposals/nagoya-permits/<?= $id ?>/<?= $doc['country_code'] ?>">
                                                             <i class="ph ph-certificate"></i>
-                                                            <?= lang('Nagoya permit for', 'Nagoya-Genehmigung für') ?> <?= $DB->getCountry($doc['country_code'], lang('name', 'name_de')) ?>
+                                                            <?= t('projects.nagoya_permit_for') ?> <?= $DB->getCountry($doc['country_code'], t('common.field_name_language')) ?>
                                                         </a>
                                                     <?php } ?>
                                                 </div>
@@ -652,12 +623,12 @@ if ($nagoyaRelevant) {
                         <?php if ($Settings->hasPermission('proposals.upload-documents')) { ?>
                             <form action="<?= ROOTPATH ?>/data/upload" method="post" enctype="multipart/form-data" class="box padded">
                                 <h5 class="title font-size-16">
-                                    <?= lang('Upload document', 'Dokument hochladen') ?>
+                                    <?= t('common.upload_document') ?>
                                 </h5>
                                 <div class="form-group">
                                     <div class="custom-file">
                                         <input type="file" id="upload-file" name="file" class="custom-file-input" required>
-                                        <label for="upload-file" class="custom-file-label"><?= lang('Choose a file', 'Wähle eine Datei aus') ?></label>
+                                        <label for="upload-file" class="custom-file-label"><?= t('common.choose_a_file') ?></label>
                                     </div>
                                 </div>
                                 <input type="hidden" name="values[type]" value="proposals">
@@ -670,13 +641,13 @@ if ($nagoyaRelevant) {
                                             <option value="<?= $v['id'] ?>"><?= lang($v['en'], $v['de'] ?? null) ?></option>
                                         <?php } ?>
                                     </select>
-                                    <label for="name" class="required"><?= lang('Document type', 'Dokumenttyp') ?></label>
+                                    <label for="name" class="required"><?= t('common.doc_type') ?></label>
                                 </div>
                                 <div class="form-group floating-form">
-                                    <input type="text" class="form-control" name="values[description]" placeholder="<?= lang('Description', 'Beschreibung') ?>" value="">
-                                    <label for="description"><?= lang('Description', 'Beschreibung') ?></label>
+                                    <input type="text" class="form-control" name="values[description]" placeholder="<?= t('common.description') ?>" value="">
+                                    <label for="description"><?= t('common.description') ?></label>
                                 </div>
-                                <button class="btn primary" type="submit"><?= lang('Upload', 'Hochladen') ?></button>
+                                <button class="btn primary" type="submit"><?= t('action.upload') ?></button>
                             </form>
                         <?php } ?>
                     </div>
@@ -710,57 +681,31 @@ if ($nagoyaRelevant) {
 
             <div class="col-md-4">
                 <h2>
-                    <?= lang('Proposal members', 'Beteiligte Personen') ?>
+                    <?= t('projects.proposal_members') ?>
                 </h2>
 
                 <?php if ($edit_perm) { ?>
                     <div class="btn-toolbar mb-10">
                         <a href="<?= ROOTPATH ?>/proposals/persons/<?= $id ?>" class="btn primary">
                             <i class="ph ph-edit"></i>
-                            <?= lang('Edit', 'Bearbeiten') ?>
+                            <?= t('action.edit') ?>
                         </a>
                     </div>
                 <?php } ?>
 
-                <table class="table">
-                    <tbody>
-                        <?php
-                        if (empty($project['persons'] ?? array())) {
-                        ?>
-                            <tr>
-                                <td>
-                                    <?= lang('No persons connected.', 'Keine Personen verknüpft.') ?>
-                                </td>
-                            </tr>
-                        <?php
-                        } else foreach ($project['persons'] as $person) {
-                            $username = strval($person['user']);
-
-                        ?>
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center">
-
-                                        <?= $Settings->printProfilePicture($username, 'profile-img small mr-20') ?>
-                                        <div class="">
-                                            <h5 class="my-0">
-                                                <a href="<?= ROOTPATH ?>/profile/<?= $username ?>" class="colorless">
-                                                    <?= $person['name'] ?>
-                                                </a>
-                                            </h5>
-                                            <?= $Project->personRole($person['role']) ?>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php
-                        } ?>
-
-                    </tbody>
-                </table>
+                <?php
+                if (empty($project['persons'])) {
+                    echo '<p class="text-muted">' . t('common.no_persons_connected') . '</p>';
+                } else {
+                    $cardPersons = DB::doc2Arr($project['persons']);
+                    $cardRole = fn($person) => $Project->personRole($person['role'] ?? '');
+                    $cardDates = [];
+                    include BASEPATH . '/components/person-cards.php';
+                }
+                ?>
 
                 <h2>
-                    <?= lang('Units', 'Einheiten') ?>
+                    <?= t('common.units') ?>
                 </h2>
                 <table class="table unit-table w-full">
                     <tbody>
@@ -783,7 +728,7 @@ if ($nagoyaRelevant) {
                         } else { ?>
                             <tr>
                                 <td>
-                                    <?= lang('No units connected.', 'Keine Einheiten verknüpft.') ?>
+                                    <?= t('common.no_units_connected') ?>
                                 </td>
                             </tr>
                         <?php } ?>
@@ -797,10 +742,10 @@ if ($nagoyaRelevant) {
     <!-- raw data -->
     <section id="raw-data" style="display: none;">
         <h2 class="title">
-            <?= lang('Raw data', 'Rohdaten') ?>
+            <?= t('common.raw_data') ?>
         </h2>
         <p>
-            <?= lang('Raw data of this activity.', 'Rohdaten dieser Aktivität.') ?>
+            <?= t('common.raw_data_of_this_activity') ?>
         </p>
         <div class="box padded overflow-x-scroll">
             <pre><?= e(json_encode($project, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre>
@@ -812,15 +757,15 @@ if ($nagoyaRelevant) {
     <!-- new section with history -->
     <section id="history" style="display: none;">
         <h2 class="title">
-            <?= lang('History', 'Historie') ?>
+            <?= t('common.history') ?>
         </h2>
         <p>
-            <?= lang('History of changes to this activity.', 'Historie der Änderungen an dieser Aktivität.') ?>
+            <?= t('common.history_of_changes_to_this_activity') ?>
         </p>
 
         <?php
         if (empty($project['history'] ?? [])) {
-            echo lang('No history available.', 'Keine Historie verfügbar.');
+            echo t('common.no_history_available');
         } else {
         ?>
             <div class="history-list">
@@ -831,15 +776,15 @@ if ($nagoyaRelevant) {
                         <span class="badge primary float-md-right"><?= date('d.m.Y', strtotime($h['date'])) ?></span>
                         <h5 class="m-0">
                             <?php if ($h['type'] == 'created') {
-                                echo lang('Created by ', 'Erstellt von ');
+                                echo t('common.created_by');
                             } else if ($h['type'] == 'edited') {
-                                echo lang('Edited by ', 'Bearbeitet von ');
+                                echo t('common.edited_by');
                             } else if ($h['type'] == 'imported') {
-                                echo lang('Imported by ', 'Importiert von ');
+                                echo t('common.imported_by');
                             } else if ($h['type'] == 'nagoya') {
-                                echo lang('Nagoya Protocol update by ', 'Nagoya-Protokoll Aktualisierung von ');
+                                echo t('projects.nagoya_protocol_update_by');
                             } else {
-                                echo $h['type'] . lang(' by ', ' von ');
+                                echo $h['type'] . t('common.by');
                             }
                             if (isset($h['user']) && !empty($h['user'])) {
                                 echo '<a href="' . ROOTPATH . '/profile/' . $h['user'] . '">' . $DB->getNameFromId($h['user']) . '</a>';
@@ -850,9 +795,12 @@ if ($nagoyaRelevant) {
                         </h5>
 
                         <?php
+                        if (!empty($h['past_phase']) && isset($h['phase'])) {
+                            echo '<p class="text-muted small">' . e(t('projects.past_phase_correction')) . ': ' . e(t('projects.' . $h['phase'])) . '</p>';
+                        }
                         if (isset($h['changes']) && count($h['changes']) > 0) {
                             echo '<div class="font-weight-bold mt-10">' .
-                                lang('Changes to the project:', 'Änderungen am Projekt:') .
+                                t('common.changes_to_the_project') .
                                 '</div>';
                             echo '<table class="table w-auto small border px-10">';
                             foreach ($h['changes'] as $key => $change) {
@@ -873,7 +821,7 @@ if ($nagoyaRelevant) {
                             echo '</table>';
                         } else  if (isset($h['data']) && !empty($h['data'])) {
                             echo '<div class="font-weight-bold mt-10">' .
-                                lang('Status at this time point:', 'Status zu diesem Zeitpunkt:') .
+                                t('common.status_at_this_time_point') .
                                 '</div>';
 
                             echo '<table class="table w-auto small border px-10">';
@@ -889,7 +837,7 @@ if ($nagoyaRelevant) {
                         } else if (isset($h['details']) && !empty($h['details'])) {
                             echo '<div class="mt-10">' . $h['details'] . '</div>';
                         } else if ($h['type'] == 'edited') {
-                            echo lang('No changes tracked.', 'Es wurden keine Änderungen verfolgt.');
+                            echo t('common.no_changes_tracked');
                         }
                         ?>
                     </div>

@@ -24,13 +24,13 @@
                     </ul>
                     <?php if (count($data['authors']) > 10): ?>
                         <a href="#" onclick="$(this).prev().find('li').show(); $(this).remove();">
-                            <?= lang("Show all " . count($data['authors']) . " authors", "Alle " . count($data['authors']) . " Autoren anzeigen"); ?>
+                            <?= t('portal.show_all_data_authors', replace: ['data' => count($data['authors'])]); ?>
                         </a>
                     <?php endif; ?>
                 <?php endif; ?>
 
                 <?php if (!empty($data['depts'])): ?>
-                    <h3 class="title"><?= lang("Departments", "Abteilungen") ?></h3>
+                    <h3 class="title"><?= t('search.departments') ?></h3>
                     <p>
                         <?php foreach ($data['depts'] as $deptId => $d): ?>
                             <a href="<?= $base ?>/group/<?= $deptId; ?>" class="badge primary mr-5 mb-5">
@@ -41,19 +41,19 @@
                 <?php endif; ?>
 
                 <?php if (!empty($data['abstract'])): ?>
-                    <h3 class="title"><?= lang("Abstract"); ?></h3>
+                    <h3 class="title"><?= t('activities.abstract'); ?></h3>
                     <p><?= $data['abstract']; ?></p>
                 <?php endif; ?>
 
                 <?php if (!empty($data['connected_activities'])) { ?>
-                    <h3 class="title"><?= lang("Related Activities", "Verknüpfte Aktivitäten"); ?></h3>
+                    <h3 class="title"><?= t('portal.related_activities_activity'); ?></h3>
                     <table class="table">
                         <tbody>
                             <?php foreach ($data['connected_activities'] as $conn) { ?>
                                 <tr>
                                     <td>
                                        <div class="font-size-16 mb-10">
-                                        <b><?=lang('This', 'Dies')?> <?= lang($conn['relationship']['en'], $conn['relationship']['de'] ?? null); ?></b><br />
+                                        <b><?=t('portal.this')?> <?= lang($conn['relationship']['en'], $conn['relationship']['de'] ?? null); ?></b><br />
                                        </div>
                                         <div class="d-flex align-items-center">
                                             <div class="w-50">
@@ -76,14 +76,14 @@
                     <?php if (!empty($data['doi'])): ?>
                         <li>
                             <a href="https://doi.org/<?= $data['doi']; ?>" target="_blank">
-                                <?= lang("DOI"); ?>: <?= $data['doi']; ?>
+                                <?= t('activities.doi'); ?>: <?= $data['doi']; ?>
                             </a>
                         </li>
                     <?php endif; ?>
                     <?php if (!empty($data['pubmed'])): ?>
                         <li>
                             <a href="https://pubmed.ncbi.nlm.nih.gov/<?= $data['pubmed']; ?>" target="_blank">
-                                <?= lang("PubMed"); ?>: <?= $data['pubmed']; ?>
+                                <?= t('activities.pubmed'); ?>: <?= $data['pubmed']; ?>
                             </a>
                         </li>
                     <?php endif; ?>
@@ -93,14 +93,14 @@
 
                 <?php if (!empty($data['infrastructures'])): ?>
                     <h3 class="title">
-                        <?= lang("Associated Infrastructures", "Assoziierte Infrastrukturen"); ?>
+                        <?= t('portal.associated_infrastructures'); ?>
                     </h3>
                     <div class="cards">
                         <?php foreach ($data['infrastructures'] as $infrastructure): ?>
                             <div class="card">
                                 <div>
                                     <h5 class="my-0">
-                                        <a href="<?= $base ?>/infrastructure/<?= $infrastructure['id']; ?>"> <?= $infrastructure['name']; ?> </a>
+                                        <a href="<?= $base ?>/infrastructure/<?= $infrastructure['id']; ?>"> <?= e(localized($infrastructure['name'])); ?> </a>
                                     </h5>
                                     <small class="text-muted"><?= $infrastructure['subtitle'] ?? '' ?></small>
                                 </div>
@@ -110,7 +110,7 @@
                 <?php endif; ?>
 
                 <?php if (!empty($data['projects'])): ?>
-                    <h3 class="title"><?= lang("Associated Projects", "Assoziierte Projekte"); ?></h3>
+                    <h3 class="title"><?= t('portal.associated_projects'); ?></h3>
                     <div class="cards">
                         <?php foreach ($data['projects'] as $project): ?>
                             <div class="card">
@@ -120,7 +120,7 @@
                                     </h5>
                                     <small class="text-muted"><?= $project['title'] ?? '' ?></small>
                                     <hr />
-                                    <b> <?= $project['funding_organization'] ?? $project['funder'] ?? $project['scholarship'] ?? "" ?> </b> &nbsp;
+                                    <b> <?= e($project['funding_organization'] ?? $project['funder'] ?? '') ?> </b> &nbsp;
                                     <p><?= fromToDate($project['start'], $project['end']) ?></p>
                                 </div>
                             </div>
@@ -129,7 +129,7 @@
                 <?php endif; ?>
 
 
-                <h3><?= lang("Cite this activity", "Zitiere diese Aktivität"); ?></h3>
+                <h3><?= t('portal.cite_this_activity'); ?></h3>
                 <nav class="pills">
                     <a class="btn active" onclick="nav('citation')">Citation</a>
                     <?php if (!empty($data['bibtex'])): ?>
@@ -155,7 +155,7 @@
             </div>
 
             <div class="col-md-4">
-                <h3 class="title"><?= lang("Details"); ?></h3>
+                <h3 class="title"><?= t('common.details'); ?></h3>
                 <table class="table" id="detail-table">
                     <tbody>
                         <!-- topics -->
@@ -191,10 +191,7 @@
         </div>
 
         <p id="disclaimer" class="text-muted">
-            <?= lang(
-                "The content on this page is maintained by the authors.",
-                "Die Inhalte auf dieser Seite werden von den Autor:innen selbst gepflegt."
-            ); ?>
+            <?= t('portal.the_content_on_this_page_is_maintained_by_the_authors'); ?>
         </p>
         <script>
             function nav(id) {

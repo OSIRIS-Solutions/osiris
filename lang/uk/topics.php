@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'visualize_topic_network' => 'Візуалізуйте мережу тем',
+    'add_new_topic' => 'Додати нову тему',
+    'view_details' => 'Переглянути деталі',
+    'upload_image' => 'Завантажити зображення',
+    'groups' => 'Групи',
+    'id_cannot_be_changed' => 'Ідентифікатор (ID) не можна змінювати.',
+    'mark_as_inactive' => 'Позначити як неактивне',
+    'you_do_not_have_permission_to_create_a_new_topics' => 'Ви не маєте дозволу на створення нових тем.',
+    'go_back_to_topics' => 'Повернутися до тем',
+    'you_do_not_have_permission_to_edit_topics' => 'Ви не маєте дозволу на редагування тем.',
+    'go_back_to_topic' => 'Повернутися до теми',
+    'with_this_id_already_exists' => 'з цим ідентифікатором уже існує.',
+    'has_been_created_successfully' => 'було успішно створено.',
+    'has_been_updated_successfully' => 'Оновлення виконано успішно.',
+    'you_do_not_have_permission_to_delete_topics' => 'Ви не маєте дозволу на видалення тем.',
+    'research_topic_has_been_deleted_successfully' => 'Тема дослідження успішно видалена.',
+    'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Цьому {{topicLabel}} не призначено жодного спектру досліджень.',
+    'new_topiclabel' => 'Новий {{topicLabel}}',
+    'edit_topiclabel' => 'Редагувати {{topicLabel}}',
+    'do_you_really_want_to_delete_this_topiclabel_if_you_delete_it_will_be_remov' => 'Ви дійсно хочете видалити це зображення {{topicLabel}}? Якщо ви його видалите, воно буде видалено з усіх пов’язаних осіб, заходів та проєктів.',
+    'number_of_projects' => 'Кількість проєктів',
+];

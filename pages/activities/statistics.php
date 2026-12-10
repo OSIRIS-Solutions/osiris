@@ -3,13 +3,13 @@
 /**
  * The statistics of all activities
  * Created in cooperation with DSMZ
- * 
+ *
  * This file is part of the OSIRIS package.
  * Copyright (c) 2026 Julia Koblitz, OSIRIS Solutions GmbH
  *
  * @package     OSIRIS
  * @since       1.4.1
- * 
+ *
  * @copyright	Copyright (c) 2026 Julia Koblitz, OSIRIS Solutions GmbH
  * @author		Julia Koblitz <julia.koblitz@osiris-solutions.de>
  * @license     MIT
@@ -17,22 +17,22 @@
 
 
 $time_frame = '';
-$phrase = lang('in the reporting year', 'im Reportjahr');
+$phrase = t('common.in_the_reporting_year');
 // today is the default reportyear
 if (isset($_GET['reportyear']) && !empty($_GET['reportyear'])) {
     $reportyear = intval($_GET['reportyear']);
-    $time_frame = lang('Reporting year', 'Reportjahr') . ': ' . $reportyear;
+    $time_frame = t('common.reporting_year') . ': ' . $reportyear;
     $reportstart = $reportyear . '-01-01';
     $reportend = $reportyear . '-12-31';
 } elseif (isset($_GET['reportstart']) && !empty($_GET['reportstart']) && isset($_GET['reportend']) && !empty($_GET['reportend'])) {
     $reportstart = $_GET['reportstart'];
     $reportend = $_GET['reportend'];
-    $time_frame = lang('Reporting period', 'Reportzeitraum') . ': ' . date('d.m.Y', strtotime($reportstart)) . ' - ' . date('d.m.Y', strtotime($reportend));
+    $time_frame = t('common.reporting_period') . ': ' . date('d.m.Y', strtotime($reportstart)) . ' - ' . date('d.m.Y', strtotime($reportend));
     $reportyear = date('Y', strtotime($reportstart));
-    $phrase = lang('in the reporting period', 'im Reportzeitraum');
+    $phrase = t('common.in_the_reporting_period');
 } else {
     $reportyear = CURRENTYEAR;
-    $time_frame = lang('Reporting year', 'Reportjahr') . ': ' . $reportyear;
+    $time_frame = t('common.reporting_year') . ': ' . $reportyear;
     $reportstart = $reportyear . '-01-01';
     $reportend = $reportyear . '-12-31';
 }
@@ -75,48 +75,48 @@ $all = $osiris->activities->count(['affiliated' => true]);
 
 <h1>
     <i class="ph-duotone ph-chart-line-up" aria-hidden="true"></i>
-    <?= lang('Statistics', 'Statistiken') ?>
+    <?= t('common.statistics') ?>
 </h1>
 
 <div class="btn-toolbar">
     <a href="<?= ROOTPATH ?>/activities">
         <i class="ph ph-arrow-left"></i>
-        <?= lang('Back to Activities', 'Zurück zu Aktivitäten') ?>
+        <?= t('activities.back_to_activities') ?>
     </a>
 </div>
 
 
 <div class="alert signal">
     <i class="ph ph-warning text-signal"></i>
-    <?= lang('All of the following statistics are based on the reporting period.', 'Alle unten aufgeführten Statistiken basieren auf dem angegebenen Reportzeitraum.') ?>
+    <?= t('activities.all_of_the_following_statistics_are_based_on_the_reporting_period') ?>
 
 
     <div class="row position-relative mt-10">
         <div class="col-sm p-10">
 
             <form action="<?= ROOTPATH ?>/activities/statistics" method="get" class="d-flex align-items-baseline" style="grid-gap: 1rem;">
-                <h6 class="m-0"><?= lang('Change Reporting Year', 'Reportjahr ändern') ?>:</h6>
+                <h6 class="m-0"><?= t('common.change_reporting_year') ?>:</h6>
                 <input type="number" name="reportyear" value="<?= $reportyear ?>" class="form-control w-auto d-inline-block" step="1" min="1900" max="<?= CURRENTYEAR + 2 ?>" />
-                <button class="btn signal filled" type="submit"><?= lang('Update', 'Ändern') ?></button>
+                <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
             </form>
         </div>
 
-        <div class="text-divider"><?= lang('OR', 'ODER') ?></div>
+        <div class="text-divider"><?= t('common.or') ?></div>
 
         <div class="col-sm p-10">
 
             <form action="<?= ROOTPATH ?>/activities/statistics" method="get" class="d-flex align-items-baseline ml-20" style="grid-gap: 1rem;">
-                <h6 class="m-0"><?= lang('Change Reporting Period', 'Reportzeitraum ändern') ?>:</h6>
+                <h6 class="m-0"><?= t('common.change_reporting_period') ?>:</h6>
                 <input type="date" name="reportstart" value="<?= $reportstart ?>" class="form-control w-auto d-inline-block" required />
                 <input type="date" name="reportend" value="<?= $reportend ?>" class="form-control w-auto d-inline-block" required />
-                <button class="btn signal filled" type="submit"><?= lang('Update', 'Ändern') ?></button>
+                <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
             </form>
         </div>
     </div>
 </div>
 
 <p class="text-muted">
-    <?= lang('Only affiliated activities are counted (at least one author is affiliated with the institute).', 'Es werden nur affiliierte Aktivitäten gezählt (mind. ein:e Autor:in ist mit dem Institut affiliiert).') ?>
+    <?= t('activities.only_affiliated_activities_are_counted_at_least_one_author_is_affiliated_wi') ?>
 </p>
 
 <div class="row row-eq-spacing">
@@ -128,17 +128,17 @@ $all = $osiris->activities->count(['affiliated' => true]);
         </h2>
 
         <p class="lead">
-            <?= lang('Number of activities', 'Anzahl der Aktivitäten') ?> <?= $phrase ?>:
+            <?= t('activities.number_of_activities') ?> <?= $phrase ?>:
             <b class="badge signal"><?= count($activities) ?></b>
-            <span class="text-muted">(<?= $all ?> <?= lang('total', 'gesamt') ?>)</span>
+            <span class="text-muted">(<?= $all ?> <?= t('common.total') ?>)</span>
         </p>
 
 
         <h2 id="activities-by-type">
-            <?= lang('Activities', 'Aktivitäten') ?> <?= $phrase ?>:
+            <?= t('common.activities') ?> <?= $phrase ?>:
         </h2>
         <p class="text-muted">
-            <?= lang('Only activities with a start and end date in the reporting period and at least one affiliated author are counted.', 'Es werden nur Aktivitäten mit einem Start- und Enddatum im Reportzeitraum und mindestens einer/einem affiliierten Autor/Autorin gezählt.') ?>
+            <?= t('activities.only_activities_with_a_start_and_end_date_in_the_reporting_period_and_at_le') ?>
         </p>
 
         <?php
@@ -164,9 +164,9 @@ $all = $osiris->activities->count(['affiliated' => true]);
         <table class="table w-auto" id="activities-by-type-table">
             <thead>
                 <tr>
-                    <th><?= lang('Category', 'Kategorie') ?></th>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Count', 'Anzahl') ?></th>
+                    <th><?= t('common.category') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.count') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -180,7 +180,7 @@ $all = $osiris->activities->count(['affiliated' => true]);
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="2"><?= lang('Total', 'Gesamt') ?></th>
+                    <th colspan="2"><?= t('common.total') ?></th>
                     <th><?= count($activities) ?></th>
                 </tr>
             </tfoot>
@@ -188,10 +188,10 @@ $all = $osiris->activities->count(['affiliated' => true]);
 
 
         <h3 id="activities-started-before">
-            <?= lang('Activities that have started before the time frame', 'Aktivitäten, die vor dem Zeitraum gestartet sind') ?>
+            <?= t('activities.activities_that_have_started_before_the_time_frame') ?>
         </h3>
         <p class="text-muted">
-            <?= lang('Only activities that have started before the reporting period but were still running are counted.', 'Es werden nur Aktivitäten gezählt, die vor dem Reportzeitraum gestartet sind, aber im Zeitraum immer noch liefen.') ?>
+            <?= t('activities.only_activities_that_have_started_before_the_reporting_period_but_were_stil') ?>
         </p>
         <?php
         $filter = [
@@ -222,9 +222,9 @@ $all = $osiris->activities->count(['affiliated' => true]);
         <table class="table w-auto" id="activities-started-before-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Subtype', 'Untertyp') ?></th>
-                    <th><?= lang('Count', 'Anzahl') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('activities.subtype_statistics') ?></th>
+                    <th><?= t('common.count') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -238,7 +238,7 @@ $all = $osiris->activities->count(['affiliated' => true]);
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="2"><?= lang('Total', 'Gesamt') ?></th>
+                    <th colspan="2"><?= t('common.total') ?></th>
                     <th><?= count($activities) ?></th>
                 </tr>
             </tfoot>
@@ -250,11 +250,11 @@ $all = $osiris->activities->count(['affiliated' => true]);
         <hr>
 
         <h2 id="statistics-on-publications">
-            <?= lang('Statistics on publications', 'Statistiken zu Publikationen') ?>
+            <?= t('activities.statistics_on_publications') ?>
         </h2>
 
         <p class="text-muted">
-            <?= lang('Only publications with a start and end date in the reporting period and at least one affiliated author are counted.', 'Es werden nur Publikationen mit einem Start- und Enddatum im Reportzeitraum und mindestens einer/einem affiliierten Autor/Autorin gezählt.') ?>
+            <?= t('activities.only_publications_with_a_start_and_end_date_in_the_reporting_period_and_at') ?>
         </p>
 
         <?php
@@ -296,12 +296,12 @@ $all = $osiris->activities->count(['affiliated' => true]);
         <table class="table w-auto" id="publications-by-type-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type of publication', 'Art der Publikation') ?></th>
-                    <th><?= lang('Count', 'Gesamt') ?></th>
-                    <th><?= lang('Count of affiliated', 'davon Affiliiert') ?></th>
-                    <th><?= lang('Count of Online', 'davon Online') ?><sup>1</sup></th>
-                    <th><?= lang('Without external', 'ohne Externe') ?><sup>2</sup></th>
-                    <th><?= lang('Peer-reviewed') ?><sup>3</sup></th>
+                    <th><?= t('activities.type_of_publication') ?></th>
+                    <th><?= t('activities.count') ?></th>
+                    <th><?= t('activities.count_of_affiliated') ?></th>
+                    <th><?= t('activities.count_of_online') ?><sup>1</sup></th>
+                    <th><?= t('activities.without_external') ?><sup>2</sup></th>
+                    <th><?= t('activities.peer_reviewed_label') ?><sup>3</sup></th>
                 </tr>
             </thead>
             <tbody>
@@ -340,7 +340,7 @@ $all = $osiris->activities->count(['affiliated' => true]);
             </tbody>
             <tfoot>
                 <tr>
-                    <th colspan="1"><?= lang('Total', 'Gesamt') ?></th>
+                    <th colspan="1"><?= t('common.total') ?></th>
                     <th><?= $counts['all'] ?></th>
                     <th><?= $counts['affiliated'] ?></th>
                     <th><?= $counts['epub'] ?></th>
@@ -352,13 +352,13 @@ $all = $osiris->activities->count(['affiliated' => true]);
         <p class="text-muted mt-0">
             <sup>1</sup>Online = Online ahead of print
             <br>
-            <sup>2</sup><?= lang('External co-creators are persons who are not affiliated with the reporting institution via an employment relationship or a doctoral procedure.', 'Als externe Ko-Schöpfer/-innen gelten Personen, die nicht mit der berichtenden Einrichtung affiliiert sind über ein Beschäftigungsverhältnis oder ein Promotionsverfahren.') ?>
+            <sup>2</sup><?= t('activities.external_co_creators_are_persons_who_are_not_affiliated_with_the_reporting') ?>
             <br>
-            <sup>3</sup><?= lang('Peer-reviewed = Only if the <code>peer-reviewed</code> module is used.', 'Peer-reviewed = Nur gefüllt, wenn das <code>peer-reviewed</code>-Modul verwendet wird.') ?>
+            <sup>3</sup><?= t('activities.peer_reviewed_only_if_the_peer_reviewed_module_is_used') ?>
         </p>
 
         <h3 id="oa-publications">
-            <?= lang('Number of Open Access publications', 'Anzahl der Open Access-Pubikationen') ?>
+            <?= t('activities.number_of_open_access_publications') ?>
         </h3>
 
         <?php
@@ -387,8 +387,8 @@ $all = $osiris->activities->count(['affiliated' => true]);
         <table class="table w-auto" id="oa-publications-table">
             <thead>
                 <tr>
-                    <th><?= lang('Status', 'Status') ?></th>
-                    <th><?= lang('Count', 'Anzahl') ?></th>
+                    <th><?= t('common.status') ?></th>
+                    <th><?= t('common.count') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -401,27 +401,27 @@ $all = $osiris->activities->count(['affiliated' => true]);
                                     echo '<i class="icon-closed-access"></i> <span class="badge danger"> Closed Access</span>';
                                     break;
                                 case 'green':
-                                    echo '<i class="icon-open-access"></i> 
+                                    echo '<i class="icon-open-access"></i>
                                         <span class="badge success">Green Open Access</span>';
                                     break;
                                 case 'gold':
-                                    echo '<i class="icon-open-access"></i> 
+                                    echo '<i class="icon-open-access"></i>
                                         <span class="badge signal">Gold Open Access</span>';
                                     break;
                                 case 'hybrid':
-                                    echo '<i class="icon-open-access"></i> 
+                                    echo '<i class="icon-open-access"></i>
                                         <span class="badge">Hybrid Open Access</span>';
                                     break;
                                 case 'bronze':
-                                    echo '<i class="icon-open-access"></i> 
+                                    echo '<i class="icon-open-access"></i>
                                         <span class="badge secondary">Bronze Open Access</span>';
                                     break;
                                 case 'diamond':
-                                    echo '<i class="icon-open-access"></i> 
+                                    echo '<i class="icon-open-access"></i>
                                         <span class="badge primary">Diamond Open Access</span>';
                                     break;
                                 default:
-                                    echo '<i class="icon-open-access"></i> 
+                                    echo '<i class="icon-open-access"></i>
                                         <span class="badge muted">Open Access (Unknown Status)</span>';
                                     break;
                             }
@@ -434,7 +434,7 @@ $all = $osiris->activities->count(['affiliated' => true]);
             </tbody>
             <tfoot>
                 <tr>
-                    <th><?= lang('Total', 'Gesamt') ?></th>
+                    <th><?= t('common.total') ?></th>
                     <th><?= $count_all ?></th>
                 </tr>
             </tfoot>
@@ -446,19 +446,19 @@ $all = $osiris->activities->count(['affiliated' => true]);
     <div class="col-lg-3 d-none d-lg-block">
         <nav class="on-this-page-nav">
             <div class="content">
-                <div href="#statistics" class="title"><?= lang('Statistics', 'Statistiken') ?></div>
+                <div href="#statistics" class="title"><?= t('common.statistics') ?></div>
 
                 <a href="#activities-by-type">
-                    <?= lang('Activities by type', 'Aktivitäten nach Typ') ?>
+                    <?= t('activities.activities_by_type') ?>
                 </a>
                 <a href="#activities-started-before">
-                    <?= lang('Activities started before', 'Aktivitäten gestartet vor') ?>
+                    <?= t('activities.activities_started_before') ?>
                 </a>
                 <a href="#statistics-on-publications">
-                    <?= lang('Statistics on publications', 'Statistiken zu Publikationen') ?>
+                    <?= t('activities.statistics_on_publications') ?>
                 </a>
                 <a href="#oa-publications">
-                    <?= lang('Open Access publications', 'Open Access Publikationen') ?>
+                    <?= t('activities.open_access_publications') ?>
                 </a>
             </div>
 
@@ -488,10 +488,10 @@ $all = $osiris->activities->count(['affiliated' => true]);
     }
 
     let tables = {
-        '#activities-by-type-table': lang('Activities by type', 'Aktivitäten nach Typ') + ', <?= $time_frame ?>', 
-        '#publications-by-type-table': lang('Publications by type', 'Publikationen nach Typ') + ', <?= $time_frame ?>', 
-        '#oa-publications-table': lang('OA Publications', 'OA Publikationen') + ', <?= $time_frame ?>', 
-        '#activities-started-before-table': lang('Activities started before', 'Aktivitäten gestartet vor') + ', <?= $time_frame ?>'
+        '#activities-by-type-table': <?= je(t('activities.activities_by_type')) ?> + ', <?= $time_frame ?>',
+        '#publications-by-type-table': <?= je(t('activities.publications_by_type')) ?> + ', <?= $time_frame ?>',
+        '#oa-publications-table': <?= je(t('activities.oa_publications')) ?> + ', <?= $time_frame ?>',
+        '#activities-started-before-table': <?= je(t('activities.activities_started_before')) ?> + ', <?= $time_frame ?>'
     };
 
     for (const [selector, name] of Object.entries(tables)) {

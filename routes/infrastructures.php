@@ -32,7 +32,7 @@ Route::get('/infrastructures/statistics', function () {
     $user = $_SESSION['username'];
     $breadcrumb = [
         ['name' => $Settings->infrastructureLabel(), 'path' => "/infrastructures"],
-        ['name' => lang("Statistics", "Statistiken")]
+        ['name' => t('common.statistics')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/infrastructures/statistics.php";
@@ -43,12 +43,12 @@ Route::get('/infrastructures/new', function () {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     if (!$Settings->hasPermission('infrastructures.edit')) {
-        abortwith(403, lang('You do not have permission to create a new infrastructure.', 'Du hast keine Berechtigung, eine neue Infrastruktur zu erstellen.'), '/infrastructures', lang('Go back to infrastructures', 'Zurück zu Infrastrukturen'));
+        abortwith(403, t('infrastructures.you_do_not_have_permission_to_create_a_new_infrastructure'), '/infrastructures', t('infrastructures.go_back_to_infrastructures'));
     }
 
     $breadcrumb = [
         ['name' => $Settings->infrastructureLabel(), 'path' => "/infrastructures"],
-        ['name' => lang("New", "Neu")]
+        ['name' => t('common.new')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/infrastructures/edit.php";
@@ -77,7 +77,7 @@ Route::get('/infrastructures/view/(.*)', function ($id) {
             }
         }
         if (!$permission) {
-            abortwith(403, lang('You do not have permission to view this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu sehen.'), '/infrastructures', lang('Go back to infrastructures', 'Zurück zu Infrastrukturen'));
+            abortwith(403, t('infrastructures.you_do_not_have_permission_to_view_this_infrastructure'), '/infrastructures', t('infrastructures.go_back_to_infrastructures'));
         }
     }
     if (empty($infrastructure)) {
@@ -85,7 +85,7 @@ Route::get('/infrastructures/view/(.*)', function ($id) {
     }
     $breadcrumb = [
         ['name' => $Settings->infrastructureLabel(), 'path' => "/infrastructures"],
-        ['name' => $infrastructure['name']]
+        ['name' => localized($infrastructure['name'])]
     ];
 
     $Infra = new Infrastructure();
@@ -101,7 +101,7 @@ Route::get('/infrastructures/edit/(.*)', function ($id) {
     $user = $_SESSION['username'];
 
     if (!$Settings->hasPermission('infrastructures.edit') && !$Settings->hasPermission('infrastructures.edit-own')) {
-        abortwith(403, lang('You do not have permission to edit this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu bearbeiten.'), '/infrastructures/view/' . $id, lang('Go back to infrastructure', 'Zurück zur Infrastruktur'));
+        abortwith(403, t('error.infrastructure_no_edit_permission'), '/infrastructures/view/' . $id, t('infrastructures.go_back_to_infrastructure'));
     }
     global $form;
 
@@ -109,8 +109,8 @@ Route::get('/infrastructures/edit/(.*)', function ($id) {
         $osiris_id = $DB->to_ObjectID($id);
         $form = $osiris->infrastructures->findOne(['_id' => $osiris_id]);
     } else {
-        $form = $osiris->infrastructures->findOne(['name' => $id]);
-        $id = strval($infrastructure['_id'] ?? '');
+        $form = $osiris->infrastructures->findOne(['id' => $id]);
+        $id = strval($form['_id'] ?? '');
     }
     if (empty($form)) {
         abortwith(404, $Settings->infrastructureLabel(), '/infrastructures');
@@ -125,13 +125,13 @@ Route::get('/infrastructures/edit/(.*)', function ($id) {
             }
         }
         if (!$permission) {
-            abortwith(403, lang('You do not have permission to edit this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu bearbeiten.'), '/infrastructures/view/' . $id, lang('Go back to infrastructure', 'Zurück zur Infrastruktur'));
+            abortwith(403, t('error.infrastructure_no_edit_permission'), '/infrastructures/view/' . $id, t('infrastructures.go_back_to_infrastructure'));
         }
     }
     $breadcrumb = [
         ['name' => $Settings->infrastructureLabel(), 'path' => "/infrastructures"],
-        ['name' => $form['name'], 'path' => "/infrastructures/view/$id"],
-        ['name' => lang("Edit", "Bearbeiten")]
+        ['name' => localized($form['name']), 'path' => "/infrastructures/view/$id"],
+        ['name' => t('action.edit')]
     ];
 
     include BASEPATH . "/header.php";
@@ -145,7 +145,7 @@ Route::get('/infrastructures/persons/(.*)', function ($id) {
     $user = $_SESSION['username'];
 
     if (!$Settings->hasPermission('infrastructures.edit') && !$Settings->hasPermission('infrastructures.edit-own')) {
-        abortwith(403, lang('You do not have permission to edit this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu bearbeiten.'), '/infrastructures/view/' . $id, lang('Go back to infrastructure', 'Zurück zur Infrastruktur'));
+        abortwith(403, t('error.infrastructure_no_edit_permission'), '/infrastructures/view/' . $id, t('infrastructures.go_back_to_infrastructure'));
     }
 
     global $form;
@@ -153,8 +153,8 @@ Route::get('/infrastructures/persons/(.*)', function ($id) {
         $osiris_id = $DB->to_ObjectID($id);
         $form = $osiris->infrastructures->findOne(['_id' => $osiris_id]);
     } else {
-        $form = $osiris->infrastructures->findOne(['name' => $id]);
-        $id = strval($infrastructure['_id'] ?? '');
+        $form = $osiris->infrastructures->findOne(['id' => $id]);
+        $id = strval($form['_id'] ?? '');
     }
     if (empty($form)) {
         abortwith(404, $Settings->infrastructureLabel(), '/infrastructures');
@@ -168,13 +168,13 @@ Route::get('/infrastructures/persons/(.*)', function ($id) {
             }
         }
         if (!$permission) {
-            abortwith(403, lang('You do not have permission to edit this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu bearbeiten.'), '/infrastructures', lang('Go back to infrastructures', 'Zurück zu Infrastrukturen'));
+            abortwith(403, t('error.infrastructure_no_edit_permission'), '/infrastructures', t('infrastructures.go_back_to_infrastructures'));
         }
     }
     $breadcrumb = [
         ['name' => $Settings->infrastructureLabel(), 'path' => "/infrastructures"],
-        ['name' => $form['name'], 'path' => "/infrastructures/view/$id"],
-        ['name' => lang("Persons", "Personen")]
+        ['name' => localized($form['name']), 'path' => "/infrastructures/view/$id"],
+        ['name' => t('common.persons')]
     ];
 
     include_once BASEPATH . "/php/Infrastructure.php";
@@ -195,44 +195,27 @@ Route::post('/crud/infrastructures/create', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('infrastructures.edit')) {
-        abortwith(403, lang('You do not have permission to create a new infrastructure.', 'Du hast keine Berechtigung, eine neue Infrastruktur zu erstellen.'), '/infrastructures', lang('Go back to infrastructures', 'Zurück zu Infrastrukturen'));
+        abortwith(403, t('infrastructures.you_do_not_have_permission_to_create_a_new_infrastructure'), '/infrastructures', t('infrastructures.go_back_to_infrastructures'));
     }
 
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     $collection = $osiris->infrastructures;
 
-    $values = validateValues($_POST['values'], $DB);
-
-    $id = $values['id'] ?? uniqid();
-
-    // check if infrastructure id already exists:
-    $infrastructure_exist = $collection->findOne(['id' => $id]);
-    if (!empty($infrastructure_exist)) {
-        $_SESSION['msg'] = lang("Infrastructure ID already exists. Please choose a different one.", "Infrastruktur-ID existiert bereits. Bitte wählen Sie eine andere.");
-        $_SESSION['msg_type'] = 'error';
-        header("Location: " . $red);
-        die();
+    require_once BASEPATH . '/php/InfrastructureForms.php';
+    $previous = [];
+    try {
+        if (!is_array($_POST['values'])) throw new InvalidArgumentException(t('error.no_values'));
+        $values = InfrastructureForms::values($_POST['values'], $osiris, $Settings, $previous);
+    } catch (InvalidArgumentException $error) {
+        global $form;
+        $form = InfrastructureForms::redisplay(is_array($_POST['values']) ? $_POST['values'] : [], $previous);
+        include BASEPATH . '/header.php';
+        printMsg($error->getMessage(), 'error', t('common.error'));
+        include BASEPATH . '/pages/infrastructures/edit.php';
+        include BASEPATH . '/footer.php';
+        return;
     }
-    // dump($values, true);
-
-    // format collaborators
-    if (isset($values['collaborative'])) {
-        $values['collaborative'] = $values['collaborative'] == 'yes' ? true : false;
-        if (isset($values['collaborators'])) {
-
-            $values['coordinator_organization'] = null;
-            if (DB::is_ObjectID($values['coordinator'] ?? null)) {
-                $values['coordinator_organization'] = DB::to_ObjectID($values['coordinator']);
-                $values['coordinator_institute'] = false;
-            } else {
-                $values['coordinator_institute'] = true;
-            }
-        }
-        $values['collaborators'] = array_map('DB::to_ObjectID', $values['collaborators'] ?? []);
-    }
-    // dump($values, true);
-    // die;
-
+    if ($collection->findOne(['id' => $values['id']])) return abortwith(400, t('infrastructures.infrastructure_id_already_exists_please_choose_a_different_one'));
     // add information on creating process
     $values['created'] = date('Y-m-d');
     $values['created_by'] = $_SESSION['username'];
@@ -242,7 +225,7 @@ Route::post('/crud/infrastructures/create', function () {
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
         $red = str_replace("*", $id, $_POST['redirect']);
-        $_SESSION['msg'] = lang("Infrastructure created successfully.", "Infrastruktur erfolgreich erstellt.");
+        $_SESSION['msg'] = t('infrastructures.infrastructure_created_successfully');
         $_SESSION['msg_type'] = 'success';
         header("Location: " . $red);
         die();
@@ -271,30 +254,27 @@ Route::post('/crud/infrastructures/update/([A-Za-z0-9]*)', function ($id) {
             }
         }
         if (!$permission) {
-            abortwith(403, lang('You do not have permission to edit this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu bearbeiten.'), '/infrastructures', lang('Go back to infrastructures', 'Zurück zu Infrastrukturen'));
+            abortwith(403, t('error.infrastructure_no_edit_permission'), '/infrastructures', t('infrastructures.go_back_to_infrastructures'));
         }
     }
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     $collection = $osiris->infrastructures;
 
-    $old = $osiris->infrastructures->findOne(['_id' => $DB->to_ObjectID($id)]);
-    $values = validateValues($_POST['values'], $DB, old:$old);
-    if (isset($values['collaborative'])) {
-        $values['collaborative'] = $values['collaborative'] == 'yes' ? true : false;
-        if (isset($values['collaborators'])) {
-            $values['coordinator_organization'] = null;
-            if (DB::is_ObjectID($values['coordinator'] ?? null)) {
-                $values['coordinator_organization'] = DB::to_ObjectID($values['coordinator']);
-                $values['coordinator_institute'] = false;
-            } else {
-                $values['coordinator_institute'] = true;
-            }
-        }
-        $values['collaborators'] = array_map('DB::to_ObjectID', $values['collaborators'] ?? []);
-        unset($values['coordinator']);
+    require_once BASEPATH . '/php/InfrastructureForms.php';
+    $previous = DB::doc2Arr($collection->findOne(['_id' => DB::to_ObjectID($id)]) ?? []);
+    if (!$previous) return abortwith(404, $Settings->infrastructureLabel(), '/infrastructures');
+    try {
+        if (!is_array($_POST['values'])) throw new InvalidArgumentException(t('error.no_values'));
+        $values = InfrastructureForms::values($_POST['values'], $osiris, $Settings, $previous);
+    } catch (InvalidArgumentException $error) {
+        global $form;
+        $form = InfrastructureForms::redisplay(is_array($_POST['values']) ? $_POST['values'] : [], $previous);
+        include BASEPATH . '/header.php';
+        printMsg($error->getMessage(), 'error', t('common.error'));
+        include BASEPATH . '/pages/infrastructures/edit.php';
+        include BASEPATH . '/footer.php';
+        return;
     }
-
-    // add information on creating process
     $values['updated'] = date('Y-m-d');
     $values['updated_by'] = $_SESSION['username'];
 
@@ -305,7 +285,7 @@ Route::post('/crud/infrastructures/update/([A-Za-z0-9]*)', function ($id) {
     );
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Infrastructure updated successfully.", "Infrastruktur erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('infrastructures.infrastructure_updated_successfully');
         $_SESSION['msg_type'] = 'success';
         header("Location: " . $_POST['redirect']);
         die();
@@ -324,9 +304,9 @@ Route::post('/crud/infrastructures/stats/([A-Za-z0-9]*)', function ($id) {
     // get infrastructure
     $infrastructure = $osiris->infrastructures->findOne(['_id' => $DB->to_ObjectID($id)]);
     if (empty($infrastructure)) {
-        abortwith(404, lang('Infrastructure not found', 'Infrastruktur nicht gefunden'), '/infrastructures', lang('Go back to infrastructures', 'Zurück zu Infrastrukturen'));
+        abortwith(404, t('infrastructures.infrastructure_not_found'), '/infrastructures', t('infrastructures.go_back_to_infrastructures'));
     }
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
     $year = intval($_POST['year'] ?? 0);
     $base = [
@@ -375,7 +355,7 @@ Route::post('/crud/infrastructures/stats/([A-Za-z0-9]*)', function ($id) {
     }
     // redirect
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Statistics updated successfully", "Statistiken erfolgreich aktualisiert");
+        $_SESSION['msg'] = t('infrastructures.statistics_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect'] . "#statistics");
         die();
@@ -463,7 +443,7 @@ Route::get('/api/infrastructure/stats', function () {
 
     echo json_encode([
         'data' => array_values($data),
-        'labels' => array_column($fields, lang('en', 'de'), 'id'),
+        'labels' => array_column($fields, t('common.this_language'), 'id'),
     ]);
 });
 
@@ -487,7 +467,7 @@ Route::post('/crud/infrastructures/update-persons/([A-Za-z0-9]*)', function ($id
             }
         }
         if (!$permission) {
-            abortwith(403, lang('You do not have permission to edit this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu bearbeiten.'), '/infrastructures/view/' . $id, lang('Go back to infrastructure', 'Zurück zur Infrastruktur'));
+            abortwith(403, t('error.infrastructure_no_edit_permission'), '/infrastructures/view/' . $id, t('infrastructures.go_back_to_infrastructure'));
         }
     }
 
@@ -527,7 +507,7 @@ Route::post('/crud/infrastructures/update-persons/([A-Za-z0-9]*)', function ($id
         ['_id' => $DB::to_ObjectID($id)],
         ['$set' => ["persons" => $values]]
     );
-    $_SESSION['msg'] = lang("Persons updated successfully.", "Personen erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('infrastructures.persons_updated_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/infrastructures/view/$id");
 });
@@ -537,7 +517,7 @@ Route::post('/crud/infrastructures/delete/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('infrastructures.delete')) {
-        abortwith(403, lang('You do not have permission to delete this infrastructure.', 'Du hast keine Berechtigung, diese Infrastruktur zu löschen.'), '/infrastructures/view/' . $id, lang('Go back to infrastructure', 'Zurück zur Infrastruktur'));
+        abortwith(403, t('infrastructures.you_do_not_have_permission_to_delete_this_infrastructure'), '/infrastructures/view/' . $id, t('infrastructures.go_back_to_infrastructure'));
     }
 
     $infrastructure = $osiris->infrastructures->findOne(['_id' => $DB->to_ObjectID($id)]);
@@ -563,7 +543,7 @@ Route::post('/crud/infrastructures/delete/([A-Za-z0-9]*)', function ($id) {
         ['_id' => $DB::to_ObjectID($id)]
     );
 
-    $_SESSION['msg'] = lang("Infrastructure has been deleted successfully.", "Infrastruktur wurde erfolgreich gelöscht.");
+    $_SESSION['msg'] = t('infrastructures.infrastructure_has_been_deleted_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/infrastructures");
 });
@@ -582,19 +562,19 @@ Route::post('/crud/infrastructures/upload-picture/(.*)', function ($infrastructu
 
         if ($_FILES['file']['error'] != UPLOAD_ERR_OK) {
             $errorMsg = match ($_FILES['file']['error']) {
-                1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-                2 => lang("File is too big: max 2 MB is allowed.", "Die Datei ist zu groß: maximal 2 MB sind erlaubt."),
-                3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-                4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-                6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-                7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-                8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-                default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+                1 => t('error.file_upload_exceeds_limit'),
+                2 => t('error.file_too_big_max_2MB'),
+                3 => t('error.file_partially_uploaded'),
+                4 => t('error.no_file_uploaded'),
+                6 => t('error.file_upload_missing_temp'),
+                7 => t('error.file_upload_write_failed'),
+                8 => t('error.file_upload_stopped'),
+                default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
             };
             $_SESSION['msg'] = $errorMsg;
             $_SESSION['msg_type'] = "error";
         } else if ($_FILES["file"]["size"] > 2000000) {
-            $_SESSION['msg'] = lang("File is too big: max 2 MB is allowed.", "Die Datei ist zu groß: maximal 2 MB sind erlaubt.");
+            $_SESSION['msg'] = t('error.file_too_big_max_2MB');
             $_SESSION['msg_type'] = "error";
         } else {
             // check image settings
@@ -614,18 +594,18 @@ Route::post('/crud/infrastructures/upload-picture/(.*)', function ($infrastructu
                     'uploaded' => date('Y-m-d')
                 ]]]
             );
-            $_SESSION['msg'] = lang("Infrastructure logo uploaded successfully.", "Infrastruktur-Logo erfolgreich hochgeladen.");
+            $_SESSION['msg'] = t('infrastructures.infrastructure_logo_uploaded_successfully');
             $_SESSION['msg_type'] = "success";
             header("Location: " . ROOTPATH . "/infrastructures/view/$infrastructure_id");
             die;
-            // printMsg(lang("Sorry, there was an error uploading your file.", "Entschuldigung, aber es gab einen Fehler beim Dateiupload."), "error");
+            // printMsg(lang('error.file_upload_generic'), "error");
         }
     } else if (isset($_POST['delete'])) {
         $osiris->infrastructures->updateOne(
             ['id' => $infrastructure_id],
             ['$unset' => ['image' => ""]]
         );
-        $_SESSION['msg'] = lang("Infrastructure logo deleted.", "Infrastruktur-Logo gelöscht.");
+        $_SESSION['msg'] = t('infrastructures.infrastructure_logo_deleted');
         $_SESSION['msg_type'] = "success";
         header("Location: " . ROOTPATH . "/infrastructures/view/$infrastructure_id");
         die;
@@ -646,5 +626,5 @@ Route::get('/infrastructures/image/(.*)', function ($id) {
         abortwith(404, $Settings->infrastructureLabel(), '/infrastructures');
     }
     include_once BASEPATH . "/php/Infrastructure.php";
-    echo Infrastructure::getLogo($infrastructure, "", "Logo of " . $infrastructure['name'], $infrastructure['type'] ?? "");
+    echo Infrastructure::getLogo($infrastructure, "", "Logo of " . localized($infrastructure['name']), $infrastructure['type'] ?? "");
 });

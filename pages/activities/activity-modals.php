@@ -1,4 +1,8 @@
-<?php include_once BASEPATH . '/header-editor.php'; ?>
+<?php 
+
+include_once BASEPATH . '/header-editor.php'; 
+$filesize = Settings::getMaxFileSize('16M');
+?>
 
 <div class="modal" id="edit-files" tabindex="-1" role="dialog">
   <div class="modal-dialog" role="document">
@@ -7,7 +11,7 @@
         <span aria-hidden="true">&times;</span>
       </a>
       <h5 class="title">
-        <?= lang('Upload and edit files', 'Dateien hochladen und bearbeiten') ?>
+        <?= t('activities.upload_and_edit_files') ?>
       </h5>
 
       <table class="table" id="files-table">
@@ -36,14 +40,14 @@
                                 <option value="<?= $v['id'] ?>" <?= ($file['name'] == $v['id'] ? 'selected' : '') ?>><?= lang($v['en'], $v['de'] ?? null) ?></option>
                               <?php } ?>
                             </select>
-                            <label for="name" class="required"><?= lang('Document type', 'Dokumenttyp') ?></label>
+                            <label for="name" class="required"><?= t('common.doc_type') ?></label>
                           </div>
                           <div class="form-group">
-                            <label for="description"><?= lang('Description', 'Beschreibung') ?></label>
-                            <textarea class="form-control" name="description" placeholder="<?= lang('Description', 'Beschreibung') ?>"><?= $file['description'] ?? '' ?></textarea>
+                            <label for="description"><?= t('common.description') ?></label>
+                            <textarea class="form-control" name="description" placeholder="<?= t('common.description') ?>"><?= $file['description'] ?? '' ?></textarea>
                           </div>
                           <input type="hidden" name="id" value="<?= $file['_id'] ?>">
-                          <button class="btn btn-block primary" type="submit"><?= lang('Save changes', 'Änderungen speichern') ?></button>
+                          <button class="btn btn-block primary" type="submit"><?= t('common.save_changes') ?></button>
                         </form>
                       </div>
                     </div>
@@ -55,9 +59,9 @@
                     <div class="dropdown-menu dropdown-menu-right" aria-labelledby="delete-doc-<?= $file['_id'] ?>">
                       <div class="content">
                         <form action="<?= ROOTPATH ?>/data/delete" method="post">
-                          <span class="text-danger"><?= lang('Do you want to delete this document?', 'Möchtest du dieses Dokument wirklich löschen?') ?></span>
+                          <span class="text-danger"><?= t('common.do_you_want_to_delete_this_document') ?></span>
                           <input type="hidden" name="id" value="<?= $file['_id'] ?>">
-                          <button class="btn btn-block danger" type="submit"><?= lang('Delete', 'Löschen') ?></button>
+                          <button class="btn btn-block danger" type="submit"><?= t('action.delete') ?></button>
                         </form>
                       </div>
                     </div>
@@ -65,7 +69,7 @@
                 </div>
                 <h6 class="m-0">
                   <a href="<?= $file_url ?>" target="_blank" rel="noopener">
-                    <?= $Vocabulary->getValue('activity-document-types', $file['name'] ?? '', lang('Other', 'Sonstiges')); ?>
+                    <?= $Vocabulary->getValue('activity-document-types', $file['name'] ?? '', t('common.other')); ?>
                     <i class="ph ph-download"></i>
                   </a>
                 </h6>
@@ -75,8 +79,8 @@
                   <div>
                     <?= $file['filename'] ?> (<?= $file['size'] ?> Bytes)
                     <br>
-                    <?= lang('Uploaded by', 'Hochgeladen von') ?> <?= $DB->getNameFromId($file['uploaded_by']) ?>
-                    <?= lang('on', 'am') ?> <?= date('d.m.Y', strtotime($file['uploaded'])) ?>
+                    <?= t('common.uploaded_by') ?> <?= $DB->getNameFromId($file['uploaded_by']) ?>
+                    <?= t('common.on') ?> <?= date('d.m.Y', strtotime($file['uploaded'])) ?>
                   </div>
                 </div>
               </td>
@@ -87,13 +91,13 @@
 
       <form action="<?= ROOTPATH ?>/data/upload" method="post" enctype="multipart/form-data" class="box padded">
         <h5 class="title font-size-16">
-          <?= lang('Upload document', 'Dokument hochladen') ?>
+          <?= t('common.upload_document') ?>
         </h5>
         <div class="form-group">
           <div class="custom-file">
-            <input type="file" id="upload-file" name="file" class="custom-file-input" maxsize="16777216" required>
-            <label for="upload-file" class="custom-file-label"><?= lang('Choose a file', 'Wähle eine Datei aus') ?></label>
-            <br><small class="text-danger">Max. 16 MB.</small>
+            <input type="file" id="upload-file" name="file" class="custom-file-input" maxsize="<?= $filesize['bytes'] ?>" required>
+            <label for="upload-file" class="custom-file-label"><?= t('common.choose_a_file') ?></label>
+            <br><small class="text-danger"><?= t('common.maximum_file_size_filesize', replace: ['filesize' => $filesize['human']]) ?></small>
           </div>
         </div>
         <input type="hidden" name="values[type]" value="activities">
@@ -106,13 +110,13 @@
               <option value="<?= $v['id'] ?>"><?= lang($v['en'], $v['de'] ?? null) ?></option>
             <?php } ?>
           </select>
-          <label for="name" class="required"><?= lang('Document type', 'Dokumenttyp') ?></label>
+          <label for="name" class="required"><?= t('common.doc_type') ?></label>
         </div>
         <div class="form-group floating-form">
-          <input type="text" class="form-control" name="values[description]" placeholder="<?= lang('Description', 'Beschreibung') ?>" value="">
-          <label for="description"><?= lang('Description', 'Beschreibung') ?></label>
+          <input type="text" class="form-control" name="values[description]" placeholder="<?= t('common.description') ?>" value="">
+          <label for="description"><?= t('common.description') ?></label>
         </div>
-        <button class="btn primary" type="submit"><?= lang('Upload', 'Hochladen') ?></button>
+        <button class="btn primary" type="submit"><?= t('action.upload') ?></button>
       </form>
 
       <script>
@@ -120,14 +124,14 @@
 
         uploadField.onchange = function() {
           if (this.files[0].size > 16777216) {
-            toastError(lang("File is too large! Max. 16MB is supported!", "Die Datei ist zu groß! Max. 16MB werden unterstützt."));
+            toastError(<?= je(t('common.file_is_too_large_max_16mb_is_supported')) ?>);
             this.value = "";
           };
         };
       </script>
 
       <div class="text-right mt-20">
-        <a href="#close-modal" class="btn mr-5" role="button"><?= lang('Close', 'Schließen') ?></a>
+        <a href="#close-modal" class="btn mr-5" role="button"><?= t('action.close') ?></a>
       </div>
     </div>
   </div>
@@ -140,16 +144,16 @@
         <span aria-hidden="true">&times;</span>
       </a>
       <h5 class="title">
-        <?= lang('Connect ' . $tagLabel, $tagLabel . ' verknüpfen') ?>
+        <?= t('common.connect_taglabel', replace: ['tagLabel' => $tagLabel]) ?>
       </h5>
       <p>
-        <?= lang('Currently connected ', 'Zurzeit ausgewählte ') . $tagLabel ?>:
+        <?= t('common.currently_connected') . $tagLabel ?>:
         <?php
         $tags = $doc['tags'] ?? [];
         if (count($tags)) {
           echo $Settings->printTags($tags, 'all-activities');
         } else {
-          echo lang('No ' . $tagLabel . ' assigned yet.', 'Noch keine ' . $tagLabel . ' vergeben.');
+          echo t('common.no_taglabel_assigned_yet', replace: ['tagLabel' => $tagLabel]);
         }
         ?>
       </p>
@@ -162,7 +166,7 @@
 
           <button type="submit" class="btn success">
             <i class="ph ph-floppy-disk"></i>
-            <?= lang('Save', 'Speichern') ?>
+            <?= t('action.save') ?>
           </button>
         </form>
       <?php } ?>
@@ -186,32 +190,26 @@
         <form action="<?= ROOTPATH ?>/crud/activities/update-spectrum/<?= $id ?>" method="post" class="mb-20">
           <div class="modal-header">
             <h3 class="modal-title">
-              <?= lang('Edit research spectrum', 'Forschungsspektrum bearbeiten') ?>
+              <?= t('activities.edit_research_spectrum') ?>
             </h3>
           </div>
 
           <div class="modal-body">
             <p class="text-muted">
-              <?= lang(
-                'The selected topics affect the research profiles of the associated researchers.',
-                'Die ausgewählten Themen beeinflussen das Forschungsspektrum der zugehörigen Personen.'
-              ) ?><br>
-              <?= lang(
-                'You can add up to <b>5 topics</b>.',
-                'Du kannst bis zu <b>5 Themen</b> hinzufügen.'
-              ) ?>
+              <?= t('activities.the_selected_topics_affect_the_research_profiles_of_the_associated_research') ?><br>
+              <?= t('activities.you_can_add_up_to_5_topics') ?>
             </p>
 
             <style>
               #spectrum-editor-list:empty::before {
-                content: "<?= lang('No topics selected yet.', 'Noch keine Themen ausgewählt.') ?>";
+                content: "<?= t('activities.no_topics_selected_yet') ?>";
                 color: var(--muted-color);
                 font-style: italic;
               }
             </style>
 
             <h4>
-              <?= lang('Currently selected topics', 'Zurzeit ausgewählte Themen') ?>
+              <?= t('activities.currently_selected_topics') ?>
             </h4>
             <input type="hidden" name="topics" value="">
             <div id="spectrum-editor-list"><?php foreach (($openalex['topics'] ?? []) as $topic) : ?>
@@ -227,7 +225,7 @@
                         <li>
                           <button type="button" class="btn danger small" onclick="this.closest('.spectrum-topic').remove()">
                             <i class="ph ph-trash"></i>
-                            <?= lang('Remove', 'Entfernen') ?>
+                            <?= t('action.remove') ?>
                           </button>
                         </li>
                       </ul>
@@ -240,10 +238,10 @@
           </div>
 
           <h4>
-            <?= lang('Add new topics', 'Neue Themen hinzufügen') ?>
+            <?= t('activities.add_new_topics') ?>
           </h4>
           <div id="add-new-spectrum" class="nav-search mb-20">
-            <input type="text" id="spectrum-topics" placeholder="<?= lang('Search for topics', 'Suche nach Themen') ?>" class="form-control large" />
+            <input type="text" id="spectrum-topics" placeholder="<?= t('activities.search_for_topics') ?>" class="form-control large" />
             <div class="suggestions on-focus"></div>
           </div>
 
@@ -251,9 +249,9 @@
           <div class="modal-footer">
             <button type="submit" class="btn success">
               <i class="ph ph-floppy-disk"></i>
-              <?= lang('Save', 'Speichern') ?>
+              <?= t('action.save') ?>
             </button>
-            <a href="#close-modal" class="btn" role="button"><?= lang('Cancel', 'Abbrechen') ?></a>
+            <a href="#close-modal" class="btn" role="button"><?= t('action.cancel') ?></a>
           </div>
         </form>
 
@@ -261,9 +259,9 @@
           <hr>
           <form action="<?= ROOTPATH ?>/crud/activities/update-spectrum/<?= $id ?>" method="post" class="mt-20">
             <input type="hidden" name="restore" value="1">
-            <button type="submit" class="btn danger small" onclick="return confirm('<?= lang('Are you sure you want to restore the automatic topics? This will remove all manually added topics.', 'Bist du sicher, dass du die automatischen Themen wiederherstellen möchtest? Dadurch werden alle manuell hinzugefügten Themen entfernt.') ?>')">
+            <button type="submit" class="btn danger small" onclick="return confirm('<?= t('activities.are_you_sure_you_want_to_restore_the_automatic_topics_this_will_remove_all') ?>')">
               <i class="ph ph-arrow-counter-clockwise"></i>
-              <?= lang('Restore automatic topics', 'Automatische Themen wiederherstellen') ?>
+              <?= t('activities.restore_automatic_topics') ?>
             </button>
           </form>
         <?php } ?>
@@ -286,7 +284,7 @@
     $('#spectrum-topics').on('input', function() {
       var query = $(this).val();
       if (query.length < 3) {
-        $('#add-new-spectrum .suggestions').html('<div class="no-results"><?= lang("Please enter at least 3 characters to search for topics.", "Bitte gib mindestens 3 Zeichen ein, um nach Themen zu suchen.") ?></div>');
+        $('#add-new-spectrum .suggestions').html('<div class="no-results"><?= t('activities.please_enter_at_least_3_characters_to_search_for_topics') ?></div>');
         return;
       }
 
@@ -298,7 +296,7 @@
         },
         success: function(response) {
           if (response.count === 0) {
-            $('#add-new-spectrum .suggestions').html('<div class="no-results"><?= lang("No topics found.", "Keine Themen gefunden.") ?></div>');
+            $('#add-new-spectrum .suggestions').html('<div class="no-results"><?= t('activities.no_topics_found') ?></div>');
             return;
           }
 
@@ -315,7 +313,7 @@
       var currentTopics = $('#spectrum-editor-list .spectrum-topic').length;
       // maximum of 5 topics allowed
       if (currentTopics >= 5) {
-        toastError('<?= lang("You can only add up to 5 topics.", "Du kannst maximal 5 Themen hinzufügen.") ?>');
+        toastError('<?= t('activities.you_can_only_add_up_to_5_topics') ?>');
         return;
       }
       var topicId = $(this).data('id');
@@ -331,7 +329,7 @@
               <h5 class="mt-0">${topicName}</h5>
               <button type="button" class="btn danger small" onclick="this.closest('.spectrum-topic').remove()">
                 <i class="ph ph-trash"></i>
-                <?= lang('Remove', 'Entfernen') ?>
+                <?= t('action.remove') ?>
               </button>
             </div>
           </div>

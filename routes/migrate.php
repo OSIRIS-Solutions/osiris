@@ -15,23 +15,7 @@
  */
 
 
-function migrationCard($title_en, $title_de, $text_en, $text_de, $count = null, $label_en = null, $label_de = null)
-{
-    echo '<div class="migration-card">';
-    echo '<h3 class="migration-ok">✓ ' . lang($title_en, $title_de) . '</h3>';
-    echo '<p>' . lang($text_en, $text_de) . '</p>';
-
-    if ($count !== null) {
-        echo '<div class="migration-summary">';
-        echo '<div class="migration-stat">';
-        echo '<strong>' . intval($count) . '</strong>';
-        echo '<span>' . lang($label_en ?? 'documents updated', $label_de ?? 'Dokumente aktualisiert') . '</span>';
-        echo '</div>';
-        echo '</div>';
-    }
-
-    echo '</div>';
-}
+require_once BASEPATH . '/php/DatabaseMigration.php';
 
 Route::get('/migration-needed', function () {
     include_once BASEPATH . "/php/init.php";
@@ -40,7 +24,7 @@ Route::get('/migration-needed', function () {
     if (empty($version) || version_compare($version['value'], OSIRIS_VERSION, '<')) {
         // migration needed
     } else {
-        $_SESSION['msg'] = lang('Your OSIRIS installation is up to date.', 'Deine OSIRIS-Installation ist auf dem neuesten Stand.');
+        $_SESSION['msg'] = 'Your OSIRIS installation is up to date.';
         header('Location: ' . ROOTPATH . '/');
     }
     include_once BASEPATH . "/header.php";
@@ -50,19 +34,16 @@ Route::get('/migration-needed', function () {
         <div class="container text-center" style="max-width: 70rem;">
             <img src="<?= ROOTPATH ?>/img/sophie/sophie-maintenance.png" alt="Maintenance" style="width: 100%; max-width: 50rem; margin: 0 auto; display: block;">
             <h1 class="mt-0">
-                <?= lang('A new OSIRIS version has been found', 'Eine neue OSIRIS-Version wurde gefunden') ?>!
+                <?= 'A new OSIRIS version has been found' ?>!
             </h1>
             <p>
-                <?= lang(
-                    'OSIRIS will be updated and set up automatically. Depending on the version, this might take some time, so please make sure not to reload or close the page during the process.',
-                    'OSIRIS wird automatisch aktualisiert und eingerichtet. Abhängig von der Version kann dies eine ganze Weile dauern, stelle also bitte sicher, dass du die Seite während des Prozesses nicht neu lädst oder schließt.'
-                ) ?>
+                <?= 'OSIRIS will be updated and set up automatically. Depending on the version, this might take some time, so please make sure not to reload or close the page during the process.' ?>
             </p>
             <p class="text-muted">
-                <small><?= lang('Installed', 'Installiert') ?>: <?= $version['value'] ?></small> | <small><?= lang('Latest', 'Neueste') ?>: <?= OSIRIS_VERSION ?></small>
+                <span><?= 'Installed' ?>: <?= $version['value'] ?></span> | <b><?= 'Latest' ?>: <?= OSIRIS_VERSION ?></b>
             </p>
             <a href="<?= ROOTPATH ?>/migrate" class="btn cta large">
-                <?= lang('Update OSIRIS', 'OSIRIS aktualisieren') ?>
+                <?= 'Update OSIRIS' ?>
             </a>
         </div>
     <?php
@@ -71,19 +52,16 @@ Route::get('/migration-needed', function () {
         <div class="container text-center">
             <img src="<?= ROOTPATH ?>/img/sophie/sophie-maintenance.png" alt="Maintenance" style="width: 100%; max-width: 50rem; margin: 0 auto; display: block;">
             <h1 class="mt-0">
-                <?= lang('OSIRIS is being updated', 'OSIRIS wird aktualisiert') ?>...
+                <?= 'OSIRIS is being updated' ?>...
             </h1>
 
             <p>
-                <?= lang(
-                    'OSIRIS is currently being updated to the latest version. Please check back later.',
-                    'OSIRIS wird gerade auf die neueste Version aktualisiert. Bitte schau später noch einmal vorbei.'
-                ) ?>
+                <?= 'OSIRIS is currently being updated to the latest version. Please check back later.' ?>
             </p>
 
             <div class="spacer h-100"></div>
             <small class="text-muted">
-                <?= lang('In case you are seeing this message for a long time, please contact your administrator.', 'Falls du diese Nachricht über einen längeren Zeitraum siehst, kontaktiere bitte deinen Administrator.') ?>
+                <?= 'In case you are seeing this message for a long time, please contact your administrator.' ?>
             </small>
         </div>
     <?php
@@ -113,85 +91,85 @@ Route::get('/migrate/files', function () {
     include BASEPATH . "/footer.php";
 });
 
-
-Route::get('/migrate/index', function () {
+Route::get('/migrate/languages', function () {
     include_once BASEPATH . "/php/init.php";
-    include_once BASEPATH . "/php/Country.php";
+
+    if (!$Settings->hasPermission('admin.see')) {
+        return abortwith(403, 'You do not have permission to access the admin area.', "/", 'Go back to homepage');
+    }
 
     set_time_limit(6000);
     include BASEPATH . "/header.php";
+    include BASEPATH . "/routes/migration/languages.php";
+    include BASEPATH . "/footer.php";
+});
 
-    function ensureIndex($collection, array $keys, array $options = [])
-    {
-        try {
-            if (empty($options['name'])) {
-                $parts = [];
-                foreach ($keys as $k => $v) $parts[] = $k . '_' . $v;
-                $options['name'] = 'cp_' . implode('__', $parts);
-            }
+// Temporary entry point while project phases move from modules to fields.
+Route::get('/migrate/project-forms', function () {
+    include_once BASEPATH . "/php/init.php";
 
-            $name = $collection->createIndex($keys, $options);
-
-            echo '<li class="migration-ok">✓ ';
-            echo e($collection->getCollectionName()) . ' → <code>' . e($name) . '</code>';
-            echo '</li>';
-
-            return true;
-        } catch (Throwable $e) {
-            echo '<li class="migration-error">✗ ';
-            echo e($collection->getCollectionName()) . ' → ' . e($e->getMessage());
-            echo '</li>';
-
-            return false;
-        }
+    if (!$Settings->hasPermission('admin.see')) {
+        return abortwith(403, 'You do not have permission to access the admin area.', "/", 'Go back to homepage');
     }
 
-    echo '<div class="migration-card">';
-    echo '<h3>' . lang('Creating or confirming indexes for fast journal table', 'Erstellen oder Bestätigen von Indizes für eine schnellere Journal-Tabelle') . '</h3>';
-    echo '<p class="migration-muted">' . lang(
-        'OSIRIS is creating or confirming the indexes required for fast journal table.',
-        'OSIRIS erstellt oder bestätigt die Indizes, die für eine schnellere Journal-Tabelle erforderlich sind.'
-    ) . '</p>';
-    echo '<ul class="migration-index-list">';
-    ensureIndex($osiris->activities, ['rendered.plain' => 'text']);
-    ensureIndex($osiris->activities, ['journal_id' => 1]);
+    set_time_limit(6000);
+    include BASEPATH . "/header.php";
+    include BASEPATH . "/routes/migration/project-forms.php";
+    include BASEPATH . "/footer.php";
+});
 
-    /* persons */
-    ensureIndex($osiris->persons, ['search_text' => 1]);
-    ensureIndex($osiris->persons, ['username' => 1]); // optional but usually helpful
+Route::get('/migrate/activity-forms', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
+    require_once BASEPATH . '/php/DatabaseMigration.php';
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/routes/migration/activity-forms.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
 
-    /* projects */
-    ensureIndex($osiris->projects, ['acronym' => 1]);
-    ensureIndex($osiris->projects, ['name' => 1]);
+Route::get('/migrate/event-forms', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/routes/migration/event-forms.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
 
-    /* infrastructures */
-    ensureIndex($osiris->infrastructures, ['name' => 1]);
-    ensureIndex($osiris->infrastructures, ['name_de' => 1]);
+Route::get('/migrate/deadline-forms', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/routes/migration/deadline-forms.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
 
-    /* events */
-    ensureIndex($osiris->events, ['title' => 1]);
-    ensureIndex($osiris->events, ['title_full' => 1]);
+Route::get('/migrate/infrastructure-forms', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, 'You do not have permission to access the admin area.');
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/routes/migration/infrastructure-forms.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
 
-    /* activities */
-    ensureIndex($osiris->activities, ['journal_id' => 1]);
+Route::get('/migrate/localization', function () {
+    include_once BASEPATH . "/php/init.php";
 
-    /* journals */
-    ensureIndex($osiris->journals, ['journal' => 1]);
-    ensureIndex($osiris->journals, ['abbr' => 1]);
-    ensureIndex($osiris->journals, ['issn' => 1]); // for exact match boost
+    if (!$Settings->hasPermission('admin.see')) {
+        return abortwith(403, 'You do not have permission to access the admin area.', "/", 'Go back to homepage');
+    }
 
-    /* groups (units) */
-    ensureIndex($osiris->groups, ['id' => 1]);
-    ensureIndex($osiris->groups, ['name' => 1]);
-    ensureIndex($osiris->groups, ['name_de' => 1]);
+    set_time_limit(6000);
+    include BASEPATH . "/header.php";
+    include BASEPATH . "/routes/migration/localization.php";
+    include BASEPATH . "/footer.php";
+});
 
-    /* organizations */
-    ensureIndex($osiris->organizations, ['name' => 1]);
-    ensureIndex($osiris->organizations, ['synonyms' => 1]); // multikey index (array)
 
-    echo '</ul>';
-    echo '</div>';
-
+Route::get('/migrate/index', function () {
+    include_once BASEPATH . "/php/init.php";
+    set_time_limit(6000);
+    include BASEPATH . "/header.php";
+    include_once BASEPATH . "/routes/migration/ensureindexes.php";
     include BASEPATH . "/footer.php";
 });
 
@@ -230,12 +208,12 @@ Route::get('/migrate/cv', function () {
             ['$set' => ['cv' => $cv]]
         );
     }
-    echo lang('CV dates migrated successfully.', 'CV-Daten wurden erfolgreich migriert.');
+    echo 'CV dates migrated successfully.';
 
     include BASEPATH . "/footer.php";
 });
 
-Route::get('/migrate/(.*)', function ($v) {
+Route::get('/migrate/version/(.*)', function ($v) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Country.php";
     include_once BASEPATH . "/php/Render.php";
@@ -245,9 +223,9 @@ Route::get('/migrate/(.*)', function ($v) {
     set_time_limit(6000);
     include BASEPATH . "/header.php";
 
-    echo '<div class="migration-report">';
+    echo '<div class="migration-report" id="migration-report">';
 
-    echo "<h1>" . lang('Migrating OSIRIS to Version <span class="version">' . OSIRIS_VERSION . '</span>', 'OSIRIS wird auf Version <span class="version">' . OSIRIS_VERSION . '</span> migriert') . "</h1>";
+    echo "<h1>" . strtr('Migrating OSIRIS to Version <span class="version">{{osiris_version}}</span>', ['{{osiris_version}}' => OSIRIS_VERSION]) . "</h1>";
     flush();
     ob_flush();
 
@@ -258,6 +236,14 @@ Route::get('/migrate/(.*)', function ($v) {
         include_once BASEPATH . "/routes/migration/v$v.php";
     }
     echo '</div>';
+    ?>
+    <div class="migration-report">
+        <button type="button" class="btn" id="download-migration-report" hidden>
+            <?= e('Download report (HTML)') ?>
+        </button>
+    </div>
+    <script src="<?= ROOTPATH ?>/js/migration-report.js?v=<?= e(OSIRIS_VERSION) ?>" defer></script>
+    <?php
     include BASEPATH . "/footer.php";
 });
 
@@ -281,8 +267,8 @@ Route::get('/install', function () {
 
     // check version
     $version = $osiris->system->findOne(['key' => 'version']);
-    if (!empty($version) && !isset($_GET['force'])) {
-        echo "<p>Es sieht so aus, als wäre OSIRIS bereits initialisiert. Falls du eine Neu-Initialisierung erzwingen möchtest, klicke bitte <a href='?force'>hier</a>.</p>";
+    if (!empty($version)) {
+        echo "<p>Es sieht so aus, als wäre OSIRIS bereits initialisiert.</p>";
         include BASEPATH . "/footer.php";
         die;
     }
@@ -400,6 +386,19 @@ Route::get('/install', function () {
     // make sure to create an index
     $osiris->activities->createIndex(['rendered.plain' => 'text']);
 
+    require_once BASEPATH . "/setup/defaults.php";
+    setupDefaults($osiris);
+
+    // New installations store profile pictures in MongoDB; preserve explicit choices.
+    $osiris->adminFeatures->updateOne(
+        ['feature' => 'db_pictures'],
+        ['$setOnInsert' => ['enabled' => true]],
+        ['upsert' => true]
+    );
+
+    require_once BASEPATH . '/php/DatabaseMigration.php';
+    include BASEPATH . '/routes/migration/activity-forms.php';
+
     // last step: write Version number to database
     $osiris->system->deleteMany(['key' => 'version']);
     $osiris->system->insertOne(
@@ -432,204 +431,20 @@ Route::get('/migrate', function () {
 
     // check if user is logged in and has admin rights
     if (!$Settings->hasPermission('admin.see')) {
-        echo "<p class='alert danger'>" . lang('You do not have permission to access this page.', 'Du hast keine Berechtigung, diese Seite zu betreten.') . "</p>";
+        echo "<p class='alert danger'>" . 'You do not have permission to access this page.' . "</p>";
         include BASEPATH . "/footer.php";
         die;
     }
 
-    echo '<div class="migration-report">';
-
-    echo "<h1>" . lang('Migrating OSIRIS to Version <span class="version">' . OSIRIS_VERSION . '</span>', 'OSIRIS wird auf Version <span class="version">' . OSIRIS_VERSION . '</span> migriert') . "</h1>";
-    flush();
-    ob_flush();
-
-    $DBversion = $osiris->system->findOne(['key' => 'version']);
-
-    // check if DB version is current version
-    if (!empty($DBversion) && $DBversion['value'] == OSIRIS_VERSION) {
-        echo '
-        <div class="migration-report">
-            <div class="migration-card">
-                <h3 class="migration-ok">✓ ' . lang('Everything is up to date', 'Alles ist auf dem neuesten Stand') . '</h3>
-
-                <p>' . lang(
-            'No migration steps were required. OSIRIS is already using the latest database schema and configuration.',
-            'Es waren keine Migrationsschritte erforderlich. OSIRIS verwendet bereits das aktuelle Datenbankschema und die aktuelle Konfiguration.'
-        ) . '</p>
-            </div>
-        </div>
-        </div>';
-        include BASEPATH . "/footer.php";
-        die;
-    }
-
+    runDatabaseMigration();
     ?>
-    <h2><?= lang('Database migration report', 'Bericht zur Datenbankmigration') ?></h2>
-    <p class="migration-muted">
-        <?= lang(
-            'OSIRIS is updating required database structures for the current version. Existing data is preserved and adapted where necessary.',
-            'OSIRIS aktualisiert notwendige Datenbankstrukturen für die aktuelle Version. Bestehende Daten bleiben erhalten und werden bei Bedarf angepasst.'
-        ) ?>
-    </p>
-<?php
-
-    if (empty($DBversion)) {
-        $DBversion = "1.0.0";
-        $osiris->system->insertOne([
-            'key' => 'version',
-            'value' => $DBversion
-        ]);
-    } else {
-        $DBversion = $DBversion['value'];
-    }
-
-    $rerender = false;
-
-    if (version_compare($DBversion, '1.2.0', '<')) {
-        include BASEPATH . "/routes/migration/v1.2.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.2.1', '<')) {
-        include BASEPATH . "/routes/migration/v1.2.1.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.3.0', '<')) {
-        include BASEPATH . "/routes/migration/v1.3.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.3.3', '<')) {
-        include BASEPATH . "/routes/migration/v1.3.3.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.3.4', '<')) {
-        include BASEPATH . "/routes/migration/v1.3.4.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.3.6', '<')) {
-        include BASEPATH . "/routes/migration/v1.3.6.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.3.7', '<')) {
-        include BASEPATH . "/routes/migration/v1.3.7.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.3.8', '<')) {
-        include BASEPATH . "/routes/migration/v1.3.8.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.4.0', '<')) {
-        include BASEPATH . "/routes/migration/v1.4.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.4.1', '<')) {
-        include BASEPATH . "/routes/migration/v1.4.1.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.4.2', '<')) {
-        include BASEPATH . "/routes/migration/v1.4.2.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.5.0', '<')) {
-        include BASEPATH . "/routes/migration/v1.5.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if (version_compare($DBversion, '1.6.2', '<')) {
-        include BASEPATH . "/routes/migration/v1.6.2.php";
-        flush();
-        ob_flush();
-        $rerender = false;
-    }
-
-    if (version_compare($DBversion, '1.7.0', '<')) {
-        include BASEPATH . "/routes/migration/v1.7.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-    if (version_compare($DBversion, '1.7.1', '<')) {
-        include BASEPATH . "/routes/migration/v1.7.1.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-    if (version_compare($DBversion, '1.8.0', '<')) {
-        include BASEPATH . "/routes/migration/v1.8.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-    if (version_compare($DBversion, '2.0.0', '<')) {
-        include BASEPATH . "/routes/migration/v2.0.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-    if (version_compare($DBversion, '2.1.0', '<')) {
-        include BASEPATH . "/routes/migration/v2.1.0.php";
-        flush();
-        ob_flush();
-        $rerender = true;
-    }
-
-    if ($rerender) {
-        echo "<p>Rerender activities, please wait ...</p>";
-        flush();
-        ob_flush();
-
-        renderActivities();
-    }
-
-
-    echo "<p>" . lang('Migration completed successfully.', 'Die Migration wurde erfolgreich abgeschlossen.') . "</p>";
-    $osiris->system->updateOne(
-        ['key' => 'version'],
-        ['$set' => ['value' => OSIRIS_VERSION]],
-        ['upsert' => true]
-    );
-
-    $osiris->system->updateOne(
-        ['key' => 'last_update'],
-        ['$set' => ['value' => date('Y-m-d')]],
-        ['upsert' => true]
-    );
-
-    echo "</div>";
+    <div class="migration-report">
+        <button type="button" class="btn" id="download-migration-report" hidden>
+            <?= e('Download report (HTML)') ?>
+        </button>
+    </div>
+    <script src="<?= ROOTPATH ?>/js/migration-report.js?v=<?= e(OSIRIS_VERSION) ?>" defer></script>
+    <?php
     include BASEPATH . "/footer.php";
 });
 
@@ -711,16 +526,10 @@ Route::post('/migrate/custom-fields-to-topics', function () {
     echo "The Custom Field was deleted. <br>";
 
     $res = $osiris->adminTypes->updateMany(
-        ['modules' => $field],
-        ['$pull' => ['modules' => $field]]
+        ['fields' => ['$elemMatch' => ['id' => $field, 'type' => 'custom']]],
+        ['$pull' => ['fields' => ['id' => $field, 'type' => 'custom']]]
     );
     $N = $res->getModifiedCount();
-
-    $res = $osiris->adminTypes->updateMany(
-        ['modules' => $field . '*'],
-        ['$pull' => ['modules' => $field . '*']]
-    );
-    $N += $res->getModifiedCount();
     echo "The field has been removed from $N activity forms. <br>";
 
     $res = $osiris->activities->updateMany(
@@ -731,3 +540,11 @@ Route::post('/migrate/custom-fields-to-topics', function () {
 
     include BASEPATH . "/footer.php";
 });
+
+Route::get('/migrate/funding-organizations', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'), '/');
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/routes/migration/funding-organizations.php';
+    include BASEPATH . '/footer.php';
+}, 'login');

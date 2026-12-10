@@ -11,14 +11,11 @@
 
 <h1 class="mb-3">
     <i class="ph-duotone ph-globe-hemisphere-west"></i>
-    <?= lang('Nagoya / ABS Compliance Dashboard', 'Nagoya / ABS Compliance Dashboard') ?>
+    <?= t('projects.nagoya_abs_compliance_dashboard') ?>
 </h1>
 
 <p class="text-muted mb-20 font-size-14">
-    <?= lang(
-        'Overview of all Nagoya-relevant projects, current tasks for the ABS Compliance Team, and quick access to country and permit information.',
-        'Übersicht über alle Nagoya-relevanten Projekte, aktuelle Aufgaben für das ABS-Compliance-Team und schnellen Zugriff auf Länder- und Genehmigungsinformationen.'
-    ) ?>
+    <?= t('projects.overview_of_all_nagoya_relevant_projects_current_tasks_for_the_abs_complian') ?>
 </p>
 
 <?php
@@ -32,7 +29,7 @@ $totalProjects     = count($projects ?? []);
 
 <h2 class="mb-0">
     <i class="ph-duotone ph-list-checks"></i>
-    <?= lang('Current tasks', 'Aktuelle Aufgaben') ?>
+    <?= t('projects.current_tasks') ?>
 </h2>
 
 <div class="row row-eq-spacing mt-0 dashboard">
@@ -41,20 +38,17 @@ $totalProjects     = count($projects ?? []);
         <div class="box padded">
             <h3 class="title">
                 <i class="ph-duotone ph-map-trifold"></i>
-                <?= lang('Country review open', 'Offene Länderprüfungen') ?>
+                <?= t('projects.country_review_open') ?>
             </h3>
             <p class="text-muted font-size-12 mb-10">
-                <?= lang(
-                    'Countries that still need ABS/Nagoya relevance decisions.',
-                    'Länder, für die die ABS/Nagoya-Relevanz noch entschieden werden muss.'
-                ) ?>
+                <?= t('projects.countries_that_still_need_abs_nagoya_relevance_decisions') ?>
             </p>
             <div class="mb-10">
                 <span class="badge <?= $cntCountryReview ? 'signal' : 'muted' ?>">
                     <?= $cntCountryReview ?>
                 </span>
                 <span class="font-size-12 text-muted">
-                    <?= lang('open country checks for projects', 'offene Länderprüfungen für Projekte') ?>
+                    <?= t('projects.open_country_checks_for_projects') ?>
                 </span>
             </div>
             <?php if ($cntCountryReview): ?>
@@ -67,23 +61,23 @@ $totalProjects     = count($projects ?? []);
                     ?>
                         <li>
                             <a href="<?= e($item['url']) ?>">
-                                <strong><?= e($p['name'] ?? '') ?></strong>
+                                <strong><?= e(localized($p['name'] ?? '')) ?></strong>
                             </a><br>
                             <span>
                                 <i class="ph ph-globe"></i>
-                                <?= $DB->getCountry($code, lang('name', 'name_de')) ?>
+                                <?= $DB->getCountry($code, t('common.field_name_language')) ?>
                             </span>
                         </li>
                     <?php endforeach; ?>
                     <?php if ($cntCountryReview > 5): ?>
                         <li class="text-muted">
-                            <?= lang('…and more.', '…und weitere.') ?>
+                            <?= t('projects.and_more') ?>
                         </li>
                     <?php endif; ?>
                 </ul>
             <?php else: ?>
                 <p class="text-muted font-size-12 mb-0">
-                    <?= lang('No open country reviews at the moment.', 'Aktuell keine offenen Länderprüfungen.') ?>
+                    <?= t('projects.no_open_country_reviews_at_the_moment') ?>
                 </p>
             <?php endif; ?>
         </div>
@@ -94,13 +88,10 @@ $totalProjects     = count($projects ?? []);
         <div class="box padded">
             <h3 class="title">
                 <i class="ph-duotone ph-crosshair"></i>
-                <?= lang('Scope & evaluation', 'Scope & Bewertung') ?>
+                <?= t('projects.scope_evaluation') ?>
             </h3>
             <p class="text-muted font-size-12 mb-10">
-                <?= lang(
-                    'Projects where scope information is missing or where scope needs to be evaluated by the ABS team.',
-                    'Projekte, bei denen Scope-Informationen fehlen oder vom ABS-Team bewertet werden müssen.'
-                ) ?>
+                <?= t('projects.projects_where_scope_information_is_missing_or_where_scope_needs_to_be_eval') ?>
             </p>
 
             <div class="mb-5">
@@ -108,7 +99,7 @@ $totalProjects     = count($projects ?? []);
                     <?= $cntScopeMissing ?>
                 </span>
                 <span class="font-size-12 text-muted">
-                    <?= lang('projects with missing scope (researchers)', 'Projekte mit fehlendem Scope (Forschende)') ?>
+                    <?= t('projects.projects_with_missing_scope_researchers') ?>
                 </span>
             </div>
             <div class="mb-10">
@@ -116,7 +107,7 @@ $totalProjects     = count($projects ?? []);
                     <?= $cntScopeReview ?>
                 </span>
                 <span class="font-size-12 text-muted">
-                    <?= lang('projects with scope ready for ABS review', 'Projekte mit Scope zur ABS-Prüfung bereit') ?>
+                    <?= t('projects.projects_with_scope_ready_for_abs_review') ?>
                 </span>
             </div>
 
@@ -127,10 +118,10 @@ $totalProjects     = count($projects ?? []);
                     ?>
                         <li>
                             <a href="<?= e($item['url']) ?>">
-                                <strong><?= e($p['name'] ?? '') ?></strong>
+                                <strong><?= e(localized($p['name'] ?? '')) ?></strong>
                             </a><br>
                             <span class="badge tiny signal">
-                                <?= lang('ABS review pending', 'ABS-Review offen') ?>
+                                <?= t('projects.abs_review_pending') ?>
                             </span>
                         </li>
                     <?php endforeach; ?>
@@ -140,17 +131,17 @@ $totalProjects     = count($projects ?? []);
                     ?>
                         <li class="mb-5">
                             <a href="<?= e($item['url']) ?>">
-                                <strong><?= e($p['name'] ?? '') ?></strong>
+                                <strong><?= e(localized($p['name'] ?? '')) ?></strong>
                             </a><br>
                             <span class="badge tiny warning">
-                                <?= lang('waiting for scope from PI', 'wartet auf Scope vom PI') ?>
+                                <?= t('projects.waiting_for_scope_from_pi') ?>
                             </span>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             <?php else: ?>
                 <p class="text-muted font-size-12 mb-0">
-                    <?= lang('No open scope tasks at the moment.', 'Aktuell keine offenen Scope-Aufgaben.') ?>
+                    <?= t('projects.no_open_scope_tasks_at_the_moment') ?>
                 </p>
             <?php endif; ?>
         </div>
@@ -161,13 +152,10 @@ $totalProjects     = count($projects ?? []);
         <div class="box padded">
             <h3 class="title">
                 <i class="ph-duotone ph-file-text"></i>
-                <?= lang('Permits', 'Genehmigungen') ?>
+                <?= t('common.permits') ?>
             </h3>
             <p class="text-muted font-size-12 mb-10">
-                <?= lang(
-                    'Projects with open permit processes and permits that still need ABS validation.',
-                    'Projekte mit offenen Genehmigungsprozessen und Genehmigungen mit ausstehender ABS-Validierung.'
-                ) ?>
+                <?= t('projects.projects_with_open_permit_processes_and_permits_that_still_need_abs_validat') ?>
             </p>
 
             <div class="mb-5">
@@ -175,7 +163,7 @@ $totalProjects     = count($projects ?? []);
                     <?= $cntPermitsPending ?>
                 </span>
                 <span class="font-size-12 text-muted">
-                    <?= lang('projects with permits needed/requested', 'Projekte mit erforderlichen/beantragten Genehmigungen') ?>
+                    <?= t('projects.projects_with_permits_needed_requested') ?>
                 </span>
             </div>
             <div class="mb-10">
@@ -183,7 +171,7 @@ $totalProjects     = count($projects ?? []);
                     <?= $cntPermitsValid ?>
                 </span>
                 <span class="font-size-12 text-muted">
-                    <?= lang('projects with granted permits to validate', 'Projekte mit zu validierenden Genehmigungen') ?>
+                    <?= t('projects.projects_with_granted_permits_to_validate') ?>
                 </span>
             </div>
 
@@ -194,10 +182,10 @@ $totalProjects     = count($projects ?? []);
                     ?>
                         <li>
                             <a href="<?= e($item['url']) ?>">
-                                <strong><?= e($p['name'] ?? '') ?></strong>
+                                <strong><?= e(localized($p['name'] ?? '')) ?></strong>
                             </a><br>
                             <span class="badge tiny warning">
-                                <?= lang('permits in progress', 'Genehmigungen in Bearbeitung') ?>
+                                <?= t('projects.permits_in_progress') ?>
                             </span>
                         </li>
                     <?php endforeach; ?>
@@ -207,17 +195,17 @@ $totalProjects     = count($projects ?? []);
                     ?>
                         <li class="mb-5">
                             <a href="<?= e($item['url']) ?>">
-                                <strong><?= e($p['name'] ?? '') ?></strong>
+                                <strong><?= e(localized($p['name'] ?? '')) ?></strong>
                             </a><br>
                             <span class="badge tiny signal">
-                                <?= lang('validation by ABS team pending', 'Validierung durch ABS-Team offen') ?>
+                                <?= t('projects.validation_by_abs_team_pending') ?>
                             </span>
                         </li>
                     <?php endforeach; ?>
                 </ul>
             <?php else: ?>
                 <p class="text-muted font-size-12 mb-0">
-                    <?= lang('No open permit tasks at the moment.', 'Aktuell keine offenen Genehmigungsaufgaben.') ?>
+                    <?= t('projects.no_open_permit_tasks_at_the_moment') ?>
                 </p>
             <?php endif; ?>
         </div>
@@ -228,28 +216,25 @@ $totalProjects     = count($projects ?? []);
 
 <h2 class="title">
     <i class="ph-duotone ph-clipboard-text"></i>
-    <?= lang('Nagoya-relevant projects', 'Nagoya-relevante Projekte') ?>
+    <?= t('projects.nagoya_relevant_projects') ?>
 </h2>
 <p class="text-muted font-size-12 mb-10">
-    <?= lang(
-        'All projects with Nagoya/ABS tracking enabled, including A/B/C labels and permit status.',
-        'Alle Projekte mit aktivierter Nagoya/ABS-Verfolgung, inkl. A/B/C-Labels und Genehmigungsstatus.'
-    ) ?>
+    <?= t('projects.all_projects_with_nagoya_abs_tracking_enabled_including_a_b_c_labels_and_pe') ?>
 </p>
 
 <?php if (!$totalProjects): ?>
     <div class="box padded text-muted">
-        <?= lang('No projects with Nagoya information found.', 'Keine Projekte mit Nagoya-Informationen gefunden.') ?>
+        <?= t('projects.no_projects_with_nagoya_information_found') ?>
     </div>
 <?php else: ?>
     <table class="table small" id="nagoya-projects-overview-table">
         <thead>
             <tr>
-                <th><?= lang('Project', 'Projekt') ?></th>
-                <th><?= lang('Nagoya status', 'Nagoya-Status') ?></th>
-                <th><?= lang('Label', 'Label') ?></th>
-                <th><?= lang('Countries (ABS)', 'Länder (ABS)') ?></th>
-                <th><?= lang('Permits', 'Genehmigungen') ?></th>
+                <th><?= t('common.project') ?></th>
+                <th><?= t('common.nagoya_status') ?></th>
+                <th><?= t('common.label_nagoya_dashboard_country') ?></th>
+                <th><?= t('projects.countries_abs') ?></th>
+                <th><?= t('common.permits') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -278,7 +263,7 @@ $totalProjects     = count($projects ?? []);
                 <tr>
                     <td>
                         <a href="<?= ROOTPATH ?>/proposals/view/<?= $idStr ?>#nagoya">
-                            <strong><?= e($p['name'] ?? '') ?></strong>
+                            <strong><?= e(localized($p['name'] ?? '')) ?></strong>
                         </a><br>
                         <span class="text-muted font-size-12">
                             <?= e($p['id'] ?? '') ?>
@@ -304,7 +289,7 @@ $totalProjects     = count($projects ?? []);
                             <span class="badge <?= $permitOpen ? 'signal' : 'success' ?>">
                                 <?= $permitTotal ?>
                                 <?php if ($permitOpen): ?>
-                                    (<?= $permitOpen ?> <?= lang('open', 'offen') ?>)
+                                    (<?= $permitOpen ?> <?= t('common.open') ?>)
                                 <?php endif; ?>
                             </span>
                         <?php else: ?>
@@ -322,24 +307,21 @@ $totalProjects     = count($projects ?? []);
     <div class="col-md-4">
         <h2 class="title">
             <i class="ph-duotone ph-globe-stand"></i>
-            <?= lang('Countries overview', 'Länderübersicht') ?>
+            <?= t('projects.countries_overview') ?>
         </h2>
         <p class="text-muted font-size-12 mb-10">
-            <?= lang(
-                'Quick access to projects per country.',
-                'Schneller Zugriff auf Projekte pro Land.'
-            ) ?>
+            <?= t('projects.quick_access_to_projects_per_country') ?>
         </p>
 
         <?php if (empty($countryStats)): ?>
             <div class="box padded text-muted">
-                <?= lang('No countries with ABS-relevant projects yet.', 'Noch keine Länder mit ABS-relevanten Projekten.') ?>
+                <?= t('projects.no_countries_with_abs_relevant_projects_yet') ?>
             </div>
         <?php else: ?>
             <table class="table small" id="country-overview-table">
                 <thead>
                     <tr>
-                        <th><?= lang('Country', 'Land') ?></th>
+                        <th><?= t('common.country') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -354,7 +336,7 @@ $totalProjects     = count($projects ?? []);
                         $projectsN = $cs['projects'] ?? 0;
                         $labels    = $cs['labels'] ?? ['A' => 0, 'B' => 0, 'C' => 0];
                         $permOpen  = $cs['permits_pending'] ?? 0;
-                        $name      = $DB->getCountry($code, lang('name', 'name_de'));
+                        $name      = $DB->getCountry($code, t('common.field_name_language'));
                     ?>
                         <tr>
                             <td>
@@ -362,7 +344,7 @@ $totalProjects     = count($projects ?? []);
                                     <strong><?= e($name) ?></strong>
                                 </a><br>
                                 <small class="text-muted">
-                                    <?= $projectsN ?> <?= lang('projects', 'Projekte') ?>
+                                    <?= $projectsN ?> <?= t('common.projects') ?>
                                     <?php if ($labels['A'] ?? 0): ?>
                                         · <span class="badge tiny danger">A: <?= $labels['A'] ?></span>
                                     <?php endif; ?>
@@ -374,7 +356,7 @@ $totalProjects     = count($projects ?? []);
                                     <?php endif; ?>
                                     <?php if ($permOpen): ?>
                                         · <span class="badge tiny signal">
-                                            <i class="ph ph-file-text"></i> <?= $permOpen ?> <?= lang('permits open', 'Genehmigungen offen') ?>
+                                            <i class="ph ph-file-text"></i> <?= $permOpen ?> <?= t('projects.permits_open') ?>
                                         </span>
                                     <?php endif; ?>
                                 </small>
@@ -390,13 +372,10 @@ $totalProjects     = count($projects ?? []);
     <div class="col-md-8">
         <h2 class="title">
             <i class="ph-duotone ph-certificate"></i>
-            <?= lang('Permits overview', 'Genehmigungsübersicht') ?>
+            <?= t('projects.permits_overview') ?>
         </h2>
         <p class="text-muted font-size-12 mb-10">
-            <?= lang(
-                'Quick access to all permits in the system.',
-                'Schneller Zugriff auf alle vorhandenen Genehmigungen.'
-            ) ?>
+            <?= t('projects.quick_access_to_all_permits_in_the_system') ?>
         </p>
         <?php
 
@@ -425,18 +404,18 @@ $totalProjects     = count($projects ?? []);
         if (empty($permits)):
         ?>
             <div class="box padded text-muted">
-                <?= lang('No permits found in the system.', 'Keine Genehmigungen im System gefunden.') ?>
+                <?= t('projects.no_permits_found_in_the_system') ?>
             </div>
         <?php else: ?>
 
             <table class="table small" id="permits-overview-table">
                 <thead>
                     <tr>
-                        <th><?= lang('Project', 'Projekt') ?></th>
-                        <th><?= lang('Country', 'Land') ?></th>
-                        <th><?= lang('Permit', 'Genehmigung') ?></th>
-                        <th><?= lang('Status', 'Status') ?></th>
-                        <th><?= lang('IRCC', 'IRCC') ?> / <?= lang('Identifier', 'Kennung') ?></th>
+                        <th><?= t('common.project') ?></th>
+                        <th><?= t('common.country') ?></th>
+                        <th><?= t('common.permit') ?></th>
+                        <th><?= t('common.status') ?></th>
+                        <th><?= t('projects.ircc') ?> / <?= t('projects.identifier') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -452,7 +431,7 @@ $totalProjects     = count($projects ?? []);
                             </td>
                             <td class="font-size-12">
                                 <?php
-                                $countryName = $DB->getCountry($perm['countryCode'] ?? '', lang('name', 'name_de'));
+                                $countryName = $DB->getCountry($perm['countryCode'] ?? '', t('common.field_name_language'));
                                 ?>
                                 <i class="ph ph-globe"></i>
                                 <?= e($countryName) ?>
@@ -462,11 +441,11 @@ $totalProjects     = count($projects ?? []);
                                     <?= e($perm['permitName'] ?? '–') ?>
                                 </a>
                                 <?php if (!empty($perm['checked'] ?? null)) { ?>
-                                    <span data-toggle="tooltip" data-title="<?= lang('Validated by ABS team', 'Vom ABS-Team validiert') ?>">
+                                    <span data-toggle="tooltip" data-title="<?= t('projects.validated_by_abs_team_nagoya_dashboard') ?>">
                                         <i class="ph-duotone ph-check-circle text-success"></i>
                                     </span>
                                 <?php } else { ?>
-                                    <span data-toggle="tooltip" data-title="<?= lang('Not yet validated by ABS team', 'Noch nicht vom ABS-Team validiert') ?>">
+                                    <span data-toggle="tooltip" data-title="<?= t('projects.not_yet_validated_by_abs_team') ?>">
                                         <i class="ph-duotone ph-clock text-muted"></i>
                                     </span>
                                 <?php } ?>

@@ -1,12 +1,11 @@
 <?php
-include_once BASEPATH . "/php/Vocabulary.php";
-$Vocabulary = new Vocabulary();
+require_once BASEPATH . '/php/DeadlineForms.php';
 
 $action = ROOTPATH . "/crud/deadlines/add";
-$btn = lang('Add deadline', 'Deadline hinzufügen');
+$btn = t('deadlines.add_deadline');
 if (!empty($form ?? []) && isset($form['_id'])) {
     $action = ROOTPATH . "/crud/deadlines/update/" . $form['_id'];
-    $btn = lang('Save deadline', 'Deadline speichern');
+    $btn = t('deadlines.save_deadline');
 }
 ?>
 
@@ -17,76 +16,38 @@ if (!empty($form ?? []) && isset($form['_id'])) {
 
     <h1>
         <i class="ph-duotone ph-flag-pennant"></i>
-        <?= lang('Add deadline', 'Deadline hinzufügen') ?>
+        <?= isset($form['_id']) ? t('deadlines.edit_deadline') : t('deadlines.add_deadline') ?>
     </h1>
 
     <p class="text-muted">
-        <?= lang('The deadline will be shown on the start page of people. It can be used to inform users about important dates, e.g. the end of a call for papers or the end of a registration period.', 'Die Deadline wird auf der Startseite der Nutzer angezeigt. Sie kann verwendet werden, um Nutzer über wichtige Termine zu informieren, z.B. das Ende einer Einreichungsfrist oder das Ende einer Registrierungsphase.') ?>
+        <?= t('deadlines.the_deadline_will_be_shown_on_the_start_page_of_people_it_can_be_used_to_in') ?>
     </p>
 
     <form action="<?= $action ?>" method="post" id="deadline-form">
 
-        <div class="form-group floating-form">
-            <input type="text" name="values[title]" class="form-control" value="<?= e($form['title'] ?? '') ?>" placeholder="title" required>
-            <label for="title" class="required"><?= lang('Title', 'Titel') ?></label>
-        </div>
-
-        <div class="form-group floating-form">
-            <input type="date" name="values[date]" class="form-control" id="conference-end-date" value="<?= $form['date'] ?? '' ?>" placeholder="date">
-            <label for="date" class="required"><?= lang('Deadline Date', 'Fristdatum') ?></label>
-        </div>
-
-        <div class="form-group floating-form">
-            <select name="values[type]" id="type" class="form-control" required>
-                <?php
-                $vocab = $Vocabulary->getValues('deadline-type');
-                $sel = $form['type'] ?? '';
-                foreach ($vocab as $v) { ?>
-                    <option value="<?= $v['id'] ?>" <?= $sel == $v['id'] ? 'selected' : '' ?>><?= lang($v['en'], $v['de'] ?? null) ?></option>
-                <?php } ?>
-            </select>
-            <label for="type" class="required">
-                <?= lang('Type', 'Typ') ?>
-            </label>
+        <div id="data-modules" class="row row-eq-spacing">
+            <?php DeadlineForms::render($osiris, $Settings, DB::doc2Arr($form ?? [])); ?>
         </div>
 
         <div class="form-group">
-            <label for="description" class="floating-title"><?= lang('Description', 'Beschreibung') ?></label>
-
-            <div class="form-group title-editor" id="description-quill"><?= $form['description'] ?? '' ?></div>
-            <textarea name="values[description]" id="description" class="d-none" readonly><?= $form['description'] ?? '' ?></textarea>
-
-            <script>
-                quillEditor('description');
-            </script>
-        </div>
-
-
-
-        <div class="form-group floating-form">
-            <input type="url" name="values[url]" class="form-control" value="<?= e($form['url'] ?? '') ?>" placeholder="url">
-            <label for="url"><?= lang('Link', 'Link') ?></label>
-        </div>
-
-
-        <div class="form-group">
-            <b class="floating-title"><?= lang('Roles', 'Rollen') ?></b><br>
+            <b class="floating-title"><?= t('common.roles') ?></b><br>
             <?php
             $req = $osiris->adminGeneral->findOne(['key' => 'roles']);
             $roles =  DB::doc2Arr($req['value'] ?? array('user', 'scientist', 'admin'));
             $selected = DB::doc2Arr($form['roles'] ?? []);
+            $roles = array_unique(array_merge($roles, $selected));
             foreach ($roles as $role) {
                 $checked = in_array($role, $selected) ? 'checked' : '';
             ?>
                 <div class="pill-checkbox ">
-                    <input type="checkbox" id="role-<?= $role ?>" value="1" name="values[roles][<?= $role ?>]" <?= $checked ?>>
-                    <label for="role-<?= $role ?>"><?= strtoupper($role) ?></label>
+                    <input type="checkbox" id="role-<?= e($role) ?>" value="1" name="values[roles][<?= e($role) ?>]" <?= $checked ?>>
+                    <label for="role-<?= e($role) ?>"><?= e(strtoupper($role)) ?></label>
                 </div>
             <?php
             }
             ?><br>
             <small class="text-muted">
-                <?= lang('The deadline will only be shown to users with the selected roles. If no role is selected, the deadline will be shown to all users.', 'Die Deadline wird nur Nutzern mit den ausgewählten Rollen angezeigt. Wenn keine Rolle ausgewählt ist, wird die Deadline allen Nutzern angezeigt.') ?>
+                <?= t('deadlines.the_deadline_will_only_be_shown_to_users_with_the_selected_roles_if_no_role') ?>
             </small>
         </div>
 

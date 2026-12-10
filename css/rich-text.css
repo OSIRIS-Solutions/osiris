@@ -1,0 +1,64 @@
+.rich-text {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.rich-text-content {
+    max-width: 100%;
+}
+.rich-text-content img {
+    max-width: 100%;
+    max-height: 80vh;
+    max-height: 80dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    vertical-align: middle;
+}
+.rich-text-content pre,
+.rich-text-content .ql-code-block {
+    max-width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+}
+.rich-text-content.is-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+.rich-text-content.is-preview img { display: none; }
+.rich-text-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-top: .5rem;
+    color: var(--primary-color);
+    font: inherit;
+    cursor: pointer;
+}
+.rich-text-toggle[hidden] { display: none !important; }
+.rich-text-toggle:hover { text-decoration: underline; }
+.rich-text-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.rich-text-content .ql-align-center { text-align: center; }
+.rich-text-content .ql-align-right { text-align: right; }
+.rich-text-content .ql-align-justify { text-align: justify; }
+.rich-text-content .ql-direction-rtl { direction: rtl; }
+.rich-text-content .ql-size-small { font-size: .75em; }
+.rich-text-content .ql-size-large { font-size: 1.5em; }
+.rich-text-content .ql-size-huge { font-size: 2.5em; }
+.rich-text-content .ql-font-serif { font-family: Georgia, 'Times New Roman', serif; }
+.rich-text-content .ql-font-monospace { font-family: monospace; }
+.rich-text-content .ql-indent-1 { padding-inline-start: 3em; }
+.rich-text-content .ql-indent-2 { padding-inline-start: 6em; }
+.rich-text-content .ql-indent-3 { padding-inline-start: 9em; }
+.rich-text-content .ql-indent-4 { padding-inline-start: 12em; }
+.rich-text-content .ql-indent-5 { padding-inline-start: 15em; }
+.rich-text-content .ql-indent-6 { padding-inline-start: 18em; }
+.rich-text-content .ql-indent-7 { padding-inline-start: 21em; }
+.rich-text-content .ql-indent-8 { padding-inline-start: 24em; }
+.rich-text-content li[data-list="bullet"] { list-style-type: disc; }
+.rich-text-content li[data-list="checked"] { list-style-type: '\2611  '; }
+.rich-text-content li[data-list="unchecked"] { list-style-type: '\2610  '; }

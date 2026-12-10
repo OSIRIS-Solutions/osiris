@@ -1,4 +1,6 @@
 <?php
+require_once BASEPATH . '/php/Organization.php';
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * The statistics of all infrastructures
@@ -77,48 +79,48 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
 
 <h1>
     <i class="ph-duotone ph-chart-line-up" aria-hidden="true"></i>
-    <?= lang('Statistics', 'Statistiken') ?>
+    <?= t('common.statistics') ?>
 </h1>
 
 <div class="btn-toolbar">
     <a href="<?= ROOTPATH ?>/infrastructures">
         <i class="ph ph-arrow-left"></i>
-        <?= lang('Back to Infrastructures', 'Zurück zu Infrastrukturen') ?>
+        <?= t('infrastructures.back_to_infrastructures') ?>
     </a>
 </div>
 
 
 <div class="alert signal">
-    <?= lang('All of the following statistics are based on the reporting date.', 'Alle unten aufgeführten Statistiken basieren auf dem angegebenen Stichtag.') ?>
+    <?= t('infrastructures.all_of_the_following_statistics_are_based_on_the_reporting_date') ?>
 
     <form action="<?= ROOTPATH ?>/infrastructures/statistics" method="get" class="d-flex align-items-baseline mt-10" style="grid-gap: 1rem;">
-        <h6 class="mb-0 mt-5"><?= lang('Change Reporting Date', 'Stichtag ändern') ?>:</h6>
+        <h6 class="mb-0 mt-5"><?= t('common.change_reporting_date') ?>:</h6>
         <input type="date" name="reportdate" value="<?= $reportdate ?>" class="form-control w-auto d-inline-block" />
-        <h6 class="mb-0 mt-5"><?= lang('Change Year for Statistics', 'Jahr für Statistik ändern') ?>:</h6>
+        <h6 class="mb-0 mt-5"><?= t('infrastructures.change_year_for_statistics') ?>:</h6>
         <input type="number" name="year" value="<?= $year ?>" class="form-control w-100 d-inline-block" />
-        <button class="btn signal filled" type="submit"><?= lang('Update', 'Ändern') ?></button>
+        <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
     </form>
 </div>
 
 <br>
 <div id="statistics">
     <p class="lead">
-        <?= lang('Number of infrastructures on the reporting date', 'Anzahl der Infrastrukturen zum Stichtag') ?>:
+        <?= t('infrastructures.number_of_infrastructures_on_the_reporting_date') ?>:
         <b class="badge signal"><?= count($infrastructures) ?></b>
-        <span class="text-muted">(<?= $all ?> <?= lang('total', 'gesamt') ?>)</span>
+        <span class="text-muted">(<?= $all ?> <?= t('common.total') ?>)</span>
     </p>
 
     <h3>
-        <?= lang('List of research infrastructures', 'Liste bestehender Forschungsinfrastrukturen') ?>
+        <?= t('infrastructures.list_of_research_infrastructures') ?>
     </h3>
     <table class="table" id="infrastructures">
         <thead>
             <tr>
-                <th><?= lang('Name', 'Name') ?></th>
-                <th><?= lang('Category', 'Kategorie') ?></th>
-                <th><?= lang('Access Type', 'Art des Zugangs') ?></th>
-                <th><?= lang('Type', 'Art') ?></th>
-                <th><?= lang('Description', 'Beschreibung') ?></th>
+                <th><?= t('common.name') ?></th>
+                <th><?= t('common.category') ?></th>
+                <th><?= t('infrastructures.access_type') ?></th>
+                <th><?= t('common.type_statistics') ?></th>
+                <th><?= t('common.description') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -126,7 +128,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                 <tr>
                     <td>
                         <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id'] ?>">
-                            <?= lang($infrastructure['name'], $infrastructure['name_de'] ?? null) ?>
+                            <?= e(localized($infrastructure['name'])) ?>
                         </a>
                     </td>
                     <td>
@@ -139,7 +141,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                         <?= $Vocabulary->getValue('infrastructure-type', $infrastructure['infrastructure_type'] ?? '-') ?>
                     </td>
                     <td class="font-size-12 description">
-                        <?= $infrastructure['description'] ?? '-' ?>
+                         <?= RichText::render(localized($infrastructure['description'] ?? ''), shorten: true) ?>
                     </td>
                 </tr>
             <?php } ?>
@@ -147,18 +149,18 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     </table>
 
     <h3>
-        <?= lang('Users in', 'Anzahl der Nutzer:innen in') ?> <?= $year ?>
+        <?= t('infrastructures.users_in') ?> <?= $year ?>
     </h3>
 
     <table class="table" id="user-stats">
         <thead>
             <tr>
-                <th><?= lang('Name', 'Name') ?></th>
-                <th><?= lang('Type', 'Typ') ?></th>
-                <th class="text-right"><?= lang('Internal', 'Intern') ?></th>
-                <th class="text-right"><?= lang('National', 'National') ?></th>
-                <th class="text-right"><?= lang('International', 'International') ?></th>
-                <th class="text-right"><?= lang('Total', 'Gesamt') ?></th>
+                <th><?= t('common.name') ?></th>
+                <th><?= t('common.type') ?></th>
+                <th class="text-right"><?= t('common.internal') ?></th>
+                <th class="text-right"><?= t('infrastructures.national') ?></th>
+                <th class="text-right"><?= t('infrastructures.international') ?></th>
+                <th class="text-right"><?= t('common.total') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -203,7 +205,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                 <tr>
                     <td>
                         <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id'] ?>">
-                            <?= lang($infrastructure['name'], $infrastructure['name_de'] ?? null) ?>
+                            <?= e(localized($infrastructure['name'])) ?>
                         </a>
                     </td>
                     <td>
@@ -227,7 +229,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
         </tbody>
         <tfoot>
             <tr>
-                <th><?= lang('Total', 'Gesamt') ?></th>
+                <th><?= t('common.total') ?></th>
                 <th>-</th>
                 <th class="text-right">
                     <?= $stats['internal'] ?>
@@ -247,7 +249,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
 
 
     <h3>
-        <?= lang('Usage statistics in', 'Nutzungsstatistiken in') ?> <?= $year ?>
+        <?= t('infrastructures.usage_statistics_in') ?> <?= $year ?>
     </h3>
 
 
@@ -286,7 +288,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                 <tr>
                     <td>
                         <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id'] ?>">
-                            <?= lang($infrastructure['name'], $infrastructure['name_de'] ?? null) ?>
+                            <?= e(localized($infrastructure['name'])) ?>
                         </a>
                     </td>
                     <td>
@@ -308,7 +310,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
         </tbody>
         <tfoot>
             <tr>
-                <th><?= lang('Total', 'Gesamt') ?></th>
+                <th><?= t('common.total') ?></th>
                 <th>-</th>
                 <th class="text-right">
                     <?= $stats['hours'] ?>
@@ -327,8 +329,8 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
 
 
     <h3>
-        <?= lang('Personnel statistics', 'Personalstatistiken') ?>
-        <?= lang('on the reporting date', 'am Stichtag') ?>
+        <?= t('infrastructures.personnel_statistics') ?>
+        <?= t('common.on_the_reporting_date') ?>
     </h3>
 
     <table class="table" id="person-stats">
@@ -338,10 +340,10 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                 <th>Typ</th>
                 <th>Umfang (VZÄ)</th>
                 <th>
-                    <?= lang('Contact person', 'Ansprechpartner') ?>
+                    <?= t('infrastructures.contact_person') ?>
                 </th>
                 <th>
-                    <?= lang('# Persons', '# Persons') ?>
+                    <?= t('infrastructures.persons') ?>
                 </th>
             </tr>
         </thead>
@@ -379,7 +381,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                 <tr>
                     <td>
                         <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id'] ?>">
-                            <?= lang($infrastructure['name'], $infrastructure['name_de'] ?? null) ?>
+                            <?= e(localized($infrastructure['name'])) ?>
                         </a>
                     </td>
                     <td>
@@ -401,7 +403,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
         <tfoot>
             <tr>
                 <th>
-                    <?= lang('Total', 'Gesamt') ?>
+                    <?= t('common.total') ?>
                     <?= $counts['total'] ?>
                 </th>
                 <th>-</th>
@@ -423,7 +425,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     <hr>
 
     <h2>
-        <?= lang('Collaborative research infrastructures', 'Verbundforschungsinfrastrukturen') ?>
+        <?= t('infrastructures.collaborative_research_infrastructures') ?>
     </h2>
 
     <?php
@@ -431,12 +433,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     $filter_collaborations['collaborative'] = true;
     $collaborations = $osiris->infrastructures->aggregate([
         ['$match' => $filter_collaborations],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => 'coordinator_organization',
-            'foreignField' => '_id',
-            'as' => 'coordinator'
-        ]]
+        Organization::lookupStage('coordinator_organization', 'coordinator', false)
     ])->toArray();
 
     $coordinators = array_sum(array_column($collaborations, 'coordinator_institute'));
@@ -447,14 +444,14 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
         <tbody>
             <tr>
                 <td>
-                    <?= lang('Number of collaborative infrastructures on the reporting date', 'Anzahl der Verbundinfrastrukturen zum Stichtag') ?>
+                    <?= t('infrastructures.number_of_collaborative_infrastructures_on_the_reporting_date') ?>
                     <br>
                     <b class="text-secondary"><?= count($collaborations) ?></b>
                 </td>
             </tr>
             <tr>
                 <td>
-                    <?= lang('Number of collaborative infrastructures with a coordinator', 'Davon Anzahl der Verbundinfrastrukturen mit Koordinator') ?>
+                    <?= t('infrastructures.number_of_collaborative_infrastructures_with_a_coordinator') ?>
                     <br>
                     <b class="text-secondary"><?= $coordinators ?></b>
                 </td>
@@ -464,15 +461,15 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
 
 
     <h5>
-        <?= lang('List of collaborative research infrastructures', 'Liste bestehender Verbundforschungsinfrastrukturen') ?>
+        <?= t('infrastructures.list_of_collaborative_research_infrastructures') ?>
     </h5>
 
     <table class="table" id="collaborations">
         <thead>
             <tr>
-                <th><?= lang('Name', 'Name') ?></th>
-                <th><?= lang('Type', 'Typ') ?></th>
-                <th><?= lang('Coordinator', 'Koordinator') ?></th>
+                <th><?= t('common.name') ?></th>
+                <th><?= t('common.type') ?></th>
+                <th><?= t('common.coordinator') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -480,7 +477,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                 <tr>
                     <td>
                         <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infrastructure['_id'] ?>">
-                            <?= lang($infrastructure['name'], $infrastructure['name_de'] ?? null) ?>
+                            <?= e(localized($infrastructure['name'])) ?>
                         </a>
                     </td>
                     <td>
@@ -497,7 +494,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
                                     echo '<a href="' . ROOTPATH . '/organizations/view/' . $coordinator['_id'] . '">' . lang($coordinator['name'], $coordinator['name_de'] ?? null) . '</a>';
                                 }
                             } else {
-                                echo lang('No coordinator', 'Kein Koordinator');
+                                echo t('infrastructures.no_coordinator');
                             }
                         } ?>
                     </td>
@@ -512,12 +509,7 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     <?php
     $collaborations = $osiris->infrastructures->aggregate([
         ['$match' => $filter_collaborations],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => 'collaborators',
-            'foreignField' => '_id',
-            'as' => 'collaborators'
-        ]],
+        Organization::lookupStage('collaborators', 'collaborators', true),
         ['$project' => [
             'collaborators' => 1,
             '_id' => 0,
@@ -537,36 +529,34 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     ?>
 
     <h5>
-        <?= lang('Cooperation partners', 'Kooperationspartner') ?>
+        <?= t('common.cooperation_partners') ?>
         (<?= count($collaborations) ?>)
     </h5>
 
     <table class="table" id="collaborative-partners">
         <thead>
             <tr>
-                <th><?= lang('Name', 'Name') ?></th>
-                <th><?= lang('Type', 'Typ') ?></th>
-                <th><?= lang('Location', 'Standort') ?></th>
-                <th><?= lang('Number of infrastructures', 'Anzahl der Infrastrukturen') ?></th>
+                <th><?= t('common.name') ?></th>
+                <th><?= t('common.location_edit') ?></th>
+                <th><?= t('infrastructures.number_of_infrastructures') ?></th>
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($collaborations as $infrastructure) { ?>
+            <?php foreach ($collaborations as $org) { ?>
                 <tr>
                     <td>
-                        <?= $infrastructure['name'] ?>
+                        <a href="<?= ROOTPATH ?>/organizations/view/<?= $org['_id'] ?>">
+                        <?= e($org['name']) ?>
+                        </a>
                     </td>
                     <td>
-                        <?= $Vocabulary->getValue('infrastructure-category', $infrastructure['type'] ?? '-') ?>
+                        <?= $org['location'] ?? '-' ?>
                     </td>
                     <td>
-                        <?= $infrastructure['location'] ?? '-' ?>
-                    </td>
-                    <td>
-                        <?= $infrastructure['count'] ?? '-' ?>
+                        <?= $org['count'] ?? '-' ?>
                         <a onclick="$(this).next().toggle()"><i class="ph ph-magnifying-glass-plus"></i></a>
                         <div class="collaborations-list" style="display: none;">
-                            <?= implode(', ', DB::doc2Arr($infrastructure['infrastructures'] ?? [])) ?>
+                            <?= e(implode(', ', array_map('localized', DB::doc2Arr($org['infrastructures'] ?? [])))) ?>
                         </div>
                     </td>
 
@@ -602,11 +592,11 @@ $year = intval($_GET['year'] ?? CURRENTYEAR - 1);
     }
 
     $(document).ready(function() {
-        initDownloadTable('#infrastructures', lang('Infrastructures - Overview', 'Infrastrukturen - Übersicht') + ' <?= $reportdate ?>');
-        initDownloadTable('#user-stats', lang('Infrastructures - User Statistics', 'Infrastrukturen - Nutzerstatistiken') + ' <?= $year ?>');
-        initDownloadTable('#action-stats', lang('Infrastructures - Usage Statistics', 'Infrastrukturen - Nutzungsstatistiken') + ' <?= $year ?>');
-        initDownloadTable('#person-stats', lang('Infrastructures - Personnel Statistics', 'Infrastrukturen - Personalstatistiken') + ' <?= $reportdate ?>');
-        initDownloadTable('#collaborations', lang('Infrastructures - Collaborative Infrastructures', 'Infrastrukturen - Verbundinfrastrukturen') + ' <?= $reportdate ?>');
-        initDownloadTable('#collaborative-partners', lang('Infrastructures - Collaborative Partners', 'Infrastrukturen - Kooperationspartner') + ' <?= $reportdate ?>');
+        initDownloadTable('#infrastructures', <?= je(t('infrastructures.infrastructures_overview')) ?> + ' <?= $reportdate ?>');
+        initDownloadTable('#user-stats', <?= je(t('infrastructures.infrastructures_user_statistics')) ?> + ' <?= $year ?>');
+        initDownloadTable('#action-stats', <?= je(t('infrastructures.infrastructures_usage_statistics')) ?> + ' <?= $year ?>');
+        initDownloadTable('#person-stats', <?= je(t('infrastructures.infrastructures_personnel_statistics')) ?> + ' <?= $reportdate ?>');
+        initDownloadTable('#collaborations', <?= je(t('infrastructures.infrastructures_collaborative_infrastructures')) ?> + ' <?= $reportdate ?>');
+        initDownloadTable('#collaborative-partners', <?= je(t('infrastructures.infrastructures_collaborative_partners')) ?> + ' <?= $reportdate ?>');
     });
 </script>

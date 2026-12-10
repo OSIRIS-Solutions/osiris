@@ -1,13 +1,29 @@
 <?php
+return; // Google Scholar import is disabled
 $Format = new Document();
 include(BASEPATH . '/php/GoogleScholar.php');
 $google = new GoogleScholar($scholar_id);
 
-$result = $google->getAllUserEntries();
+$scholarError = null;
+try {
+    $result = $google->getAllUserEntries();
+} catch (GoogleScholarException $e) {
+    $result = [];
+    $scholarError = $e->toArray();
+}
 
-if (empty($result) || empty($result['publications'])) { ?>
+if ($scholarError !== null) { ?>
+    <div class="alert danger">
+        <p><?= htmlspecialchars($scholarError['error'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+        <details>
+            <summary>Google Scholar: Debug details</summary>
+            <pre class="overflow-auto"><?= htmlspecialchars(json_encode($scholarError['diagnostics'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></pre>
+        </details>
+    </div>
+<?php
+} elseif (empty($result) || empty($result['publications'])) { ?>
     <p class="text-danger">
-        <?= lang('We could not find any articles from your Google Scholar Account. Sorry.', 'Wir haben keine Artikel auf deinem Google Scholar Account gefunden. Sorry.') ?>
+        <?= t('import.we_could_not_find_any_articles_from_your_google_scholar_account_sorry') ?>
     </p>
 <?php
 } else {
@@ -28,7 +44,7 @@ if (empty($result) || empty($result['publications'])) { ?>
     sort($pubs);
 ?>
     <p class="text-success">
-        <?= lang('We found the following articles from your Google Scholar Account:', 'Wir haben die folgenden Artikel auf deinem Google Scholar Account gefunden:') ?>
+        <?= t('import.we_found_the_following_articles_from_your_google_scholar_account') ?>
     </p>
 
     <table class="table">
@@ -64,9 +80,9 @@ if (empty($result) || empty($result['publications'])) { ?>
                             <div class="alert <?= $alert ?>">
                                 <p class="mt-0">
                                     <?php if ($sim >= 98) { ?>
-                                        <?= lang('This is a 100% duplicate of the follwing publication:', 'Dies ist ein 100%iges Duplikat der folgenden Publikation:') ?>
+                                        <?= t('import.this_is_a_100_duplicate_of_the_follwing_publication') ?>
                                     <?php } else { ?>
-                                        <?= lang('This might be a duplicate of the follwing publication', 'Dies könnte ein Duplikat der folgenden Publikation sein') ?>
+                                        <?= t('import.this_might_be_a_duplicate_of_the_follwing_publication') ?>
                                         (<b><?= $sim ?>&nbsp;%</b>):
                                     <?php } ?>
                                 </p>
@@ -77,7 +93,7 @@ if (empty($result) || empty($result['publications'])) { ?>
                         <?php if ($sim < 98) { ?>
                             <button class="btn mt-5" onclick='addGoogleActivity("<?= $scholar_id ?>", "<?= $pub_id ?>")'>
                                 <i class="ph ph-plus"></i>
-                                <?= lang('Add to database', 'Zur DB hinzufügen') ?>
+                                <?= t('import.add_to_database') ?>
                             </button>
                         <?php } ?>
 
@@ -96,6 +112,14 @@ if (empty($result) || empty($result['publications'])) { ?>
 ?>
 
 <script>
+    function showGoogleScholarError(response) {
+        const error = response.responseJSON;
+        const message = error?.error || response.responseText;
+        // Sticky alerts render HTML; keep Google's response text inert.
+        toastError($('<div>').text(message).html());
+        console.error('Google Scholar import failed:', error || response.responseText);
+    }
+
     function googleScholar(user) {
         $('.loader').addClass('show')
         $.ajax({
@@ -132,7 +156,7 @@ if (empty($result) || empty($result['publications'])) { ?>
             },
             error: function(response) {
                 $('.loader').removeClass('show')
-                toastError(response.responseText)
+                showGoogleScholarError(response)
             }
         })
     }
@@ -155,7 +179,7 @@ if (empty($result) || empty($result['publications'])) { ?>
             },
             error: function(response) {
                 $('.loader').removeClass('show')
-                toastError(response.responseText)
+                showGoogleScholarError(response)
             }
         })
     }
@@ -176,7 +200,7 @@ if (empty($result) || empty($result['publications'])) { ?>
                     var td = $('tr#' + doc).find('td:first')
                     td.find('.alert,.btn').remove()
                     var alert = $('<div class="alert success">')
-                    alert.append('<p class="my-0">' + lang('Publication successfully added. Please review the result carefully.', 'Publikation wurde hinzugefügt. Bitte überprüfe das Ergebnis sorgfältig!') + '</p>')
+                    alert.append('<p class="my-0">' + <?= je(t('import.publication_successfully_added_please_review_the_result_carefully')) ?> + '</p>')
                     alert.append(response.formatted)
                     alert.append('<br><a class="btn mt-5" href="' + ROOTPATH + '/activities/view/' + response.id + '" target="_blank">Review</a>')
                     td.append(alert)
@@ -185,8 +209,7 @@ if (empty($result) || empty($result['publications'])) { ?>
             },
             error: function(response) {
                 $('.loader').removeClass('show')
-                toastError(response.responseText)
-                console.log(response.responseText);
+                showGoogleScholarError(response)
             }
         })
     }

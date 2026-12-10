@@ -34,43 +34,46 @@
         <div class="row">
             <div class="col">
                 <h3 class="title">
-                    <?= lang('News & Help', 'Neuigkeiten & Hilfe') ?>
+                    <?= t('common.news_and_help') ?>
                 </h3>
 
                 <a href="<?= ROOTPATH ?>/new-stuff" class="">
-                    <?= lang('News', 'Neuigkeiten') ?>
-                </a>
-
-                <a href="<?= ROOTPATH ?>/docs" class="">
-                    <?= lang('Documentation', 'Dokumentation') ?>
+                    <?= t('common.news') ?>
                 </a>
 
                 <!-- accessibility -->
                 <a href="<?= ROOTPATH ?>/accessibility" class="">
-                    <?= lang('Accessibility', 'Barrierefreiheit') ?>
+                    <?= t('common.accessibility') ?>
+                </a>
+
+                <a href="<?= e(wikiUrl()) ?>" target="_blank" rel="noopener noreferrer" class="">
+                    <?= t('common.documentation') ?>
+                    <i class="ph ph-arrow-square-out"></i>
                 </a>
 
                 <a href="https://github.com/OSIRIS-Solutions/osiris/issues" target="_blank" class="">
-                    <?= lang('Report an issue', "Problem melden") ?>
+                    <?= t('common.report_an_issue') ?>
                     <i class="ph ph-arrow-square-out"></i>
                 </a>
             </div>
             <div class="col">
-                <h3>OSIRIS <small class="text-monospace">v<?= OSIRIS_VERSION ?>-<?= OSIRIS_BUILD ?> <?= defined('OSIRIS_BETA') && OSIRIS_BETA ? '<span class="badge signal">Beta</span>' : '' ?></small></h3>
+                <h3>OSIRIS<sup>&reg;</sup> <small class="text-monospace">v<?= OSIRIS_VERSION ?>-<?= OSIRIS_BUILD ?> <?= defined('OSIRIS_BETA') && OSIRIS_BETA ? '<span class="badge signal">Beta</span>' : '' ?></small></h3>
                 <a href="https://osiris-app.de" target="_blank" class="">
-                    <?= lang('About OSIRIS', 'Über OSIRIS') ?>
+                    <?= t('common.about_osiris') ?>
                     <i class="ph ph-arrow-square-out"></i>
                 </a>
-                <a href="<?= ROOTPATH ?>/license"><?= lang('License', 'Lizenz') ?></a>
+                <a href="<?= ROOTPATH ?>/license"><?= t('common.license') ?></a>
                 <p>
-                    <?= lang('Developed with', 'Mit') ?> <i class="ph ph-heart text-danger" title="Für Leonie"></i> <?= lang('by', 'entwickelt durch') ?>
-                    <a href="https://osiris-solutions.de" target="_blank" rel="noopener noreferrer" class="colorless">&copy; OSIRIS Solutions GmbH <?= CURRENTYEAR ?></a>
+                    <?= t('common.footer_love', replace:[
+                            'love' => new Html('<i class="ph ph-heart text-danger" title="Für Leonie"></i>'),
+                            'author' => new Html('<a href="https://osiris-solutions.de" target="_blank" rel="noopener noreferrer" class="colorless">&copy; OSIRIS Solutions GmbH '. CURRENTYEAR . '</a>')
+                    ]) ?>
                 </p>
             </div>
             <div class="col">
                 <h3>Links</h3>
-                <a href="<?= ROOTPATH ?>/impress"><?= lang('Impress', 'Impressum') ?></a>
-                <a href="<?= ROOTPATH ?>/privacy"><?= lang('Privacy Policy', 'Datenschutz') ?></a>
+                <a href="<?= ROOTPATH ?>/impress"><?= t('common.impress') ?></a>
+                <a href="<?= ROOTPATH ?>/privacy"><?= t('common.privacy_policy') ?></a>
                 <?php
                 $links = $Settings->get('footer_links');
                 if (!empty($links)) {

@@ -19,7 +19,7 @@ Route::get('/organizations', function () {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang("Organisations", "Organisationen")]
+        ['name' => t('common.organizations')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/organizations/list.php";
@@ -31,12 +31,12 @@ Route::get('/organizations/new', function () {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     if (!$Settings->hasPermission('organizations.edit')) {
-        abortwith(403, lang('You do not have permission to create a new organization.', 'Du hast keine Berechtigung, eine neue Organisation zu erstellen.'), '/organizations', lang('Go back to organizations', 'Zurück zu Organisationen'));
+        abortwith(403, t('organizations.you_do_not_have_permission_to_create_a_new_organization'), '/organizations', t('organizations.go_back_to_organizations'));
     }
 
     $breadcrumb = [
-        ['name' => lang('Organisations', 'Organisationen'), 'path' => "/organizations"],
-        ['name' => lang("New", "Neu")]
+        ['name' => t('common.organizations'), 'path' => "/organizations"],
+        ['name' => t('common.new')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/organizations/edit.php";
@@ -58,10 +58,10 @@ Route::get('/organizations/view/(.*)', function ($id) {
         $id = strval($organization['_id'] ?? '');
     }
     if (empty($organization)) {
-        abortwith(404, lang('Organisation', 'Organisation'), '/organizations');
+        abortwith(404, t('common.organization'), '/organizations');
     }
     $breadcrumb = [
-        ['name' => lang('Organisations', 'Organisationen'), 'path' => "/organizations"],
+        ['name' => t('common.organizations'), 'path' => "/organizations"],
         ['name' => $organization['name']]
     ];
 
@@ -76,7 +76,7 @@ Route::get('/organizations/edit/(.*)', function ($id) {
     $user = $_SESSION['username'];
 
     if (!$Settings->hasPermission('organizations.edit')) {
-        abortwith(403, lang('You do not have permission to edit this organization.', 'Du hast keine Berechtigung, diese Organisation zu bearbeiten.'), '/organizations/view/' . $id, lang('Go back to organization', 'Zurück zur Organisation'));
+        abortwith(403, t('organizations.you_do_not_have_permission_to_edit_this_organization'), '/organizations/view/' . $id, t('organizations.go_back_to_organization'));
     }
 
     global $form;
@@ -89,12 +89,12 @@ Route::get('/organizations/edit/(.*)', function ($id) {
         $id = strval($form['_id'] ?? '');
     }
     if (empty($form)) {
-        abortwith(404, lang('Organisation', 'Organisation'), '/organizations');
+        abortwith(404, t('common.organization'), '/organizations');
     }
     $breadcrumb = [
-        ['name' => lang('Organisations', 'Organisationen'), 'path' => "/organizations"],
+        ['name' => t('common.organizations'), 'path' => "/organizations"],
         ['name' => $form['name'], 'path' => "/organizations/view/$id"],
-        ['name' => lang("Edit", "Bearbeiten")]
+        ['name' => t('action.edit')]
     ];
 
     include BASEPATH . "/header.php";
@@ -107,8 +107,8 @@ Route::get('/organizations/map', function () {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang("Organisations", "Organisationen"), 'path' => "/organizations"],
-        ['name' => lang("Map", "Karte")]
+        ['name' => t('common.organizations'), 'path' => "/organizations"],
+        ['name' => t('common.map')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/organizations/map.php";
@@ -123,16 +123,16 @@ Route::post('/crud/organizations/create', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('organizations.edit')) {
-        abortwith(403, lang('You do not have permission to create a new organization.', 'Du hast keine Berechtigung, eine neue Organisation zu erstellen.'), '/organizations', lang('Go back to organizations', 'Zurück zu Organisationen'));
+        abortwith(403, t('organizations.you_do_not_have_permission_to_create_a_new_organization'), '/organizations', t('organizations.go_back_to_organizations'));
     }
 
-    if (!isset($_POST['values']) || empty($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values']) || empty($_POST['values'])) abortwith(500, t('error.no_values'));
     $collection = $osiris->organizations;
 
     $values = validateValues($_POST['values'], $DB);
     if (empty($values['name'])) {
         echo json_encode([
-            'msg' => lang("Organization name is required.", "Organisationsname ist erforderlich."),
+            'msg' => t('organizations.organization_name_is_required'),
             'status' => 'error'
         ]);
         die();
@@ -164,12 +164,12 @@ Route::post('/crud/organizations/create', function () {
     if (!empty($exist)) {
         if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
             $red = str_replace("*", strval($exist['_id']), $_POST['redirect']);
-            $_SESSION['msg'] = lang("Organization does already exist.", "Organisation existiert bereits.");
+            $_SESSION['msg'] = t('organizations.organization_does_already_exist');
             $_SESSION['msg_type'] = "warning";
             header("Location: " . $red);
         } else {
             echo json_encode([
-                'msg' => lang("Organization does already exist and was connected.", "Organisation existiert bereits und wurde verknüpft."),
+                'msg' => t('organizations.organization_does_already_exist_and_was_connected'),
                 'id' => strval($exist['_id']),
                 'ror' => $exist['ror'] ?? '',
                 'name' => $exist['name'],
@@ -188,7 +188,7 @@ Route::post('/crud/organizations/create', function () {
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
         $red = str_replace("*", $new_id, $_POST['redirect']);
-        $_SESSION['msg'] = lang("Organization has been created successfully.", "Organisation wurde erfolgreich erstellt.");
+        $_SESSION['msg'] = t('organizations.organization_has_been_created_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $red);
         die();
@@ -208,9 +208,9 @@ Route::post('/crud/organizations/update/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('organizations.edit')) {
-        abortwith(403, lang('You do not have permission to edit this organization.', 'Du hast keine Berechtigung, diese Organisation zu bearbeiten.'), '/organizations/view/' . $id, lang('Go back to organization', 'Zurück zur Organisation'));
+        abortwith(403, t('organizations.you_do_not_have_permission_to_edit_this_organization'), '/organizations/view/' . $id, t('organizations.go_back_to_organization'));
     }
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     $collection = $osiris->organizations;
 
     $old = $osiris->organizations->findOne(['_id' => $DB->to_ObjectID($id)]);
@@ -226,7 +226,7 @@ Route::post('/crud/organizations/update/([A-Za-z0-9]*)', function ($id) {
     );
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Organization has been updated successfully.", "Organisation wurde erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('organizations.organization_has_been_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -244,7 +244,7 @@ Route::post('/crud/organizations/delete/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('organizations.delete')) {
-        abortwith(403, lang('You do not have permission to delete this organization.', 'Du hast keine Berechtigung, diese Organisation zu löschen.'), '/organizations/view/' . $id, lang('Go back to organization', 'Zurück zur Organisation'));
+        abortwith(403, t('organizations.you_do_not_have_permission_to_delete_this_organization'), '/organizations/view/' . $id, t('organizations.go_back_to_organization'));
     }
 
     // $organization = $osiris->organizations->findOne(['_id' => $DB->to_ObjectID($id)]);
@@ -260,7 +260,7 @@ Route::post('/crud/organizations/delete/([A-Za-z0-9]*)', function ($id) {
         ['_id' => $DB->to_ObjectID($id)]
     );
 
-    $_SESSION['msg'] = lang("Organisation has been deleted successfully.", "Organisation wurde erfolgreich gelöscht.");
+    $_SESSION['msg'] = t('organizations.organisation_has_been_deleted_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/organizations");
 });
@@ -272,26 +272,26 @@ Route::post('/crud/organizations/upload-picture/(.*)', function ($id) {
     // get organization id    
     $organization = $osiris->organizations->findOne(['_id' => $mongo_id]);
     if (empty($organization)) {
-        abortwith(404, lang('Organisation', 'Organisation'), '/organizations');
+        abortwith(404, t('common.organization'), '/organizations');
     }
     if (isset($_FILES["file"])) {
         // if ($_FILES['file']['type'] != 'image/jpeg') die('Wrong extension, only JPEG is allowed.');
 
         if ($_FILES['file']['error'] != UPLOAD_ERR_OK) {
             $errorMsg = match ($_FILES['file']['error']) {
-                1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-                2 => lang("File is too big: max 2 MB is allowed.", "Die Datei ist zu groß: maximal 2 MB sind erlaubt."),
-                3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-                4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-                6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-                7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-                8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-                default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+                1 => t('error.file_upload_exceeds_limit'),
+                2 => t('error.file_too_big_max_2MB'),
+                3 => t('error.file_partially_uploaded'),
+                4 => t('error.no_file_uploaded'),
+                6 => t('error.file_upload_missing_temp'),
+                7 => t('error.file_upload_write_failed'),
+                8 => t('error.file_upload_stopped'),
+                default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
             };
             $_SESSION['msg'] = $errorMsg;
             $_SESSION['msg_type'] = "error";
         } else if ($_FILES["file"]["size"] > 2000000) {
-            $_SESSION['msg'] = lang("File is too big: max 2 MB is allowed.", "Die Datei ist zu groß: maximal 2 MB sind erlaubt.");
+            $_SESSION['msg'] = t('error.file_too_big_max_2MB');
             $_SESSION['msg_type'] = "error";
         } else {
             // check image settings
@@ -311,18 +311,18 @@ Route::post('/crud/organizations/upload-picture/(.*)', function ($id) {
                     'uploaded' => date('Y-m-d')
                 ]]]
             );
-            $_SESSION['msg'] = lang("Organisation logo uploaded successfully.", "Organisations-Logo erfolgreich hochgeladen.");
+            $_SESSION['msg'] = t('organizations.organisation_logo_uploaded_successfully');
             $_SESSION['msg_type'] = "success";
             header("Location: " . ROOTPATH . "/organizations/view/$id");
             die;
-            // printMsg(lang("Sorry, there was an error uploading your file.", "Entschuldigung, aber es gab einen Fehler beim Dateiupload."), "error");
+            // printMsg(lang('error.file_upload_generic'), "error");
         }
     } else if (isset($_POST['delete'])) {
         $osiris->organizations->updateOne(
             ['_id' => $mongo_id],
             ['$unset' => ['image' => ""]]
         );
-        $_SESSION['msg'] = lang("Organisation logo deleted.", "Organisations-Logo gelöscht.");
+        $_SESSION['msg'] = t('organizations.organisation_logo_deleted');
         $_SESSION['msg_type'] = "success";
         header("Location: " . ROOTPATH . "/organizations/view/$id");
         die;
@@ -341,7 +341,7 @@ Route::get('/organizations/image/(.*)', function ($id) {
     // get organization id    
     $organization = $osiris->organizations->findOne(['_id' => $mongo_id]);
     if (empty($organization)) {
-        abortwith(404, lang('Organisation', 'Organisation'), '/organizations');
+        abortwith(404, t('common.organization'), '/organizations');
     }
     include_once BASEPATH . "/php/Organization.php";
     echo Organization::getLogo($organization, "", "Logo of " . $organization['name'], $organization['type'] ?? "");

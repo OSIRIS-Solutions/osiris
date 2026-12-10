@@ -37,24 +37,6 @@ Route::get('/data/social-media', function() {
     echo $json;
 });
 
-Route::get('/get-modules', function () {
-    include_once BASEPATH . "/php/init.php";
-    include_once BASEPATH . "/php/Modules.php";
-
-    $form = array();
-    if (isset($_GET['id']) && !empty($_GET['id'])) {
-        $mongoid = $DB->to_ObjectID($_GET['id']);
-        $form = $osiris->activities->findOne(['_id' => $mongoid]);
-    }
-
-    $Modules = new Modules($form, $_GET['copy'] ?? false);
-    if (isset($_GET['modules'])) {
-        $Modules->print_modules($_GET['modules']);
-    } else {
-        $Modules->print_all_modules();
-    }
-});
-
 Route::get('/get-form', function () {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Modules.php";
@@ -92,7 +74,7 @@ Route::get('/get-form-preview', function () {
         $schema = json_decode($schema, true);
     }
     $form = array();
-    $Modules = new Modules($form);
+    $Modules = new Modules($form, entity: is_string($_GET['entity'] ?? null) ? $_GET['entity'] : 'activities');
 
     $fields = $schema['items'];
     if (empty($fields)) {
@@ -135,8 +117,10 @@ Route::get('/get-form-preview', function () {
 Route::get('/get-module/(.*)', function ($key) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Modules.php";
-    $Modules = new Modules();
-    $vals = $Modules->all_modules[$key] ?? null;
+    $definition = get_class_vars(Modules::class)['all_modules'][$key] ?? null;
+    $entity = is_string($_GET['entity'] ?? null) ? $_GET['entity'] : ($definition['entities'][0] ?? 'activities');
+    $Modules = new Modules(entity: $entity);
+    $vals = Modules::isModuleAllowed($key, $entity) ? $definition : null;
     $custom = false;
     if (empty($vals)) {
         // check if it is a custom field
@@ -180,7 +164,7 @@ Route::get('/get-module/(.*)', function ($key) {
             <?php if ($custom) { ?>
                 <b>
                     <i class="ph ph-textbox"></i>
-                    <?= lang('Custom field', 'Benutzerdefiniertes Feld') ?>
+                    <?= t('common.custom_field') ?>
                 </b>
             <?php } ?>
 
@@ -188,7 +172,7 @@ Route::get('/get-module/(.*)', function ($key) {
                 <?= lang($vals['description'] ?? '', $vals['description_de'] ?? null) ?>
             </p>
             <p>
-                <?= lang('Saved fields', 'Gespeicherte Felder') ?>:
+                <?= t('admin.saved_fields') ?>:
                 <?php foreach ($vals['fields'] as $f => $_) { ?>
                     <code class="badge primary"><?= $f ?></code>
                 <?php } ?>

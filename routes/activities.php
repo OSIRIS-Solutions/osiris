@@ -22,16 +22,16 @@ Route::get('/(activities|my-activities)', function ($page) {
     $path = $page;
     if ($page == 'activities') {
         $breadcrumb = [
-            ['name' => lang("All activities", "Alle Aktivitäten")]
+            ['name' => t('common.all_activities')]
         ];
     } elseif (isset($_GET['user'])) {
         $user = $_GET['user'];
         $breadcrumb = [
-            ['name' => lang("Activities of $user", "Aktivitäten von $user")]
+            ['name' => t('activities.activities_of_user', replace: ['user' => $user])]
         ];
     } else {
         $breadcrumb = [
-            ['name' => lang("My activities", "Meine Aktivitäten")]
+            ['name' => t('activities.my_activities')]
         ];
     }
 
@@ -44,7 +44,7 @@ Route::get('/advanced-search/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     $query = $osiris->queries->findOne(['_id' => DB::to_ObjectID($id)]);
     if (empty($query)) {
-        abortwith(404, lang('Query', "Abfrage"), '/activities/search');
+        abortwith(404, t('activities.query'), '/activities/search');
     }
     $collection = $query['type'] ?? 'activities';
     header("Location: " . ROOTPATH . "/$collection/search?query=$id");
@@ -56,27 +56,27 @@ Route::get('/(activities|projects|proposals|conferences|journals|persons)/search
 
     switch ($collection) {
         case 'activities':
-            $colName = lang('Activities', "Aktivitäten");
+            $colName = t('common.activities');
             break;
         case 'projects':
-            $colName = lang('Projects', "Projekte");
+            $colName = t('common.projects');
             break;
         case 'proposals':
-            $colName = lang('Proposals', "Anträge");
+            $colName = t('common.proposals');
             break;
         case 'conferences':
-            $colName = lang('Events', "Veranstaltungen");
+            $colName = t('common.events');
             break;
         case 'journals':
             $colName = $Settings->journalLabel();
             break;
         case 'persons':
-            $colName = lang('Persons', "Personen");
+            $colName = t('common.persons');
             break;
     }
     $breadcrumb = [
         ['name' => $colName, 'path' => "/" . $collection],
-        ['name' => lang("Advanced search", "Erweiterte Suche")]
+        ['name' => t('navigation.advanced_search')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/advanced-search.php";
@@ -87,8 +87,8 @@ Route::get('/activities/statistics', function () {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Statistics", "Statistiken")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('common.statistics')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/activities/statistics.php";
@@ -106,12 +106,12 @@ Route::get('/add-activity', function () {
     $draft = false;
     if (isset($_GET['draft']) && !empty($_GET['draft'])) {
         if (!$Settings->featureEnabled('drafts')) {
-            $_SESSION['msg'] = lang("Drafts are disabled.", "Entwürfe sind deaktiviert.");
+            $_SESSION['msg'] = t('activities.drafts_are_disabled');
             $_SESSION['msg_type'] = "error";
         } else {
             $draft = $osiris->activitiesDrafts->findOne(['_id' => $DB->to_ObjectID($_GET['draft'])]);
             if (empty($draft)) {
-                abortwith(404, lang('Activity', "Aktivität"), '/activities');
+                abortwith(404, t('common.activity'), '/activities');
             }
             $form = DB::doc2Arr($draft);
             unset($form['created']);
@@ -123,8 +123,8 @@ Route::get('/add-activity', function () {
     }
 
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Add new", "Neu hinzufügen")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('activities.add_new')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/add-activity.php";
@@ -137,7 +137,7 @@ Route::get('/activities/drafts', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->featureEnabled('drafts')) {
-        $_SESSION['msg'] = lang("Drafts are disabled.", "Entwürfe sind deaktiviert.");
+        $_SESSION['msg'] = t('activities.drafts_are_disabled');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/activities");
         die();
@@ -157,8 +157,8 @@ Route::get('/activities/drafts', function () {
 
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Drafts", "Entwürfe")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('common.drafts')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/drafts.php";
@@ -170,7 +170,7 @@ Route::get('/activities/drafts/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->featureEnabled('drafts')) {
-        $_SESSION['msg'] = lang("Drafts are disabled.", "Entwürfe sind deaktiviert.");
+        $_SESSION['msg'] = t('activities.drafts_are_disabled');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/activities");
         die();
@@ -178,7 +178,7 @@ Route::get('/activities/drafts/(.*)', function ($id) {
 
     $draft = $osiris->activitiesDrafts->findOne(['_id' => $DB->to_ObjectID($id)]);
     if (empty($draft)) {
-        abortwith(404, lang('Activity', "Aktivität"), '/activities/drafts');
+        abortwith(404, t('common.activity'), '/activities/drafts');
     }
 
     if (isset($_GET['frame'])) {
@@ -187,8 +187,8 @@ Route::get('/activities/drafts/(.*)', function ($id) {
     }
 
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Drafts", "Entwürfe"), 'path' => "/activities/drafts"],
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('common.drafts'), 'path' => "/activities/drafts"],
         ['name' => $draft['title'] ?? $id]
     ];
     include BASEPATH . "/header.php";
@@ -208,13 +208,13 @@ Route::post('/crud/activities/add-activity', function () {
     $form = unserialize($form);
     $copy = true;
 
-    $name = $form['title'] ?? $id;
+    $name = localized($form['title'] ?? $id ?? '');
     if (strlen($name) > 20)
         $name = mb_substr(strip_tags($name), 0, 20) . "&hellip;";
     $name = ucfirst($form['type']) . ": " . $name;
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("New from Import", "Neu aus Import")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('activities.new_from_import')]
     ];
 
     include BASEPATH . "/header.php";
@@ -227,8 +227,8 @@ Route::get('/activities/online-search', function () {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Search in Pubmed", "Suche in Pubmed")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('common.search_in_pubmed')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/pubmed-search.php";
@@ -257,7 +257,7 @@ Route::get('/activities/view/([a-zA-Z0-9]*)', function ($id) {
     $id = $DB->to_ObjectID($id);
     $activity = $osiris->activities->findOne(['_id' => $id], ['projection' => ['file' => 0]]);
     if (empty($activity)) {
-        abortwith(404, lang('Activity', "Aktivität"), '/activities');
+        abortwith(404, t('common.activity'), '/activities');
     }
 
     $doc = json_decode(json_encode($activity->getArrayCopy(), JSON_PARTIAL_OUTPUT_ON_ERROR), true);
@@ -265,10 +265,7 @@ Route::get('/activities/view/([a-zA-Z0-9]*)', function ($id) {
     renderActivities(['_id' =>  $activity['_id']]);
     $user_activity = $DB->isUserActivity($doc, $user);
     // User context
-    $user_units = DB::doc2Arr($USER['units'] ?? []);
-    if (!empty($user_units)) {
-        $user_units = array_column($user_units, 'unit');
-    }
+    $user_units = DB::doc2Arr($USER['current_units'] ?? []);
 
     $Format = new Document;
     $Format->setDocument($doc);
@@ -276,7 +273,7 @@ Route::get('/activities/view/([a-zA-Z0-9]*)', function ($id) {
     $name = $activity['rendered']['title'] ?? $id;
 
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
+        ['name' => t('common.activities'), 'path' => "/activities"],
         ['name' => $name]
     ];
     if ($Format->hasSchema()) {
@@ -299,7 +296,6 @@ Route::get('/activities/view/([a-zA-Z0-9]*)', function ($id) {
     $typeArr = $Format->typeArr;
     $upload_possible = $typeArr['upload'] ?? true;
     $subtypeArr = $Format->subtypeArr;
-    $typeModules = DB::doc2Arr($subtypeArr['modules'] ?? array());
     $typeFields = $Modules->getFields();
     $fields = array_keys($typeFields);
 
@@ -414,13 +410,13 @@ Route::get('/activities/edit-connections/([a-zA-Z0-9]*)', function ($id) {
     $id = $DB->to_ObjectID($id);
     $doc = $osiris->activities->findOne(['_id' => $id], ['projection' => ['file' => 0]]);
     if (empty($doc)) {
-        abortwith(404, lang('Activity', "Aktivität"), '/activities');
+        abortwith(404, t('common.activity'), '/activities');
     }
 
     $user_activity = $DB->isUserActivity($doc, $user);
     $edit_perm = ($user_activity || $Settings->hasPermission('activities.edit'));
     if (!$edit_perm) {
-        abortwith(403, lang('You do not have permission to edit this activity.', 'Du hast keine Berechtigung, diese Aktivität zu bearbeiten.'), '/activities/view/' . $id, lang('Go back to activity', 'Zurück zur Aktivität'));
+        abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
     $Format = new Document;
@@ -450,15 +446,12 @@ Route::get('/activities/edit-connections/([a-zA-Z0-9]*)', function ($id) {
     )->toArray();
 
     // User context
-    $user_units = DB::doc2Arr($USER['units'] ?? []);
-    if (!empty($user_units)) {
-        $user_units = array_column($user_units, 'unit');
-    }
+    $user_units = DB::doc2Arr($USER['current_units'] ?? []);
 
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
+        ['name' => t('common.activities'), 'path' => "/activities"],
         ['name' => $name, 'path' => "/activities/view/$id"],
-        ['name' => lang("Connections", "Verknüpfungen")]
+        ['name' => t('activities.connections')]
     ];
 
     include BASEPATH . "/header.php";
@@ -488,17 +481,17 @@ Route::get('/activities/edit/([a-zA-Z0-9]*)', function ($id) {
     $user_activity = $DB->isUserActivity($form, $user);
     $edit_perm = ($user_activity || $Settings->hasPermission('activities.edit'));
     if (!$edit_perm) {
-        abortwith(403, lang('You do not have permission to edit this activity.', 'Du hast keine Berechtigung, diese Aktivität zu bearbeiten.'), '/activities/view/' . $id, lang('Go back to activity', 'Zurück zur Aktivität'));
+        abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
-    $name = $form['title'] ?? $id;
+    $name = localized($form['title'] ?? $id ?? '');
     if (strlen($name) > 20)
         $name = mb_substr(strip_tags($name), 0, 20) . "&hellip;";
     $name = ucfirst($form['type']) . ": " . $name;
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
+        ['name' => t('common.activities'), 'path' => "/activities"],
         ['name' => $name, 'path' => "/activities/view/$id"],
-        ['name' => lang("Edit", "Bearbeiten")]
+        ['name' => t('action.edit')]
     ];
 
     include BASEPATH . "/header.php";
@@ -510,11 +503,11 @@ Route::get('/activities/edit/([a-zA-Z0-9]*)', function ($id) {
 Route::get('/activities/locking', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('activities.lock')) {
-        abortwith(403, lang('You do not have permission to lock activities.', 'Du hast keine Berechtigung, Aktivitäten zu sperren.'), '/activities', lang('Go back to activities', 'Zurück zu Aktivitäten'));
+        abortwith(403, t('activities.you_do_not_have_permission_to_lock_activities'), '/activities', t('activities.go_back_to_activities'));
     }
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Locking", "Sperren")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('activities.locking')]
     ];
 
     include BASEPATH . "/header.php";
@@ -531,8 +524,8 @@ Route::get('/activities/doublet/([a-zA-Z0-9]*)/([a-zA-Z0-9]*)', function ($id1, 
     $Modules = new Modules();
 
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Doublet", "Dublette")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('activities.doublet')]
     ];
 
     $form = [];
@@ -592,13 +585,13 @@ Route::get('/activities/copy/([a-zA-Z0-9]*)', function ($id) {
     global $form;
     $form = $osiris->activities->findOne(['_id' => $id]);
     if (!$form) {
-        abortwith(404, lang('Activity', "Aktivität"), '/activities');
+        abortwith(404, t('common.activity'), '/activities');
     }
     $copy = true;
 
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Copy", "Kopieren")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('activities.copy')]
     ];
 
     include BASEPATH . "/header.php";
@@ -607,14 +600,14 @@ Route::get('/activities/copy/([a-zA-Z0-9]*)', function ($id) {
 }, 'login');
 
 
-Route::get('/activities/edit/([a-zA-Z0-9]*)/(authors|editors|supervisors)', function ($id, $role) {
+Route::get('/activities/edit/([a-zA-Z0-9]*)/(authors|editors|supervisors|persons)', function ($id, $role) {
     include_once BASEPATH . "/php/init.php";
     $user = $_SESSION['username'];
     $id = $DB->to_ObjectID($id);
 
     $form = $osiris->activities->findOne(['_id' => $id]);
     if (!$form) {
-        abortwith(404, lang('Activity', "Aktivität"), '/activities');
+        abortwith(404, t('common.activity'), '/activities');
     }
 
     if (($form['locked'] ?? false) && !$Settings->hasPermission('activities.edit-locked')) {
@@ -627,18 +620,20 @@ Route::get('/activities/edit/([a-zA-Z0-9]*)/(authors|editors|supervisors)', func
     $user_activity = $DB->isUserActivity($form, $user);
     $edit_perm = ($user_activity || $Settings->hasPermission('activities.edit'));
     if (!$edit_perm) {
-        abortwith(403, lang('You do not have permission to edit this activity.', 'Du hast keine Berechtigung, diese Aktivität zu bearbeiten.'), '/activities/view/' . $id, lang('Go back to activity', 'Zurück zur Aktivität'));
+        abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
-    $name = $form['title'] ?? $id;
+    $name = localized($form['title'] ?? $id ?? '');
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
+        ['name' => t('common.activities'), 'path' => "/activities"],
         ['name' => $name, 'path' => "/activities/view/$id"]
     ];
-    if ($role == "authors") {
-        $breadcrumb[] = ['name' => lang("Authors", "Autoren")];
+    if ($role === 'persons') {
+        $breadcrumb[] = ['name' => t('common.persons')];
+    } elseif ($role == "authors") {
+        $breadcrumb[] = ['name' => t('common.authors_all_activities')];
     } else {
-        $breadcrumb[] = ['name' => lang("Editors", "Editoren")];
+        $breadcrumb[] = ['name' => t('activities.editors_activities')];
     }
 
     include BASEPATH . "/header.php";
@@ -654,11 +649,15 @@ Route::get('/activities/edit/([a-zA-Z0-9]*)/(authors|editors|supervisors)', func
 Route::post('/crud/activities/create', function () {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Render.php";
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'), '/add-activity', lang('Go back to add activity', 'Zurück zum Hinzufügen einer Aktivität'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'), '/add-activity', t('activities.go_back_to_add_activity'));
     $collection = $osiris->activities;
     $activityType = $_POST['values']['type'];
 
-    $values = validateValues($_POST['values'], $DB);
+    if (array_intersect(['initiatives', 'objectives'], array_keys($_POST['values']))) {
+        require_once BASEPATH . '/php/Initiatives.php';
+        Initiatives::validateActivitySelection($_POST['values'], [], $osiris, $Settings);
+    }
+    $values = validateValues($_POST['values'], $DB, 'activities');
 
     // add information on creating process
     $values['created'] = date('Y-m-d');
@@ -667,7 +666,7 @@ Route::post('/crud/activities/create', function () {
     if (isset($values['doi']) && !empty($values['doi'])) {
         $doi_exist = $collection->findOne(['doi' => new MongoDB\BSON\Regex('^' . preg_quote($values['doi']) . '$', 'i')]);
         if (!empty($doi_exist)) {
-            $_SESSION['msg'] = lang("DOI already exists.", "DOI existiert bereits.");
+            $_SESSION['msg'] = t('activities.doi_already_exists');
             $_SESSION['msg_type'] = "error";
             header("Location: " . ROOTPATH . "/activities/view/$doi_exist[_id]");
             die;
@@ -678,7 +677,7 @@ Route::post('/crud/activities/create', function () {
     if (isset($values['pubmed']) && !empty($values['pubmed'])) {
         $pubmed_exist = $collection->findOne(['pubmed' => $values['pubmed']]);
         if (!empty($pubmed_exist)) {
-            $_SESSION['msg'] = lang("Pubmed-ID already exists.", "Pubmed-ID existiert bereits.");
+            $_SESSION['msg'] = t('activities.pubmed_id_already_exists');
             $_SESSION['msg_type'] = "error";
             header("Location: " . ROOTPATH . "/activities/view/$pubmed_exist[_id]");
             die;
@@ -710,7 +709,7 @@ Route::post('/crud/activities/create', function () {
         }
         $values['projects'] = $projects;
     }
-    if (isset($values['authors']) || isset($values['editors']) || isset($values['supervisors'])) {
+    if (isset($values['authors']) || isset($values['editors']) || isset($values['supervisors']) || isset($values['persons'])) {
         $values = renderAuthorUnits($values);
     }
 
@@ -756,7 +755,7 @@ Route::post('/crud/activities/create', function () {
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
         $red = str_replace("*", $id, $_POST['redirect']);
-        $_SESSION['msg'] = lang("Activity added successfully.", "Aktivität erfolgreich hinzugefügt.");
+        $_SESSION['msg'] = t('activities.activity_added_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $red);
         die();
@@ -770,12 +769,12 @@ Route::post('/crud/activities/create', function () {
 
 Route::post('/crud/activities/save-draft', function () {
     include_once BASEPATH . "/php/init.php";
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'), '/add-activity', lang('Go back to add activity', 'Zurück zum Hinzufügen einer Aktivität'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'), '/add-activity', t('activities.go_back_to_add_activity'));
     if (!$Settings->featureEnabled('drafts')) die("Drafts are disabled.");
     $collection = $osiris->activitiesDrafts;
 
     $old = empty($_POST['values']['draft_id']) ? [] : $collection->findOne(['_id' => $DB->to_ObjectID($_POST['values']['draft_id'])]);
-    $values = validateValues($_POST['values'], $DB, old:$old);
+    $values = validateValues($_POST['values'], $DB, 'activities', old:$old);
 
     $values['created'] = date('Y-m-d');
     $values['created_by'] = ($_SESSION['username']);
@@ -788,10 +787,10 @@ Route::post('/crud/activities/save-draft', function () {
             ConditionalFields::update($values)
         );
         if ($updateResult->getModifiedCount() == 0) {
-            $_SESSION['msg'] = lang("Draft could not be updated.", "Entwurf konnte nicht aktualisiert werden.");
+            $_SESSION['msg'] = t('activities.draft_could_not_be_updated');
             $_SESSION['msg_type'] = "error";
         } else {
-            $_SESSION['msg'] = lang("Draft updated successfully.", "Entwurf erfolgreich aktualisiert.");
+            $_SESSION['msg'] = t('activities.draft_updated_successfully');
             $_SESSION['msg_type'] = "success";
         }
         header("Location: " . ROOTPATH . "/activities/drafts/" . $draft_id);
@@ -801,12 +800,12 @@ Route::post('/crud/activities/save-draft', function () {
     $insertOneResult  = $collection->insertOne($values);
     $id = $insertOneResult->getInsertedId();
     if ($insertOneResult->getInsertedCount() == 0) {
-        $_SESSION['msg'] = lang("Draft could not be saved.", "Entwurf konnte nicht gespeichert werden.");
+        $_SESSION['msg'] = t('activities.draft_could_not_be_saved');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/activities/drafts");
         die();
     }
-    $_SESSION['msg'] = lang("Draft saved successfully.", "Entwurf erfolgreich gespeichert.");
+    $_SESSION['msg'] = t('activities.draft_saved_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/activities/drafts/" . $id);
 });
@@ -821,12 +820,12 @@ Route::post('/crud/activities/delete-draft/([A-Za-z0-9]*)', function ($id) {
     );
     $deletedCount = $updateResult->getDeletedCount();
     if ($deletedCount == 0) {
-        $_SESSION['msg'] = lang("Draft could not be deleted.", "Entwurf konnte nicht gelöscht werden.");
+        $_SESSION['msg'] = t('activities.draft_could_not_be_deleted');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/activities/drafts");
         die();
     }
-    $_SESSION['msg'] = lang("Draft deleted.", "Entwurf gelöscht.");
+    $_SESSION['msg'] = t('activities.draft_deleted');
     $_SESSION['msg_type'] = "success";
 
     header("Location: " . ROOTPATH . "/activities/drafts");
@@ -837,7 +836,7 @@ Route::post('/crud/activities/invite-draft/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->featureEnabled('drafts')) die("Drafts are disabled.");
     if (!isset($_POST['invitee']) || empty($_POST['invitee'])) {
-        $_SESSION['msg'] = lang("No invitee given.", "Kein Einzuladender angegeben.");
+        $_SESSION['msg'] = t('activities.no_invitee_given');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/activities/draft/" . $id);
         die();
@@ -845,7 +844,7 @@ Route::post('/crud/activities/invite-draft/([A-Za-z0-9]*)', function ($id) {
     $id = $DB->to_ObjectID($id);
     $draft = $osiris->activitiesDrafts->findOne(['_id' => $id]);
     if (empty($draft)) {
-        $_SESSION['msg'] = lang("Draft not found.", "Entwurf nicht gefunden.");
+        $_SESSION['msg'] = t('activities.draft_not_found');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/activities/drafts");
         die();
@@ -876,15 +875,15 @@ Route::post('/crud/activities/update-tags/([A-Za-z0-9]*)', function ($id) {
             ['_id' => $id],
             ['$unset' => ['tags' => '']]
         );
-        $_SESSION['msg'] = lang("Tags deleted.", "Tags gelöscht.");
+        $_SESSION['msg'] = t('activities.tags_deleted');
         $_SESSION['msg_type'] = "success";
     } else {
-        $values = validateValues($_POST['values'], $DB);
+        $values = validateValues($_POST['values'], $DB, 'activities');
         $collection->updateOne(
             ['_id' => $id],
             ['$set' => ['tags' => $values['tags']]]
         );
-        $_SESSION['msg'] = lang("Tags updated.", "Tags aktualisiert.");
+        $_SESSION['msg'] = t('activities.tags_updated');
         $_SESSION['msg_type'] = "success";
     }
 
@@ -896,23 +895,29 @@ Route::post('/crud/activities/update-tags/([A-Za-z0-9]*)', function ($id) {
 Route::post('/crud/activities/update/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Render.php";
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     $collection = $osiris->activities;
+    if (array_intersect(['initiatives', 'objectives'], array_keys($_POST['values']))) {
+        require_once BASEPATH . '/php/Initiatives.php';
+        Initiatives::validateActivitySelection($_POST['values'], $collection->findOne(['_id' => $DB->to_ObjectID($id)]) ?? [], $osiris, $Settings);
+    }
     $old = $collection->findOne(['_id' => $DB->to_ObjectID($id)]);
-    $values = validateValues($_POST['values'], $DB, old:$old);
+    $values = validateValues($_POST['values'], $DB, 'activities', old:$old);
 
     if (isset($_POST['minor']) && $_POST['minor'] == 1) {
         unset($values['authors']);
         unset($values['editors']);
+        unset($values['persons']);
     }
 
     $values['updated'] = date('Y-m-d');
     $values['updated_by'] = ($_SESSION['username']);
 
     // Recompute affiliations for role changes and activity date changes.
-    if (array_intersect(['authors', 'editors', 'supervisors', 'start', 'year', 'month', 'day', 'start_date'], array_keys($values))) {
+    if (array_intersect(['authors', 'editors', 'supervisors', 'persons', 'start', 'year', 'month', 'day', 'start_date'], array_keys($values))) {
         // check if authors have been changed
-        foreach (['authors', 'editors', 'supervisors'] as $role) {
+        $old = $collection->findOne(['_id' => $DB->to_ObjectID($id)]);
+        foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
             $old_arr = DB::doc2Arr($old[$role] ?? []);
             // Restore omitted accounts only when the name is unique on both sides.
             $current = $values[$role] ?? [];
@@ -966,7 +971,7 @@ Route::post('/crud/activities/update/([A-Za-z0-9]*)', function ($id) {
     }
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Activity updated successfully.", "Aktivität erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('activities.activity_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -984,15 +989,15 @@ Route::post('/crud/activities/delete/([A-Za-z0-9]*)', function ($id) {
     // check permissions
     $doc = $osiris->activities->findOne(['_id' => $id]);
     if (empty($doc)) {
-        abortwith(404, lang('Activity', "Aktivität"), '/activities');
+        abortwith(404, t('common.activity'), '/activities');
     }
     $user_activity = $DB->isUserActivity($doc, $_SESSION['username']);
     if (!$user_activity && !$Settings->hasPermission('activities.delete')) {
-        abortwith(403, lang('You do not have permission to delete this activity.', 'Du hast keine Berechtigung, diese Aktivität zu löschen.'), '/activities/view/' . $id, lang('Go back to activity', 'Zurück zur Aktivität'));
+        abortwith(403, t('activities.you_do_not_have_permission_to_delete_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
     // check if locked
     if (($doc['locked'] ?? false) && !$Settings->hasPermission('activities.delete-locked')) {
-        abortwith(403, lang('You do not have permission to delete this locked activity.', 'Du hast keine Berechtigung, diese gesperrte Aktivität zu löschen.'), '/activities/view/' . $id, lang('Go back to activity', 'Zurück zur Aktivität'));
+        abortwith(403, t('activities.you_do_not_have_permission_to_delete_this_locked_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
     $updateResult = $osiris->activities->deleteOne(
@@ -1000,7 +1005,7 @@ Route::post('/crud/activities/delete/([A-Za-z0-9]*)', function ($id) {
     );
     $deletedCount = $updateResult->getDeletedCount();
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Activity deleted successfully.", "Aktivität erfolgreich gelöscht.");
+        $_SESSION['msg'] = t('activities.activity_deleted_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -1037,7 +1042,7 @@ Route::post('/crud/activities/connections/(.*)', function ($id) {
         );
     }
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Connections updated successfully.", "Verknüpfungen erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('activities.connections_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -1074,25 +1079,25 @@ Route::post('/crud/activities/upload-files/(.*)', function ($id) {
 
         if ($_FILES['file']['error'] != UPLOAD_ERR_OK) {
             $errorMsg = match ($_FILES['file']['error']) {
-                1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-                2 => lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt."),
-                3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-                4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-                6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-                7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-                8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-                default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+                1 => t('error.file_upload_exceeds_limit'),
+                2 => t('error.file_upload_too_large', replace:['max' => '16 MB']),
+                3 => t('error.file_partially_uploaded'),
+                4 => t('error.no_file_uploaded'),
+                6 => t('error.file_upload_missing_temp'),
+                7 => t('error.file_upload_write_failed'),
+                8 => t('error.file_upload_stopped'),
+                default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
             };
             $_SESSION['msg'] = ($errorMsg);
             $_SESSION['msg_type'] = "error";
         } else if ($filesize > 16000000) {
-            $_SESSION['msg'] = (lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt."));
+            $_SESSION['msg'] = (t('error.file_upload_too_large', replace:['max' => '16 MB']));
             $_SESSION['msg_type'] = "error";
         } else if (file_exists($target_dir . $filename)) {
-            $_SESSION['msg'] = (lang("Sorry, file already exists.", "Die Datei existiert bereits. Um sie zu überschreiben, muss sie zunächst gelöscht werden."));
+            $_SESSION['msg'] = (t('common.sorry_file_already_exists'));
             $_SESSION['msg_type'] = "error";
         } else if (move_uploaded_file($_FILES["file"]["tmp_name"], $target_dir . $filename)) {
-            $_SESSION['msg'] = (lang("The file $filename has been uploaded.", "Die Datei <q>$filename</q> wurde hochgeladen."));
+            $_SESSION['msg'] = (t('common.the_file_filename_has_been_uploaded', replace: ['filename' => $filename]));
             $_SESSION['msg_type'] = "success";
             $values = [
                 "filename" => $filename,
@@ -1106,7 +1111,7 @@ Route::post('/crud/activities/upload-files/(.*)', function ($id) {
                 ['$push' => ["files" => $values]]
             );
         } else {
-            $_SESSION['msg'] = (lang("Sorry, there was an error uploading your file.", "Entschuldigung, aber es gab einen Fehler beim Dateiupload."));
+            $_SESSION['msg'] = (t('error.file_upload_generic'));
             $_SESSION['msg_type'] = "error";
         }
         header("Location: " . ROOTPATH . "/activities/view/" . $id);
@@ -1119,11 +1124,11 @@ Route::post('/crud/activities/upload-files/(.*)', function ($id) {
                 $_SESSION['msg'] = ("$filename cannot be deleted due to an error.");
                 $_SESSION['msg_type'] = "error";
             } else {
-                $_SESSION['msg'] = (lang("$filename has been deleted.", "$filename wurde gelöscht."));
+                $_SESSION['msg'] = (t('common.filename_has_been_deleted', replace: ['filename' => $filename]));
                 $_SESSION['msg_type'] = "success";
             }
         } else {
-            $_SESSION['msg'] = (lang("File $filename not found.", "Datei $filename nicht gefunden."));
+            $_SESSION['msg'] = (t('activities.file_filename_not_found', replace: ['filename' => $filename]));
             $_SESSION['msg_type'] = "error";
         }
         $osiris->activities->updateOne(
@@ -1154,10 +1159,10 @@ Route::post('/crud/activities/update-tags/(.*)', function ($id) {
         );
     }
     if ($update->getModifiedCount() > 0) {
-        $_SESSION['msg'] = lang("Connections updated.", "Verbindungen aktualisiert.");
+        $_SESSION['msg'] = t('activities.connections_updated');
         $_SESSION['msg_type'] = "success";
     } else {
-        $_SESSION['msg'] = lang("No changes made to connections.", "Keine Änderungen an den Verbindungen vorgenommen.");
+        $_SESSION['msg'] = t('activities.no_changes_made_to_connections');
         $_SESSION['msg_type'] = "info";
     }
 
@@ -1186,10 +1191,10 @@ Route::post('/crud/activities/update-project-data/(.*)', function ($id) {
         );
     }
     if ($update->getModifiedCount() > 0) {
-        $_SESSION['msg'] = lang("Projects updated.", "Projekte aktualisiert.");
+        $_SESSION['msg'] = t('activities.projects_updated');
         $_SESSION['msg_type'] = "success";
     } else {
-        $_SESSION['msg'] = lang("No changes made to projects.", "Keine Änderungen an den Projekten vorgenommen.");
+        $_SESSION['msg'] = t('activities.no_changes_made_to_projects');
         $_SESSION['msg_type'] = "info";
     }
     header("Location: " . ROOTPATH . "/activities/view/$id");
@@ -1213,10 +1218,10 @@ Route::post('/crud/activities/update-infrastructure-data/(.*)', function ($id) {
         );
     }
     if ($update->getModifiedCount() > 0) {
-        $_SESSION['msg'] = lang("Infrastructures updated.", "Infrastrukturen aktualisiert.");
+        $_SESSION['msg'] = t('activities.infrastructures_updated');
         $_SESSION['msg_type'] = "success";
     } else {
-        $_SESSION['msg'] = lang("No changes made to infrastructures.", "Keine Änderungen an den Infrastrukturen vorgenommen.");
+        $_SESSION['msg'] = t('activities.no_changes_made_to_infrastructures');
         $_SESSION['msg_type'] = "info";
     }
 
@@ -1224,20 +1229,23 @@ Route::post('/crud/activities/update-infrastructure-data/(.*)', function ($id) {
 });
 
 
-Route::post('/crud/activities/update-(authors|editors|supervisors)/([A-Za-z0-9]*)', function ($type, $id) {
+Route::post('/crud/activities/update-(authors|editors|supervisors|persons)/([A-Za-z0-9]*)', function ($type, $id) {
     include_once BASEPATH . "/php/init.php";
-    // prepare id
-    if (!isset($_POST['authors']) || empty($_POST['authors'])) {
-        echo "Error: Author list cannot be empty.";
-        die();
-    }
     $id = $DB->to_ObjectID($id);
-
     $old_doc = $osiris->activities->findOne(['_id' => $id]);
-
+    if (!$old_doc) abortwith(404, t('common.activity'), '/activities');
+    if (!$DB->isUserActivity($old_doc, $_SESSION['username']) && !$Settings->hasPermission('activities.edit')) {
+        abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id);
+    }
+    if (($old_doc['locked'] ?? false) && !$Settings->hasPermission('activities.edit-locked')) {
+        abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id);
+    }
+    $input = is_array($_POST['authors'] ?? null) ? $_POST['authors'] : [];
+    if (!$input && $type !== 'persons') abortwith(400, t('error.no_values'));
     $authors = [];
     $units = [];
-    foreach ($_POST['authors'] as $i => $a) {
+    foreach ($input as $i => $a) {
+        if (!is_array($a)) abortwith(400, t('error.no_values'));
         if (isset($a['unit_override']) && !empty($a['unit_override'])) {
             if (!($a['units'] ?? false)) $a['units'] = [];
             $a['units'] = array_merge($a['units'], explode(',', $a['unit_override']));
@@ -1246,8 +1254,8 @@ Route::post('/crud/activities/update-(authors|editors|supervisors)/([A-Za-z0-9]*
             $units = array_merge($units, $a['units']);
         }
         $author = [
-            'last' => $a['last'],
-            'first' => $a['first'],
+            'last' => $a['last'] ?? '',
+            'first' => $a['first'] ?? '',
             'aoi' => (boolval($a['aoi'] ?? false)),
             //|| ($_SESSION['username'] == $a['user'] ?? '')
             'user' => empty($a['user']) ? null : $a['user'],
@@ -1274,6 +1282,20 @@ Route::post('/crud/activities/update-(authors|editors|supervisors)/([A-Za-z0-9]*
         $authors[] = $author;
     }
 
+    if ($type === 'persons') {
+        require_once BASEPATH . '/php/PersonField.php';
+        $authors = PersonField::normalize($authors, $DB);
+        if (!$authors) {
+            include_once BASEPATH . '/php/Modules.php';
+            $modules = new Modules($old_doc);
+            foreach ($modules->getFields() as $fieldId => $props) {
+                if (in_array($fieldId, ['persons', 'persons-role'], true) && !empty($props['required'])) {
+                    abortwith(400, t('error.no_values'));
+                }
+            }
+        }
+    }
+
     // prepare values for update
     $type = strtolower($type);
     $values = [$type => $authors];
@@ -1297,14 +1319,14 @@ Route::post('/crud/activities/update-(authors|editors|supervisors)/([A-Za-z0-9]*
     // renderAuthorUnitsMany(['_id' => $id]);
 
     if ($update->getModifiedCount() > 0) {
-        $_SESSION['msg'] = lang(ucfirst($type) . " updated.", ucfirst($type) . " aktualisiert.");
+        $_SESSION['msg'] = t('activities.type_updated', replace: ['type' => ucfirst($type)]);
         $_SESSION['msg_type'] = "success";
     } else {
-        $_SESSION['msg'] = lang("No changes made to " . $type . ".", "Keine Änderungen an den " . $type . " vorgenommen.");
+        $_SESSION['msg'] = t('activities.no_changes_made_to_type', replace: ['type' => $type]);
         $_SESSION['msg_type'] = "info";
     }
     header("Location: " . ROOTPATH . "/activities/view/$id");
-});
+}, 'login');
 
 
 
@@ -1338,58 +1360,28 @@ Route::post('/crud/activities/approve/([A-Za-z0-9]*)', function ($id) {
         return;
     }
 
-    // Autoren-Update
-    $updateAuthors = [
-        str_replace('$.', 'authors.$[a].', array_key_first($u)) => current($u),
-    ];
-    $updateAuthors = key($u) === '$set'
-        ? ['$set' => array_combine(
-            array_map(fn($k) => str_replace('$.', 'authors.$[a].', $k), array_keys($u['$set'])),
-            array_values($u['$set'])
-        )]
-        : $u; // (falls du später $unset nutzen willst)
-
-    $resA = $collection->updateOne(
-        ['_id' => $id, 'authors.user' => $user],
-        $updateAuthors,
-        ['arrayFilters' => [['a.user' => $user]]]
-    );
-
-    // Editoren-Update
-    $updateEditors = key($u) === '$set'
-        ? ['$set' => array_combine(
-            array_map(fn($k) => str_replace('$.', 'editors.$[e].', $k), array_keys($u['$set'])),
-            array_values($u['$set'])
-        )]
-        : $u;
-
-    $resE = $collection->updateOne(
-        ['_id' => $id, 'editors.user' => $user],
-        $updateEditors,
-        ['arrayFilters' => [['e.user' => $user]]]
-    );
-
-    $updateCount = ($resA->getModifiedCount() ?? 0) + ($resE->getModifiedCount() ?? 0);
-
-    // supervisor update
-    $updateSupervisors = key($u) === '$set'
-        ? ['$set' => array_combine(
-            array_map(fn($k) => str_replace('$.', 'supervisors.$[s].', $k), array_keys($u['$set'])),
-            array_values($u['$set'])
-        )]
-        : $u;
-    $resS = $collection->updateOne(
-        ['_id' => $id, 'supervisors.user' => $user],
-        $updateSupervisors,
-        ['arrayFilters' => [['s.user' => $user]]]
-    );
-    $updateCount += ($resS->getModifiedCount() ?? 0);
+    $updateCount = 0;
+    foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
+        $set = [];
+        foreach ($u['$set'] as $key => $value) {
+            $set[str_replace('$.', $role . '.$[person].', $key)] = $value;
+        }
+        $result = $collection->updateOne(
+            ['_id' => $id, $role . '.user' => $user],
+            ['$set' => $set],
+            ['arrayFilters' => [['person.user' => $user]]]
+        );
+        $updateCount += $result->getModifiedCount();
+    }
+    include_once BASEPATH . '/php/Render.php';
+    renderAuthorUnitsMany(['_id' => $id]);
+    renderActivities(['_id' => $id]);
 
     // force update of user notifications
     $DB->notifications(true);
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Approval status updated.", "Status der Bestätigung aktualisiert.");
+        $_SESSION['msg'] = t('activities.approval_status_updated');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -1397,7 +1389,7 @@ Route::post('/crud/activities/approve/([A-Za-z0-9]*)', function ($id) {
     echo json_encode([
         'updated' => $updateCount
     ]);
-});
+}, 'login');
 
 
 Route::post('/crud/activities/claim/([A-Za-z0-9]*)', function ($id) {
@@ -1409,6 +1401,7 @@ Route::post('/crud/activities/claim/([A-Za-z0-9]*)', function ($id) {
     }
     $index = intval($_POST['index']);
     $role = $_POST['role'] ?? 'authors';
+    if (!in_array($role, ['authors', 'editors', 'supervisors', 'persons'], true)) abortwith(400, t('error.no_values'));
 
     // prepare id
     $id = $DB->to_ObjectID($id);
@@ -1444,27 +1437,31 @@ Route::post('/crud/activities/claim/([A-Za-z0-9]*)', function ($id) {
 
     include_once BASEPATH . "/php/Render.php";
     renderAuthorUnitsMany(['_id' => $id]);
+    renderActivities(['_id' => $id]);
 
     // $updateCount = $updateResult->getModifiedCount();
-    $_SESSION['msg'] = lang("You have claimed this authorship.", "Du hast diese Autorenschaft übernommen.");
+    $_SESSION['msg'] = t('activities.you_have_claimed_this_authorship');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/activities/view/$id");
     die();
-});
+}, 'login');
 
 
 Route::post('/crud/activities/approve-all', function () {
     include_once BASEPATH . "/php/init.php";
-    $osiris->activities->updateMany(
-        ['authors.user' => $_SESSION['username']],
-        ['$set' => ["authors.$.approved" => true]]
-    );
+    foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
+        $osiris->activities->updateMany(
+            ['rendered.users' => $_SESSION['username'], $role . '.user' => $_SESSION['username']],
+            ['$set' => [$role . '.$[person].approved' => true]],
+            ['arrayFilters' => [['person.user' => $_SESSION['username']]]]
+        );
+    }
     // force update of user notifications
     $DB->notifications(true);
-    $_SESSION['msg'] = lang("All pending approvals have been approved.", "Alle ausstehenden Bestätigungen wurden bestätigt.");
+    $_SESSION['msg'] = t('activities.all_pending_approvals_have_been_approved');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/issues");
-});
+}, 'login');
 
 
 Route::post('/crud/activities/fav', function () {
@@ -1517,7 +1514,7 @@ Route::post('/crud/activities/hide', function () {
 Route::post('/crud/activities/([A-Za-z0-9]*)/lock', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('activities.lock')) {
-        abortwith(403, lang('You do not have permission to lock activities.', 'Du hast keine Berechtigung, Aktivitäten zu sperren.'), '/activities/view/' . $id);
+        abortwith(403, t('activities.you_do_not_have_permission_to_lock_activities'), '/activities/view/' . $id);
     }
 
     // prepare id
@@ -1532,7 +1529,7 @@ Route::post('/crud/activities/([A-Za-z0-9]*)/lock', function ($id) {
         ['$set' => ['locked' => !$locked]]
     );
 
-    $_SESSION['msg'] = $locked ? lang('Activity unlocked.', 'Aktivität entsperrt.') : lang('Activity locked.', 'Aktivität gesperrt.');
+    $_SESSION['msg'] = $locked ? t('activities.activity_unlocked') : t('activities.activity_locked');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/activities/view/$id");
 });
@@ -1540,12 +1537,12 @@ Route::post('/crud/activities/([A-Za-z0-9]*)/lock', function ($id) {
 Route::post('/crud/activities/lock', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('activities.lock')) {
-        abortwith(403, lang('You do not have permission to lock activities.', 'Du hast keine Berechtigung, Aktivitäten zu sperren.'), '/activities/view/' . $id);
+        abortwith(403, t('activities.you_do_not_have_permission_to_lock_activities'), '/activities/view/' . $id);
     }
 
     $breadcrumb = [
-        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
-        ['name' => lang("Locking", "Sperren")]
+        ['name' => t('common.activities'), 'path' => "/activities"],
+        ['name' => t('activities.locking')]
     ];
 
     include BASEPATH . "/header.php";
@@ -1577,11 +1574,8 @@ Route::post('/crud/activities/lock', function () {
             $changes += $updateResult->getModifiedCount();
         }
         // construct output message
-        $header = $lock ? lang('Locked activities.', 'Aktivitäten gesperrt.') : lang('Unlocked activities.', 'Aktivitäten entsperrt.');
-        $text = lang(
-            "Successfully changed the status of $changes activities.",
-            "Es wurde erfolgreich der Status von $changes Aktivitäten geändert."
-        );
+        $header = $lock ? t('activities.locked_activities') : t('activities.unlocked_activities');
+        $text = t('activities.successfully_changed_the_status_of_changes_activities', replace: ['changes' => $changes]);
         printMsg($text, 'success', $header);
     } else {
         echo 'Nothing to do.';
@@ -1626,7 +1620,7 @@ Route::post('/crud/activities/connect', function () {
     ]);
     if (!empty($existing)) {
         if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-            $_SESSION['msg'] = lang("Connection already exists.", "Verbindung existiert bereits.");
+            $_SESSION['msg'] = t('activities.connection_already_exists');
             $_SESSION['msg_type'] = "info";
             header("Location: " . $_POST['redirect']);
             die();
@@ -1634,7 +1628,7 @@ Route::post('/crud/activities/connect', function () {
         echo json_encode([
             'inserted' => 0,
             'id' => (string)$existing['_id'],
-            'message' => lang("Connection already exists.", "Verbindung existiert bereits.")
+            'message' => t('activities.connection_already_exists')
         ]);
         die();
     }
@@ -1642,7 +1636,7 @@ Route::post('/crud/activities/connect', function () {
     $insertOneResult  = $osiris->activitiesConnections->insertOne($data);
     $id = $insertOneResult->getInsertedId();
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Activities connected successfully.", "Aktivitäten erfolgreich verbunden.");
+        $_SESSION['msg'] = t('activities.activities_connected_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -1662,7 +1656,7 @@ Route::post('/crud/activities/disconnect', function () {
     $deleteResult = $osiris->activitiesConnections->deleteOne(['_id' => $connection_id]);
     $deletedCount = $deleteResult->getDeletedCount();
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Activities disconnected successfully.", "Aktivitäten erfolgreich getrennt.");
+        $_SESSION['msg'] = t('activities.activities_disconnected_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -1687,7 +1681,7 @@ Route::post('/crud/activities/exclude-from-reports', function () {
         ['$set' => ["exclude_from_reports" => !$exclude]]
     );
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Activity report status updated.", "Status der Aktivität im Bericht aktualisiert.");
+        $_SESSION['msg'] = t('activities.activity_report_status_updated');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();

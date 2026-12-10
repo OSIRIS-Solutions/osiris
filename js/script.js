@@ -47,10 +47,14 @@ function initQuill(element, controls = 'basic') {
         },
         formats: formats,
         placeholder: '',
-        theme: 'snow' // or 'bubble'
+        theme: 'snow'
     });
 
     quill.on('text-change', function () {
+        if (controls === 'full') {
+            $(element).next().val(quill.getSemanticHTML());
+            return;
+        }
         var str = ''
         $(element).find('.ql-editor p').each(function (i, el) {
             var el = $(el)
@@ -86,8 +90,32 @@ function initQuill(element, controls = 'basic') {
 
 }
 
-function quillEditor(selector) {
+function quillEditor(selector, mode = 'snow') {
     const maxImageSize = 1024 * 1024; // 1 MB
+    const editor = document.getElementById(selector + '-quill');
+    if (!editor) return null;
+
+    const compact = mode === 'compact';
+    let compactWrapper = null;
+    let compactToggle = null;
+
+    if (compact) {
+        compactWrapper = document.createElement('div');
+        compactWrapper.className = 'quill-compact';
+        editor.parentNode.insertBefore(compactWrapper, editor);
+        compactWrapper.appendChild(editor);
+
+        compactToggle = document.createElement('button');
+        compactToggle.type = 'button';
+        compactToggle.className = 'quill-compact-toggle';
+        compactToggle.setAttribute('aria-label', lang('common.formatting'));
+        compactToggle.setAttribute('title', lang('common.formatting'));
+        compactToggle.setAttribute('aria-expanded', 'false');
+        compactToggle.setAttribute('aria-haspopup', 'true');
+        compactToggle.innerHTML = '<i class="ph ph-text-aa" aria-hidden="true"></i>';
+        compactWrapper.insertBefore(compactToggle, editor);
+    }
+
     const quill = new Quill('#' + selector + '-quill', {
         modules: {
             toolbar: {
@@ -109,10 +137,7 @@ function quillEditor(selector) {
                             const file = input.files[0];
                             if (!file) return;
                             if (file.size > maxImageSize) {
-                                toastError(lang(
-                                    'The selected image is too large. Maximum size is 1 MB.',
-                                    'Das ausgewählte Bild ist zu groß. Maximal erlaubt sind 1 MB.'
-                                ));
+                                toastError(lang('common.the_selected_image_is_too_large_maximum_size_is_1_mb'));
                                 return;
                             }
                             const reader = new FileReader();
@@ -129,13 +154,269 @@ function quillEditor(selector) {
             }
         },
         formats: ['italic', 'bold', 'underline', 'script', 'link', 'image', 'list', 'header'],
-        placeholder: lang('Start typing here ...', 'Hier tippen ...'),
-        theme: 'snow', // or 'bubble' 
+        placeholder: lang('common.start_typing_here'),
+        theme: 'snow',
     });
+
+    if (compact) initCompactQuill(quill, compactWrapper, compactToggle);
+
     quill.on('text-change', (delta, oldDelta, source) => {
-        document.getElementById(selector).value = quill.getSemanticHTML();
+        const input = document.getElementById(selector);
+        input.value = quill.getSemanticHTML();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    return quill;
+}
+
+function closeCompactQuillToolbar(wrapper) {
+    if (!wrapper) return;
+
+    wrapper.classList.remove('is-toolbar-open', 'is-toolbar-pinned');
+    const toggle = wrapper.querySelector('.quill-compact-toggle');
+    const toolbar = wrapper.querySelector('.ql-toolbar');
+    toggle?.setAttribute('aria-expanded', 'false');
+    toolbar?.setAttribute('aria-hidden', 'true');
+    toolbar?.style.removeProperty('top');
+    toolbar?.style.removeProperty('right');
+    toolbar?.style.removeProperty('left');
+}
+
+function openCompactQuillToolbar(wrapper, toolbar, toggle, pinned = false) {
+    document.querySelectorAll('.quill-compact.is-toolbar-open').forEach(openWrapper => {
+        if (openWrapper !== wrapper) closeCompactQuillToolbar(openWrapper);
+    });
+
+    wrapper.classList.add('is-toolbar-open');
+    wrapper.classList.toggle('is-toolbar-pinned', pinned);
+    toggle.setAttribute('aria-expanded', 'true');
+    toolbar.setAttribute('aria-hidden', 'false');
+
+    if (pinned) {
+        toolbar.style.removeProperty('top');
+        toolbar.style.removeProperty('right');
+        toolbar.style.removeProperty('left');
+    }
+}
+
+function positionCompactQuillToolbar(quill, wrapper, toolbar, range) {
+    const bounds = quill.getBounds(range.index, range.length);
+    if (!bounds) return;
+
+    const editorBounds = quill.container.getBoundingClientRect();
+    const wrapperBounds = wrapper.getBoundingClientRect();
+    const editorLeft = editorBounds.left - wrapperBounds.left;
+    const editorTop = editorBounds.top - wrapperBounds.top;
+    const gap = 8;
+
+    let left = editorLeft + bounds.left + bounds.width / 2 - toolbar.offsetWidth / 2;
+    left = Math.max(4, Math.min(left, wrapper.clientWidth - toolbar.offsetWidth - 4));
+
+    let top = editorTop + bounds.top - toolbar.offsetHeight - gap;
+    if (top < 0) top = editorTop + bounds.bottom + gap;
+
+    toolbar.style.top = `${top}px`;
+    toolbar.style.right = 'auto';
+    toolbar.style.left = `${left}px`;
+}
+
+function initCompactQuill(quill, wrapper, toggle) {
+    if (!quill || !wrapper || !toggle) return;
+
+    const toolbar = quill.getModule('toolbar')?.container;
+    if (!toolbar) return;
+
+    toolbar.id = `${quill.container.id}-toolbar`;
+    toolbar.setAttribute('aria-hidden', 'true');
+    toggle.setAttribute('aria-controls', toolbar.id);
+    let lastRange = { index: 0, length: 0 };
+
+    quill.on('selection-change', (range, oldRange, source) => {
+        if (range) lastRange = range;
+
+        if (range?.length > 0 && source === Quill.sources.USER) {
+            openCompactQuillToolbar(wrapper, toolbar, toggle);
+            positionCompactQuillToolbar(quill, wrapper, toolbar, range);
+        } else if (!wrapper.classList.contains('is-toolbar-pinned')) {
+            closeCompactQuillToolbar(wrapper);
+        }
+    });
+
+    toggle.addEventListener('mousedown', event => event.preventDefault());
+    toggle.addEventListener('click', () => {
+        const pinned = wrapper.classList.contains('is-toolbar-pinned');
+        if (pinned) {
+            closeCompactQuillToolbar(wrapper);
+            return;
+        }
+
+        openCompactQuillToolbar(wrapper, toolbar, toggle, true);
+        quill.focus({ preventScroll: true });
+        quill.setSelection(lastRange.index, lastRange.length, Quill.sources.API);
+    });
+
+    document.addEventListener('click', event => {
+        if (!wrapper.contains(event.target)) closeCompactQuillToolbar(wrapper);
+    });
+
+    wrapper.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        closeCompactQuillToolbar(wrapper);
+        toggle.focus();
     });
 }
+
+function initLocalizedQuill(editor) {
+    if (!editor || editor.dataset.initialized === 'true') return;
+
+    const input = editor.nextElementSibling;
+    if (!input || !input.id) return;
+
+    editor.localizedQuill = quillEditor(input.id, 'compact');
+    editor.dataset.initialized = 'true';
+}
+
+function localizedInputHasValue(input) {
+    if (!input) return false;
+
+    const value = input.value.trim();
+    const editorContainer = input.previousElementSibling;
+    const isRichText = editorContainer?.classList.contains('localized-quill')
+        || Boolean(editorContainer?.querySelector('.localized-quill'));
+    if (!isRichText) return value !== '';
+
+    const content = document.createElement('div');
+    content.innerHTML = value;
+    const text = (content.textContent || '').replace(/\u00a0/g, ' ').trim();
+    return text !== '' || content.querySelector('img, video, iframe') !== null;
+}
+
+function localizedGroupFields(field) {
+    if (!field) return [];
+
+    const group = field.dataset.localizedGroup;
+    if (!group) return [field];
+
+    const scope = field.closest('form') || document;
+    return Array.from(scope.querySelectorAll('.localized-field[data-localized-group]'))
+        .filter(item => item.dataset.localizedGroup === group);
+}
+
+function updateLocalizedLanguageStatus(input) {
+    const panel = input.closest('.localized-language-panel');
+    const field = panel?.closest('.localized-field');
+    if (!panel || !field) return;
+
+    const language = panel.dataset.language;
+    const fields = localizedGroupFields(field);
+    const hasValue = fields.some(item => {
+        const languagePanel = Array.from(item.querySelectorAll('.localized-language-panel'))
+            .find(candidate => candidate.dataset.language === language);
+        return localizedInputHasValue(languagePanel?.querySelector('.localized-value'));
+    });
+
+    fields.forEach(item => {
+        item.querySelectorAll('.localized-language-tab').forEach(tab => {
+            if (tab.dataset.language !== language) return;
+            tab.classList.toggle('has-value', hasValue);
+            tab.classList.toggle('is-empty', !hasValue);
+        });
+    });
+}
+
+function selectLocalizedLanguage(tab, focusField = true) {
+    const field = tab.closest('.localized-field');
+    if (!field) return;
+
+    const language = tab.dataset.language;
+    const fields = localizedGroupFields(field);
+    let activePanel = null;
+
+    fields.forEach(item => {
+        item.querySelectorAll('.localized-language-tab').forEach(languageTab => {
+            const active = languageTab.dataset.language === language;
+            languageTab.classList.toggle('active', active);
+            languageTab.setAttribute('aria-selected', active ? 'true' : 'false');
+            languageTab.tabIndex = active ? 0 : -1;
+        });
+        item.querySelectorAll('.localized-language-indicator [data-language]').forEach(indicator => {
+            indicator.hidden = indicator.dataset.language !== language;
+        });
+
+        let itemActivePanel = null;
+        item.querySelectorAll('.localized-language-panel').forEach(panel => {
+            const active = panel.dataset.language === language;
+            panel.hidden = !active;
+            if (!active) panel.querySelectorAll('.quill-compact').forEach(closeCompactQuillToolbar);
+            if (active) itemActivePanel = panel;
+        });
+
+        itemActivePanel?.querySelectorAll('.localized-quill').forEach(initLocalizedQuill);
+        const fieldInput = itemActivePanel?.querySelector('.localized-value');
+        const label = item.querySelector('.localized-field-heading > label');
+        if (label && fieldInput) label.htmlFor = fieldInput.id;
+        if (item === field) activePanel = itemActivePanel;
+    });
+
+    if (!focusField || !activePanel) return;
+
+    const input = activePanel.querySelector('.ql-editor, .localized-value:not(.d-none)');
+    input?.focus();
+}
+
+function prepareLocalizedFieldsForSubmit(form) {
+    form.querySelectorAll('.localized-field').forEach(field => {
+        field.querySelectorAll('.localized-language-panel').forEach(panel => {
+            const input = panel.querySelector('.localized-value');
+            if (!input) return;
+
+            const isBaseLanguage = panel.dataset.language === field.dataset.baseLanguage;
+            input.disabled = !isBaseLanguage && !localizedInputHasValue(input);
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.localized-quill').forEach(editor => {
+        if (!editor.closest('[hidden]')) initLocalizedQuill(editor);
+    });
+    document.querySelectorAll('.localized-language-panel .localized-value')
+        .forEach(updateLocalizedLanguageStatus);
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', () => prepareLocalizedFieldsForSubmit(form));
+    });
+});
+
+document.addEventListener('input', event => {
+    if (event.target.matches('.localized-language-panel .localized-value')) {
+        updateLocalizedLanguageStatus(event.target);
+    }
+});
+
+document.addEventListener('keydown', event => {
+    const tab = event.target.closest('.localized-language-tab');
+    if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+
+    const tabs = Array.from(tab.closest('.localized-language-tabs').querySelectorAll('.localized-language-tab'));
+    let index = tabs.indexOf(tab);
+    if (event.key === 'Home') index = 0;
+    else if (event.key === 'End') index = tabs.length - 1;
+    else index = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+
+    event.preventDefault();
+    selectLocalizedLanguage(tabs[index], false);
+    tabs[index].focus();
+});
+
+document.addEventListener('invalid', event => {
+    const panel = event.target.closest('.localized-language-panel');
+    if (!panel?.hidden) return;
+
+    const field = panel.closest('.localized-field');
+    const tab = localizedGroupFields(field)
+        .flatMap(item => Array.from(item.querySelectorAll('.localized-language-tab')))
+        .find(item => item.dataset.language === panel.dataset.language);
+    if (tab) selectLocalizedLanguage(tab, false);
+}, true);
 
 
 function readHash() {
@@ -171,7 +452,7 @@ $('input[name=activity]').on('change', function () {
 })
 
 function toastError(msg = "", title = null) {
-    if (title === null) title = lang("Error", "Fehler")
+    if (title === null) title = lang('common.error')
     osirisJS.initStickyAlert({
         content: msg,
         title: title,
@@ -183,7 +464,7 @@ function toastError(msg = "", title = null) {
     console.error(msg)
 }
 function toastSuccess(msg = "", title = null) {
-    if (title === null) title = lang("Success", "Erfolg")
+    if (title === null) title = lang('common.success')
     osirisJS.initStickyAlert({
         content: msg,
         title: title,
@@ -193,7 +474,7 @@ function toastSuccess(msg = "", title = null) {
     })
 }
 function toastWarning(msg = "", title = null) {
-    if (title === null) title = lang("Warning", "Achtung")
+    if (title === null) title = lang('common.warning')
     osirisJS.initStickyAlert({
         content: msg,
         title: title,
@@ -203,7 +484,7 @@ function toastWarning(msg = "", title = null) {
     })
 }
 function toastInfo(msg = "", title = null) {
-    if (title === null) title = lang("Info", "Information")
+    if (title === null) title = lang('common.info_727698de')
     osirisJS.initStickyAlert({
         content: msg,
         title: title,
@@ -230,9 +511,19 @@ function getCookie(cname) {
     }
     return "";
 }
-function lang(en, de = null) {
-    if (de === null) return en;
-    var language = getCookie('osiris-language');
+function lang(en, de = null, replace = {}) {
+    if (de !== null && typeof de === 'object') {
+        replace = de;
+        de = null;
+    }
+    if (de === null) {
+        let result = window.OSIRIS_JS_TRANSLATIONS?.[en] ?? en;
+        Object.entries(replace).forEach(([key, value]) => {
+            result = result.replaceAll(`{{${key}}}`, String(value));
+        });
+        return result;
+    }
+    var language = document.documentElement.lang || getCookie('osiris-language');
     if (language === undefined) return de;
     if (language == "en") return en;
     if (language == "de") return de;
@@ -390,7 +681,7 @@ function strDate(date) {
 
 function todo() {
     osirisJS.initStickyAlert({
-        content: lang('Sorry, but this button does not work yet.', 'Sorry, aber der Knopf funktioniert noch nicht.'),
+        content: lang('common.sorry_but_this_button_does_not_work_yet'),
         title: '<i class="ph ph-smiley-sad ph-3x text-signal"></i>',
         alertType: "",
         hasDismissButton: true
@@ -417,7 +708,7 @@ function loadModal(path, data = {}) {
                     },
                     formats: ['italic', 'underline'],
                     placeholder: '',
-                    theme: 'snow' // or 'bubble'
+                    theme: 'snow'
                 });
                 quill.on('text-change', function (delta, oldDelta, source) {
                     var delta = quill.getContents()
@@ -499,15 +790,15 @@ function addToCart(el, id) {//.addClass('animate__flip')
             favlist.splice(index, 1);
             action = "remove";
             updateCart(false)
-            toastInfo(lang('Item removed from your collection.', 'Aktivität aus deiner Sammlung entfernt.'))
+            toastInfo(lang('common.item_removed_from_your_collection'))
         } else {
             if (favlist.length > 30) {
-                toastError(lang('You can have no more than 30 items in your collection.', 'Du kannst nicht mehr als 30 Aktivitäten in deiner Sammlung haben.'))
+                toastError(lang('common.you_can_have_no_more_than_30_items_in_your_collection'))
                 return;
             }
             favlist.push(id)
             action = "add";
-            toastInfo(lang('Item added to your collection. <a class="link" href="' + ROOTPATH + '/cart">View collection</a>', 'Aktivität zu deiner Sammlung hinzugefügt. <a class="link" href="' + ROOTPATH + '/cart">Sammlung ansehen</a>'))
+            toastInfo(lang('common.item_added_to_collection', { rootpath: ROOTPATH }))
             updateCart(true)
         }
         fav = favlist.join(',')
@@ -515,7 +806,7 @@ function addToCart(el, id) {//.addClass('animate__flip')
         fav = id
         action = "add";
         updateCart(true)
-        toastInfo(lang('Item added to your collection. <a class="link" href="' + ROOTPATH + '/cart">View collection</a>', 'Aktivität zu deiner Sammlung hinzugefügt. <a class="link" href="' + ROOTPATH + '/cart">Sammlung ansehen</a>'))
+        toastInfo(lang('common.item_added_to_collection', { rootpath: ROOTPATH }))
     }
     osirisJS.createCookie('osiris-cart', fav, 30)
     if (el === null) {
@@ -541,6 +832,28 @@ function orderByAttr(a, b) {
     return a.localeCompare(b)
 }
 
-function dump(el){
+function dump(el) {
     console.log(el);
+}
+
+
+function copyTextToClipboard(text) {
+    // check if navigator.clipboard is available
+    if (!navigator.clipboard) {
+        toastError(lang('common.this_browser_does_not_support_copying_to_clipboard'));
+        return;
+    }
+    navigator.clipboard.writeText(text)
+    toastSuccess(lang('common.query_copied_to_clipboard'))
+}
+
+function copyToClipboard(selector) {
+    // check if navigator.clipboard is available
+    if (!navigator.clipboard) {
+        toastError(lang('common.this_browser_does_not_support_copying_to_clipboard'));
+        return;
+    }
+    var text = $(selector).text()
+    navigator.clipboard.writeText(text)
+    toastSuccess(lang('common.query_copied_to_clipboard'))
 }

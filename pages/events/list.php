@@ -23,35 +23,35 @@ foreach ($eventTypes as $v) {
 <?php if ($deadlinesEnabled) { ?>
     <h1>
         <i class="ph-duotone ph-calendar"></i>
-        <?= lang('Schedule', 'Termine') ?>
+        <?= t('common.schedule') ?>
     </h1>
 
     <div class="pills d-inline-block font-size-16">
         <a href="#" class="btn active font-weight-bold">
             <i class="ph-duotone ph-calendar-dots"></i>
-            <?= lang('Events', 'Events') ?>
+            <?= t('common.events_home') ?>
         </a>
         <a href="<?= ROOTPATH ?>/deadlines" class="btn">
             <i class="ph-duotone ph-flag-checkered"></i>
-            <?= lang('Deadlines', 'Deadlines') ?>
+            <?= t('common.deadlines') ?>
         </a>
     </div>
     <?php if ($Settings->hasPermission('conferences.edit')) { ?>
         <a href="<?= ROOTPATH ?>/conferences/new" class="ml-20">
             <i class="ph ph-plus"></i>
-            <?= lang('New event', 'Neues Event') ?>
+            <?= t('events.new_event') ?>
         </a>
     <?php } ?>
 <?php } else { ?>
     <h1>
         <i class="ph-duotone ph-calendar-dots"></i>
-        <?= lang('Events', 'Events') ?>
+        <?= t('common.events_home') ?>
     </h1>
     <div class="btn-toolbar">
         <?php if ($Settings->hasPermission('conferences.edit')) { ?>
             <a href="<?= ROOTPATH ?>/conferences/new" class="">
                 <i class="ph ph-plus"></i>
-                <?= lang('Add event', 'Event hinzufügen') ?>
+                <?= t('action.add_event') ?>
             </a>
         <?php } ?>
     </div>
@@ -62,7 +62,7 @@ foreach ($eventTypes as $v) {
 
 <!-- 
 <p class="text-muted mt-0">
-    <small> <?= lang('Events were added by users of the OSIRIS system.', 'Events wurden von Nutzenden des OSIRIS-Systems angelegt.') ?></small>
+    <small> <?= t('events.events_were_added_by_users_of_the_osiris_system') ?></small>
 </p> -->
 
 <?php
@@ -82,7 +82,7 @@ $conferences = $osiris->conferences->find(
                     <div class="input-group-prepend">
                         <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) - 1).change()"><i class="ph ph-caret-left"></i></button>
                     </div>
-                    <input type="number" class="form-control" id="activity-year" placeholder="<?= lang('Year', 'Jahr') ?>" value="<?= date('Y') ?>" onchange="eventTimeline()">
+                    <input type="number" class="form-control" id="activity-year" placeholder="<?= t('common.year') ?>" value="<?= date('Y') ?>" onchange="eventTimeline()">
                     <div class="input-group-append">
                         <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) + 1).change()"><i class="ph ph-caret-right"></i></button>
                     </div>
@@ -98,15 +98,15 @@ $conferences = $osiris->conferences->find(
         <table class="table" id="result-table">
             <thead>
                 <tr>
-                    <th><?= lang('Title', 'Titel') ?></th>
-                    <th><?= lang('Location', 'Ort') ?></th>
-                    <th><?= lang('Start', 'Anfang') ?></th>
-                    <th><?= lang('End', 'Ende') ?></th>
-                    <th><?= lang('Type', 'Typ') ?></th>
+                    <th><?= t('common.title') ?></th>
+                    <th><?= t('common.location') ?></th>
+                    <th><?= t('common.start_edit') ?></th>
+                    <th><?= t('common.end') ?></th>
+                    <th><?= t('common.type') ?></th>
                     <th><?= $Settings->topicLabel() ?></th>
                     <th><?= $Settings->tagLabel() ?></th>
-                    <th><?= lang('Title', 'Titel') ?></th>
-                    <th><?= lang('Full title', 'Voller Titel') ?></th>
+                    <th><?= t('common.title') ?></th>
+                    <th><?= t('events.full_title') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -123,7 +123,7 @@ $conferences = $osiris->conferences->find(
 
 
             <h6>
-                <?= lang('By type', 'Nach Typ') ?>
+                <?= t('common.by_type_list') ?>
                 <a class="float-right" onclick="filterEvents('#filter-type .active', null, 4)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -196,7 +196,7 @@ $conferences = $osiris->conferences->find(
 
             <!-- filter by year -->
             <h6>
-                <?= lang('By year', 'Nach Jahr') ?>
+                <?= t('common.by_year') ?>
                 <a class="float-right" onclick="filterEvents('#filter-year .active', null, 2)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -242,23 +242,23 @@ $conferences = $osiris->conferences->find(
 
     let headers = [{
             'key': 'title',
-            'title': lang('Title', 'Titel')
+            'title': lang('common.title')
         },
         {
             'key': 'location',
-            'title': lang('Location', 'Ort')
+            'title': lang('common.location')
         },
         {
             'key': 'start',
-            'title': lang('Start', 'Anfang')
+            'title': <?= je(t('common.start_edit')) ?>
         },
         {
             'key': 'end',
-            'title': lang('End', 'Ende')
+            'title': lang('common.end')
         },
         {
             'key': 'type',
-            'title': lang('Type', 'Typ')
+            'title': lang('common.type')
         },
         {
             title: '<?= $Settings->topicLabel() ?>',
@@ -273,7 +273,7 @@ $conferences = $osiris->conferences->find(
 
     function renderTopic(data) {
         let topics = '';
-        if (topicsEnabled && data && data.length > 0) {
+        if (topicsEnabled && Array.isArray(data) && data.length > 0) {
             topics = '<span class="topic-icons d-inline-flex">'
             data.forEach(function(topic) {
                 topics += `<a href="<?= ROOTPATH ?>/topics/view/${topic}" class="topic-icon topic-${topic}"></a> `
@@ -356,7 +356,7 @@ $conferences = $osiris->conferences->find(
                     visible: false,
                     defaultContent: '',
                     render: function(data, type, row) {
-                        if (data === undefined || data.length === 0) return '';
+                        if (!Array.isArray(data) || data.length === 0) return '';
                         return data.join(' ');
                     }
                 },
@@ -368,7 +368,7 @@ $conferences = $osiris->conferences->find(
                     defaultContent: '',
                     header: '<?= $Settings->tagLabel() ?>',
                     render: function(data, type, row) {
-                        if (data === undefined || data.length === 0) return '';
+                        if (!Array.isArray(data) || data.length === 0) return '';
                         return data.join(' ');
                     }
                 },
@@ -378,7 +378,7 @@ $conferences = $osiris->conferences->find(
                     searchable: false,
                     visible: false,
                     defaultContent: '',
-                    header: '<?= lang('Title', 'Titel') ?>',
+                    header: '<?= t('common.title') ?>',
                 },
                 {
                     target: 8,
@@ -386,7 +386,7 @@ $conferences = $osiris->conferences->find(
                     searchable: false,
                     visible: false,
                     defaultContent: '',
-                    header: '<?= lang('Full title', 'Voller Titel') ?>',
+                    header: '<?= t('events.full_title') ?>',
                 }
             ],
             "order": [
@@ -438,7 +438,7 @@ $conferences = $osiris->conferences->find(
                         let type = $(el).data('type')
                         const count = dataTable.column(key).data().filter(function(d) {
                             if (key == 5 || key == 6) {
-                                return d.includes(type)
+                                return Array.isArray(d) && d.includes(type)
                             }
                             return d == type
                         }).length
@@ -513,10 +513,10 @@ $conferences = $osiris->conferences->find(
             success: function(response) {
                 let events = response.data.events;
                 if (events.length === 0) {
-                    $(selector).html('<div class="content text-muted text-center">' + lang('No activities found for this year.', 'Keine Aktivitäten für dieses Jahr gefunden.') + '</div>');
+                    $(selector).html('<div class="content text-muted text-center">' + <?= je(t('events.no_activities_found_for_this_year')) ?> + '</div>');
                     return;
                 }
-                let typeInfo = JSON.parse(JSON.stringify(<?= json_encode($typeInfo) ?>));
+                let typeInfo = JSON.parse(JSON.stringify(<?= je($typeInfo) ?>));
                 timeline(year, 0, typeInfo, events, clickEvent = function(data) {
                     location.href = ROOTPATH + '/conferences/view/' + data.id;
                 });

@@ -12,7 +12,7 @@
 $user = $osiris->persons->findOne(['username' => $_SESSION['username']]);
 
 if (!($user['orcid_validated'] ?? false)) {
-    echo '<div class="alert error">' . lang('Your ORCID is not yet validated. Please validate your ORCID before importing works.', 'Deine ORCID ist noch nicht validiert. Bitte validiere deine ORCID, bevor du Werke importierst.') . '</div>';
+    echo '<div class="alert error">' . t('orcid.your_orcid_is_not_yet_validated_please_validate_your_orcid_before_importing') . '</div>';
     exit;
 }
 
@@ -56,14 +56,14 @@ try {
     }
 
 } catch (Exception $e) {
-    echo '<div class="alert error"><h3 class="title">' . lang('Error fetching works from ORCID ', 'Fehler beim Abrufen der Werke von ORCID ') . '</h3><pre class="overflow-auto">' . $e . '</pre></div>';
+    echo '<div class="alert error"><h3 class="title">' . t('orcid.error_fetching_works_from_orcid') . '</h3><pre class="overflow-auto">' . $e . '</pre></div>';
     exit;
 }
 
 if (!empty($works_to_import)) { ?>
     <h1>
         <img src="<?= ROOTPATH ?>/img/orcid.svg" alt="ORCID iD" width="24" height="24">
-        <?= lang('Ready to import', 'Bereit zum Importieren') ?>:
+        <?= t('orcid.ready_to_import') ?>:
     </h1>
 
     <?php    
@@ -111,25 +111,25 @@ if (!empty($works_to_import)) { ?>
                 </span>
             </p>
             <form method="post">
-                <button type="submit" name="import" value="<?= htmlspecialchars(json_encode($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
-                    <?= lang('Import', 'Importieren') ?>
+                <button type="submit" name="import" value="<?= htmlspecialchars(je($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
+                    <?= t('orcid.import') ?>
                 </button>
-                <button type="submit" name="skip" value="<?= htmlspecialchars(json_encode($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn secondary small">
-                    <?= lang('Skip', 'Überspringen') ?>
+                <button type="submit" name="skip" value="<?= htmlspecialchars(je($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn secondary small">
+                    <?= t('admin.skip') ?>
                 </button>
             </form>
         </div>
     <?php } ?>
 <?php } else { ?>
     <div class="alert info">
-        <?= lang('No further works to import found', 'Keine weiteren Werke zum Importieren gefunden') ?>
+        <?= t('orcid.no_further_works_to_import_found') ?>
     </div>
 <?php } ?>
 
 <?php if(!empty($skipped_works)) { ?>
     <br>
     <button class="btn secondary small" type="button" onclick="document.querySelector('.skipped-works').style.display = document.querySelector('.skipped-works').style.display === 'none' ? 'block' : 'none';">
-        <?= lang('Show skipped works', 'Übersprungene Werke anzeigen') . ' ' . '[' . count($skipped_works) . ']' ?> 
+        <?= t('orcid.show_skipped_works') . ' ' . '[' . count($skipped_works) . ']' ?>
     </button>
     <div class="skipped-works" style="display:none;">
         <?php    
@@ -177,8 +177,8 @@ if (!empty($works_to_import)) { ?>
                     </span>
                 </p>
                 <form method="post">
-                    <button type="submit" name="import" value="<?= htmlspecialchars(json_encode($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
-                        <?= lang('Import', 'Importieren') ?>
+                    <button type="submit" name="import" value="<?= htmlspecialchars(je($doc), ENT_QUOTES, 'UTF-8') ?>" class="btn success small">
+                        <?= t('orcid.import') ?>
                     </button>
                 </form>
             </div>

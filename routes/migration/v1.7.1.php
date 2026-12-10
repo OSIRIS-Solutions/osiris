@@ -22,15 +22,9 @@ foreach ($teaching as $module) {
 }
 
 if ($N_ == 0) {
-    echo "<p>" . lang(
-        "No teaching modules found. No changes made.",
-        "Keine Lehrveranstaltungen gefunden. Es wurden keine Änderungen vorgenommen."
-    ) . "</p>";
+    echo "<p>" . 'No teaching modules found. No changes made.' . "</p>";
 } else {
-    echo "<p>" . lang(
-        "Transformed module numbers into strings for " . $updated . " out of " . $N_ . " teaching modules.",
-        "Modulnummern für " . $updated . " von " . $N_ . " Lehrveranstaltungen in Zeichenketten umgewandelt."
-    ) . "</p>";
+    echo "<p>" . strtr('Transformed module numbers into strings for {{updated}} out of {{N}} teaching modules.', ['{{N}}' => $N_, '{{updated}}' => $updated]) . "</p>";
 }
 
 
@@ -52,15 +46,9 @@ foreach ($persons as $person) {
 }
 
 if ($N_ == 0) {
-    echo "<p>" . lang(
-        "No persons found with created date in d.m.Y format. No changes made.",
-        "Keine Personen mit Erstellungsdatum im Format d.m.Y gefunden. Es wurden keine Änderungen vorgenommen."
-    ) . "</p>";
+    echo "<p>" . 'No persons found with created date in d.m.Y format. No changes made.' . "</p>";
 } else {
-    echo "<p>" . lang(
-        "Transformed created dates from d.m.Y to Y-m-d for " . $updated . " out of " . $N_ . " persons.",
-        "Erstellungsdaten von d.m.Y zu Y-m-d für " . $updated . " von " . $N_ . " Personen umgewandelt."
-    ) . "</p>";
+    echo "<p>" . strtr('Transformed created dates from d.m.Y to Y-m-d for {{updated}} out of {{N}} persons.', ['{{N}}' => $N_, '{{updated}}' => $updated]) . "</p>";
 }
 
 
@@ -88,15 +76,9 @@ foreach ($activities as $activity) {
 }
 
 if ($N_ == 0) {
-    echo "<p>" . lang(
-        "No activities found with authors field to migrate. No changes made.",
-        "Keine Aktivitäten mit Autoren-Feld zum Migrieren gefunden. Es wurden keine Änderungen vorgenommen."
-    ) . "</p>";
+    echo "<p>" . 'No activities found with authors field to migrate. No changes made.' . "</p>";
 } else {
-    echo "<p>" . lang(
-        "Migrated authors field to supervisors field for " . $updated . " out of " . $N_ . " activities.",
-        "Autoren-Feld für " . $updated . " von " . $N_ . " Aktivitäten in Betreuende-Feld migriert."
-    ) . "</p>";
+    echo "<p>" . strtr('Migrated authors field to supervisors field for {{updated}} out of {{N}} activities.', ['{{N}}' => $N_, '{{updated}}' => $updated]) . "</p>";
 }
 
 // append public_email, public_other_activities, public_teaching to person-data settings if not present
@@ -117,10 +99,7 @@ if (empty($data_fields)) {
     }
     if ($updated > 0) {
         $Settings->set('person-data', $data_fields);
-        echo "<p>" . lang(
-            "Added " . $updated . " fields to person-data settings.",
-            "Es wurden " . $updated . " Felder zu den Personendaten-Einstellungen hinzugefügt."
-        ) . "</p>";
+        echo "<p>" . strtr('Added {{updated}} fields to person-data settings.', ['{{updated}}' => $updated]) . "</p>";
     }
 }
 

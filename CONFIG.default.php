@@ -43,18 +43,39 @@ define('USER_MANAGEMENT', 'AUTH');
 // define('OPEN_LDAP', false);
 // define('LDAP_BIND_METHOD', 'username'); // <-- 'dn' or 'username' or 'userPrincipalName'
 
-// OAUTH user management:
-// define('OAUTH', 'Microsoft'); // Microsoft | Keycloak | Generic
+// OAuth configuration: with USER_MANAGEMENT='AUTH', defining OAUTH enables
+// the additional SSO login. USER_MANAGEMENT='OAUTH' keeps standalone SSO.
+// OAUTH is the login button label, e.g. Keycloak or Life Science Login.
+// Parallel linking and SSO registration use the existing AUTH registration settings.
+// define('OAUTH', 'Microsoft'); // login button label
 // define('CLIENT_ID', 'DEINE_CLIENT_ID');
 // define('CLIENT_SECRET', 'DEIN_CLIENT_SECRET');
-// define('REDIRECT_URI', 'http://localhost/login-callback.php');
+// define('REDIRECT_URI', 'http://localhost/user/oauth-callback');
 // define('AUTHORITY', 'https://login.microsoftonline.com/common');
 // define('SCOPES', 'openid profile email User.Read');
+// Keycloak / Generic: AUTHORITY is the endpoint prefix ending in /protocol/openid-connect.
+// Example: http://localhost:8080/realms/osiris/protocol/openid-connect
+// Keycloak / Life Science Login scopes: openid profile email
 
-// Optional outgoing proxy for country downloads and journal creation.
-// Leave unset for direct access or libcurl's proxy environment settings.
-// Use the proxy's actual protocol, even when the destination uses HTTPS.
-// define('PROXY_URL', 'http://proxy.example.org:3128');
-// Optional proxy authentication (methods supported by the installed libcurl):
-// define('PROXY_USERNAME', 'username');
-// define('PROXY_PASSWORD', 'password');
+
+// define trusted base URL
+define("BASE_URL", "http://localhost:8080");
+
+// define DB connection
+define("DB_NAME", "osiris");
+
+// check if OSIRIS_DB_HOST (Docker) is defined, else opt out to localhost
+$host_db = getenv('OSIRIS_DB_HOST') ?? "localhost";
+if (empty($host_db)) {
+    $host_db = "localhost";
+}
+define("DB_HOST", $host_db);
+
+define("DB_STRING", "mongodb://" . DB_HOST . ":27017/" . DB_NAME . "?retryWrites=true&w=majority");
+
+// define CRON secret for cron jobs
+define('CRON_SECRET', 'your_cron_secret');
+
+// default language
+define('OSIRIS_BASE_LANGUAGE', 'en');
+

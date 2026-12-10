@@ -1,10 +1,74 @@
 <?php
-include_once "_config.php";
-include_once "init.php";
-include_once "Vocabulary.php";
+require_once __DIR__ . '/LocalizedFields.php';
 
 class CustomFields
 {
+
+    private const COLLECTIONS = [
+        'activities', 'projects', 'proposals', 'persons', 'groups', 'journals',
+        'conferences', 'events', 'deadlines', 'infrastructures', 'initiatives', 'organizations', 'news',
+    ];
+
+    public static function isLocalized($field): bool
+    {
+        return filter_var($field['localized'] ?? false, FILTER_VALIDATE_BOOLEAN) && in_array($field['format'] ?? '', ['string', 'text', 'text-format'], true);
+    }
+
+    /** Stable field IDs remain usable in saved searches, independently of UI language. */
+    public static function queryPaths($database): array
+    {
+        $paths = [];
+        foreach ($database->adminFields->find() as $field) {
+            if (self::isLocalized($field)) $paths[$field['id']] = $field['id'] . '.en';
+        }
+        return $paths;
+    }
+
+    public static function filterPaths(array $filter, array $paths): array
+    {
+        $result = [];
+        foreach ($filter as $key => $value) {
+            $result[$paths[$key] ?? $key] = in_array($key, ['$and', '$or', '$nor'], true)
+                ? array_map(fn($clause) => self::filterPaths($clause, $paths), $value) : $value;
+        }
+        return $result;
+    }
+
+    /** Normal saves only configure new fields; existing localization is immutable. */
+    public static function definitionValues(array $definition, $previous = []): array
+    {
+        $definition['localized'] = !empty($previous)
+            ? self::isLocalized($previous)
+            : filter_var($definition['localized'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $definition['format'] ??= $previous['format'] ?? 'string';
+        if (self::isLocalized($previous) && $definition['format'] !== $previous['format']) {
+            throw new InvalidArgumentException(t('admin.localized_field_locked'));
+        }
+        if ($definition['localized'] && !in_array($definition['format'], ['string', 'text', 'text-format'], true)) {
+            throw new InvalidArgumentException(t('admin.localized_text_formats_only'));
+        }
+        return $definition;
+    }
+
+    /** Explicit, one-way conversion. Existing maps make retries idempotent. */
+    public static function convertToLocalized($field, $database): void
+    {
+        if (self::isLocalized($field)) return;
+        if (!in_array($field['format'] ?? '', ['string', 'text', 'text-format'], true)) {
+            throw new InvalidArgumentException(t('admin.localized_text_formats_only'));
+        }
+        $id = $field['id'];
+        if (!preg_match('/^[A-Za-z0-9_-]+$/D', $id)) throw new InvalidArgumentException('Invalid field ID.');
+        foreach (self::COLLECTIONS as $collection) {
+            foreach ($database->$collection->find([$id => ['$exists' => true]]) as $document) {
+                $value = $document[$id] ?? null;
+                if ($value instanceof Traversable) $value = iterator_to_array($value);
+                if ($value === null || is_array($value)) continue;
+                $database->$collection->updateOne(['_id' => $document['_id']], ['$set' => [$id => ['en' => (string) $value]]]);
+            }
+        }
+        $database->adminFields->updateOne(['id' => $id], ['$set' => ['localized' => true]]);
+    }
 
     public $fields = array();
     public $form = array();
@@ -23,7 +87,7 @@ class CustomFields
         $this->fields = array_column($this->fields, null, 'id');
 
         $this->user = $_SESSION['username'] ?? '';
-        $this->lang = lang('en', 'de');
+        $this->lang = t('common.this_language');
     }
 
     public function name(string $module)
@@ -44,12 +108,16 @@ class CustomFields
         if (!array_key_exists($field['id'], $this->form)) return $default;
 
         $val = ($this->form[$field['id']] ?? '');
+        if (self::isLocalized($field)) $val = localized($val);
+        if ($val instanceof Traversable) $val = iterator_to_array($val);
 
         if ($format == 'date') {
+            if (!class_exists(Document::class)) require_once __DIR__ . '/Document.php';
             return Document::format_date($val);
         }
         if ($format == 'url' && !empty($val) && $val != '-') {
-            return "<a href='$val' target='_blank' class='link'>$val</a>";
+            if (!preg_match('~^https?://~i', $val)) return e($val);
+            return '<a href="' . e($val) . '" target="_blank" rel="noopener noreferrer" class="link">' . e($val) . '</a>';
         }
 
         // only in german because standard is always english
@@ -75,15 +143,12 @@ class CustomFields
         }
 
         if ($val === true || $val === false) {
-            if ($this->usecase == 'list') return $val ? lang('Yes', 'Ja') : lang('No', 'Nein');
+            if ($this->usecase == 'list') return $val ? t('common.yes') : t('common.no');
             if (!isset($field['name'])) {
                 $field['name'] = $module;
             }
             $label = '[' . $this->lang($field['name'], $field['name_de'] ?? null) . ']';
             return $val ? $label : '';
-        }
-        if ($val instanceof MongoDB\Model\BSONArray) {
-            $val = DB::doc2Arr($val);
         }
         if (is_array($val)) {
             return implode(", ", array_map(function ($item) {
@@ -155,6 +220,19 @@ class CustomFields
             $labelClass .= " has-help";
         }
 
+        if (CustomFields::isLocalized($field)) {
+            $form = $this->form;
+            if (!array_key_exists($module, $form)) $form[$module] = $field['default'] ?? '';
+            echo '<div class="data-module col-sm-' . $width . '" data-module="' . e($module) . '">';
+            localizedField($form, $module, e($label), [
+                'type' => ['string' => 'text', 'text' => 'textarea', 'text-format' => 'richtext'][$field['format']],
+                'required' => $req || !empty($props['required']),
+            ]);
+            echo $this->render_help($help);
+            echo '</div>';
+            return;
+        }
+
         if ($field['format'] == 'bool') {
             echo '<div class="data-module col-sm-' . $width . '" data-module="' . $module . '">';
             echo '<label for="' . $module . '" class="' . $labelClass . ' floating-title">' . $label . '</label>';
@@ -163,11 +241,11 @@ class CustomFields
             echo '<br>
                 <div class="custom-radio d-inline-block">
                     <input type="radio" id="' . $module . '-true" value="true" name="values[' . $module . ']" ' . ($val == true ? 'checked' : '') . '>
-                    <label for="' . $module . '-true">' . lang('Yes', 'Ja') . '</label>
+                    <label for="' . $module . '-true">' . t('common.yes') . '</label>
                 </div>
                 <div class="custom-radio d-inline-block ml-20">
                     <input type="radio" id="' . $module . '-false" value="false" name="values[' . $module . ']" ' . ($val == false ? 'checked' : '') . '>
-                    <label for="' . $module . '-false">' . lang('No', 'Nein') . '</label>
+                    <label for="' . $module . '-false">' . t('common.no') . '</label>
                 </div>';
             echo $this->render_help($help);
             echo '</div>';
@@ -235,10 +313,10 @@ class CustomFields
                     justify-content: space-between;
                 }
             </style>
-            <div class="data-module col-sm-<?= $width ?> wikidata-widget" id="wikidata-widget-<?= $module ?>" data-lang="<?= lang('en', 'de') ?>" data-module="<?= $module ?>">
+            <div class="data-module col-sm-<?= $width ?> wikidata-widget" id="wikidata-widget-<?= $module ?>" data-lang="<?= t('common.this_language') ?>" data-module="<?= $module ?>">
                 <label for="wikidata-search-<?= $module ?>" class="<?= $labelClass ?> floating-title"><?= $label ?></label>
                 <input type="text" class="wikidata-search form-control"
-                    placeholder="<?= lang('Search Wikidata ...', 'Wikidata durchsuchen ...') ?>">
+                    placeholder="<?= t('common.search_wikidata') ?>">
 
                 <input type="hidden" name="values[<?= $module ?>][id]" class="wikidata-id" value="<?= $value['id'] ?? '' ?>">
                 <input type="hidden" name="values[<?= $module ?>][label]" class="wikidata-label" value="<?= $value['label'] ?? '' ?>">
@@ -265,12 +343,15 @@ class CustomFields
         }
 
         if ($field['format'] == 'text-format') {
+            $value = $this->form[$module] ?? '';
+            if (empty($value)) $value = $field['default'] ?? '';
+            $value = RichText::sanitize((string) $value);
             $id = rand(1000, 9999);
         ?>
-            <div class="data-module col-sm-<?= $width ?> lang-<?= lang('en', 'de') ?>" data-module="<?= $module ?>">
+            <div class="data-module col-sm-<?= $width ?> lang-<?= t('common.this_language') ?>" data-module="<?= $module ?>">
                 <label for="description" class="floating-title <?= $labelClass ?>"><?= $label ?></label>
                 <div class="form-group title-editor" id="<?= $module ?>-quill"><?= $value ?></div>
-                <textarea name="values[<?= $module ?>]" id="<?= $module ?>" class="d-none" readonly><?= $value ?></textarea>
+                <textarea name="values[<?= $module ?>]" id="<?= $module ?>" class="d-none" readonly><?= e($value) ?></textarea>
 
                 <script>
                     quillEditor('<?= $module ?>');
@@ -292,12 +373,12 @@ class CustomFields
                         class="list-widget-input"
                         type="text"
                         autocomplete="off"
-                        placeholder="<?= lang('Enter value and press Enter', 'Wert eingeben und Enter drücken') ?>" />
+                        placeholder="<?= t('common.enter_value_and_press_enter') ?>" />
                 </div>
                 <?= $this->render_help($help) ?>
             </div>
             <script>
-                initListWidget($("#list-widget-<?= $rand_id ?>"), <?= json_encode($this->val($module, [])) ?>);
+                initListWidget($("#list-widget-<?= $rand_id ?>"), <?= je($this->val($module, [])) ?>);
             </script>
         <?php
             return;
@@ -395,7 +476,7 @@ class CustomFields
                 }
                 if ($field['others'] ?? false) {
                     // if nothing was selected but value is not empty, select others
-                    echo '<option ' . (!$any ? 'selected' : '') . ' value="others">' . lang('Others (please specify)', 'Sonstiges (bitte angeben)') . ':</option>';
+                    echo '<option ' . (!$any ? 'selected' : '') . ' value="others">' . t('common.others_please_specify') . ':</option>';
                     // echo '</select>';
             ?>
             <?php
@@ -438,7 +519,7 @@ class CustomFields
                 }
 
                 .other-input::before {
-                    content: '<?= lang('Other', 'Weiteres') ?>';
+                    content: '<?= t('common.other_CustomFields') ?>';
                     display: inline-block;
                 }
             </style>

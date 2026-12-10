@@ -3101,7 +3101,7 @@ Buttons
   background-color: #f5f5f5;
 }
 .btn.small {
-  height: 2.6rem;
+  height: 2.8rem;
   line-height: 2.6rem;
   padding: 0 1rem;
   font-size: 1.2rem;
@@ -3123,7 +3123,7 @@ Buttons
   padding-right: 0;
 }
 .btn.square.small, .btn.circle.small {
-  width: 2.6rem;
+  width: 2.8rem;
   padding-left: 0;
   padding-right: 0;
 }
@@ -3136,7 +3136,7 @@ Buttons
   border-radius: 3.2rem;
 }
 .btn.rounded.small, .btn.circle.small {
-  border-radius: 2.6rem;
+  border-radius: 2.8rem;
 }
 .btn.rounded.large, .btn.circle.large {
   border-radius: 4rem;
@@ -3248,18 +3248,18 @@ Buttons
 
 /* Button group sizing */
 .btn-group-sm > .btn {
-  height: 2.6rem;
-  line-height: 2.6rem;
+  height: 2.8rem;
+  line-height: 2.8rem;
   padding: 0 1rem;
   font-size: 1.2rem;
 }
 .btn-group-sm > .btn-square {
-  width: 2.6rem;
+  width: 2.8rem;
   padding-left: 0;
   padding-right: 0;
 }
 .btn-group-sm > .btn-rounded {
-  border-radius: 2.6rem;
+  border-radius: 2.8rem;
 }
 
 .btn-group-lg > .btn {
@@ -3684,23 +3684,23 @@ Tables
 }
 .table tbody tr.secondary td,
 .table tbody tr.secondary th {
-  background-color: var(--secondary-color-very-light);
+  background-color: var(--secondary-color-20);
 }
 .table tbody tr.primary td,
 .table tbody tr.primary th {
-  background-color: var(--primary-color-very-light);
+  background-color: var(--primary-color-20);
 }
 .table tbody tr.success td,
 .table tbody tr.success th {
-  background-color: var(--success-color-very-light);
+  background-color: var(--success-color-20);
 }
 .table tbody tr.danger td,
 .table tbody tr.danger th {
-  background-color: var(--danger-color-very-light);
+  background-color: var(--danger-color-20);
 }
 .table tbody tr.signal td,
 .table tbody tr.signal th {
-  background-color: var(--signal-color-very-light);
+  background-color: var(--signal-color-20);
 }
 .table tbody tr.muted td,
 .table tbody tr.muted th {
@@ -3708,7 +3708,7 @@ Tables
 }
 .table tbody tr.blue td,
 .table tbody tr.blue th {
-  background-color: var(--blue-color-very-light);
+  background-color: var(--blue-color-20);
 }
 .table:not(.simple):not(.cards) tbody tr:nth-child(even) {
   background-color: var(--table-stripe-color, transparent);
@@ -3933,6 +3933,13 @@ div.dt-button-collection .dt-button-active:after {
 .dt-empty {
   text-align: center !important;
   color: #666;
+}
+
+.project-detail-section td {
+  background: var(--gray-color-very-light);
+  padding: 0.6rem 1.4rem;
+  font-size: 0.9em;
+  font-weight: 600;
 }
 
 /*
@@ -13728,15 +13735,24 @@ a.module:hover {
 #data-modules .row [class^=col] {
   padding: 1rem;
 }
-#data-modules .floating-form > label {
+#data-modules .data-module.floating-form > label,
+#data-modules .row [class^=col].floating-form > label {
   padding: 2rem calc(1.3rem + var(--padding-threshold, 0.5rem));
 }
-#data-modules .floating-form > .form-control:focus, #data-modules .floating-form > .form-control:not(:placeholder-shown) {
+#data-modules .data-module.floating-form > .form-control:focus,
+#data-modules .data-module.floating-form > .form-control:not(:placeholder-shown),
+#data-modules .row [class^=col].floating-form > .form-control:focus,
+#data-modules .row [class^=col].floating-form > .form-control:not(:placeholder-shown) {
   padding-top: 1.625rem;
   padding-bottom: 0.2rem;
   padding-left: var(--padding-threshold, 0.5rem);
 }
-#data-modules .floating-form > .form-control:focus ~ label, #data-modules .floating-form > .form-control:not(:placeholder-shown) ~ label, #data-modules .floating-form > .form-select ~ label {
+#data-modules .data-module.floating-form > .form-control:focus ~ label,
+#data-modules .data-module.floating-form > .form-control:not(:placeholder-shown) ~ label,
+#data-modules .data-module.floating-form > .form-select ~ label,
+#data-modules .row [class^=col].floating-form > .form-control:focus ~ label,
+#data-modules .row [class^=col].floating-form > .form-control:not(:placeholder-shown) ~ label,
+#data-modules .row [class^=col].floating-form > .form-select ~ label {
   transform: scale(0.75) translateY(-0.6rem) translateX(0.4rem);
 }
 
@@ -14437,7 +14453,218 @@ table img {
 }
 
 .icon-open-access {
-  color: var(--success-color);
+  color: goldenrod;
+}
+
+.icon-open-access.green {
+  color: #1FA138;
+}
+
+.icon-open-access.hybrid {
+  color: #4C96CB;
+}
+
+.icon-open-access.unknown {
+  color: gray;
+}
+
+.icon-open-access.bronze {
+  color: #cd7f31;
+}
+
+.icon-open-access.gold {
+  color: #ECAF00;
+}
+
+.icon-open-access.diamond {
+  color: #8E44AD;
+}
+
+[data-initiative-selector] [hidden] {
+  display: none !important;
+}
+
+.initiative-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.initiative-option[hidden] {
+  display: none;
+}
+
+.initiative-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.4rem;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  margin: 0;
+}
+
+.initiative-option:has(input:checked) {
+  border-color: var(--primary-color);
+  background: var(--primary-color-20);
+  color: var(--primary-color);
+}
+
+.initiative-option:focus-within {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.initiative-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.initiative-option.inactive {
+  opacity: 0.6;
+}
+
+.initiative-objective-module .initiative-objectives-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  font-weight: 600;
+}
+
+.initiative-objective-module .initiative-objectives-divider::before,
+.initiative-objective-module .initiative-objectives-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border-color);
+}
+
+.initiative-objective-module .initiative-option-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.initiative-objective-module [data-period-warning] {
+  flex-basis: 100%;
+}
+
+.initiative-objective-module .initiative-objectives-controls {
+  margin-top: 1.5rem;
+}
+
+.initiative-objective-module .initiative-objectives-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.initiative-relation .initiative-relation-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.3rem 0.5rem;
+  color: var(--color);
+  text-decoration: none;
+  border-radius: var(--border-radius);
+}
+
+.initiative-relation-link > i {
+  flex-shrink: 0;
+  color: var(--primary-color);
+}
+
+.initiative-relation-link > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.initiative-relation-heading {
+  font-weight: 600;
+}
+
+.initiative-relation .initiative-relation-objectives {
+  list-style: none;
+  margin: 0.5rem 0 0 1.5rem;
+  padding: 0.3rem 0 0.3rem 1.2rem;
+  border-left: 1px solid var(--primary-color);
+}
+
+.initiative-relation-objectives > li + li {
+  margin-top: 0.5rem;
+}
+
+.initiative-relation .initiative-relation-link:hover {
+  color: var(--primary-color-dark);
+  color: var(--primary-color-dark);
+  background: var(--primary-color-10);
+}
+
+.initiative-relation-link:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+  border-radius: 0.2rem;
+}
+
+[data-organization-search] .organization-search-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-organization-search] .organization-search-heading label {
+  margin-bottom: 0;
+}
+
+[data-organization-search] .organization-search-heading small {
+  margin-left: auto;
+}
+
+[data-organization-search] .organization-search-result {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 1rem 1.2rem;
+  margin: 0.5rem 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--box-bg-color);
+  color: var(--text-color);
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+[data-organization-search] .organization-search-result:hover:not(:disabled) {
+  border-color: var(--primary-color);
+  background: var(--primary-color-10);
+}
+
+[data-organization-search] .organization-search-result:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+[data-organization-search] .organization-search-result:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+[data-organization-field][data-multiple=true] [data-org-selected] > [data-org-id]:not(:last-child) {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
 }
 
 /*!

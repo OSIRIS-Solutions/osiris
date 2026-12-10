@@ -4,7 +4,7 @@ Route::get('/guests/?', function () {
     include_once BASEPATH . "/php/init.php";
 
     $breadcrumb = [
-        ['name' => lang('Guests', 'Gäste')],
+        ['name' => t('common.guests')],
     ];
 
     include BASEPATH . "/header.php";
@@ -17,8 +17,8 @@ Route::get('/guests/overview', function () {
     include_once BASEPATH . "/php/init.php";
 
     $breadcrumb = [
-        ['name' => lang('Guests', 'Gäste'), 'path' => "/guests"],
-        ['name' => lang("Overview", "Überblick")]
+        ['name' => t('common.guests'), 'path' => "/guests"],
+        ['name' => t('guests.overview')]
     ];
 
     include BASEPATH . "/header.php";
@@ -35,8 +35,8 @@ Route::get('/guests/new', function () {
     $form = [];
 
     $breadcrumb = [
-        ['name' => lang('Guests', 'Gäste'), 'path' => "/guests"],
-        ['name' => lang("New", "Erstellen")]
+        ['name' => t('common.guests'), 'path' => "/guests"],
+        ['name' => t('guests.new')]
     ];
 
     include BASEPATH . "/header.php";
@@ -48,7 +48,7 @@ Route::get('/guests/edit/([a-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     $form = $osiris->guests->findOne(['id' => $id]);
     $breadcrumb = [
-        ['name' => lang('Guests', 'Gäste'), 'path' => "/guests"],
+        ['name' => t('common.guests'), 'path' => "/guests"],
         ['name' => $id]
     ];
 
@@ -61,7 +61,7 @@ Route::get('/guests/view/([a-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     $form = $osiris->guests->findOne(['id' => $id]);
     $breadcrumb = [
-        ['name' => lang('Guests', 'Gäste'), 'path' => "/guests"],
+        ['name' => t('common.guests'), 'path' => "/guests"],
         ['name' => $id]
     ];
 
@@ -128,7 +128,7 @@ Route::post('/guests/save', function () {
         }
     }
 
-    $msg = lang("Guest saved successfully.", "Gast erfolgreich gespeichert.");
+    $msg = t('guests.guest_saved_successfully');
 
     if (!$finished && $Settings->featureEnabled('guest-forms')) {
 
@@ -136,9 +136,9 @@ Route::post('/guests/save', function () {
         $guest_server = $Settings->get('guest-forms-server');
         $guest_secret = $Settings->get('guest-forms-secret-key');
         if (empty($guest_server)) {
-            $msg = lang("Guest server is not defined. Please contact admin.", "Gast-Server ist nicht definiert. Bitte kontaktieren Sie den Administrator.");
+            $msg = t('guests.guest_server_is_not_defined_please_contact_admin');
         } else if (empty($guest_secret)) {
-            $msg = lang("Secret key is not defined. Please contact admin.", "Geheimer Schlüssel ist nicht definiert. Bitte kontaktieren Sie den Administrator.");
+            $msg = t('guests.secret_key_is_not_defined_please_contact_admin');
         } else {
             // if server and key is defined:
             // send data to guest server
@@ -182,14 +182,14 @@ Route::post('/guests/activity-qr/(.*)', function ($id) {
     $activity = $osiris->activities->findOne(['id' => $mongo_id]);
 
     $values = $_POST['values'];
-    $msg = lang("QR code updated successfully.", "QR-Code erfolgreich aktualisiert.");
+    $msg = t('guests.qr_code_updated_successfully');
     // check if server and secret key are defined
     $guest_server = $Settings->get('guest-forms-server');
     $guest_secret = $Settings->get('guest-forms-secret-key');
     if (empty($guest_server)) {
-        $msg = lang("Guest server is not defined. Please contact admin.", "Gast-Server ist nicht definiert. Bitte kontaktieren Sie den Administrator.");
+        $msg = t('guests.guest_server_is_not_defined_please_contact_admin');
     } else if (empty($guest_secret)) {
-        $msg = lang("Secret key is not defined. Please contact admin.", "Geheimer Schlüssel ist nicht definiert. Bitte kontaktieren Sie den Administrator.");
+        $msg = t('guests.secret_key_is_not_defined_please_contact_admin');
     } else {
         // if server and key is defined:
         // send data to guest server
@@ -223,14 +223,14 @@ Route::post('/guests/synchronize/([a-z0-9]*)', function ($id) {
 
     $guest_server = $Settings->get('guest-forms-server');
     if (empty($guest_server)) {
-        $_SESSION['msg'] = lang("Guest server is not defined. Please contact admin.", "Gast-Server ist nicht definiert. Bitte kontaktieren Sie den Administrator.");
+        $_SESSION['msg'] = t('guests.guest_server_is_not_defined_please_contact_admin');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/guests");
         die;
     }
     $guest_secret = $Settings->get('guest-forms-secret-key');
     if (empty($guest_secret)) {
-        $_SESSION['msg'] = lang("Secret key is not defined. Please contact admin.", "Geheimer Schlüssel ist nicht definiert. Bitte kontaktieren Sie den Administrator.");
+        $_SESSION['msg'] = t('guests.secret_key_is_not_defined_please_contact_admin');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/guests");
         die;
@@ -252,12 +252,12 @@ Route::post('/guests/synchronize/([a-z0-9]*)', function ($id) {
             ['$set' => $values]
         );
 
-        $_SESSION['msg'] = lang("Guest synchronized successfully.", "Gast erfolgreich synchronisiert.");
+        $_SESSION['msg'] = t('guests.guest_synchronized_successfully');
         $_SESSION['msg_type'] = 'success';
         header("Location: " . ROOTPATH . "/guests/view/$id");
         die;
     } else {
-        $_SESSION['msg'] = lang("Guest not found.", "Gast nicht gefunden.");
+        $_SESSION['msg'] = t('guests.guest_not_found');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/guests");
         die;
@@ -279,7 +279,7 @@ Route::post('/guests/update/([a-z0-9]*)', function ($id) {
         ['$set' => $values]
     );
 
-    $_SESSION['msg'] = lang("Guest updated successfully.", "Gast erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('guests.guest_updated_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/guests/view/$id");
 }, 'login');
@@ -313,7 +313,7 @@ Route::post('/guests/cancel/([a-z0-9]*)', function ($id) {
         ['$set' => $values]
     );
 
-    $_SESSION['msg'] = lang("Guest cancelled successfully.", "Gast erfolgreich storniert.");
+    $_SESSION['msg'] = t('guests.guest_cancelled_successfully');
     $_SESSION['msg_type'] = 'success'; 
     header("Location: " . ROOTPATH . "/guests/view/$id");
 }, 'login');
@@ -325,7 +325,7 @@ Route::post('/guests/upload-files/(.*)', function ($id) {
 
     $target_dir = BASEPATH . "/uploads/";
     if (!is_writable($target_dir)) {
-        abortwith(500, lang("Upload directory $target_dir is unwritable. Please contact admin.", "Upload-Verzeichnis $target_dir ist nicht beschreibbar. Bitte kontaktieren Sie den Administrator."));
+        abortwith(500, t('guests.upload_directory_target_dir_is_unwritable_please_contact_admin', replace: ['target_dir' => $target_dir]));
     }
     $target_dir .= "$id/";
     if (!file_exists($target_dir)) {
@@ -345,25 +345,25 @@ Route::post('/guests/upload-files/(.*)', function ($id) {
 
         if ($_FILES['file']['error'] != UPLOAD_ERR_OK) {
             $errorMsg = match ($_FILES['file']['error']) {
-                1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-                2 => lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt."),
-                3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-                4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-                6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-                7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-                8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-                default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+                1 => t('error.file_upload_exceeds_limit'),
+                2 => t('error.file_upload_too_large', replace:['max' => '16 MB']),
+                3 => t('error.file_partially_uploaded'),
+                4 => t('error.no_file_uploaded'),
+                6 => t('error.file_upload_missing_temp'),
+                7 => t('error.file_upload_write_failed'),
+                8 => t('error.file_upload_stopped'),
+                default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
             };
             $_SESSION['msg'] = $errorMsg;
             $_SESSION['msg_type'] = 'error';
         } else if ($filesize > 16000000) {
-            $_SESSION['msg'] = lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt.");
+            $_SESSION['msg'] = t('error.file_upload_too_large', replace:['max' => '16 MB']);
             $_SESSION['msg_type'] = 'error';
         } else if (file_exists($target_dir . $filename)) {
-            $_SESSION['msg'] = lang("Sorry, file already exists.", "Die Datei existiert bereits. Um sie zu überschreiben, muss sie zunächst gelöscht werden.");
+            $_SESSION['msg'] = t('common.sorry_file_already_exists');
             $_SESSION['msg_type'] = 'error';
         } else if (move_uploaded_file($_FILES["file"]["tmp_name"], $target_dir . $filename)) {
-            $_SESSION['msg'] = lang("The file $filename has been uploaded.", "Die Datei <q>$filename</q> wurde hochgeladen.");
+            $_SESSION['msg'] = t('common.the_file_filename_has_been_uploaded', replace: ['filename' => $filename]);
             $_SESSION['msg_type'] = 'success';
             $values = [
                 "filename" => $filename,
@@ -378,7 +378,7 @@ Route::post('/guests/upload-files/(.*)', function ($id) {
             );
             // $files[] = $values;
         } else {
-            $_SESSION['msg'] = lang("Sorry, there was an error uploading your file.", "Entschuldigung, aber es gab einen Fehler beim Dateiupload.");
+            $_SESSION['msg'] = t('error.file_upload_generic');
             $_SESSION['msg_type'] = 'error';
         }
 
@@ -392,7 +392,7 @@ Route::post('/guests/upload-files/(.*)', function ($id) {
                 $_SESSION['msg'] = "$filename cannot be deleted due to an error.";
                 $_SESSION['msg_type'] = 'error';
             } else {
-                $_SESSION['msg'] = lang("$filename has been deleted.", "$filename wurde gelöscht.");
+                $_SESSION['msg'] = t('common.filename_has_been_deleted', replace: ['filename' => $filename]);
                 $_SESSION['msg_type'] = 'success';
             }
         }
@@ -413,7 +413,7 @@ Route::post('/crud/activities/guests', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!isset($_POST['id'])) {
-        abortwith(500, lang("No activity id given.", "Keine Aktivitäts-ID angegeben."), "/activities");
+        abortwith(500, t('guests.no_activity_id_given'), "/activities");
     }
     $activity_id = $_POST['id'];
     $mongo_id = DB::to_ObjectID($activity_id);
@@ -457,7 +457,7 @@ Route::post('/crud/activities/guests', function () {
         ['$set' => ['guests' => $result]]
     );
     
-    $_SESSION['msg'] = lang("Guests updated successfully.", "Gäste erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('guests.guests_updated_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/activities/view/$activity_id");
 }, 'login');
@@ -467,7 +467,7 @@ Route::post('/crud/activities/guests/qr', function () {
     include_once BASEPATH . "/php/init.php";
 
     if (!isset($_POST['id'])) {
-        abortwith(500, lang("No activity id given.", "Keine Aktivitäts-ID angegeben."), "/activities");
+        abortwith(500, t('guests.no_activity_id_given'), "/activities");
     }
     $activity_id = $_POST['id'];
     $mongo_id = DB::to_ObjectID($activity_id);
@@ -505,7 +505,7 @@ Route::post('/crud/activities/guests/qr', function () {
         ['$set' => ['guests' => $result]]
     );
 
-    $_SESSION['msg'] = lang("Guest QR codes updated successfully.", "QR-Codes der Gäste erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('guests.guest_qr_codes_updated_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/activities/view/$activity_id");
 }, 'login');

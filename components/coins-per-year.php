@@ -3,7 +3,7 @@
         <div class="box h-full">
             <div class="chart content">
                 <h4 class="title">
-                    <?= lang('Coins per Year', 'Coins pro Jahr') ?>
+                    <?= t('activities.coins_per_year') ?>
                 </h4>
                 <canvas id="chart-coins" style="max-height: 30rem;"></canvas>
             </div>
@@ -21,8 +21,8 @@
 
             <script>
                 var ctx = document.getElementById('chart-coins')
-                var raw_data = JSON.parse('<?= json_encode($data) ?>');
-                var labels = JSON.parse('<?= json_encode($labels) ?>');
+                var raw_data = <?= je($data) ?>;
+                var labels = <?= je($labels) ?>;
                 console.log(raw_data);
                 var colors = new Array(labels.length - 1);
                 colors.fill('#ECAF0095')
@@ -61,13 +61,13 @@
                             x: {
                                 title: {
                                     display: true,
-                                    text: lang('Years', 'Jahre')
+                                    text: <?= je(t('activities.years')) ?>
                                 }
                             },
                             y: {
                                 title: {
                                     display: true,
-                                    text: lang('Coins (accumulated)', 'Coins (akkumuliert)')
+                                    text: <?= je(t('activities.coins_accumulated')) ?>
                                 }
                             }
                         }

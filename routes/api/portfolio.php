@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/Organization.php';
 
 /**
  * Routing for the Portfolio-API
@@ -13,6 +14,8 @@
  * @author		Julia Koblitz <julia.koblitz@osiris-solutions.de>
  * @license     MIT
  */
+
+require_once BASEPATH . '/php/Portfolio.php';
 
 function portfolio_apikey_check($key)
 {
@@ -31,27 +34,23 @@ function portfolio_apikey_check($key)
     return false;
 }
 
-function rest($data, $count = 0, $status = 200)
+function rest($data, $count = 0, $status = 200, $jsonFlags = JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT)
 {
+    http_response_code($status);
     $result = array();
-    $limit = intval($_GET['limit'] ?? 0);
-    if ($count == 0 && is_countable($data)) {
-        $count = count($data);
+    if ($count == 0 && is_countable($data)) $count = count($data);
+    // Paginate lists only; detail documents must retain all their fields.
+    $offset = max(0, (int) ($_GET['offset'] ?? 0));
+    $limit = max(0, (int) ($_GET['limit'] ?? 0));
+    if ($status == 200 && is_array($data) && array_is_list($data) && ($offset || $limit)) {
+        $data = array_slice($data, $offset, $limit ?: null);
+        $result += ['limit' => $limit, 'offset' => $offset];
     }
-
-    if ($limit > 0 && $count > 0 && is_array($data)) {
-        $offset = max(0, intval($_GET['offset'] ?? 0));
-        $data = array_slice($data, $offset, $limit);
-        $result += array(
-            'limit' => $limit,
-            'offset' => $offset
-        );
-    }
-
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET');
-    header('Access-Control-Allow-Headers: Origin, X-Requested-With, Content-Type, Accept, Authorization');
-    header("Content-Type: application/json");
+    header('Access-Control-Allow-Headers: Origin, X-Requested-With, Content-Type, Accept, Authorization, X-API-Key');
+    header("Content-Type: application/json; charset=utf-8");
+    header("Cache-Control: no-store");
     header("Pragma: no-cache");
     header("Expires: 0");
     if ($status == 200) {
@@ -71,11 +70,161 @@ function rest($data, $count = 0, $status = 200)
         $result += array(
             'status' => $status,
             'count' => 0,
-            'error' => 'DataNotFound',
+            'error' => $status == 403 ? 'PermissionDenied' : 'DataNotFound',
             'msg' => $data
         );
     }
-    return json_encode($result, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    return json_encode($result, $jsonFlags);
+}
+
+/**
+ * Localize selected fields for the requested API language.
+ */
+function portfolio_localized_fields($document, array $fields)
+{
+    if ($document === null) return null;
+    return apiLocalizedFields(DB::doc2Arr($document), $fields);
+}
+
+/** Apply form visibility to legacy properties and optionally add renderable detail fields. */
+function portfolio_form_output(array $output, array $fields, string $entity, ?array $document = null, ?Project $project = null): array
+{
+    global $osiris, $Settings, $Translations;
+    require_once BASEPATH . '/php/Modules.php';
+    require_once BASEPATH . '/php/Language.php';
+    static $moduleInstances = [], $customFields;
+    $modules = $moduleInstances[$entity] ??= new Modules(entity: $entity);
+    $customFields ??= array_column($osiris->adminFields->find()->toArray(), null, 'id');
+    $fields = array_values(array_filter($fields, fn($field) => empty($field['props']['roles'])));
+    $modules->setFields($fields);
+    $visible = $modules->getPortfolioFields();
+    $controlled = $allowed = [];
+    foreach ($modules->all_modules as $id => $definition) {
+        if (!in_array($entity, $definition['entities'] ?? [], true)) continue;
+        // These modules have a fixed API representation or cannot be published.
+        if (($definition['portfolio'] ?? false) === 'impossible') continue;
+        $keys = array_keys($definition['fields'] ?? []);
+        $controlled = array_merge($controlled, $keys);
+        if (($definition['portfolio'] ?? false) === 'always' || in_array($id, $visible, true)) $allowed = array_merge($allowed, $keys);
+    }
+    foreach ($customFields as $id => $definition) {
+        $controlled[] = $id;
+        if (in_array($id, $visible, true)) $allowed[] = $id;
+    }
+    $aliases = $entity === 'projects' ? [
+        'image' => ['image', 'img'],
+        'abstract' => ['abstract', 'teaser'],
+        'start' => ['start', 'start_date'], 'end' => ['end', 'end_date'],
+        'funding_organization' => ['funding_organization', 'scholarship'],
+    ] : ($entity === 'infrastructures' ? [
+        'type' => ['category', 'type_id'], 'infrastructure_type' => ['infrastructure_type', 'type'],
+        'collaborative' => ['collaborative', 'coordinator_institute', 'coordinator_organization'],
+    ] : []);
+    // Identifiers, dates, project memberships and enabled topics are fixed API data.
+    // Preserve them even when a module is absent or an old configuration disables it.
+    $fixed = ['id', 'start', 'end', 'start_date', 'end_date', 'year', 'month', 'day'];
+    if ($entity === 'projects') $fixed[] = 'persons';
+    if ($Settings->featureEnabled('topics')) $fixed[] = 'topics';
+    foreach (array_diff($controlled, $allowed) as $key) {
+        foreach ($aliases[$key] ?? [$key] as $property) {
+            if (in_array($property, $fixed, true)) continue;
+            unset($output[$property], $output[$property . '_en'], $output[$property . '_de']);
+        }
+    }
+    if ($document !== null) {
+        $output += array_intersect_key($document, array_flip(['start', 'end', 'start_date', 'end_date']));
+    }
+    if ($Settings->featureEnabled('topics')) {
+        if (array_key_exists('topics', $output) || array_key_exists('topics', $document ?? [])) {
+            $topics = DB::doc2Arr($output['topics'] ?? $document['topics'] ?? []);
+            // Some legacy properties already contain resolved topic records.
+            $output['topics'] = $topics && is_scalar(reset($topics))
+                ? $osiris->topics->find(['id' => ['$in' => $topics], 'inactive' => ['$ne' => true]],
+                    ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1, 'color' => 1]])->toArray()
+                : $topics;
+        }
+    } else unset($output['topics']);
+    if ($entity === 'projects' && array_key_exists('funding_organization', $output)) {
+        $output['funding_organization'] = Organization::formatLinks($osiris, $output['funding_organization'], false);
+    }
+    if ($document === null) return $output;
+
+    require_once BASEPATH . '/php/Document.php';
+    require_once BASEPATH . '/php/RichText.php';
+    static $format;
+    $format ??= new Document(false, 'list');
+    $language = ($_GET['lang'] ?? 'en') === 'all' ? OSIRIS_BASE_LANGUAGE : ($_GET['lang'] ?? 'en');
+    $format->setLanguage($language);
+    $Translations ??= new Language(BASEPATH . '/lang');
+    $output['fields'] = [];
+    foreach ($fields as $field) {
+        $id = $field['id'] ?? '';
+        if (!in_array($id, $visible, true)) continue;
+        $definition = $modules->all_modules[$id] ?? null;
+        $custom = ($field['type'] ?? '') === 'custom';
+        if ($custom) {
+            if (!isset($customFields[$id])) continue;
+            $definition = $customFields[$id];
+        } elseif (!$definition || !in_array($entity, $definition['entities'] ?? [], true)
+            || ($definition['portfolio'] ?? false) === 'impossible') continue;
+        if (in_array($id, ['topics', 'tags'], true) && !$Settings->featureEnabled($id)) continue;
+        if (in_array($id, ['persons', 'persons-role', 'persons-project'], true)) {
+            $members = [];
+            foreach ($document['persons'] ?? [] as $member) {
+                $member = DB::doc2Arr($member);
+                if (!empty($member['user'])) {
+                    $person = $osiris->persons->findOne(['username' => $member['user']]);
+                    if (!$person || !empty($person['hide']) || !empty($person['is_functional'])) continue;
+                    $member['name'] = $person['displayname'] ?? ($member['name'] ?? '');
+                }
+                unset($member['user']); // Public names, without links to internal profiles.
+                $members[] = $member;
+            }
+            $format->doc = ['persons' => $members];
+            $value = $format->get_field($id);
+        } else {
+            $value = match ($entity) {
+                'projects' => $format->getProjectField($project, $id),
+                'infrastructures' => $format->getInfrastructureField($document, $id),
+                default => $format->getEventField($document, $id, $entity),
+            };
+        }
+        if (in_array($id, ['title', 'title-loc'], true)) $value = RichText::sanitize((string) $value);
+        if ($custom && ($definition['format'] ?? '') === 'url') {
+            $url = (string) ($document[$id] ?? '');
+            $value = preg_match('~^https?://~i', $url) ? '<a href="' . e($url) . '" target="_blank" rel="noopener noreferrer">' . e($url) . '</a>' : e($url);
+        }
+        if (($custom && ($definition['format'] ?? '') === 'text-format')
+            || in_array($id, ['abstract', 'abstract-loc', 'description', 'description-loc', 'event-description'], true)) {
+            $value = RichText::render((string) $value);
+        }
+        if ($value === null || $value === '' || $value === '-') continue;
+        $props = $field['props'] ?? [];
+        $en = $custom ? $definition['name'] : $Translations->resolve($definition['label'], 'en', OSIRIS_BASE_LANGUAGE);
+        $de = $custom ? ($definition['name_de'] ?? $en) : $Translations->resolve($definition['label'], 'de', OSIRIS_BASE_LANGUAGE);
+        $en = ($props['label'] ?? '') ?: $en;
+        $de = ($props['label_de'] ?? '') ?: (($props['label'] ?? '') ?: $de);
+        $label = $custom || !empty($props['label']) || !empty($props['label_de'])
+            ? localized(['en' => $en, 'de' => $de], $language)
+            : $Translations->resolve($definition['label'], $language, OSIRIS_BASE_LANGUAGE);
+        $output['fields'][] = ['id' => $id, 'label' => $label, 'key_en' => $en, 'key_de' => $de, 'value' => $value];
+    }
+    return $output;
+}
+
+function portfolio_localized_group($group)
+{
+    return portfolio_localized_fields($group, ['name', 'description']);
+}
+
+function portfolio_localized_unit_type($unit)
+{
+    return portfolio_localized_fields($unit, ['name', 'head']);
+}
+
+function portfolio_localized_research($research)
+{
+    return portfolio_localized_fields($research, ['title', 'subtitle', 'info']);
 }
 
 function help_getProject($osiris, $id)
@@ -87,7 +236,7 @@ function help_getProject($osiris, $id)
         );
     } else {
         $result = $osiris->projects->findOne(
-            ['name' => $id],
+            ['name.en' => $id],
         );
     }
     return $result;
@@ -101,6 +250,198 @@ function help_getGroup($osiris, $id)
         $group = $osiris->groups->findOne(['id' => $id]);
     return $group;
 }
+
+Route::get('/portfolio/(initiatives|objectives)', function ($entity) {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/Initiatives.php';
+    if (!portfolio_apikey_check($_GET['apikey'] ?? null)) {
+        echo rest('You do not have permission to access these initiatives.', 0, 403);
+        return;
+    }
+    if (!$Settings->featureEnabled('initiatives') || !$Settings->featureEnabled('portal')) {
+        echo rest('Initiatives are not enabled.', 0, 404);
+        return;
+    }
+    try {
+        $filter = ['public' => true];
+        if ($entity === 'objectives') {
+            $parents = $osiris->initiatives->find(['public' => true], ['projection' => ['_id' => 1, 'public' => 1]])->toArray();
+            $parentIds = array_map('strval', array_column(array_filter($parents, fn($parent) => ($parent['public'] ?? false) === true), '_id'));
+            $parent = null;
+            if (isset($_GET['initiative'])) {
+                if (!is_string($_GET['initiative']) || !DB::is_ObjectID($_GET['initiative'])) throw new InvalidArgumentException('Invalid initiative ID.');
+                $parent = strtolower($_GET['initiative']);
+            }
+            if ($parent !== null) $parentIds = in_array($parent, $parentIds, true) ? [$parent] : [];
+            $filter['initiative'] = ['$in' => $parentIds];
+        }
+        $records = array_filter($osiris->$entity->find($filter)->toArray(), fn($record) => ($record['public'] ?? false) === true);
+        $status = $_GET['status'] ?? 'current';
+        if (!is_string($status) || !in_array($status, ['current', 'past', 'all'], true)) throw new InvalidArgumentException('Invalid status. Use current, past or all.');
+        $search = $_GET['search'] ?? '';
+        if (!is_string($search)) throw new InvalidArgumentException('Invalid search.');
+        $result = [];
+        foreach (Initiatives::sortCurrentFirst($records) as $record) {
+            $record = DB::doc2Arr($record);
+            $past = !empty($record['inactive']) || Initiatives::isExpired($record);
+            if (($status === 'current' && $past) || ($status === 'past' && !$past)) continue;
+            $output = Initiatives::portfolioMetadata($osiris, $entity, $record);
+            $text = [];
+            array_walk_recursive($output, function ($value) use (&$text) {
+                if (is_scalar($value)) $text[] = (string) $value;
+            });
+            if ($search !== '' && mb_stripos(strip_tags(implode(' ', $text)), trim($search)) === false) continue;
+            $result[] = $output;
+        }
+        echo rest($result, count($result), 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    } catch (InvalidArgumentException | JsonException $error) {
+        echo rest($error->getMessage(), 0, 400);
+    }
+});
+
+Route::get('/portfolio/(initiative|objective)/([^/]+)', function ($entity, $id) {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/Initiatives.php';
+    if (!portfolio_apikey_check($_GET['apikey'] ?? null)) {
+        echo rest('You do not have permission to access these initiatives.', 0, 403);
+        return;
+    }
+    if (!$Settings->featureEnabled('initiatives') || !$Settings->featureEnabled('portal')) {
+        echo rest('Initiatives are not enabled.', 0, 404);
+        return;
+    }
+    $entity .= 's';
+    $document = DB::is_ObjectID($id) ? $osiris->$entity->findOne(['_id' => DB::to_ObjectID($id), 'public' => true]) : null;
+    if ($document && ($document['public'] ?? false) !== true) $document = null;
+    if ($document && $entity === 'objectives') {
+        $parentId = (string) ($document['initiative'] ?? '');
+        $parent = DB::is_ObjectID($parentId) ? $osiris->initiatives->findOne(['_id' => DB::to_ObjectID($parentId), 'public' => true]) : null;
+        if (!$parent || ($parent['public'] ?? false) !== true) $document = null;
+    }
+    if (!$document) {
+        echo rest('Record not found.', 0, 404);
+        return;
+    }
+    $document = DB::doc2Arr($document);
+
+    $result = Initiatives::portfolioMetadata($osiris, $entity, $document);
+    if ($entity === 'initiatives') {
+        $result['objectives'] = [];
+        $objectives = $osiris->objectives->find(['initiative' => (string) $document['_id'], 'public' => true])->toArray();
+        foreach (Initiatives::sortCurrentFirst($objectives) as $objective) {
+            if (($objective['public'] ?? false) !== true) continue;
+            $result['objectives'][] = Initiatives::portfolioMetadata($osiris, 'objectives', DB::doc2Arr($objective));
+        }
+    }
+
+    $result['numbers'] = [];
+    if ($entity === 'initiatives') $result['numbers']['objectives'] = count($result['objectives']);
+    foreach (['publications', 'activities', 'projects', 'events', 'infrastructures'] as $content) {
+        $result['numbers'][$content] = 0;
+        $feature = match ($content) {
+            'projects', 'infrastructures' => $content,
+            default => null
+        };
+        if ($feature !== null && !$Settings->featureEnabled($feature)) continue;
+        $collection = match ($content) {
+            'publications' => 'activities',
+            'events' => 'conferences',
+            default => $content
+        };
+        $filter = [$entity => (string) $document['_id']];
+        if (in_array($content, ['publications', 'activities'], true)) {
+            // Match the visibility rules of the corresponding related-content endpoints.
+            $filter += ['hide' => ['$ne' => true], 'subtype' => ['$in' => $Settings->getActivitiesPortfolio($content === 'publications')]];
+            $filter['type'] = $content === 'publications' ? 'publication' : ['$ne' => 'publication'];
+            if ($Settings->featureEnabled('quality-workflow')) {
+                $visibility = $Settings->get('portfolio-workflow-visibility', 'all');
+                if ($visibility === 'only-approved') $filter['workflow.status'] = 'verified';
+                elseif ($visibility === 'approved-or-empty') $filter['$or'] = [['workflow' => ['$exists' => false]], ['workflow.status' => 'verified'], ['workflow.status' => ['$exists' => false]]];
+            }
+        } else $filter['public'] = true;
+        if ($content === 'publications') $publicationFilter = $filter;
+        $result['numbers'][$content] = $osiris->$collection->countDocuments($filter);
+    }
+    if ($Settings->featureEnabled('spectrum') && $Settings->featureEnabled('portfolio-spectrum')) {
+        require_once BASEPATH . '/php/Spectrum.php';
+        $result['spectrum'] = Spectrum::retrieve($osiris, $entity, (string) $document['_id'], $publicationFilter);
+    }
+    echo rest($result, 1, 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+});
+
+Route::get('/portfolio/(initiative|objective)/([^/]+)/(publications|activities|all-activities|projects|events|infrastructures)', function ($entity, $id, $relation) {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/Initiatives.php';
+    if (!portfolio_apikey_check($_GET['apikey'] ?? null)) {
+        echo rest('You do not have permission to access these initiatives.', 0, 403);
+        return;
+    }
+    if (!$Settings->featureEnabled('initiatives') || !$Settings->featureEnabled('portal')) {
+        echo rest('Initiatives are not enabled.', 0, 404);
+        return;
+    }
+    $entity .= 's';
+    $document = DB::is_ObjectID($id) ? $osiris->$entity->findOne(['_id' => DB::to_ObjectID($id), 'public' => true]) : null;
+    if ($document && ($document['public'] ?? false) !== true) $document = null;
+    if ($document && $entity === 'objectives') {
+        $parentId = (string) ($document['initiative'] ?? '');
+        $parent = DB::is_ObjectID($parentId) ? $osiris->initiatives->findOne(['_id' => DB::to_ObjectID($parentId), 'public' => true]) : null;
+        if (!$parent || ($parent['public'] ?? false) !== true) $document = null;
+    }
+    if (!$document) {
+        echo rest('Record not found.', 0, 404);
+        return;
+    }
+    $document = DB::doc2Arr($document);
+    try {
+        $content = in_array($relation, ['publications', 'all-activities'], true) ? 'activities' : $relation;
+        $collection = $content === 'events' ? 'conferences' : $content;
+        $feature = match ($content) {
+            'projects' => 'projects',
+            'infrastructures' => 'infrastructures',
+            default => null
+        };
+        if ($feature !== null && !$Settings->featureEnabled($feature)) {
+            echo rest([], 0, 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            return;
+        }
+        $filter = [$entity => (string) $document['_id']];
+        if ($content === 'activities') {
+            $filter += ['hide' => ['$ne' => true], 'subtype' => ['$in' => $Settings->getActivitiesPortfolio($relation !== 'activities')]];
+            if ($relation === 'publications') $filter['type'] = 'publication';
+            elseif ($relation === 'activities') $filter['type'] = ['$ne' => 'publication'];
+            if ($Settings->featureEnabled('quality-workflow')) {
+                $visibility = $Settings->get('portfolio-workflow-visibility', 'all');
+                if ($visibility === 'only-approved') $filter['workflow.status'] = 'verified';
+                elseif ($visibility === 'approved-or-empty') $filter['$or'] = [['workflow' => ['$exists' => false]], ['workflow.status' => 'verified'], ['workflow.status' => ['$exists' => false]]];
+            }
+        } else $filter['public'] = true;
+        $fields = [
+            'activities' => ['title', 'type', 'subtype', 'year', 'month', 'day', 'start', 'end', 'start_date', 'end_date', 'doi', 'topics', 'rendered.portfolio', 'rendered.plain'],
+            'projects' => ['name', 'title', 'abstract', 'acronym', 'start', 'end', 'start_date', 'end_date', 'topics'],
+            'events' => ['title', 'title_full', 'description', 'start', 'end', 'location', 'country', 'url', 'type', 'topics'],
+            'infrastructures' => ['id', 'name', 'subtitle', 'description', 'start_date', 'end_date', 'type', 'topics'],
+        ];
+        $options = ['sort' => ['year' => -1, 'start_date' => -1, 'start' => -1], 'projection' => array_fill_keys(array_merge(['_id'], $fields[$content]), 1)];
+        $result = [];
+        foreach ($osiris->$collection->find($filter, $options) as $record) {
+            $record = DB::doc2Arr($record);
+            $keys = array_merge(['_id'], array_map(fn($key) => explode('.', $key)[0], $fields[$content]));
+            $record = array_intersect_key($record, array_flip($keys));
+            $record['id'] = (string) ($record['id'] ?? $record['_id']);
+            unset($record['_id']);
+            if ($content === 'activities') {
+                $record['html'] = $record['rendered']['portfolio'] ?? '';
+                $record['search'] = $record['rendered']['plain'] ?? '';
+                unset($record['rendered']);
+            }
+            $result[] = apiLocalizedFields($record, ['name', 'title', 'subtitle', 'abstract', 'description']);
+        }
+        echo rest($result, count($result), 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    } catch (InvalidArgumentException | JsonException $error) {
+        echo rest($error->getMessage(), 0, 400);
+    }
+});
 
 Route::get('/portfolio/settings', function () {
     error_reporting(E_ERROR | E_PARSE);
@@ -116,6 +457,7 @@ Route::get('/portfolio/settings', function () {
     $result = [
         'version' => OSIRIS_VERSION,
         'features' => [
+            'initiatives' => $Settings->featureEnabled('initiatives') && $Settings->featureEnabled('portal'),
             'projects' => $Settings->featureEnabled('projects'),
             'infrastructures' => $Settings->featureEnabled('infrastructures'),
             'topics' => $Settings->featureEnabled('topics'),
@@ -140,6 +482,11 @@ Route::get('/portfolio/settings', function () {
     $infrastructureLabel = $Settings->get('infrastructures_label');
     if (!empty($infrastructureLabel) && isset($infrastructureLabel['en'])) {
         $labels['infrastructures'] = $infrastructureLabel;
+    }
+    foreach (['initiatives' => 'common.initiatives', 'objectives' => 'initiatives.objectives'] as $key => $translationKey) {
+        foreach (array_unique(array_merge(['en', 'de'], $Settings->contentLanguages())) as $language) {
+            $labels[$key][$language] = $Translations->resolve($translationKey, $language, OSIRIS_BASE_LANGUAGE);
+        }
     }
     $result['labels'] = $labels;
 
@@ -197,6 +544,7 @@ Route::get('/portfolio/topic/([^/]*)', function ($id) {
             'hide' => ['$ne' => true]
         ]),
         'persons' => $osiris->persons->count([
+            'is_functional' => ['$ne' => true],
             'topics' => $id,
             'is_active' => ['$ne' => false],
             'hide' => ['$ne' => true]
@@ -237,25 +585,13 @@ Route::get('/portfolio/topic/([^/]*)', function ($id) {
 
     if ($Settings->featureEnabled('news', true)) {
         $filter = [
-            'visibility' => 'public',
             'date' => ['$lte' => date('Y-m-d')],
             'topics' => $id
         ];
-        $news = $osiris->news->find(
-            $filter,
-            [
-                'sort' => ['date' => -1],
-                'projection' => [
-                    '_id' => 0,
-                    'id' => ['$toString' => '$_id'],
-                    'title' => 1,
-                    'title_de' => 1,
-                    'teaser' => 1,
-                    'teaser_de' => 1,
-                    'date' => 1
-                ]
-            ]
-        )->toArray();
+        $news = Portfolio::newsListing($osiris->news->find(
+            $Settings->getNewsPortfolioFilter($filter),
+            ['sort' => ['date' => -1], 'projection' => Portfolio::newsProjection()]
+        ), $Settings->getNewsOutlets());
         $result['news'] = $news;
     }
 
@@ -280,6 +616,7 @@ Route::get('/portfolio/units', function () {
         // ['hide' => ['$ne' => true]],
         ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1, 'parent' => 1, 'unit' => 1, 'level' => 1, 'hide' => 1, 'order' => 1]]
     )->toArray();
+    $result = array_map('portfolio_localized_group', $result);
     echo rest($result);
 });
 
@@ -306,7 +643,7 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
 
 
     $unit = $Groups->getUnit($group['unit'] ?? null);
-    $group['unit'] = $unit;
+    $group['unit'] = portfolio_localized_unit_type($unit);
 
     $uploadsUrl = rtrim(
         $Settings->getRequestScheme() . '://' . ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost') . ROOTPATH,
@@ -354,7 +691,7 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
         $group['heads'] = [];
         foreach ($head as $h) {
             $p = $DB->getPerson($h);
-            if (empty($p) || ($p['hide'] ?? false)) continue;
+            if (empty($p) || !empty($p['is_functional']) || ($p['hide'] ?? false)) continue;
 
             if ($p['public_image'] ?? false) {
                 $img = $Settings->printProfilePicture($p['username'], 'profile-img small');
@@ -365,20 +702,20 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
                 'id' => strval($p['_id']),
                 'name' => $p['displayname'],
                 'img' => $img,
-                'position' => $p['position'],
-                'position_de' => $p['position_de'] ?? null,
+                'position' => apiLocalized($p['position'] ?? ''),
             ];
         }
     }
 
-    $group['parent_details'] = $osiris->groups->findOne(
+    $group['parent_details'] = portfolio_localized_group($osiris->groups->findOne(
         ['id' => $group['parent']],
         ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1, 'level' => 1, 'hide' => 1]]
-    );
+    ));
     $group['children'] = $osiris->groups->find(
         ['parent' => $group['id'], 'hide' => ['$ne' => true]],
         ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1, 'level' => 1, 'hide' => 1]]
     )->toArray();
+    $group['children'] = array_map('portfolio_localized_group', $group['children']);
 
     if (isset($group['topics']) && !empty($group['topics'])) {
         $topics = $osiris->topics->find(
@@ -391,14 +728,7 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
     $research = [];
     if (isset($group['research'])) {
         foreach ($group['research'] as $key => $value) {
-            $res = [
-                'title' => $value['title'] ?? '',
-                'title_de' => $value['title_de'] ?? null,
-                'subtitle' => $value['subtitle'] ?? '',
-                'subtitle_de' => $value['subtitle_de'] ?? null,
-                'info' => $value['info'] ?? '',
-                'info_de' => $value['info_de'] ?? null,
-            ];
+            $res = portfolio_localized_research($value);
             if (!empty($value['activities'])) {
                 $res['activities'] = [];
                 foreach ($value['activities'] as $a) {
@@ -420,7 +750,8 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
     $numbers = [];
     $child_ids = $Groups->getChildren($id);
 
-    if (isset($group['description']) || isset($group['description_de']) || !empty($group['images'])) {
+    $group = portfolio_localized_group($group);
+    if (!empty($group['description']) || !empty($group['images'])) {
         $numbers['general'] = 1;
     }
     if (!empty($group['research'] ?? null)) {
@@ -428,6 +759,7 @@ Route::get('/portfolio/unit/([^/]*)', function ($id) {
     }
 
     $numbers['persons'] = $osiris->persons->count([
+        'is_functional' => ['$ne' => true],
         'units' => [
             '$elemMatch' => [
                 'unit' => ['$in' => $child_ids],
@@ -560,16 +892,7 @@ Route::get('/portfolio/unit/([^/]*)/research', function ($id) {
 
     $research = [];
     if (isset($group['research'])) foreach ($group['research'] as $key => $value) {
-        $res = [
-            'title' => $value['title'] ?? '',
-            'title_de' => $value['title_de'] ?? '',
-            'subtitle' => $value['subtitle'] ?? '',
-            'subtitle_de' => $value['subtitle_de'] ?? '',
-            // 'info' => (!empty($value['info'] ?? '') ? $parsedown->text($value['info']) : null),
-            'info' => $value['info'] ?? '',
-            // 'info_de' => (!empty($value['info_de'] ?? '') ? $parsedown->text($value['info_de']) : null)
-            'info_de' => $value['info_de'] ?? '',
-        ];
+        $res = portfolio_localized_research($value);
         if (!empty($value['activities'])) {
             $res['activities'] = [];
             foreach ($value['activities'] as $a) {
@@ -618,7 +941,7 @@ Route::get('/portfolio/unit/([^/]*)/numbers', function ($id) {
         DB::doc2Arr($group['images'] ?? []),
         fn($image) => !empty($image['public'])
     );
-    if (isset($group['description']) || isset($group['description_de']) || !empty($publicImages)) {
+    if (!empty(localized($group['description'] ?? [])) || !empty($publicImages)) {
         $numbers['general'] = 1;
     }
     if (!empty($group['research'] ?? null)) {
@@ -626,6 +949,7 @@ Route::get('/portfolio/unit/([^/]*)/numbers', function ($id) {
     }
 
     $person_filter = [
+        'is_functional' => ['$ne' => true],
         'units' => [
             '$elemMatch' => [
                 'unit' => ['$in' => $child_ids],
@@ -738,6 +1062,10 @@ Route::get('/portfolio/(publications|activities|all-activities)', function ($typ
         $filter['subtype'] = ['$in' => $Settings->getActivitiesPortfolio(true)];
     }
 
+    if ($type != 'publications' && isset($_GET['type'])) {
+        $filter['type'] = $_GET['type'];
+    }
+
     if ($Settings->featureEnabled('quality-workflow')) {
         $visibility = $Settings->get('portfolio-workflow-visibility', 'all');
         if ($visibility == 'only-approved') {
@@ -768,6 +1096,11 @@ Route::get('/portfolio/(publications|activities|all-activities)', function ($typ
             'year' => 1,
             'month' => 1,
             'day' => 1,
+            ...($Settings->featureEnabled('topics') ? ['topics' => 1] : []),
+            'start' => 1,
+            'end' => 1,
+            'start_date' => 1,
+            'end_date' => 1,
             'icon' => '$rendered.icon',
             'affiliated' => 1
         ]
@@ -818,7 +1151,7 @@ Route::get('/portfolio/(unit|person|project|topic)/([^/]*)/(publications|activit
         ];
     } elseif ($context == 'person') {
         $id = DB::to_ObjectID($id);
-        $person = $osiris->persons->findOne(['_id' => $id]);
+        $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
         if (empty($person)) {
             echo rest('Person not found', 0, 404);
             die;
@@ -864,6 +1197,11 @@ Route::get('/portfolio/(unit|person|project|topic)/([^/]*)/(publications|activit
             'year' => 1,
             'month' => 1,
             'day' => 1,
+            ...($Settings->featureEnabled('topics') ? ['topics' => 1] : []),
+            'start' => 1,
+            'end' => 1,
+            'start_date' => 1,
+            'end_date' => 1,
             'icon' => '$rendered.icon',
         ]
     ];
@@ -896,7 +1234,11 @@ Route::get('/portfolio/(unit|person)/([^/]*)/teaching', function ($context, $id)
         $filter['$and'][] = ['units' => ['$in' => $child_ids]];
     } else {
         $id = DB::to_ObjectID($id);
-        $person = $osiris->persons->findOne(['_id' => $id]);
+        $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
+        if (empty($person)) {
+            echo rest('Person not found', 0, 404);
+            return;
+        }
         $id = $person['username'];
         $filter['$and'][] = ['rendered.users' => $id];
     }
@@ -956,7 +1298,7 @@ Route::get('/portfolio/(person)/([^/]*)/infrastructures', function ($context, $i
     $Infra = new Infrastructure();
 
     $id = DB::to_ObjectID($id);
-    $person = $osiris->persons->findOne(['_id' => $id]);
+    $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
     if (empty($person)) {
         echo rest('Person not found', 0, 404);
         die;
@@ -995,7 +1337,7 @@ Route::get('/portfolio/(person)/([^/]*)/infrastructures', function ($context, $i
         }
         $result[] = [
             'id' => $infrastructure['id'],
-            'name' => $infrastructure['name'],
+            'name' => apiLocalized($infrastructure['name']),
             'role' => $Infra->getRole($p['role'] ?? null),
             'start' => $self['start'] ?? '',
             'end' => $self['end'] ?? '',
@@ -1031,7 +1373,11 @@ Route::get('/portfolio/(unit|person|topic)/([^/]*)/projects', function ($context
         $filter['units'] = ['$in' => $child_ids];
     } elseif ($context == 'person') {
         $id = DB::to_ObjectID($id);
-        $person = $osiris->persons->findOne(['_id' => $id]);
+        $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $id]);
+        if (empty($person)) {
+            echo rest('Person not found', 0, 404);
+            return;
+        }
         $id = $person['username'];
         $filter['persons.user'] =  $id;
     } elseif ($context == 'topic') {
@@ -1073,6 +1419,8 @@ Route::get('/portfolio/(unit|person|topic)/([^/]*)/projects', function ($context
 
     // Add projectTypes info based on type key
     foreach ($result as &$project) {
+        $project = portfolio_localized_fields($project, ['name', 'title', 'abstract']);
+        $project['funding_organization'] = Organization::formatLinks($osiris, $project['funding_organization'] ?? [], false);
         if (isset($project['type']) && isset($projectTypes[$project['type']])) {
             $project['type_details'] = $projectTypes[$project['type']];
             $project['type'] = $projectTypes[$project['type']]['name'];
@@ -1123,6 +1471,7 @@ Route::get('/portfolio/(unit|topic)/([^/]*)/staff', function ($context, $id) {
         die;
     }
 
+    $filter['is_functional'] = ['$ne' => true];
     $persons = $osiris->persons->find(
         $filter,
         ['sort' => ['last' => 1]]
@@ -1138,8 +1487,7 @@ Route::get('/portfolio/(unit|topic)/([^/]*)/staff', function ($context, $id) {
         $row = [
             'displayname' => ($person['first'] ?? '') . ' ' . $person['last'],
             'academic_title' => $person['academic_title'],
-            'position' => $person['position'],
-            'position_de' => $person['position_de'],
+            'position' => apiLocalized($person['position'] ?? ''),
             // 'depts' => $units,
             'lastname' => $person['last'],
             'firstname' => $person['first'] ?? ''
@@ -1175,7 +1523,7 @@ Route::get('/portfolio/topic/([^/]*)/units', function ($id) {
     // add head info and unit details
     foreach ($units as &$unit) {
         $u = $Groups->getUnit($unit['unit'] ?? null);
-        $unit['unit'] = $u;
+        $unit['unit'] = portfolio_localized_unit_type($u);
 
         $head = $unit['head'] ?? [];
         if (is_string($head)) $head = [$head];
@@ -1186,7 +1534,7 @@ Route::get('/portfolio/topic/([^/]*)/units', function ($id) {
             $unit['heads'] = [];
             foreach ($head as $h) {
                 $p = $DB->getPerson($h);
-                if (empty($p) || ($p['hide'] ?? false)) continue;
+                if (empty($p) || !empty($p['is_functional']) || ($p['hide'] ?? false)) continue;
 
                 if ($p['public_image'] ?? false) {
                     $img = $Settings->printProfilePicture($p['username'], 'profile-img small');
@@ -1197,11 +1545,11 @@ Route::get('/portfolio/topic/([^/]*)/units', function ($id) {
                     'id' => strval($p['_id']),
                     'name' => $p['displayname'],
                     'img' => $img,
-                    'position' => $p['position'],
-                    'position_de' => $p['position_de'] ?? null,
+                    'position' => apiLocalized($p['position'] ?? ''),
                 ];
             }
         }
+        $unit = portfolio_localized_group($unit);
     }
     unset($unit);
     echo rest($units);
@@ -1227,7 +1575,7 @@ Route::get('/portfolio/project/([^/]*)/staff', function ($id) {
     //     'is_active' => ['$ne'=>false], 'hide'=>['$ne'=>true]
     // ];
     $project = help_getProject($osiris, $id);
-    if (empty($project)) {
+    if (empty($project) || !($project['public'] ?? false)) {
         echo rest('Project not found', 0, 404);
         die;
     }
@@ -1248,12 +1596,11 @@ Route::get('/portfolio/project/([^/]*)/staff', function ($id) {
 
     foreach ($persons as $p) {
         $person = $DB->getPerson($p['user']);
-        if (empty($person) || ($person['hide'] ?? false)) continue;
+        if (empty($person) || !empty($person['is_functional']) || ($person['hide'] ?? false)) continue;
         $row = [
             'displayname' => $person['displayname'],
             'academic_title' => $person['academic_title'],
-            'position' => $person['position'],
-            'position_de' => $person['position_de'],
+            'position' => apiLocalized($person['position'] ?? ''),
             'depts' => []
         ];
         // if ($person['public_image'] ?? false) {
@@ -1268,10 +1615,7 @@ Route::get('/portfolio/project/([^/]*)/staff', function ($id) {
             foreach ($person['depts'] as $d) {
                 $dept = $Groups->getGroup($d);
                 if ($dept['level'] !== 1) continue;
-                $row['depts'][$d] = [
-                    'en' => $dept['name'],
-                    'de' => $dept['name_de']
-                ];
+                $row['depts'][$d] = apiLocalized($dept['name']);
             }
         }
         $result[] = $row;
@@ -1279,45 +1623,49 @@ Route::get('/portfolio/project/([^/]*)/staff', function ($id) {
     echo rest($result);
 });
 
-Route::get('/portfolio/activity/([^/]*)', function ($id) {
-    error_reporting(E_ERROR | E_PARSE);
-    include(BASEPATH . '/php/init.php');
-    if (!portfolio_apikey_check($_GET['apikey'] ?? null)) {
-        echo return_permission_denied();
-        die;
-    }
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: GET');
-    header('Access-Control-Allow-Headers: Origin, X-Requested-With, Content-Type, Accept, Authorization');
-    header('Content-Type: application/json');
-    include(BASEPATH . '/php/Modules.php');
-    $portfolio_types = $Settings->getActivitiesPortfolio(true);
-    $mongo_id = DB::to_ObjectID($id);
-    $result = [];
-    $doc = $osiris->activities->findOne(
-        ['_id' => $mongo_id]
-    );
-    if (empty($doc) || ($doc['hide'] ?? false) || !in_array($doc['subtype'], $portfolio_types)) {
-        echo rest('Activity not found', 0, 404);
-        die;
-    }
+function portfolio_activity_filter($Settings, array $portfolio_types): array
+{
+    $filter = [
+        'hide' => ['$ne' => true],
+        'subtype' => ['$in' => $portfolio_types]
+    ];
 
     if ($Settings->featureEnabled('quality-workflow')) {
         $visibility = $Settings->get('portfolio-workflow-visibility', 'all');
         if ($visibility == 'only-approved') {
-            if (($doc['workflow']['status'] ?? '') != 'verified') {
-                echo rest('Activity not found', 0, 404);
-                die;
-            }
+            $filter['workflow.status'] = 'verified';
         } elseif ($visibility == 'approved-or-empty') {
-            if (isset($doc['workflow']['status']) && $doc['workflow']['status'] != 'verified') {
-                echo rest('Activity not found', 0, 404);
-                die;
-            }
+            $filter['$or'] = [
+                ['workflow' => ['$exists' => false]],
+                ['workflow.status' => 'verified'],
+                ['workflow.status' => ['$exists' => false]]
+            ];
         }
     }
+
+    return $filter;
+}
+
+function portfolio_activity_batch_limit($value): int
+{
+    $limit = intval($value ?? 100);
+    if ($limit < 1) $limit = 100;
+    return min($limit, 500);
+}
+
+function portfolio_activity_detail($doc, array $portfolio_types): array
+{
+    global $DB, $Groups, $Settings, $osiris;
+
+    $mongo_id = $doc['_id'];
+    $id = strval($mongo_id);
+    include_once(BASEPATH . '/php/Document.php');
+    $Format = new Document();
+    $Format->setDocument($doc);
+    $Format->setLanguage($_GET['lang'] ?? 'en');
+
     $result = [
-        'id' => strval($doc['_id']),
+        'id' => $id,
         'type' => $doc['type'],
         'subtype' => $doc['subtype'],
         'year' => $doc['year'] ?? null,
@@ -1325,21 +1673,40 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
         'abstract' => $doc['abstract'] ?? null,
         'doi' => $doc['doi'] ?? null,
         'pubmed' => $doc['pubmed'] ?? null,
-        'title' => $doc['rendered']['title'],
+        'title' => $Format->getTitle(),
         'authors' => [],
         'depts' => [],
         'projects' => [],
         'affiliated' => false,
-        'typeStr' => $doc['rendered']['type'] ?? $doc['type'],
-        'subtypeStr' => $doc['rendered']['subtype'] ?? $doc['subtype']
+        'typeStr' => $Format->activity_type(),
+        'subtypeStr' => $Format->activity_subtype()
     ];
 
-    foreach ($doc['authors'] as $a) {
-        if ($a['aoi']) $result['affiliated'] = true;
+    $result += array_intersect_key(DB::doc2Arr($doc), array_flip(['day', 'start', 'end', 'start_date', 'end_date']));
+
+    $authors = DB::doc2Arr($doc['authors'] ?? []);
+    $author_usernames = [];
+    foreach ($authors as $author) {
+        if (!empty($author['user'])) $author_usernames[] = $author['user'];
+    }
+    $author_usernames = array_values(array_unique($author_usernames));
+    $persons_by_username = [];
+    if (!empty($author_usernames)) {
+        $persons = $osiris->persons->find(
+            ['is_functional' => ['$ne' => true], 'username' => ['$in' => $author_usernames]],
+            ['projection' => ['_id' => 1, 'username' => 1, 'orcid' => 1, 'hide' => 1]]
+        )->toArray();
+        foreach ($persons as $person) {
+            $persons_by_username[$person['username']] = $person;
+        }
+    }
+
+    foreach ($authors as $a) {
+        if ($a['aoi'] ?? false) $result['affiliated'] = true;
         $i = null;
         $orcid = $a['orcid'] ?? null;
         if (!empty($a['user'])) {
-            $person = $DB->getPerson($a['user']);
+            $person = $persons_by_username[$a['user']] ?? null;
             if (!empty($person) && !($person['hide'] ?? false)) $i = strval($person['_id']);
             if (empty($orcid) && !empty($person['orcid'])) $orcid = $person['orcid'];
         }
@@ -1350,8 +1717,8 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
         ];
     }
 
-    foreach ($doc['editors'] as $e) {
-        if ($e['aoi']) $result['affiliated'] =  true;
+    foreach (DB::doc2Arr($doc['editors'] ?? []) as $editor) {
+        if ($editor['aoi'] ?? false) $result['affiliated'] = true;
     }
 
     $depts = [];
@@ -1359,47 +1726,52 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
         foreach ($doc['units'] as $d) {
             $dept = $Groups->getGroup($d);
             if ($dept['level'] !== 1) continue;
-            $depts[$d] = [
-                'en' => $dept['name'],
-                'de' => $dept['name_de']
-            ];
+            $depts[$d] = apiLocalized($dept['name']);
         }
     }
     $result['depts'] = $depts;
 
     if (!empty($doc['projects'])) {
-        $projects = [];
-        foreach ($doc['projects'] as $p) {
-            $project = $DB->getProject($p);
-            if (empty($project)) continue;
-            $projects[] = [
-                'id' => strval($project['_id']),
-                'name' => $project['name'],
-                'title' => $project['title'],
-                'funder' => $project['funder'],
-                'funding_organization' => $project['funding_organization'],
-                'funding_number' => $project['funding_number'],
-                'role' => $project['role'],
-                'start' => $project['start'],
-                'end' => $project['end']
+        $project_ids = DB::doc2Arr($doc['projects']);
+        $project_docs = $osiris->projects->find(
+            ['_id' => ['$in' => $project_ids], 'public' => true],
+            ['projection' => [
+                '_id' => 0,
+                'id' => ['$toString' => '$_id'],
+                'name' => 1,
+                'title' => 1,
+                'funder' => 1,
+                'funding_organization' => 1,
+                'funding_number' => 1,
+                'role' => 1,
+                'start' => 1,
+                'end' => 1
+            ]]
+        )->toArray();
+
+        foreach ($project_docs as $project) {
+            $result['projects'][] = [
+                'id' => $project['id'],
+                'name' => apiLocalized($project['name'] ?? ''),
+                'title' => apiLocalized($project['title'] ?? ''),
+                'funder' => $project['funder'] ?? null,
+                'funding_organization' => Organization::formatLinks($osiris, $project['funding_organization'] ?? [], false),
+                'funding_number' => $project['funding_number'] ?? null,
+                'role' => $project['role'] ?? null,
+                'start' => $project['start'] ?? null,
+                'end' => $project['end'] ?? null
             ];
         }
-        $result['projects'] = $projects;
     }
 
-    $Format = new Document;
-    $Format->setDocument($doc);
-    $selected = $Format->subtypeArr['modules'] ?? array();
+    $selected = Document::getFieldIds($Format->subtypeArr['fields'] ?? [], true);
     $Modules = new Modules($doc);
 
     $Format->usecase = "list";
     $portfolio_fields = $Modules->getPortfolioFields();
 
-    
-    // $hidden_modules = ['authors', "editors", "supervisors", "semester-select", 'abstract', 'doi', 'pubmed', 'depts', 'projects', 'correction', 'epub', 'title'];
     $fields = [];
     foreach ($selected as $module) {
-        if (str_ends_with($module, '*')) $module = str_replace('*', '', $module);
         if (!in_array($module, $portfolio_fields)) continue;
         if ($module == 'teaching-course' && isset($doc['module_id'])) :
             $teaching = $DB->getConnected('teaching', $doc['module_id']);
@@ -1416,8 +1788,29 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
             $names = [];
             $orgs = [];
             $arr = $module == 'organizations' ? ($doc['organizations'] ?? []) : (isset($doc['organization']) ? [$doc['organization']] : []);
+            $arr = DB::doc2Arr($arr);
+            $organization_ids = [];
             foreach ($arr as $o) {
-                $org = $DB->getConnected('organization', $o);
+                if (DB::is_ObjectID($o)) $organization_ids[] = DB::to_ObjectID($o);
+            }
+            $organizations_by_id = [];
+            if (!empty($organization_ids)) {
+                $organization_docs = $osiris->organizations->find(
+                    ['_id' => ['$in' => $organization_ids]],
+                    ['projection' => [
+                        'name' => 1,
+                        'country' => 1,
+                        'location' => 1,
+                        'synonyms' => 1,
+                        'ror' => 1
+                    ]]
+                )->toArray();
+                foreach ($organization_docs as $organization) {
+                    $organizations_by_id[strval($organization['_id'])] = $organization;
+                }
+            }
+            foreach ($arr as $o) {
+                $org = $organizations_by_id[strval($o)] ?? null;
                 if (!empty($org)) {
                     $names[] = $org['name'];
                     $orgs[] = [
@@ -1462,19 +1855,33 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
     $result['fields'] = $fields;
 
     // bibtex format
-    $result['print'] = $doc['rendered']['print'];
+    $result['print'] = $Format->format();
     $result['bibtex'] = $Format->bibtex();
     $result['ris'] = $Format->ris();
 
-    if (isset($doc['infrastructures']) && !empty($doc['infrastructures']) && $Settings->featureEnabled('infrastructures')) {
+    if (!empty($doc['infrastructures']) && $Settings->featureEnabled('infrastructures')) {
         $result['infrastructures'] = [];
-        foreach ($doc['infrastructures'] as $infra_id) {
-            $infrastructure = $osiris->infrastructures->findOne(['id' => $infra_id]);
-            if (empty($infrastructure)) continue;
+        $infrastructure_ids = array_values(array_unique(DB::doc2Arr($doc['infrastructures'])));
+        $infrastructures = $osiris->infrastructures->find(
+            ['id' => ['$in' => $infrastructure_ids], 'public' => true],
+            ['projection' => [
+                '_id' => 0,
+                'id' => 1,
+                'name' => 1,
+                'subtitle' => 1,
+                'start_date' => 1,
+                'end_date' => 1
+            ]]
+        )->toArray();
+        $infrastructures = array_column($infrastructures, null, 'id');
+
+        foreach ($infrastructure_ids as $infra_id) {
+            $infrastructure = $infrastructures[$infra_id] ?? null;
+            if ($infrastructure === null) continue;
             $result['infrastructures'][] = [
                 'id' => $infrastructure['id'],
-                'name' => $infrastructure['name'],
-                'subtitle' => $infrastructure['subtitle'] ?? null,
+                'name' => apiLocalized($infrastructure['name']),
+                'subtitle' => apiLocalized($infrastructure['subtitle'] ?? ''),
                 'start' => $infrastructure['start_date'] ?? null,
                 'end' => $infrastructure['end_date'] ?? null,
             ];
@@ -1482,7 +1889,7 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
     }
 
     // add topic details
-    if (isset($doc['topics']) && !empty($doc['topics'])) {
+    if ($Settings->featureEnabled('topics') && !empty($doc['topics'])) {
         $topics = $osiris->topics->find(
             ['id' => ['$in' => $doc['topics']], 'inactive' => ['$ne' => true]],
             ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1, 'color' => 1]]
@@ -1494,18 +1901,35 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
     $connected_activities = $osiris->activitiesConnections->find(
         ['$or' => [['source_id' => $mongo_id], ['target_id' => $mongo_id]]]
     )->toArray();
+    $connected_activity_ids = [];
+    foreach ($connected_activities as $connection) {
+        $reverse = ($connection['target_id'] == $mongo_id);
+        $connected_id = $reverse ? $connection['source_id'] : $connection['target_id'];
+        $connected_activity_ids[strval($connected_id)] = $connected_id;
+    }
+    $connected_activity_docs = [];
+    if (!empty($connected_activity_ids)) {
+        $connected_filter = portfolio_activity_filter($Settings, $portfolio_types);
+        $connected_filter['_id'] = ['$in' => array_values($connected_activity_ids)];
+        $documents = $osiris->activities->find(
+            $connected_filter,
+            ['projection' => [
+                'rendered' => 1,
+                'subtype' => 1,
+                'hide' => 1
+            ]]
+        )->toArray();
+        foreach ($documents as $document) {
+            $connected_activity_docs[strval($document['_id'])] = $document;
+        }
+    }
     $result['connected_activities'] = [];
     foreach ($connected_activities as $conn) {
         $reverse = ($conn['target_id'] == $mongo_id);
-        $con_doc = $osiris->activities->findOne(['_id' => $reverse ? $conn['source_id'] : $conn['target_id']], ['projection' => [
-            'rendered' => 1,
-            'subtype' => 1,
-            'hide' => 1
-        ]]);
+        $connected_id = $reverse ? $conn['source_id'] : $conn['target_id'];
+        $con_doc = $connected_activity_docs[strval($connected_id)] ?? null;
+        if (empty($con_doc)) continue;
         $conLabel = $Format->getRelationshipLabel($conn['relationship'], $reverse);
-        if (empty($con_doc) || ($con_doc['hide'] ?? false) || !in_array($con_doc['subtype'], $portfolio_types)) {
-            continue;
-        }
         $result['connected_activities'][] = [
             'id' => strval($con_doc['_id']),
             'icon' => $con_doc['rendered']['icon'],
@@ -1523,29 +1947,94 @@ Route::get('/portfolio/activity/([^/]*)', function ($id) {
 
     if ($Settings->featureEnabled('news', true)) {
         $filter = [
-            'visibility' => 'public',
             'date' => ['$lte' => date('Y-m-d')],
             'activities' => $id
         ];
-        $news = $osiris->news->find(
-            $filter,
-            [
-                'sort' => ['date' => -1],
-                'projection' => [
-                    '_id' => 0,
-                    'id' => ['$toString' => '$_id'],
-                    'title' => 1,
-                    'title_de' => 1,
-                    'teaser' => 1,
-                    'teaser_de' => 1,
-                    'date' => 1
-                ]
-            ]
-        )->toArray();
+        $news = Portfolio::newsListing($osiris->news->find(
+            $Settings->getNewsPortfolioFilter($filter),
+            ['sort' => ['date' => -1], 'projection' => Portfolio::newsProjection()]
+        ), $Settings->getNewsOutlets());
         $result['news'] = $news;
     }
 
-    echo rest($result);
+    return $result;
+}
+
+Route::get('/portfolio/activity/([^/]*)', function ($id) {
+    error_reporting(E_ERROR | E_PARSE);
+    include(BASEPATH . '/php/init.php');
+    if (!portfolio_apikey_check($_GET['apikey'] ?? null)) {
+        echo return_permission_denied();
+        die;
+    }
+    include(BASEPATH . '/php/Modules.php');
+
+    $portfolio_types = $Settings->getActivitiesPortfolio(true);
+    $filter = portfolio_activity_filter($Settings, $portfolio_types);
+    $filter['_id'] = DB::to_ObjectID($id);
+    $doc = $osiris->activities->findOne($filter);
+    if (empty($doc)) {
+        echo rest('Activity not found', 0, 404);
+        die;
+    }
+
+    echo rest(portfolio_activity_detail($doc, $portfolio_types));
+});
+
+Route::get('/portfolio/activities/details', function () {
+    error_reporting(E_ERROR | E_PARSE);
+    include(BASEPATH . '/php/init.php');
+    if (!portfolio_apikey_check($_GET['apikey'] ?? null)) {
+        echo return_permission_denied();
+        die;
+    }
+    include(BASEPATH . '/php/Modules.php');
+
+    $limit = portfolio_activity_batch_limit($_GET['limit'] ?? null);
+
+    $portfolio_types = $Settings->getActivitiesPortfolio(true);
+    $filter = portfolio_activity_filter($Settings, $portfolio_types);
+    $after = $_GET['after'] ?? null;
+    if ($after !== null && $after !== '') {
+        if (!DB::is_ObjectID($after)) {
+            echo rest('Invalid activity cursor', 0, 400);
+            die;
+        }
+        $filter['_id'] = ['$gt' => DB::to_ObjectID($after)];
+    }
+
+    $docs = $osiris->activities->find($filter, [
+        'sort' => ['_id' => 1],
+        'limit' => $limit + 1
+    ])->toArray();
+    $has_more = count($docs) > $limit;
+    if ($has_more) array_pop($docs);
+
+    $result = [];
+    foreach ($docs as $doc) {
+        $result[] = portfolio_activity_detail($doc, $portfolio_types);
+    }
+
+    $next_cursor = null;
+    if ($has_more && !empty($docs)) {
+        $last = end($docs);
+        $next_cursor = strval($last['_id']);
+    }
+
+    header('Access-Control-Allow-Origin: *');
+    header('Access-Control-Allow-Methods: GET');
+    header('Access-Control-Allow-Headers: Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    header('Content-Type: application/json');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    echo json_encode([
+        'status' => 200,
+        'count' => count($result),
+        'limit' => $limit,
+        'has_more' => $has_more,
+        'next_cursor' => $next_cursor,
+        'data' => $result
+    ], JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
 });
 
 
@@ -1576,13 +2065,13 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
     $project = [
         'id' => strval($result['_id']),
         'acronym' => $result['acronym'] ?? null,
-        'name' => $result['name'],
-        'name_de' => $result['name_de'] ?? null,
+        'name' => localized($result['name'] ?? '', 'en'),
+        'name_de' => localized($result['name'] ?? '', 'de'),
         'type' => lang($project_type['name'], $project_type['name_de'] ?? null),
-        'title' => $result['title'] ?? '',
-        'title_de' => $result['title_de'] ?? null,
-        'abstract' => $result['abstract'] ?? '',
-        'abstract_de' => $result['abstract_de'] ?? null,
+        'title' => localized($result['title'] ?? '', 'en'),
+        'title_de' => localized($result['title'] ?? '', 'de'),
+        'abstract' => localized($result['abstract'] ?? '', 'en'),
+        'abstract_de' => localized($result['abstract'] ?? '', 'de'),
         'funder' => $result['funder'] ?? null,
         // 'funding_organization' => $result['funding_organization'] ?? null,
         'funding_number' => $result['funding_number'] ?? null,
@@ -1609,7 +2098,7 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
         foreach ($result['collaborators'] as $c) {
             $org_id = $c['organization'] ?? null;
             if (empty($org_id)) continue;
-            $org = $osiris->organizations->findOne(['_id' => $org_id]);
+            $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($org_id)]);
             if (empty($org)) continue;
             $project['collaborators'][] = [
                 'id' => strval($org['_id']),
@@ -1631,7 +2120,7 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
 
     $activities_filter = [
         '$or' => [
-            ['projects' => $result['name']],
+            ['projects' => localized($result['name'] ?? '', 'en')],
             ['projects' => DB::to_ObjectID($id)]
         ],
         'hide' => ['$ne' => true]
@@ -1663,7 +2152,7 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
 
         foreach ($persons as $row) {
             $person = $DB->getPerson($row['user']);
-            if (empty($person) || ($person['hide'] ?? false)) continue;
+            if (empty($person) || !empty($person['is_functional']) || ($person['hide'] ?? false)) continue;
             unset($row['user']);
             $row['id'] = strval($person['_id']);
             $row['role'] = $Project->personRoleRaw($row['role']);
@@ -1672,10 +2161,7 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
                 foreach ($Groups->deptHierarchies($person['depts']) as $d) {
                     $dept = $Groups->getGroup($d);
                     if ($dept['level'] !== 1) continue;
-                    $depts[$d] = [
-                        'en' => $dept['name'],
-                        'de' => $dept['name_de']
-                    ];
+                    $depts[$d] = apiLocalized($dept['name']);
                 }
             }
             $row['depts'] = $depts;
@@ -1690,8 +2176,8 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
         if (!empty($parent) && ($parent['public'] ?? false)) {
             $project['parent'] = [
                 'id' => strval($parent['_id']),
-                'name' => $parent['name'],
-                'title' => $parent['title'] ?? ''
+                'name' => localized($parent['name'] ?? '', 'en'),
+                'title' => localized($parent['title'] ?? '', 'en')
             ];
 
             // // add inherited fields
@@ -1709,13 +2195,13 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
         if (!($sub['public'] ?? false)) continue;
         $project['subprojects'][] = [
             'id' => $sub['id'],
-            'name' => $sub['name'],
-            'title' => $sub['title'] ?? ''
+            'name' => localized($sub['name'] ?? '', 'en'),
+            'title' => localized($sub['title'] ?? '', 'en')
         ];
     }
 
     // add topic details
-    if (isset($result['topics']) && !empty($result['topics'])) {
+    if ($Settings->featureEnabled('topics') && !empty($result['topics'])) {
         $topics = $osiris->topics->find(
             ['id' => ['$in' => $result['topics']], 'inactive' => ['$ne' => true]],
             ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1, 'color' => 1]]
@@ -1726,28 +2212,19 @@ Route::get('/portfolio/project/([^/]*)', function ($id) {
 
     if ($Settings->featureEnabled('news', true)) {
         $filter = [
-            'visibility' => 'public',
             'date' => ['$lte' => date('Y-m-d')],
             'projects' => $id
         ];
-        $news = $osiris->news->find(
-            $filter,
-            [
-                'sort' => ['date' => -1],
-                'projection' => [
-                    '_id' => 0,
-                    'id' => ['$toString' => '$_id'],
-                    'title' => 1,
-                    'title_de' => 1,
-                    'teaser' => 1,
-                    'teaser_de' => 1,
-                    'date' => 1
-                ]
-            ]
-        )->toArray();
+        $news = Portfolio::newsListing($osiris->news->find(
+            $Settings->getNewsPortfolioFilter($filter),
+            ['sort' => ['date' => -1], 'projection' => Portfolio::newsProjection()]
+        ), $Settings->getNewsOutlets());
         $project['news'] = $news;
     }
 
+    require_once BASEPATH . '/php/ProjectForms.php';
+    $fields = ProjectForms::fields($project_type, 'project', $Project->FIELDS);
+    $project = portfolio_form_output($project, $fields, 'projects', DB::doc2Arr($result), $Project);
     echo rest($project);
 });
 
@@ -1767,7 +2244,7 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
 
     $mongo_id = DB::to_ObjectID($id);
     $person = $osiris->persons->findOne(
-        ['_id' => $mongo_id]
+        ['is_functional' => ['$ne' => true], '_id' => $mongo_id]
     );
     if (empty($person)) {
         echo rest('Person not found', 0, 404);
@@ -1777,24 +2254,19 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
         echo rest('Person not found', 0, 404);
         die;
     }
+    $person = apiLocalizedFields(DB::doc2Arr($person), ['research_profile', 'biography', 'education']);
     $result = [
         'displayname' => $person['displayname'],
         'last' => $person['last'],
         'first' => $person['first'],
         'academic_title' => $person['academic_title'],
-        'position' => $person['position'],
-        'position_de' => $person['position_de'] ?? null,
+        'position' => apiLocalized($person['position'] ?? ''),
         'depts' => [],
         'cv' => $person['cv'] ?? [],
         'contact' => [],
-        'biography' => [
-            'en' => $person['biography'] ?? null,
-            'de' => $person['biography_de'] ?? null
-        ],
-        'research_profile' => [
-            'en' => $person['research_profile'] ?? null,
-            'de' => $person['research_profile_de'] ?? null
-        ]
+        'biography' => $person['biography'] ?? null,
+        'education' => $person['education'] ?? null,
+        'research_profile' => $person['research_profile'] ?? null,
     ];
 
     if (!($person['is_active'] ?? true)) {
@@ -1832,20 +2304,8 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
     }
 
 
-    if ($person['research'] ?? false) {
-        $person['research_de'] = $person['research_de'] ?? [];
-        // $person['research_de'] = array_map(
-        //     fn($val1, $val2) => empty($val1) ? $val2 : $val1,
-        //     DB::doc2Arr($person['research_de'] ?? $person['research']),
-        //     DB::doc2Arr($person['research'])
-        // );
-        $result['research'] = [];
-        foreach ($person['research'] as $key => $value) {
-            $result['research'][] = [
-                'en' => $value,
-                'de' => $person['research_de'][$key] ?? null
-            ];
-        }
+    if (!empty($person['research'])) {
+        $result['research'] = apiLocalizedList($person['research']);
     }
 
     $user = $person['username'];
@@ -1864,15 +2324,18 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
     }
 
     $result['id'] = strval($person['_id']);
-    if (!empty($person['units'])) {
-        $units = DB::doc2Arr($person['units'] ?? []);
-        // filter units from the past
-        $units = array_filter($units, function ($unit) {
-            return !isset($unit['end']) || strtotime($unit['end']) > time();
-        });
-        $unit_ids = array_column($units, 'unit');
+    if (!empty($person['current_units'])) {
+        $unit_ids = DB::doc2Arr($person['current_units']);
         $hierarchy = $Groups->getPersonHierarchyTree($unit_ids);
         $result['depts'] = $Groups->readableHierarchy($hierarchy);
+        foreach ($result['depts'] as &$department) {
+            $group = $Groups->getGroup($department['id']);
+            $unitType = $Groups->getUnit($group['unit'] ?? null);
+            $department['name'] = apiLocalized($group['name'] ?? $department['id']);
+            $department['unit'] = apiLocalized($unitType['name'] ?? '');
+            unset($department['name_en'], $department['name_de'], $department['unit_en'], $department['unit_de']);
+        }
+        unset($department);
     }
 
     $visibility = 'all';
@@ -1901,7 +2364,7 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
     }
 
     $defaultFilter = [
-        'authors.user' => $person['username'], // TODO: check for other roles?
+        'rendered.users' => $person['username'],
         'hide' => ['$ne' => true]
     ];
 
@@ -1977,10 +2440,10 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
             }
             $projects[$key][] = [
                 'id' => strval($project['_id']),
-                'name' => $project['name'],
-                'title' => $project['title'],
+                'name' => localized($project['name'] ?? '', 'en'),
+                'title' => localized($project['title'] ?? '', 'en'),
                 'funder' => $project['funder'] ?? $project['scholarship'] ?? null,
-                'funding_organization' => $project['funding_organization'] ?? null,
+                'funding_organization' => Organization::formatLinks($osiris, $project['funding_organization'] ?? [], false),
                 // 'funding_number' => $project['funding_number'] ,
                 'role' => $project['role'],
                 'start' => $project['start'],
@@ -2028,7 +2491,7 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
             }
             $result['infrastructures'][] = [
                 'id' => $infrastructure['id'],
-                'name' => $infrastructure['name'],
+                'name' => apiLocalized($infrastructure['name']),
                 'role' => $Infra->getRole($self['role'] ?? null),
                 'start' => $self['start'] ?? '',
                 'end' => $self['end'] ?? '',
@@ -2052,25 +2515,13 @@ Route::get('/portfolio/person/([^/]*)', function ($id) {
 
     if ($Settings->featureEnabled('news', true)) {
         $filter = [
-            'visibility' => 'public',
             'date' => ['$lte' => date('Y-m-d')],
             'persons' => $id
         ];
-        $news = $osiris->news->find(
-            $filter,
-            [
-                'sort' => ['date' => -1],
-                'projection' => [
-                    '_id' => 0,
-                    'id' => ['$toString' => '$_id'],
-                    'title' => 1,
-                    'title_de' => 1,
-                    'teaser' => 1,
-                    'teaser_de' => 1,
-                    'date' => 1
-                ]
-            ]
-        )->toArray();
+        $news = Portfolio::newsListing($osiris->news->find(
+            $Settings->getNewsPortfolioFilter($filter),
+            ['sort' => ['date' => -1], 'projection' => Portfolio::newsProjection()]
+        ), $Settings->getNewsOutlets());
         $result['news'] = $news;
     }
 
@@ -2140,7 +2591,7 @@ Route::get('/portfolio/(unit|project|topic)/([^/]*)/collaborators-map', function
             $mongo_id = $DB->to_ObjectID($id);
             $filter = ['_id' => $mongo_id];
         } else {
-            $filter = ['name' => $id];
+            $filter = ['name.en' => $id];
             $id = strval($project['_id'] ?? '');
         }
         $project = $osiris->projects->findOne($filter);
@@ -2167,7 +2618,7 @@ Route::get('/portfolio/(unit|project|topic)/([^/]*)/collaborators-map', function
             //     return $b['role'] <=> $a['role'];
             // });
             foreach ($collabs as $c) {
-                $org = $osiris->organizations->findOne(['_id' => $c['organization']]);
+                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($c['organization'])]);
                 if (empty($org)) continue;
                 $result[] = [
                     "_id" => strval($org['_id']),
@@ -2220,12 +2671,7 @@ Route::get('/portfolio/(unit|project|topic)/([^/]*)/collaborators-map', function
                     ]
                 ]
             ],
-            ['$lookup' => [
-                'from' => 'organizations',
-                'localField' => '_id',
-                'foreignField' => '_id',
-                'as' => 'org'
-            ]],
+            Organization::lookupStage('_id', 'org', false),
             ['$unwind' => '$org'],
             ['$project' => [
                 '_id' => 1,
@@ -2300,12 +2746,7 @@ Route::get('/portfolio/collaborators-map', function () {
                 ]
             ]
         ],
-        ['$lookup' => [
-            'from' => 'organizations',
-            'localField' => '_id',
-            'foreignField' => '_id',
-            'as' => 'org'
-        ]],
+        Organization::lookupStage('_id', 'org', false),
         ['$unwind' => '$org'],
         ['$project' => [
             '_id' => 0,
@@ -2427,8 +2868,7 @@ Route::get('/portfolio/unit/([^/]*)/cooperation', function ($id) {
                 if (empty($g) || ($g['hide'] ?? false)) continue;
                 $labels[$d] = [
                     'id' => $d,
-                    'name' => $g['name'],
-                    'name_de' => $g['name_de'] ?? $g['name'],
+                    'name' => apiLocalized($g['name']),
                     'color' => $g['color'],
                     'count' => 0,
                     'selected' => ($id == $d)
@@ -2513,11 +2953,13 @@ Route::get('/portfolio/infrastructures', function () {
     }
     include(BASEPATH . '/php/Infrastructure.php');
     $Infra = new Infrastructure();
+    require_once BASEPATH . '/php/InfrastructureForms.php';
+    $fields = InfrastructureForms::fields($osiris);
     $filter = [
         'public' => true,
     ];
     $options = [
-        'sort' => ['name' => 1],
+        'sort' => ['name.en' => 1],
         'projection' => [
             'id' => 1,
             'name' => 1,
@@ -2528,6 +2970,7 @@ Route::get('/portfolio/infrastructures', function () {
             'description_de' => 1,
             'start_date' => 1,
             'end_date' => 1,
+            'topics' => 1,
             'image' => 1,
             'type_id' => '$type'
         ]
@@ -2540,7 +2983,7 @@ Route::get('/portfolio/infrastructures', function () {
     )->toArray();
     foreach ($data as $infrastructure) {
         $infrastructure['logo'] = $Infra->getLogo($infrastructure);
-        $result[] = $infrastructure;
+        $result[] = portfolio_form_output(portfolio_localized_fields($infrastructure, ['name', 'subtitle', 'description']), $fields, 'infrastructures');
     }
 
     echo rest($result);
@@ -2558,44 +3001,24 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
     include_once(BASEPATH . '/php/Vocabulary.php');
     $Vocabulary = new Vocabulary();
 
-    $infrastructure = $osiris->infrastructures->findOne(
-        ['id' => $id, 'public' => true],
-        [
-            'projection' => [
-                'id' => 1,
-                'name' => 1,
-                'name_de' => 1,
-                'subtitle' => 1,
-                'subtitle_de' => 1,
-                'description' => 1,
-                'description_de' => 1,
-                'start_date' => 1,
-                'end_date' => 1,
-                'contact_email' => 1,
-                'link' => 1,
-                'image' => 1,
-                'type' => 1,
-                'infrastructure_type' => 1,
-                'access' => 1,
-                'collaborative' => 1,
-                'coordinator_institute' => 1,
-                'coordinator_organization' => 1,
-                'collaborators' => 1,
-                'persons' => 1
-            ]
-        ]
-    );
+    $infrastructure = $osiris->infrastructures->findOne(['id' => $id, 'public' => true]);
     if (empty($infrastructure)) {
         echo rest('Infrastructure not found', 0, 404);
         die;
     }
+    $document = DB::doc2Arr($infrastructure);
+    $infrastructure = array_intersect_key($document, array_flip([
+        'id', 'name', 'name_de', 'subtitle', 'subtitle_de', 'description', 'description_de',
+        'start_date', 'end_date', 'contact_email', 'link', 'image', 'type', 'infrastructure_type',
+        'access', 'collaborative', 'coordinator_institute', 'coordinator_organization', 'collaborators', 'persons'
+    ]));
     $infrastructure['logo'] = $Infra->getLogo($infrastructure);
     unset($infrastructure['image']);
     $persons = [];
     if (!empty($infrastructure['persons'])) {
         foreach (DB::doc2Arr($infrastructure['persons']) as $p) {
             $person = $DB->getPerson($p['user']);
-            if (empty($person) || ($person['hide'] ?? false)) continue;
+            if (empty($person) || !empty($person['is_functional']) || ($person['hide'] ?? false)) continue;
             // check if end date is in the past
             if (isset($p['end']) && strtotime($p['end']) < time()) {
                 continue;
@@ -2604,8 +3027,7 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
             $row = [
                 'displayname' => $person['displayname'],
                 'academic_title' => $person['academic_title'],
-                'position' => $person['position'],
-                'position_de' => $person['position_de'],
+                'position' => apiLocalized($person['position'] ?? ''),
                 'depts' => [],
                 'since' => $startyear
             ];
@@ -2621,10 +3043,7 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
                 foreach ($units as $u) {
                     $dept = $Groups->getGroup($u[0]);
                     if ($dept['level'] === 1) {
-                        $row['depts'][$dept['id']] = [
-                            'en' => $dept['name'],
-                            'de' => $dept['name_de']
-                        ];
+                        $row['depts'][$dept['id']] = apiLocalized($dept['name']);
                     }
                 }
             }
@@ -2653,7 +3072,7 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
                 'ror' => $institute['ror'] ?? null
             ];
         } else {
-            $org = $osiris->organizations->findOne(['_id' => $infrastructure['coordinator_organization']]);
+            $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($infrastructure['coordinator_organization'])]);
             $coordinator = [
                 'name' => $org['name'],
                 'location' => $org['location'] ?? null,
@@ -2670,7 +3089,7 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
 
         if (!empty($infrastructure['collaborators'])) {
             foreach ($infrastructure['collaborators'] as $c) {
-                $org = $osiris->organizations->findOne(['_id' => $c]);
+                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($c)]);
                 if (empty($org)) continue;
                 $collaborators[] = [
                     'name' => $org['name'],
@@ -2693,29 +3112,20 @@ Route::get('/portfolio/infrastructure/([^/]*)', function ($id) {
 
     if ($Settings->featureEnabled('news', true)) {
         $filter = [
-            'visibility' => 'public',
             'date' => ['$lte' => date('Y-m-d')],
             'infrastructures' => $id
         ];
-        $news = $osiris->news->find(
-            $filter,
-            [
-                'sort' => ['date' => -1],
-                'projection' => [
-                    '_id' => 0,
-                    'id' => ['$toString' => '$_id'],
-                    'title' => 1,
-                    'title_de' => 1,
-                    'teaser' => 1,
-                    'teaser_de' => 1,
-                    'date' => 1
-                ]
-            ]
-        )->toArray();
+        $news = Portfolio::newsListing($osiris->news->find(
+            $Settings->getNewsPortfolioFilter($filter),
+            ['sort' => ['date' => -1], 'projection' => Portfolio::newsProjection()]
+        ), $Settings->getNewsOutlets());
         $infrastructure['news'] = $news;
     }
 
 
+    require_once BASEPATH . '/php/InfrastructureForms.php';
+    $fields = InfrastructureForms::fields($osiris);
+    $infrastructure = portfolio_form_output(portfolio_localized_fields($infrastructure, ['name', 'subtitle', 'description']), $fields, 'infrastructures', $document);
     echo rest($infrastructure);
 });
 
@@ -2735,21 +3145,7 @@ Route::get('/portfolio/(events|conferences)', function ($type) {
         'public' => true,
     ];
     $options = [
-        'sort' => ['name' => 1],
-        'projection' => [
-            '_id' => 0,
-            'id' => ['$toString' => '$_id'],
-            'title' => 1,
-            'title_full' => 1,
-            'description' => 1,
-            'start' => 1,
-            'end' => 1,
-            'location' => 1,
-            'country' => 1,
-            'url' => 1,
-            'type' => 1,
-            'topics' => 1,
-        ]
+        'sort' => ['name' => 1]
     ];
     $data = $osiris->conferences->find(
         $filter,
@@ -2758,10 +3154,15 @@ Route::get('/portfolio/(events|conferences)', function ($type) {
     include_once BASEPATH . "/php/Vocabulary.php";
     $Vocabulary = new Vocabulary();
 
+    require_once BASEPATH . '/php/EventForms.php';
+    $fields = EventForms::fields($osiris);
     $result = [];
     foreach ($data as $doc) {
+        $document = DB::doc2Arr($doc);
+        $doc = array_intersect_key($document, array_flip(['title', 'title_full', 'description', 'start', 'end', 'location', 'country', 'url', 'type', 'topics']));
+        $doc['id'] = (string) $document['_id'];
         $doc['type'] = $Vocabulary->getValue('event-type', $doc['type'], '-');
-        if (isset($doc['topics']) && !empty($doc['topics'])) {
+        if ($Settings->featureEnabled('topics') && !empty($doc['topics'])) {
             $topics = $osiris->topics->find(
                 ['id' => ['$in' => $doc['topics']], 'inactive' => ['$ne' => true]],
                 ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1, 'color' => 1]]
@@ -2789,7 +3190,7 @@ Route::get('/portfolio/(events|conferences)', function ($type) {
                 ]
             ]
         )->toArray();
-        $result[] = $doc;
+        $result[] = portfolio_form_output($doc, $fields, 'events', $document);
     }
 
     echo rest($result);
@@ -2832,6 +3233,11 @@ Route::get('/portfolio/infrastructure/([^/]*)/activities', function ($id) {
             'year' => 1,
             'month' => 1,
             'day' => 1,
+            ...($Settings->featureEnabled('topics') ? ['topics' => 1] : []),
+            'start' => 1,
+            'end' => 1,
+            'start_date' => 1,
+            'end_date' => 1,
             'icon' => '$rendered.icon',
             'affiliated' => 1
         ]
@@ -2869,6 +3275,9 @@ Route::get('/portfolio/projects', function () {
             'role' => 1,
             'start' => 1,
             'end' => 1,
+            'start_date' => 1,
+            'end_date' => 1,
+            'topics' => 1,
             'type' => 1,
             'teaser_en' => 1,
             'teaser_de' => 1,
@@ -2881,6 +3290,16 @@ Route::get('/portfolio/projects', function () {
         $options
     )->toArray();
 
+    require_once BASEPATH . '/php/Project.php';
+    require_once BASEPATH . '/php/ProjectForms.php';
+    $Project = new Project();
+    $forms = [];
+    foreach ($result as &$project) {
+        $type = $project['type'] ?? 'third-party';
+        $forms[$type] ??= ProjectForms::fields($Project->getProjectType($type), 'project', $Project->FIELDS);
+        $project = portfolio_form_output(portfolio_localized_fields($project, ['name', 'title']), $forms[$type], 'projects');
+    }
+    unset($project);
     echo rest($result);
 });
 
@@ -2896,6 +3315,7 @@ Route::get('/portfolio/persons', function () {
         'hide' => ['$ne' => true]
     ];
 
+    $filter['is_functional'] = ['$ne' => true];
     $persons = $osiris->persons->find(
         $filter,
         [
@@ -2906,12 +3326,17 @@ Route::get('/portfolio/persons', function () {
                 'displayname' => 1,
                 'academic_title' => 1,
                 'position' => 1,
-                'position_de' => 1,
                 'depts' => 1,
                 'is_active' => 1,
             ]
         ]
     )->toArray();
+
+    foreach ($persons as &$person) {
+        $person = DB::doc2Arr($person);
+        $person['position'] = apiLocalized($person['position'] ?? '');
+    }
+    unset($person);
 
     echo rest($persons);
 });
@@ -2929,6 +3354,7 @@ Route::get('/portfolio/person-images', function () {
         'public_image' => true
     ];
 
+    $filter['is_functional'] = ['$ne' => true];
     $persons = $osiris->persons->find(
         $filter,
         [
@@ -2975,7 +3401,7 @@ Route::get('/portfolio/person/([^/]*)/spectrum', function ($id) {
         die;
     }
 
-    $person = $osiris->persons->findOne(['_id' => $DB->to_ObjectID($id), 'hide' => ['$ne' => true]]);
+    $person = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $DB->to_ObjectID($id), 'hide' => ['$ne' => true]]);
     if (empty($person)) {
         echo rest('Person not found', 0, 404);
         die;
@@ -3026,24 +3452,12 @@ Route::get('/portfolio/news', function () {
         die;
     }
     $filter = [
-        'visibility' => 'public',
         'date' => ['$lte' => date('Y-m-d')]
     ];
-    $news = $osiris->news->find(
-        $filter,
-        [
-            'sort' => ['date' => -1],
-            'projection' => [
-                '_id' => 0,
-                'id' => ['$toString' => '$_id'],
-                'title' => 1,
-                'title_de' => 1,
-                'teaser' => 1,
-                'teaser_de' => 1,
-                'date' => 1,
-            ]
-        ]
-    )->toArray();
+    $news = Portfolio::newsListing($osiris->news->find(
+        $Settings->getNewsPortfolioFilter($filter),
+        ['sort' => ['date' => -1], 'projection' => Portfolio::newsProjection()]
+    ), $Settings->getNewsOutlets());
 
     echo rest($news);
 });
@@ -3061,32 +3475,12 @@ Route::get('/portfolio/news/([^/]*)', function ($id) {
     }
     $filter = [
         '_id' => $DB->to_ObjectID($id),
-        'visibility' => 'public',
     ];
     $news = $osiris->news->findOne(
-        $filter,
-        [
-            'projection' => [
-                '_id' => 0,
-                'id' => ['$toString' => '$_id'],
-                'title' => 1,
-                'title_de' => 1,
-                'teaser' => 1,
-                'teaser_de' => 1,
-                'content' => 1,
-                'content_de' => 1,
-                'date' => 1,
-                'image' => 1,
-                'activities' => 1,
-                'persons' => 1,
-                'projects' => 1,
-                'infrastructures' => 1,
-                'topics' => 1,
-                'events' => 1,
-                'featured' => 1
-            ]
-        ]
+        $Settings->getNewsPortfolioFilter($filter),
+        ['projection' => Portfolio::newsProjection(true)]
     );
+    if ($news) $news = Portfolio::newsOutput(DB::doc2Arr($news), $Settings->getNewsOutlets(), true);
 
     if (empty($news)) {
         echo rest('News not found', 0, 404);
@@ -3129,7 +3523,7 @@ Route::get('/portfolio/news/([^/]*)', function ($id) {
             ]);
             if (empty($doc)) continue;
             if ($featured && $featuredType == 'activity' && $doc['id'] == $featuredId) {
-                $featuredCard['type_label'] = lang('Research activity', 'Forschungsaktivität');
+                $featuredCard['type_label'] = t('news.research_activity');
                 $featuredCard['icon'] = 'ph-article';
                 $featuredCard['title'] = ($doc['title'] ?? '');
                 $featuredCard['subtitle'] = ($doc['subtitle'] ?? '');
@@ -3143,23 +3537,24 @@ Route::get('/portfolio/news/([^/]*)', function ($id) {
     if (!empty($news['persons'])) {
         $persons = [];
         foreach ($news['persons'] as $p) {
-            $doc = $osiris->persons->findOne(['_id' => $DB->to_ObjectID($p), 'hide' => ['$ne' => true]], [
+            $doc = $osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => $DB->to_ObjectID($p), 'hide' => ['$ne' => true]], [
                 'projection' => [
                     'id' => ['$toString' => '$_id'],
                     'displayname' => 1,
                     'academic_title' => 1,
                     'position' => 1,
-                    'position_de' => 1,
                 ]
             ]);
             if (empty($doc)) continue;
             if ($featured && $featuredType == 'person' && $doc['id'] == $featuredId) {
-                $featuredCard['type_label'] = lang('Person', 'Person');
+                $featuredCard['type_label'] = t('common.person');
                 $featuredCard['icon'] = 'ph-user';
                 $featuredCard['title'] = ($doc['displayname'] ?? '');
-                $featuredCard['subtitle'] = ($doc['position'] ?? '');
+                $featuredCard['subtitle'] = apiLocalized($doc['position'] ?? '');
             } else {
-                $persons[] = DB::doc2Arr($doc);
+                $person = DB::doc2Arr($doc);
+                $person['position'] = apiLocalized($person['position'] ?? '');
+                $persons[] = $person;
             }
         }
         $news['persons'] = $persons;
@@ -3181,12 +3576,12 @@ Route::get('/portfolio/news/([^/]*)', function ($id) {
             ]);
             if (empty($doc)) continue;
             if ($featured && $featuredType == 'project' && $doc['id'] == $featuredId) {
-                $featuredCard['type_label'] = lang('Project', 'Projekt');
+                $featuredCard['type_label'] = t('common.project');
                 $featuredCard['icon'] = 'ph-briefcase';
-                $featuredCard['title'] = (!empty($doc['acronym']) ? $doc['acronym'] . ' – ' : '') . ($doc['name'] ?? '');
-                $featuredCard['subtitle'] = ($doc['title'] ?? '');
+                $featuredCard['title'] = (!empty($doc['acronym']) ? $doc['acronym'] . ' – ' : '') . localized($doc['name'] ?? '');
+                $featuredCard['subtitle'] = localized($doc['title'] ?? '');
             } else {
-                $projects[] = DB::doc2Arr($doc);
+                $projects[] = portfolio_localized_fields($doc, ['name', 'title', 'abstract']);
             }
         }
         $news['projects'] = $projects;
@@ -3207,10 +3602,10 @@ Route::get('/portfolio/news/([^/]*)', function ($id) {
             if ($featured && $featuredType == 'infrastructure' && $doc['id'] == $featuredId) {
                 $featuredCard['type_label'] = $Settings->infrastructureLabel();
                 $featuredCard['icon'] = 'ph-microscope';
-                $featuredCard['title'] = ($doc['name'] ?? '');
-                $featuredCard['subtitle'] = ($doc['subtitle'] ?? '');
+                $featuredCard['title'] = (apiLocalized($doc['name'] ?? ''));
+                $featuredCard['subtitle'] = (apiLocalized($doc['subtitle'] ?? ''));
             } else {
-                $infrastructures[] = DB::doc2Arr($doc);
+                $infrastructures[] = portfolio_localized_fields($doc, ['name', 'subtitle']);
             }
         }
         $news['infrastructures'] = $infrastructures;
@@ -3232,7 +3627,7 @@ Route::get('/portfolio/news/([^/]*)', function ($id) {
             ]);
             if (empty($doc)) continue;
             if ($featured && $featuredType == 'event' && $doc['id'] == $featuredId) {
-                $featuredCard['type_label'] = lang('Event', 'Veranstaltung');
+                $featuredCard['type_label'] = t('common.event');
                 $featuredCard['icon'] = 'ph-calendar-blank';
                 $featuredCard['title'] = ($doc['title'] ?? '');
                 $eventDetails = [];
@@ -3323,6 +3718,11 @@ Route::get('/portfolio/search-index', function () {
                 'year' => 1,
                 'month' => 1,
                 'day' => 1,
+                ...($Settings->featureEnabled('topics') ? ['topics' => 1] : []),
+                'start' => 1,
+                'end' => 1,
+                'start_date' => 1,
+                'end_date' => 1,
             ]
         ]
     )->toArray();
@@ -3345,6 +3745,10 @@ Route::get('/portfolio/search-index', function () {
         );
         foreach ($data as $project) {
             $project = DB::doc2Arr($project);
+            foreach (['name', 'title'] as $field) {
+                $project[$field . '_de'] = localized($project[$field] ?? '', 'de');
+                $project[$field] = localized($project[$field] ?? '', 'en');
+            }
             $project['search'] = $buildSearchText(
                 $project['acronym'] ?? null,
                 $project['name'] ?? null,
@@ -3358,7 +3762,7 @@ Route::get('/portfolio/search-index', function () {
 
     $persons = [];
     $data = $osiris->persons->find(
-        ['hide' => ['$ne' => true], 'is_active' => ['$ne' => false]],
+        ['is_functional' => ['$ne' => true], 'hide' => ['$ne' => true], 'is_active' => ['$ne' => false]],
         [
             'projection' => [
                 '_id' => 0,
@@ -3366,17 +3770,19 @@ Route::get('/portfolio/search-index', function () {
                 'displayname' => 1,
                 'academic_title' => 1,
                 'position' => 1,
-                'position_de' => 1
             ]
         ]
     );
     foreach ($data as $person) {
         $person = DB::doc2Arr($person);
+        $person['position'] = apiLocalized($person['position'] ?? '');
+        $positionSearch = is_array($person['position'])
+            ? implode(' ', $person['position'])
+            : $person['position'];
         $person['search'] = $buildSearchText(
             $person['displayname'] ?? null,
             $person['academic_title'] ?? null,
-            $person['position'] ?? null,
-            $person['position_de'] ?? null
+            $positionSearch
         );
         $persons[] = $person;
     }
@@ -3397,10 +3803,13 @@ Route::get('/portfolio/search-index', function () {
     );
     foreach ($data as $unit) {
         $unit = DB::doc2Arr($unit);
+        $searchNames = $unit['name'] instanceof Traversable
+            ? iterator_to_array($unit['name'])
+            : $unit['name'];
+        $unit = portfolio_localized_fields($unit, ['name']);
         $unit['search'] = $buildSearchText(
             $unit['id'] ?? null,
-            $unit['name'] ?? null,
-            $unit['name_de'] ?? null
+            is_array($searchNames) ? implode(' ', $searchNames) : $searchNames
         );
         $units[] = $unit;
     }
@@ -3423,12 +3832,12 @@ Route::get('/portfolio/search-index', function () {
         foreach ($data as $infrastructure) {
             $infrastructure = DB::doc2Arr($infrastructure);
             $infrastructure['search'] = $buildSearchText(
-                $infrastructure['name'] ?? null,
+                implode(' ', DB::doc2Arr($infrastructure['name'] ?? [])),
                 $infrastructure['name_de'] ?? null,
-                $infrastructure['subtitle'] ?? null,
+                implode(' ', DB::doc2Arr($infrastructure['subtitle'] ?? [])),
                 $infrastructure['subtitle_de'] ?? null
             );
-            $infrastructures[] = $infrastructure;
+            $infrastructures[] = portfolio_localized_fields($infrastructure, ['name', 'subtitle']);
         }
     }
 
@@ -3601,7 +4010,7 @@ Route::get('/portfolio/spectrum', function () {
         ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1, 'name_de' => 1]]
     );
     foreach ($units as $unit) {
-        $unit = DB::doc2Arr($unit);
+        $unit = portfolio_localized_fields($unit, ['name']);
         if (empty($unit['id']) || $unit['id'] === $baseUnitId) continue;
         $unitMeta[$unit['id']] = $unit;
     }
@@ -3634,7 +4043,6 @@ Route::get('/portfolio/spectrum', function () {
         $topicsById[$topicId]['units'][] = [
             'id' => $unitId,
             'name' => $unitMeta[$unitId]['name'] ?? $unitId,
-            'name_de' => $unitMeta[$unitId]['name_de'] ?? null,
             'count' => intval($row['count'] ?? 0)
         ];
     }
@@ -3643,6 +4051,7 @@ Route::get('/portfolio/spectrum', function () {
     $personMeta = [];
     $persons = $osiris->persons->find(
         [
+            'is_functional' => ['$ne' => true],
             'is_active' => ['$ne' => false],
             'hide' => ['$ne' => true]
         ],
@@ -3654,7 +4063,6 @@ Route::get('/portfolio/spectrum', function () {
                 'displayname' => 1,
                 'academic_title' => 1,
                 'position' => 1,
-                'position_de' => 1
             ]
         ]
     );
@@ -3694,8 +4102,7 @@ Route::get('/portfolio/spectrum', function () {
             'id' => $person['id'] ?? null,
             'displayname' => $person['displayname'] ?? $username,
             'academic_title' => $person['academic_title'] ?? null,
-            'position' => $person['position'] ?? null,
-            'position_de' => $person['position_de'] ?? null,
+            'position' => apiLocalized($person['position'] ?? ''),
             'count' => intval($row['count'] ?? 0)
         ];
     }
@@ -3704,7 +4111,7 @@ Route::get('/portfolio/spectrum', function () {
     $recentYear = intval(date('Y')) - 5;
     $activityRows = $osiris->activities->aggregate([
         ['$match' => $baseMatch + ['year' => ['$gte' => $recentYear]]],
-        ['$project' => ['openalex.topics' => 1, 'year' => 1, 'score' => 1, 'id' => ['$toString' => '$_id'], 'html'=> '$rendered.portfolio', 'icon' => '$rendered.icon', 'type' => '$rendered.type', 'subtype' => '$rendered.subtype']],
+        ['$project' => ['openalex.topics' => 1, 'year' => 1, 'score' => 1, 'id' => ['$toString' => '$_id'], 'html' => '$rendered.portfolio', 'icon' => '$rendered.icon', 'type' => '$rendered.type', 'subtype' => '$rendered.subtype']],
         ['$unwind' => '$openalex.topics'],
         ['$match' => ['openalex.topics.id' => ['$exists' => true, '$ne' => null], 'openalex.topics.score' => ['$gte' => 0.8]]],
         ['$group' => [

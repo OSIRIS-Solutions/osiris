@@ -2,6 +2,11 @@ function initListWidget($root, initialValues, validateFn=null) {
     const nameAttr = $root.data("name") || "items[]";
     const $input = $root.find(".list-widget-input");
 
+    const required = $input.prop("required");
+    function updateRequired() {
+        $input.prop("required", required && !$root.find('.list-widget-hidden').length);
+    }
+
     function normalize(s) {
         return String(s || "").trim();
     }
@@ -61,6 +66,7 @@ function initListWidget($root, initialValues, validateFn=null) {
         });
         $li.append($h);
         $input.before($li);
+        updateRequired();
     }
 
     function commitSingleFromInput() {
@@ -89,6 +95,7 @@ function initListWidget($root, initialValues, validateFn=null) {
                 const $last = $root.find(".list-widget-item").last();
                 if ($last.length) {
                     $last.remove();
+                    updateRequired();
                     e.preventDefault();
                 }
             }
@@ -116,7 +123,8 @@ function initListWidget($root, initialValues, validateFn=null) {
 
     // Remove button
     $root.on("click.listWidget", ".list-widget-remove", function () {
-        $(this).closest(".list-widget-item").remove()
+        $(this).closest(".list-widget-item").remove();
+        updateRequired();
         $input.trigger("focus");
     });
 

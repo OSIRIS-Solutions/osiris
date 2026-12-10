@@ -18,89 +18,89 @@
 
     <h1>
         <i class="ph-duotone ph-building" aria-hidden="true"></i>
-        <?= lang('Institution', 'Einrichtung') ?>
+        <?= t('admin.institution') ?>
     </h1>
 
     <form action="<?= ROOTPATH ?>/crud/admin/general" method="post">
         <div class="row row-eq-spacing mt-0">
             <div class="col-sm-2">
-                <label for="icon" class="required"><?= lang('Abbreviation', 'Kürzel') ?></label>
+                <label for="icon" class="required"><?= t('admin.abbreviation') ?></label>
                 <input type="text" class="form-control" name="general[affiliation][id]" required value="<?= $affiliation['id'] ?>">
             </div>
             <div class="col-sm">
-                <label for="name" class="required "><?= lang('Name', 'Name') ?></label>
+                <label for="name" class="required "><?= t('common.name') ?></label>
                 <input type="text" class="form-control" name="general[affiliation][name]" required value="<?= $affiliation['name'] ?? '' ?>">
             </div>
             <div class="col-sm">
-                <label for="link" class="required "><?= lang('Link', 'Link') ?></label>
+                <label for="link" class="required "><?= t('common.link') ?></label>
                 <input type="text" class="form-control" name="general[affiliation][link]" required value="<?= $affiliation['link'] ?? '' ?>">
             </div>
         </div>
         <h2 class="font-size-18">
-            <?= lang('Affiliation matching', 'Zugehörigkeitsabgleich') ?>
+            <?= t('admin.affiliation_matching') ?>
         </h2>
         <div class="form-group">
             <label for="regex">
-                <?= lang('Regular Expression (Regex) for affiliation', 'Regulärer Ausdruck (Regex) für Zugehörigkeit') ?>
+                <?= t('admin.regular_expression_regex_for_affiliation') ?>
             </label>
             <input type="text" class="form-control" name="general[regex]" value="<?= $Settings->getRegex(); ?>" style="font-family: monospace;">
             <small class="text-muted">
-                <?= lang('This pattern is used to match the affiliation in online repositories such as CrossRef. If you leave this empty, the institute abbreviation is used as is.', 'Dieses Muster wird verwendet, um die Zugehörigkeit in Online-Repositorien wie CrossRef abzugleichen. Wenn du dieses Feld leer lässt, wird die Institutsabkürzung unverändert verwendet.') ?>
-                <?= lang('As a reference, see', 'Als Referenz, siehe') ?> <a href="https://regex101.com/" target="_blank" rel="noopener noreferrer">Regex101</a> <?= lang('with flavour JavaScript', 'mit Flavour JavaScript') ?>.
+                <?= t('admin.this_pattern_is_used_to_match_the_affiliation_in_online_repositories_such_a') ?>
+                <?= t('admin.as_a_reference_see') ?> <a href="https://regex101.com/" target="_blank" rel="noopener noreferrer">Regex101</a> <?= t('admin.with_flavour_javascript') ?>.
             </small>
         </div>
         <h2 class="font-size-18">
-            <?= lang('External IDs', 'Externe IDs') ?>
+            <?= t('admin.external_ids') ?>
         </h2>
         <div class="row row-eq-spacing mt-0">
             <div class="col-sm">
                 <label for="openalex">
-                    <?= lang('OpenAlex ID', 'OpenAlex-ID') ?>
+                    <?= t('admin.openalex_id') ?>
                 </label>
                 <input type="text" class="form-control" name="general[affiliation][openalex]" value="<?= $affiliation['openalex'] ?? '' ?>">
                 <small class="text-primary">
-                    <?= lang('Needed for OpenAlex imports!', 'Diese ID ist notwendig um OpenAlex-Importe zu ermöglichen!') ?>
+                    <?= t('admin.needed_for_openalex_imports') ?>
                 </small>
             </div>
             <div class="col-sm">
-                <label for="ror"><?= lang('ROR (inkl. URL)', 'ROR (inkl. URL)') ?></label>
+                <label for="ror"><?= t('admin.ror_inkl_url') ?></label>
                 <input type="text" class="form-control" name="general[affiliation][ror]" value="<?= $affiliation['ror'] ?? 'https://ror.org/' ?>">
                 <a class="font-size-12" href="https://ror.org/" target="_blank" rel="noopener noreferrer">
-                    <?= lang('Find your ROR ID here', 'Finde deine ROR-ID hier') ?>
+                    <?= t('admin.find_your_ror_id_here') ?>
                 </a>
             </div>
         </div>
         <h2 class="font-size-18">
-            <?= lang('Location', 'Standort') ?>
+            <?= t('common.location_edit') ?>
         </h2>
         <div class="row row-eq-spacing mt-0">
             <div class="col-sm">
-                <label for="location"><?= lang('Location', 'Ort') ?></label>
+                <label for="location"><?= t('common.location') ?></label>
                 <input type="text" class="form-control" name="general[affiliation][location]" value="<?= $affiliation['location'] ?? '' ?>">
             </div>
             <div class="col-sm">
-                <label for="country"><?= lang('Country Code (2lttr)', 'Ländercode (2 Buchstaben)') ?></label>
+                <label for="country"><?= t('admin.country_code_2lttr') ?></label>
                 <input type="text" class="form-control" name="general[affiliation][country]" value="<?= $affiliation['country'] ?? 'DE' ?>">
             </div>
         </div>
 
         <h2 class="font-size-18">
-            <?= lang('Coordinates (for map display)', 'Koordinaten (für Kartenanzeige)') ?>
+            <?= t('admin.coordinates_for_map_display') ?>
         </h2>
         <div class="row row-eq-spacing mt-0">
             <div class="col-sm">
-                <label for="lat"><?= lang('Latitude', 'Breitengrad') ?></label>
+                <label for="lat"><?= t('common.latitude') ?></label>
                 <input type="float" class="form-control" name="general[affiliation][lat]" value="<?= $affiliation['lat'] ?? '' ?>">
             </div>
             <div class="col-sm">
-                <label for="lng"><?= lang('Longitude', 'Längengrad') ?></label>
+                <label for="lng"><?= t('common.longitude') ?></label>
                 <input type="float" class="form-control" name="general[affiliation][lng]" value="<?= $affiliation['lng'] ?? '' ?>">
             </div>
         </div>
 
         <button class="btn success">
             <i class="ph ph-floppy-disk"></i>
-            <?= lang('Save', 'Speichern') ?>
+            <?= t('action.save') ?>
         </button>
     </form>
 </div>

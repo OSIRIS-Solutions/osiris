@@ -10,6 +10,7 @@
  *
  * @package OSIRIS
  * @since 1.0 
+ * @deprecated 3.0
  * 
  * @copyright	Copyright (c) 2026 Julia Koblitz, OSIRIS Solutions GmbH
  * @author		Julia Koblitz <julia.koblitz@osiris-solutions.de>
@@ -66,12 +67,12 @@ $links = implode('&', $links);
 
 $raw = $osiris->activities->aggregate([
     ['$match' => $filter],
-    ['$project' => ['authors' => 1]],
-    ['$unwind' => '$authors'],
-    ['$match' => ['authors.aoi' => ['$in' => [1, true, '1', 'true']]]],
+    ['$project' => ['rendered.affiliated_users' => 1]],
+    ['$unwind' => '$rendered.affiliated_users'],
+    ['$match' => ['rendered.affiliated_users' => ['$nin' => [null, '']]]],
     [
         '$group' => [
-            '_id' => '$authors.user',
+            '_id' => '$rendered.affiliated_users',
             'count' => ['$sum' => 1],
         ]
     ]
@@ -86,7 +87,7 @@ function updateRecursive(array &$arr, $activities, $parentusers = [])
 {
     global $osiris, $links;
     foreach ($arr as &$val) {
-        $users = $osiris->persons->find(['units.unit' => $val['id']])->toArray();
+        $users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'units.unit' => $val['id']])->toArray();
         $usernames = [];
         // uncomment if users that belong to parent group should be skipped
         // $usernames = array_column($users, 'username');
@@ -114,7 +115,7 @@ updateRecursive($flare, $activities);
 
 <h1>
     <i class="ph-duotone ph-graph" aria-hidden="true"></i>
-    <?= lang('Department overview', 'Abteilungs-Übersicht') ?>
+    <?= t('common.department_overview') ?>
 </h1>
 
 <div class="dropdown">
@@ -128,16 +129,16 @@ updateRecursive($flare, $activities);
 
 
             <div class="form-group">
-                <label for="type-select"><?= lang('Time range', 'Zeitspanne') ?></label>
+                <label for="type-select"><?= t('search.time_range') ?></label>
 
                 <div class="input-group">
                     <div class="input-group-prepend">
-                        <span class="input-group-text"><?= lang('From', 'Von') ?></span>
+                        <span class="input-group-text"><?= t('common.from') ?></span>
                     </div>
                     <input type="number" name="time[]" class="form-control" placeholder="month" min="1" max="12" step="1" id="from-month" value="<?= $time[0] ?? '' ?>">
                     <input type="number" name="time[]" class="form-control" placeholder="year" min="2000" max="<?= CURRENTYEAR + 1 ?>" step="1" id="from-year" value="<?= $time[1] ?? '' ?>">
                     <div class="input-group-prepend">
-                        <span class="input-group-text"><?= lang('to', 'bis') ?></span>
+                        <span class="input-group-text"><?= t('common.to') ?></span>
                     </div>
                     <input type="number" name="time[]" class="form-control" placeholder="month" min="1" max="12" step="1" id="to-month" value="<?= $time[2] ?? '' ?>">
                     <input type="number" name="time[]" class="form-control" placeholder="year" min="2000" max="<?= CURRENTYEAR + 1 ?>" step="1" id="to-year" value="<?= $time[3] ?? '' ?>">
@@ -149,9 +150,9 @@ updateRecursive($flare, $activities);
 
             </div>
             <div class="form-group">
-                <label for="type-select"><?= lang('Activities', 'Aktivitäten') ?></label>
+                <label for="type-select"><?= t('common.activities') ?></label>
                 <select name="type" id="type-select" class="form-control ">
-                    <option value=""><?= lang('All types', 'Alle Arten') ?></option>
+                    <option value=""><?= t('search.all_types') ?></option>
                     <?php foreach ($Settings->getActivities as $a) { ?>
                         <option value="<?= $a['id'] ?>" <?= $a['id'] == $filter_type ? 'selected' : '' ?>><?= lang($a['name'], $a['name_de'] ?? $a['name']) ?></option>
                     <?php } ?>
@@ -161,7 +162,7 @@ updateRecursive($flare, $activities);
             <div class="form-group">
                 <div class="custom-checkbox">
                     <input type="checkbox" id="epub" value="1" name="epub" <?= isset($_GET['epub']) ? 'checked' : '' ?>>
-                    <label for="epub"><?= lang('Include online ahead of print', 'Inklusive Online ahead of print') ?></label>
+                    <label for="epub"><?= t('search.include_online_ahead_of_print') ?></label>
                 </div>
             </div>
 
@@ -178,7 +179,7 @@ updateRecursive($flare, $activities);
 <script src="<?= ROOTPATH ?>/js/popover.js"></script>
 <script src="<?= ROOTPATH ?>/js/d3-sunburst.js?v=<?=OSIRIS_BUILD?>"></script>
 <script>
-    var flare = JSON.parse('<?= json_encode($flare[0]) ?>')
+    var flare = <?= je($flare[0]) ?>
     chart('#flare', flare);
 </script>
 

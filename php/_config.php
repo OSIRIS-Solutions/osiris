@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . "/RichText.php";
+
 require_once __DIR__ . "/ConditionalFields.php";
 
 
@@ -36,8 +38,15 @@ function e($value): string
     );
 }
 
+/** User documentation by default; languages other than German use English. */
+function wikiUrl(string $path = 'users/'): string
+{
+    $languagePrefix = currentLanguage() === 'de' ? '' : 'en/';
+    return 'https://wiki.osiris-app.de/' . $languagePrefix . ltrim($path, '/');
+}
+
 // helper functions for all CRUD methods
-function validateValues($values, $DB, $old = [], $nested = false, $numericAllowed = true)
+function validateValues($values, $DB, ?string $entity = null, $old = [], $nested = false, $numericAllowed = true)
 {
     if (!is_array($values)) return $values;
     $first = max(intval($values['first_authors'] ?? 1), 1);
@@ -45,6 +54,13 @@ function validateValues($values, $DB, $old = [], $nested = false, $numericAllowe
     $last = max(intval($values['last_authors'] ?? 1), 1);
     unset($values['last_authors']);
 
+    require_once __DIR__ . '/CustomFields.php';
+    $localizedCustom = [];
+    $richTextCustom = [];
+    foreach ($DB->db->adminFields->find() as $field) {
+        if (CustomFields::isLocalized($field)) $localizedCustom[$field['id']] = $field;
+        if (($field['format'] ?? '') === 'text-format') $richTextCustom[$field['id']] = true;
+    }
 
     foreach ($values as $key => $value) {
         $numericAllowedForField = $numericAllowed;
@@ -54,7 +70,48 @@ function validateValues($values, $DB, $old = [], $nested = false, $numericAllowe
         }
 
 
-        if ($key == 'id') {
+        if (isset($localizedCustom[$key])) {
+            $translations = is_array($value) ? $value : ['en' => (string) ($value ?? '')];
+            $values[$key] = normalizeLocalizedValues($translations, false, $localizedCustom[$key]['format'] === 'text-format');
+        } else if ((isset($richTextCustom[$key]) || in_array($key, ['abstract', 'abstract_de', 'description', 'description_de'], true)) && is_string($value)) {
+            $values[$key] = RichText::sanitize($value);
+        } else if (in_array($key, ['title', 'name', 'subtitle', 'abstract', 'description'], true) && is_array($value)) {
+            require_once __DIR__ . '/LocalizedFields.php';
+            $values[$key] = normalizeLocalizedValues($value, $key === 'title', !in_array($key, ['name', 'subtitle'], true));
+        } else if (in_array($key, ['initiatives', 'objectives'], true) && (is_array($value) || $value instanceof Traversable || $value === '' || (is_string($value) && DB::is_ObjectID($value)))) {
+            if (!class_exists('Initiatives')) require_once __DIR__ . '/Initiatives.php';
+            $values[$key] = Initiatives::normalizeLinks($value);
+        } else if (in_array($key, ['organization', 'university', 'coordinator_organization'], true)) {
+            if (!class_exists('Organization')) require_once __DIR__ . '/Organization.php';
+            $values[$key] = Organization::normalizeLinks($value)[0] ?? (is_string($value) && $value !== '' ? $value : null);
+        } else if (in_array($key, ['funding_organization', 'organizations'], true)) {
+            if (!class_exists('Organization')) require_once __DIR__ . '/Organization.php';
+            $values[$key] = Organization::normalizeLinks($value);
+        } else if ($key === 'persons' && in_array($entity, ['projects', 'proposals'], true)) {
+            require_once __DIR__ . '/ProjectPersons.php';
+            $values[$key] = ProjectPersons::normalize($value, $DB);
+        } else if ($key === 'persons' && in_array($entity, ['activities', 'initiatives', 'conferences', 'events', 'deadlines'], true)) {
+            require_once __DIR__ . '/PersonField.php';
+            $values[$key] = PersonField::normalize($value, $DB);
+        } else if (in_array($entity, ['projects', 'proposals'], true) && in_array($key, ['topics', 'kdsf-ffk', 'nagoya_countries', 'tags', 'countries'], true)) {
+            $items = $value instanceof Traversable ? iterator_to_array($value) : (is_array($value) ? $value : []);
+            $values[$key] = array_values(array_unique(array_map('strval', array_filter($items, fn($item) => is_scalar($item) && (string) $item !== ''))));
+        } else if (in_array($entity, ['projects', 'proposals'], true) && $key === 'research-countries') {
+            $values[$key] = [];
+            foreach (is_array($value) || $value instanceof Traversable ? $value : [] as $country) {
+                if (is_string($country)) {
+                    [$iso, $role] = array_pad(explode(';', $country, 2), 2, 'both');
+                } else {
+                    $country = DB::doc2Arr($country);
+                    $iso = $country['iso'] ?? '';
+                    $role = $country['role'] ?? 'both';
+                }
+                if (!is_string($iso) || !preg_match('/^[A-Z]{2}$/', $iso)) continue;
+                $values[$key][] = ['iso' => $iso, 'role' => is_string($role) ? $role : 'both'];
+            }
+        } else if (in_array($entity, ['projects', 'proposals'], true) && in_array($key, ['acronym', 'internal_number', 'funding_number'], true) && is_string($value)) {
+            $values[$key] = trim($value);
+        } else if ($key == 'id') {
             // do not validate id, it is set by the database
             continue;
         } else if ($key == 'doi') {
@@ -141,7 +198,7 @@ function validateValues($values, $DB, $old = [], $nested = false, $numericAllowe
             }
             $values[$key] = $countries;
         } else if (is_array($value)) {
-            $values[$key] = validateValues($value, $DB, [], true, $numericAllowedForField);
+            $values[$key] = validateValues($value, $DB, $entity, [], true, $numericAllowedForField);
         } else if ($key == 'issn') {
             if (empty($value)) {
                 $values[$key] = array();
@@ -159,8 +216,8 @@ function validateValues($values, $DB, $old = [], $nested = false, $numericAllowe
             $values['open_access'] = $value != 'closed';
         } else if ($key == 'title' || $key == 'title_de') {
             // strip <p> tags
-            $values[$key] = str_replace(['<p>', '</p>'], ' ', $value);
-            $values[$key] = trim($values[$key]);
+            $values[$key] = str_replace(['<p>', '</p>'], ' ', $value ?? '');
+            $values[$key] = RichText::sanitize(trim($values[$key]));
             if ($values[$key] === '' || $values[$key] == '<br>' || $values[$key] == '<br/>') {
                 $values[$key] = null;
             }
@@ -244,8 +301,10 @@ function validateValues($values, $DB, $old = [], $nested = false, $numericAllowe
         $values['end'] = $values['start'];
         $values['end_date'] = $values['start_date'];
     }
-    // dump($values);
-    // die;
+    if (isset($values['objectives']) && is_array($values['objectives'])) {
+        if (!class_exists('Initiatives')) require_once __DIR__ . '/Initiatives.php';
+        $values = Initiatives::resolveLinks($values, $DB->db);
+    }
     return $nested ? $values : ConditionalFields::normalize($values, $DB, $old);
 }
 
@@ -304,16 +363,16 @@ function printMsg($msg = '', $type = 'info', $header = '')
     $class = "blue";
     if ($type == 'success') {
         $class = "success";
-        $header = lang("Success!", "Erfolg!");
+        $header = t('common.success_config');
     } elseif ($type == 'error') {
         $class = "danger";
         if ($header == "") {
-            $header = lang("Error", "Fehler");
+            $header = t('common.error');
         }
     } elseif ($type == 'warning') {
         $class = "signal";
         if ($header == "") {
-            $header = lang("Warning", "Warnung");
+            $header = t('common.warning_config');
         }
     }
 
@@ -476,7 +535,7 @@ function fromToDate($from, $to, $continuous = false)
         if (!$continuous) {
             return format_date($from);
         } else {
-            return format_date($from) . ' - ' . lang('today', 'heute');
+            return format_date($from) . ' - ' . t('common.today');
         }
     }
     // $to = date_create($to);
@@ -511,7 +570,7 @@ function fromToYear($from, $to, $continuous = false)
         if (!$continuous) {
             return $from;
         } else {
-            return $from . ' - ' . lang('today', 'heute');
+            return $from . ' - ' . t('common.today');
         }
     }
 
@@ -653,8 +712,8 @@ function flatten(array $array)
 //     $diff = $now->diff($ago);
 
 //     $string = array(
-//         'y' => lang('year', 'Jahr'),
-//         'm' => lang('month', 'Monat'),
+//         'y' => lang('common.year'),
+//         'm' => lang('common.month'),
 //         'w' => lang('week', 'Woche'),
 //         'd' => lang('day', 'Tag'),
 //         'h' => lang('hour', 'Stunde'),
@@ -693,22 +752,22 @@ function time_elapsed_string(string $date): string
     $days = (int) $diff->format('%r%a');
 
     if ($days === 0) {
-        return lang('today', 'heute');
+        return t('common.today');
     }
 
     if ($days === -1) {
-        return lang('yesterday', 'gestern');
+        return t('common.yesterday');
     }
 
     if ($days === 1) {
-        return lang('tomorrow', 'morgen');
+        return t('common.tomorrow');
     }
 
     $units = [
-        'y' => [lang('year', 'Jahr'), lang('years', 'Jahre')],
-        'm' => [lang('month', 'Monat'), lang('months', 'Monaten')],
-        'w' => [lang('week', 'Woche'), lang('weeks', 'Wochen')],
-        'd' => [lang('day', 'Tag'), lang('days', 'Tagen')],
+        'y' => [t('common.year'), t('common.years')],
+        'm' => [t('common.month'), t('common.months')],
+        'w' => [t('common.week'), t('common.weeks')],
+        'd' => [t('common.day'), t('common.days_view')],
     ];
 
     $value = null;
@@ -729,10 +788,10 @@ function time_elapsed_string(string $date): string
     }
 
     if ($days > 0) {
-        return lang('in ', 'in ') . $value . ' ' . $label;
+        return t('common.in') . $value . ' ' . $label;
     }
 
-    return lang('', 'vor ') . $value . ' ' . $label . lang(' ago', '');
+    return t('common.text_826bb269e2') . $value . ' ' . $label . t('common.ago');
 }
 
 // function time_until($datetime, $full = false, $type = 'str'){
@@ -901,6 +960,7 @@ function getFileIcon($type)
         case 'gif':
         case 'jpg':
         case 'jpeg':
+        case 'svg':
             return 'file-image';
         case 'mp4':
         case 'mpeg':
@@ -960,6 +1020,47 @@ function lastDayOf($period, $date = null)
     return $newDate;
 }
 
+/** Available contact links from profile details, in fallback order. */
+function getProfileContactMethods($person, $allowed): array
+{
+    $socials = $person['socials'] ?? [];
+    $values = [
+        'mail' => $person['mail'] ?? '',
+        'slack' => $socials['slack'] ?? '',
+        'teams' => $socials['teams'] ?? '',
+        'matrix' => $socials['matrix'] ?? ''
+    ];
+    $hosts = [
+        'slack' => ['slack.com'],
+        'teams' => ['teams.microsoft.com', 'teams.cloud.microsoft'],
+        'matrix' => ['matrix.to', 'www.matrix.to']
+    ];
+    $methods = [];
+    foreach ($values as $type => $value) {
+        if (!filter_var($allowed[$type] ?? false, FILTER_VALIDATE_BOOLEAN) || !is_string($value)) continue;
+        $value = trim($value);
+        if ($type === 'mail') {
+            if (filter_var($value, FILTER_VALIDATE_EMAIL)) $methods[$type] = 'mailto:' . $value;
+            continue;
+        }
+        // if (!filter_var($value, FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($value, PHP_URL_SCHEME) ?? ''), ['http', 'https'])) continue;
+        // $host = strtolower(parse_url($value, PHP_URL_HOST) ?? '');
+        // if (isset($hosts[$type]) && !in_array($host, $hosts[$type], true)
+        //     && !($type === 'slack' && str_ends_with($host, '.slack.com'))) continue;
+        $socialMedia = json_decode(file_get_contents(BASEPATH . "/data/social-media.json"), true);
+        if (isset($socialMedia[$type])) {
+            $pattern = $socialMedia[$type]['validator'] ?? null;
+            if ($pattern) {
+                $regex = '~' . $pattern . '~i';
+                if (preg_match($regex, $value)) {
+                    $methods[$type] = $value;
+                }
+            }
+        }
+    }
+    return $methods;
+}
+
 function socialLogo($type)
 {
     switch ($type) {
@@ -995,6 +1096,12 @@ function socialLogo($type)
             return 'ph-student';
         case 'email':
             return 'ph-email-logo';
+        case 'teams':
+            return 'ph-microsoft-teams-logo';
+        case 'slack':
+            return 'ph-slack-logo';
+        case 'mail':
+            return 'ph-envelope';
         case 'telegram':
             return 'ph-telegram-logo';
         case 'reddit':
@@ -1036,18 +1143,18 @@ function format_month($month)
     if (empty($month)) return '';
     $month = intval($month);
     $array = [
-        1 => lang("January", "Januar"),
-        2 => lang("February", "Februar"),
-        3 => lang("March", "März"),
-        4 => lang("April"),
-        5 => lang("May", "Mai"),
-        6 => lang("June", "Juni"),
-        7 => lang("July", "Juli"),
-        8 => lang("August"),
-        9 => lang("September"),
-        10 => lang("October", "Oktober"),
-        11 => lang("November"),
-        12 => lang("December", "Dezember")
+        1 => t('common.january'),
+        2 => t('common.february'),
+        3 => t('common.march'),
+        4 => t('common.april'),
+        5 => t('common.may'),
+        6 => t('common.june'),
+        7 => t('common.july'),
+        8 => t('common.august'),
+        9 => t('common.september'),
+        10 => t('common.october'),
+        11 => t('common.november'),
+        12 => t('common.december')
     ];
     return $array[$month];
 }
@@ -1065,13 +1172,13 @@ function notFoundPage($entity = "item", $link = '/activities', $linkMsg = '')
     $html .= '<img src="' . ROOTPATH . '/img/sophie/sophie-nothing-here.png" alt="Nothing here">';
     $html .= '<div class="">';
     $html .= '<h1>';
-    $html .= lang($entity . '<br> not found', $entity . '<br> nicht gefunden');
+    $html .= t('common.entity_not_found', replace: ['entity' => $entity]);
     $html .= '</h1>';
     $html .= '<p>';
-    $html .= lang('The ' . $entity . ' you are looking for does not exist or has been deleted.', 'Die gesuchte ' . $entity . ' existiert nicht mehr oder wurde entfernt.');
+    $html .= t('common.the_entity_you_are_looking_for_does_not_exist_or_has_been_deleted', replace: ['entity' => $entity]);
     $html .= '</p>';
     $html .= '<a href="' . ROOTPATH . $link . '" class="btn cta">';
-    $html .= lang($linkMsg ?: 'Go back to overview', $linkMsg ?: 'Zur Übersicht zurück');
+    $html .= $linkMsg ?: t('admin.go_back_to_overview');
     $html .= '</a>';
     $html .= '</div>';
     $html .= '</div>';
@@ -1082,20 +1189,20 @@ function notFoundPage($entity = "item", $link = '/activities', $linkMsg = '')
 function noPermissionPage($message = "", $link = '', $linkMsg = '')
 {
     if ($message == '') {
-        $message = lang('You do not have permission to access this page.', 'Du hast keine Berechtigung, diese Seite zu betreten.');
+        $message = t('common.you_do_not_have_permission_to_access_this_page');
     }
     // if no link is provided, link to last page
     $html = '<div class="not-found">';
     $html .= '<img src="' . ROOTPATH . '/img/sophie/sophie-no-permission.png" alt="No permission">';
     $html .= '<div class="">';
     $html .= '<h1>';
-    $html .= lang('No permission', 'Keine Berechtigung');
+    $html .= t('common.no_permission');
     $html .= '</h1>';
     $html .= '<p>';
     $html .= $message;
     $html .= '</p>';
     $html .= '<a href="' . ROOTPATH . $link . '" class="btn cta">';
-    $html .= lang($linkMsg ?: 'Go back to overview', $linkMsg ?: 'Zurück zur Übersicht');
+    $html .= $linkMsg ?: t('admin.go_back_to_overview');
     $html .= '</a>';
     $html .= '</div>';
     $html .= '</div>';
@@ -1108,13 +1215,13 @@ function lockedPage($id)
     $html .= '<img src="' . ROOTPATH . '/img/sophie/sophie-locked.png" alt="Locked">';
     $html .= '<div class="">';
     $html .= '<h1>';
-    $html .= lang('This activity is locked', 'Diese Aktivität ist gesperrt');
+    $html .= t('common.this_activity_is_locked');
     $html .= '</h1>';
     $html .= '<p>';
-    $html .= lang('This activity is locked and cannot be edited or deleted due to our reporting rules. Please contact the OSIRIS editors if there are any issues.', 'Diese Aktivität ist aufgrund unserer Report-Richtlinien gesperrt und kann nicht bearbeitet oder gelöscht werden. Bitte kontaktiere die OSIRIS-Redaktion, falls dadurch irgendwelche Probleme entstehen.');
+    $html .= t('common.this_activity_is_locked_and_cannot_be_edited_or_deleted_due_to_our_reportin');
     $html .= '</p>';
     $html .= '<a href="' . ROOTPATH . '/activities/view/' . $id . '" class="btn cta">';
-    $html .= lang('Go back to activity', 'Zurück zur Aktivität');
+    $html .= t('navigation.go_back_to_activity');
     $html .= '</a>';
     $html .= '</div>';
     $html .= '</div>';
@@ -1127,13 +1234,13 @@ function errorPage($message, $link = '/', $linkMsg = '')
     $html .= '<img src="' . ROOTPATH . '/img/sophie/sophie-error.png" alt="Error">';
     $html .= '<div class="">';
     $html .= '<h1>';
-    $html .= lang('An error occurred', 'Ein Fehler ist aufgetreten');
+    $html .= t('common.an_error_occurred');
     $html .= '</h1>';
     $html .= '<p>';
-    $html .= lang($message, $message);
+    $html .= $message;
     $html .= '</p>';
     $html .= '<a href="' . ROOTPATH . $link . '" class="btn cta">';
-    $html .= lang($linkMsg ?: 'Go back to overview', $linkMsg ?: 'Zur Übersicht zurück');
+    $html .= $linkMsg ?: t('admin.go_back_to_overview');
     $html .= '</a>';
     $html .= '</div>';
     $html .= '</div>';
@@ -1146,7 +1253,7 @@ function abortwith($code, $item = '', $link = '', $linkMsg = '')
     include BASEPATH . "/header.php";
     if ($link == '') {
         $link = $_SERVER['HTTP_REFERER'] ?? '/activities';
-        $linkMsg = lang('Go back', 'Geh zurück');
+        $linkMsg = t('navigation.go_back');
     }
     switch ($code) {
         case 403:
@@ -1179,4 +1286,62 @@ function get_contrast_color($hexcolor)
     $b = hexdec(substr($hexcolor, 4, 2));
     $brightness = ($r * 299 + $g * 587 + $b * 114) / 1000;
     return $brightness > 128 ? '#000000' : '#FFFFFF';
+}
+
+
+function badgeDeprecated()
+{ ?>
+    <span class="badge danger" data-toggle="tooltip" data-title="<?= t('admin.this_feature_is_deprecated_and_is_currently_not_maintained') ?>">
+        <i class="ph ph-warning"></i>
+        <?= t('admin.deprecated') ?>
+    </span>
+<?php
+}
+
+function badgeBeta()
+{ ?>
+    <span class="badge signal" data-toggle="tooltip" data-title="<?= t('admin.this_is_a_beta_feature_and_may_not_work_as_expected_use_at_your_own_risk') ?>">
+        <i class="ph ph-flask"></i>
+        <?= t('admin.beta') ?>
+    </span>
+<?php
+}
+
+/** Create a person-list preview; null leaves unsupported originals unchanged. */
+function createPersonThumbnail(string $bytes): ?array
+{
+    if (!function_exists('imagecreatefromstring')) return null;
+    $dimensions = @getimagesizefromstring($bytes);
+    if (!$dimensions || $dimensions[0] * $dimensions[1] > 20000000) return null;
+    $source = @imagecreatefromstring($bytes);
+    if ($source === false) return null;
+
+    $scale = min(160 / imagesx($source), 240 / imagesy($source), 1);
+    $width = max(1, (int) round(imagesx($source) * $scale));
+    $height = max(1, (int) round(imagesy($source) * $scale));
+    $preview = imagecreatetruecolor($width, $height);
+    imagealphablending($preview, false);
+    imagesavealpha($preview, true);
+    imagefill($preview, 0, 0, imagecolorallocatealpha($preview, 0, 0, 0, 127));
+    imagecopyresampled($preview, $source, 0, 0, 0, 0, $width, $height, imagesx($source), imagesy($source));
+    ob_start();
+    if (function_exists('imagewebp')) {
+        $success = imagewebp($preview, null, 80);
+        $mime = 'image/webp';
+    } else {
+        $success = imagepng($preview);
+        $mime = 'image/png';
+    }
+    $thumbnail = ob_get_clean();
+    imagedestroy($preview);
+    imagedestroy($source);
+    return $success && $thumbnail !== '' ? ['bytes' => $thumbnail, 'mime' => $mime] : null;
+}
+
+/**
+ * JSON encode with hex options, e.g. for safely embedding in JavaScript.
+ */
+function je($var)
+{
+    return json_encode($var, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); 
 }

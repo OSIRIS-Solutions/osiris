@@ -7,56 +7,47 @@ final class Nagoya
     'incomplete' => [
       'color' => 'signal',
       'icon' => 'ph-list-magnifying-glass',
-      'title_en' => 'Incomplete',
-      'title_de' => 'Unvollständig'
+      'title_key' => 'projects.nagoya_incomplete',
     ],
     'abs-review' => [
       'color' => 'signal',
       'icon' => 'ph-users-three',
-      'title_en' => 'Country review pending',
-      'title_de' => 'Länderbewertung ausstehend'
+      'title_key' => 'projects.nagoya_country_review_pending',
     ],
     'not-relevant' => [
       'color' => 'muted',
       'icon' => 'ph-x-circle',
-      'title_en' => 'not ABS-relevant',
-      'title_de' => 'nicht ABS-relevant'
+      'title_key' => 'projects.not_abs_relevant',
     ],
     'researcher-input' => [
       'color' => 'signal',
       'icon' => 'ph-user-gear',
-      'title_en' => 'Researcher input required',
-      'title_de' => 'Eingabe durch Forschende erforderlich'
+      'title_key' => 'projects.nagoya_researcher_input_required',
     ],
     'awaiting-abs-evaluation' => [
       'color' => 'signal',
       'icon' => 'ph-file-search',
-      'title_en' => 'Awaiting ABS evaluation',
-      'title_de' => 'Wartet auf ABS-Bewertung'
+      'title_key' => 'projects.nagoya_awaiting_abs_evaluation',
     ],
     'out-of-scope' => [
       'color' => 'muted',
       'icon' => 'ph-circle',
-      'title_en' => 'Out of scope',
-      'title_de' => 'Außerhalb des Geltungsbereichs'
+      'title_key' => 'projects.out_of_scope',
     ],
     'permits-pending' => [
       'color' => 'signal',
       'icon' => 'ph-handshake',
-      'title_en' => 'Permits pending',
-      'title_de' => 'Genehmigungen ausstehend'
+      'title_key' => 'projects.permits_pending',
     ],
     'compliant' => [
       'color' => 'success',
       'icon' => 'ph-check-circle',
-      'title_en' => 'Compliant',
-      'title_de' => 'Compliant'
+      'title_key' => 'projects.nagoya_compliant',
     ],
     'unknown' => [
       'color' => 'muted',
       'icon' => 'ph-question',
-      'title_en' => 'Unknown',
-      'title_de' => 'Unbekannt'
+      'title_key' => 'common.unknown',
     ],
   ];
 
@@ -296,12 +287,12 @@ final class Nagoya
 
     // If module not enabled → green check (no ABS context)
     if (($n['enabled'] ?? false) === false) {
-      return '<i class="ph ph-check text-success" title="' . e(lang('Not ABS-relevant', 'Nicht ABS-relevant')) . '"></i>';
+      return '<i class="ph ph-check text-success" title="' . e(t('projects.not_abs_relevant')) . '"></i>';
     }
 
     $status = $n['status'] ?? null;
     if (!$status) {
-      return '<i class="ph ph-question text-muted" title="' . e(lang('Unknown', 'Unbekannt')) . '"></i>';
+      return '<i class="ph ph-question text-muted" title="' . e(t('common.unknown')) . '"></i>';
     }
 
     // Map statuses to icons/colors
@@ -317,12 +308,12 @@ final class Nagoya
     $n = $project['nagoya'] ?? [];
 
     if (($n['enabled'] ?? false) === false) {
-      return self::makeBadge('muted', 'ph-x-circle', lang('not ABS-relevant', 'nicht ABS-relevant'), $large);
+      return self::makeBadge('muted', 'ph-x-circle', t('projects.not_abs_relevant_Nagoya'), $large);
     }
 
     $status = $n['status'] ?? null;
     if (!$status) {
-      return self::makeBadge('muted', 'ph-question', lang('Unknown', 'Unbekannt'), $large);
+      return self::makeBadge('muted', 'ph-question', t('common.unknown'), $large);
     }
 
     // Map statuses to badge color + icon
@@ -344,9 +335,7 @@ final class Nagoya
   public static function statusLabel(string $status): string
   {
     $map = self::MAP[$status] ?? self::MAP['unknown'];
-    $label_en = $map['title_en'] ?? 'Unknown';
-    $label_de = $map['title_de'] ?? 'Unbekannt';
-    return lang($label_en, $label_de);
+    return t($map['title_key']);
   }
 
   /**
@@ -382,16 +371,16 @@ final class Nagoya
     // Base classes / text depending on ABS relevance
     $classes = 'badge small ';
     $icon    = 'ph ph-question';
-    $text    = lang('ABS unknown', 'ABS unbekannt');
+    $text    = t('projects.abs_unknown');
 
     if ($abs === true) {
       $classes .= 'primary';
       $icon    = 'ph ph-shield-check';
-      $text    = lang('ABS-relevant', 'ABS-relevant');
+      $text    = t('projects.abs_relevant');
     } elseif ($abs === false) {
       $classes .= 'muted';
       $icon    = 'ph ph-x-circle';
-      $text    = lang('Not ABS-relevant', 'Nicht ABS-relevant');
+      $text    = t('projects.not_abs_relevant');
     }
 
     // A/B/C sublabel
@@ -406,12 +395,12 @@ final class Nagoya
       if ($hasNeeded || $hasRequested) {
         $permitHtml = sprintf(
           '<small class="badge warning ml-5">%s</small>',
-          e(lang('permits pending', 'Genehmigungen ausstehend'))
+          e(t('projects.permits_pending_Nagoya'))
         );
       } elseif ($hasGranted) {
         $permitHtml = sprintf(
           '<small class="badge success ml-5">%s</small>',
-          e(lang('permits granted', 'Genehmigungen erteilt'))
+          e(t('projects.permits_granted'))
         );
       }
     }
@@ -431,19 +420,19 @@ final class Nagoya
     switch ($status) {
       case 'needed':
         return '<span class="badge no-wrap danger"><i class="ph ph-seal-warning"></i> ' .
-          e(lang('Open', 'Offen')) . '</span>';
+          e(t('infrastructures.open')) . '</span>';
       case 'requested':
         return '<span class="badge no-wrap signal"><i class="ph ph-seal-question"></i> ' .
-          e(lang('Requested', 'Beantragt')) . '</span>';
+          e(t('common.requested')) . '</span>';
       case 'granted':
         return '<span class="badge no-wrap success"><i class="ph ph-seal-check"></i> ' .
-          e(lang('Granted', 'Erteilt')) . '</span>';
+          e(t('common.granted')) . '</span>';
       case 'not-applicable':
         return '<span class="badge no-wrap muted"><i class="ph ph-seal"></i> ' .
-          e(lang('Not needed', 'Nicht benötigt')) . '</span>';
+          e(t('projects.not_needed')) . '</span>';
       default:
         return '<span class="badge no-wrap muted"><i class="ph ph-seal-warning"></i> ' .
-          e(lang('Unknown status', 'Unbekannter Status')) . '</span>';
+          e(t('projects.unknown_status')) . '</span>';
     }
   }
 
@@ -452,13 +441,13 @@ final class Nagoya
     switch ($label) {
       case 'A':
         return '<small class="badge danger ml-5" data-toggle="tooltip" data-title="' .
-          lang('Project within the scope of the EU ABS Regulation', 'Projekt im Geltungsbereich der EU-ABS-Verordnung') . '">A</small>';
+          t('projects.project_within_the_scope_of_the_eu_abs_regulation') . '">A</small>';
       case 'B':
         return '<small class="badge signal ml-5" data-toggle="tooltip" data-title="' .
-          lang('Project out of the scope of the EU ABS Regulation but within the scope of ABS measures in provider countries', 'Projekt außerhalb des Geltungsbereichs der EU-ABS-Verordnung, aber innerhalb des Geltungsbereichs der ABS-Maßnahmen in den Herkunftsländern') . '">B</small>';
+          t('projects.project_out_of_the_scope_of_the_eu_abs_regulation_but_within_the_scope_of_a') . '">B</small>';
       case 'C':
         return '<small class="badge muted ml-5" data-toggle="tooltip" data-title="' .
-          lang('Project out of the scope of both, the EU ABS regulation and the ABS measures in provider countries', 'Projekt außerhalb des Geltungsbereichs sowohl der EU-ABS-Verordnung als auch der ABS-Maßnahmen in den Herkunftsländern') . '">C</small>';
+          t('projects.project_out_of_the_scope_of_both_the_eu_abs_regulation_and_the_abs_measures') . '">C</small>';
       default:
         return '';
     }

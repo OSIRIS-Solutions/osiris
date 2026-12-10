@@ -83,3 +83,8 @@ if (!defined('PROXY_USERNAME'))
     define('PROXY_USERNAME', '');
 if (!defined('PROXY_PASSWORD'))
     define('PROXY_PASSWORD', '');
+
+
+if (!defined('OSIRIS_BASE_LANGUAGE')) {
+    define('OSIRIS_BASE_LANGUAGE', 'en');
+}

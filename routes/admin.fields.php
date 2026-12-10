@@ -19,8 +19,8 @@ Route::get('/admin/fields', function () {
     if (!$Settings->hasPermission('admin.see')) die('You have no permission to be here.');
 
     $breadcrumb = [
-        ['name' => lang('Manage content', 'Inhalte verwalten'), 'path' => '/admin'],
-        ['name' => lang("Custom fields")]
+        ['name' => t('admin.manage_content'), 'path' => '/admin'],
+        ['name' => t('common.custom_fields')]
     ];
 
     include BASEPATH . "/header.php";
@@ -35,8 +35,8 @@ Route::get('/admin/fields/new', function () {
     $user = $_SESSION['username'];
     $form = [];
     $breadcrumb = [
-        ['name' => lang("fields", "Kategorien"), 'path' => "/admin/fields"],
-        ['name' => lang("New", "Neu")]
+        ['name' => t('admin.fields'), 'path' => "/admin/fields"],
+        ['name' => t('common.new')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/field.php";
@@ -52,12 +52,12 @@ Route::get('/admin/fields/(.*)', function ($id) {
 
     $category = $osiris->adminFields->findOne(['id' => $id]);
     if (empty($category)) {
-        abortwith(404, lang("Custom Field", "Benutzerdefiniertes Feld"), '/admin/fields');
+        abortwith(404, t('admin.custom_field'), '/admin/fields');
     }
     $name = lang($category['name'], $category['name_de']);
     $breadcrumb = [
-        ['name' => lang('Manage content', 'Inhalte verwalten'), 'path' => '/admin'],
-        ['name' => lang("Custom Fields"), 'path' => "/admin/fields"],
+        ['name' => t('admin.manage_content'), 'path' => '/admin'],
+        ['name' => t('common.custom_fields'), 'path' => "/admin/fields"],
         ['name' => $name]
     ];
 
@@ -109,15 +109,25 @@ Route::post('/crud/fields/create', function () {
     // check if category ID already exists:
     $category_exist = $osiris->adminFields->findOne(['id' => $values['id']]);
     if (!empty($category_exist)) {
-        $_SESSION['msg'] = lang("Field Name does already exist.", "Feldname existiert bereits.");
+        $_SESSION['msg'] = t('admin.field_name_does_already_exist');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/admin/fields/new");
         die();
     }
 
+    require_once BASEPATH . '/php/CustomFields.php';
+    try {
+        $values = CustomFields::definitionValues($values);
+    } catch (InvalidArgumentException $error) {
+        $_SESSION['msg'] = $error->getMessage();
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/admin/fields/' . ($values['id'] ?? 'new'));
+        die();
+    }
+
     $osiris->adminFields->insertOne($values);
 
-    $_SESSION['msg'] = lang("Custom field created successfully.", "Benutzerdefiniertes Feld erfolgreich erstellt.");
+    $_SESSION['msg'] = t('admin.custom_field_created_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/admin/fields");
 });
@@ -126,7 +136,7 @@ Route::post('/crud/fields/update/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) die('You have no permission to be here.');
 
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
     $input = $_POST['values'];
     if ($input['format'] === 'list') {
@@ -156,18 +166,50 @@ Route::post('/crud/fields/update/(.*)', function ($id) {
         }
     }
 
+<<<<<<< HEAD
     $old = $osiris->adminFields->findOne(['id' => $id]);
     ConditionalFields::initializeAnswers($values, $old, $osiris);
+=======
+    require_once BASEPATH . '/php/CustomFields.php';
+    try {
+        $values = CustomFields::definitionValues($values, $osiris->adminFields->findOne(['id' => $id]) ?? []);
+    } catch (InvalidArgumentException $error) {
+        $_SESSION['msg'] = $error->getMessage();
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/admin/fields/' . ($values['id'] ?? 'new'));
+        die();
+    }
+
+>>>>>>> missions
     $updateResult = $osiris->adminFields->updateOne(
         ['id' => $id],
         ['$set' => $values]
     );
 
-    $_SESSION['msg'] = lang("Custom field updated successfully.", "Benutzerdefiniertes Feld erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('admin.custom_field_updated_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/admin/fields/$id");
 });
 
+
+Route::post('/crud/fields/localize/(.*)', function ($id) {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/CustomFields.php';
+    if (!$Settings->hasPermission('admin.see')) abortwith(403);
+    $field = $osiris->adminFields->findOne(['id' => $id]);
+    if (empty($field)) abortwith(404);
+    if (($_POST['confirm_localize'] ?? '') !== 'yes') abortwith(400, t('admin.localized_conversion_warning'));
+
+    try {
+        CustomFields::convertToLocalized($field, $osiris);
+        $_SESSION['msg'] = t('admin.localized_conversion_done');
+        $_SESSION['msg_type'] = 'success';
+    } catch (InvalidArgumentException $error) {
+        $_SESSION['msg'] = $error->getMessage();
+        $_SESSION['msg_type'] = 'error';
+    }
+    header('Location: ' . ROOTPATH . '/admin/fields/' . rawurlencode($id));
+});
 
 Route::post('/crud/fields/delete/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
@@ -178,13 +220,13 @@ Route::post('/crud/fields/delete/(.*)', function ($id) {
         ['_id' => $mongo_id]
     );
     if ($updateResult->getDeletedCount() === 0) {
-        $_SESSION['msg'] = lang("Custom field not found.", "Benutzerdefiniertes Feld nicht gefunden.");
+        $_SESSION['msg'] = t('admin.custom_field_not_found');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/admin/fields");
         die();
     }
 
-    $_SESSION['msg'] = lang("Custom field deleted successfully.", "Benutzerdefiniertes Feld erfolgreich gelöscht.");
+    $_SESSION['msg'] = t('admin.custom_field_deleted_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/admin/fields");
 });

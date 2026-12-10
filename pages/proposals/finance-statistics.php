@@ -1,6 +1,6 @@
 <?php
 if (!$Settings->hasPermission('proposals.finance')) {
-    echo lang('You do not have permission to view financial statistics.', 'Sie haben keine Berechtigung, Finanzstatistiken einzusehen.');
+    echo t('projects.you_do_not_have_permission_to_view_financial_statistics');
     exit;
 }
 
@@ -17,7 +17,7 @@ function fmt_pct($v)
 
 
 <h1>
-    <?= lang('Finance', 'Finanzen') ?>
+    <?= t('common.finance') ?>
 </h1>
 
 <?php
@@ -51,11 +51,11 @@ $totals = $fundingTotals[0] ?? null;
 ?>
 
 <h2>
-    <?= lang('Approved third-party funding', 'Bewilligte Drittmittel') ?>
+    <?= t('projects.approved_third_party_funding') ?>
 </h2>
 
 <?php if (empty($totals)) { ?>
-    <p class="text-muted"><?= lang('No approved projects found.', 'Keine bewilligten Projekte gefunden.') ?></p>
+    <p class="text-muted"><?= t('projects.no_approved_projects_found') ?></p>
 <?php } else {
 
     $incomeDelta = $totals['income_approved'] - $totals['income_proposed'];
@@ -68,16 +68,16 @@ $totals = $fundingTotals[0] ?? null;
     <table class="table w-auto">
         <thead>
             <tr>
-                <th><?= lang('Metric', 'Kennzahl') ?></th>
-                <th class="text-right"><?= lang('Proposed', 'Beantragt') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Approved', 'Bewilligt') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Delta', 'Delta') ?> (EUR)</th>
+                <th><?= t('projects.metric') ?></th>
+                <th class="text-right"><?= t('projects.proposed') ?> (EUR)</th>
+                <th class="text-right"><?= t('projects.approved') ?> (EUR)</th>
+                <th class="text-right"><?= t('common.delta') ?> (EUR)</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td class="font-weight-bold">
-                    <?= lang('Third-party income', 'Drittmitteleinnahmen') ?>
+                    <?= t('projects.third_party_income') ?>
                 </td>
                 <td class="text-right"><?= fmt_eur($totals['income_proposed']) ?></td>
                 <td class="text-right"><?= fmt_eur($totals['income_approved']) ?></td>
@@ -88,7 +88,7 @@ $totals = $fundingTotals[0] ?? null;
 
             <tr>
                 <td class="font-weight-bold">
-                    <?= lang('Total project volume', 'Gesamtprojektvolumen') ?>
+                    <?= t('projects.total_project_volume') ?>
                 </td>
                 <td class="text-right"><?= fmt_eur($totals['sum_proposed']) ?></td>
                 <td class="text-right"><?= fmt_eur($totals['sum_approved']) ?></td>
@@ -100,10 +100,7 @@ $totals = $fundingTotals[0] ?? null;
         <tfoot>
             <tr>
                 <td colspan="4" class="text-muted">
-                    <?= lang(
-                        'Based on approved projects only',
-                        'Basierend ausschließlich auf bewilligten Projekten'
-                    ) ?>
+                    <?= t('projects.based_on_approved_projects_only') ?>
                     (<?= $totals['projects'] ?>)
                 </td>
             </tr>
@@ -184,7 +181,7 @@ foreach ($byApprovalYear as $p) {
 
     $rows[$year]['projects'][] = [
         'id' => (string)($p['_id'] ?? ''),
-        'name' => $p['name'] ?? '-',
+        'name' => (localized($p['name'] ?? '') ?: '-'),
         'income_proposed' => $incomeProp,
         'income_approved' => $incomeAppr,
         'sum_proposed' => $sumProp,
@@ -203,27 +200,27 @@ krsort($rows);
 ?>
 
 <h2>
-    <?= lang('Funding by approval year', 'Drittmittel nach Bewilligungsjahr') ?>
+    <?= t('projects.funding_by_approval_year') ?>
 </h2>
 
 <?php if (empty($rows)) { ?>
-    <p class="text-muted"><?= lang('No approved projects found.', 'Keine bewilligten Projekte gefunden.') ?></p>
+    <p class="text-muted"><?= t('projects.no_approved_projects_found') ?></p>
 <?php } else { ?>
 
     <table class="table" id="funding-by-approval-year">
         <thead>
             <tr>
                 <th></th>
-                <th style="width:90px;"><?= lang('Year', 'Jahr') ?></th>
-                <th class="text-right"><?= lang('Projects', 'Projekte') ?></th>
+                <th style="width:90px;"><?= t('common.year') ?></th>
+                <th class="text-right"><?= t('common.projects') ?></th>
 
-                <th class="text-right"><?= lang('Income proposed', 'Einnahmen beantragt') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Income approved', 'Einnahmen bewilligt') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Approval rate', 'Bewilligungsquote') ?></th>
+                <th class="text-right"><?= t('projects.income_proposed') ?> (EUR)</th>
+                <th class="text-right"><?= t('projects.income_approved') ?> (EUR)</th>
+                <th class="text-right"><?= t('projects.approval_rate') ?></th>
 
-                <th class="text-right"><?= lang('Volume proposed', 'Volumen beantragt') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Volume approved', 'Volumen bewilligt') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Approval rate', 'Bewilligungsquote') ?></th>
+                <th class="text-right"><?= t('projects.volume_proposed') ?> (EUR)</th>
+                <th class="text-right"><?= t('projects.volume_approved') ?> (EUR)</th>
+                <th class="text-right"><?= t('projects.approval_rate') ?></th>
             </tr>
         </thead>
 
@@ -259,9 +256,9 @@ krsort($rows);
                         <table class="table small simple">
                             <thead>
                                 <tr>
-                                    <th><?= lang('Project', 'Projekt') ?></th>
-                                    <th class="text-right"><?= lang('Income (proposed/approved)', 'Einnahmen (beantragt/bewilligt)') ?></th>
-                                    <th class="text-right"><?= lang('Volume (proposed/approved)', 'Volumen (beantragt/bewilligt)') ?></th>
+                                    <th><?= t('common.project') ?></th>
+                                    <th class="text-right"><?= t('projects.income_proposed_approved') ?></th>
+                                    <th class="text-right"><?= t('projects.volume_proposed_approved') ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -271,7 +268,7 @@ krsort($rows);
                                     <tr>
                                         <td>
                                             <a href="<?= $url ?>">
-                                                <?= e($p['name']) ?>
+                                                <?= e(localized($p['name'] ?? '')) ?>
                                             </a>
                                         </td>
                                         <td class="text-right">
@@ -295,7 +292,7 @@ krsort($rows);
 <?php if (!empty($rows)) { ?>
     <div class="box padded">
         <h3 class="title text-center">
-            <?= lang('Approved volume & approval rate by year', 'Bewilligtes Volumen & Bewilligungsquote nach Jahr') ?>
+            <?= t('projects.approved_volume_approval_rate_by_year') ?>
         </h3>
         <div id="approval-kpi-plot" style="height:380px;"></div>
     </div>
@@ -304,7 +301,7 @@ krsort($rows);
     <script>
         // Build chart rows from PHP $rows
         function approvalKPIplot() {
-            const approvalRows = <?= json_encode(array_values(array_map(function ($r) {
+            const approvalRows = <?= je(array_values(array_map(function ($r) {
                                         $incomeProp = (float)($r['income_proposed'] ?? 0);
                                         $incomeAppr = (float)($r['income_approved'] ?? 0);
                                         $sumProp    = (float)($r['sum_proposed'] ?? 0);
@@ -337,44 +334,44 @@ krsort($rows);
                     x: years,
                     y: volumeApproved,
                     type: 'bar',
-                    name: lang('Approved volume', 'Volumen bewilligt'),
+                    name: <?= je(t('projects.approved_volume')) ?>,
                     marker: {
                         color: OSIRIS_PRIMARY + 'CC'
                     },
-                    hovertemplate: lang('Year', 'Jahr') + ' %{x}<br>' +
-                        lang('Approved volume', 'Volumen bewilligt') + ': %{y:,.0f} €<extra></extra>'
+                    hovertemplate: lang('common.year') + ' %{x}<br>' +
+                        <?= je(t('projects.approved_volume')) ?> + ': %{y:,.0f} €<extra></extra>'
                 },
                 {
                     x: years,
                     y: incomeApproved,
                     type: 'bar',
-                    name: lang('Approved income', 'Einnahmen bewilligt'),
+                    name: <?= je(t('projects.approved_income')) ?>,
                     marker: {
                         color: OSIRIS_SUCCESS + 'CC'
                     },
-                    hovertemplate: lang('Year', 'Jahr') + ' %{x}<br>' +
-                        lang('Approved income', 'Einnahmen bewilligt') + ': %{y:,.0f} €<extra></extra>'
+                    hovertemplate: lang('common.year') + ' %{x}<br>' +
+                        <?= je(t('projects.approved_income')) ?> + ': %{y:,.0f} €<extra></extra>'
                 },
                 {
                     x: years,
                     y: rate,
                     type: 'scatter',
                     mode: 'lines+markers',
-                    name: lang('Approval rate (volume)', 'Bewilligungsquote (Volumen)'),
+                    name: <?= je(t('projects.approval_rate_volume')) ?>,
                     yaxis: 'y2',
                     marker: {
                         size: 7,
                         color: OSIRIS_ACCENT
                     },
-                    hovertemplate: lang('Year', 'Jahr') + ' %{x}<br>' +
-                        lang('Approval rate', 'Bewilligungsquote') + ': %{y:.1f}%<extra></extra>'
+                    hovertemplate: lang('common.year') + ' %{x}<br>' +
+                        <?= je(t('projects.approval_rate')) ?> + ': %{y:.1f}%<extra></extra>'
                 },
                 {
                     x: years,
                     y: rate,
                     type: 'scatter',
                     mode: 'markers',
-                    name: lang('Projects', 'Projekte'),
+                    name: lang('common.projects'),
                     yaxis: 'y2',
                     marker: {
                         size: bubbleSize,
@@ -386,8 +383,8 @@ krsort($rows);
                         }
                     },
                     customdata: projects,
-                    hovertemplate: lang('Year', 'Jahr') + ' %{x}<br>' +
-                        lang('Projects', 'Projekte') + ' : %{customdata}<extra></extra>'
+                    hovertemplate: lang('common.year') + ' %{x}<br>' +
+                        lang('common.projects') + ' : %{customdata}<extra></extra>'
                 }
             ];
 
@@ -417,7 +414,7 @@ krsort($rows);
                     ticksuffix: '%'
                 },
                 xaxis: {
-                    title: lang('Approval year', 'Bewilligungsjahr'),
+                    title: <?= je(t('projects.approval_year')) ?>,
                     // no decimals
                     tickformat: 'd',
                     dtick: 1
@@ -474,22 +471,22 @@ $fundingByYear = $osiris->proposals->aggregate([
 ])->toArray();
 ?>
 <h2>
-    <?= lang('Third-party funding (summary)', 'Drittmitteleinnahmen (Übersicht)') ?>
+    <?= t('projects.third_party_funding_summary') ?>
 </h2>
 
 <?php if (empty($fundingByYear)) { ?>
-    <p class="text-muted"><?= lang('No funding information available.', 'Keine Drittmitteleinnahmen verfügbar.') ?></p>
+    <p class="text-muted"><?= t('common.no_funding_information_available') ?></p>
 <?php } else { ?>
 
     <table class="table" id="funding-by-year">
         <thead>
             <tr>
-                <th style="width:90px;"><?= lang('Year', 'Jahr') ?></th>
-                <th class="text-right"><?= lang('Planned', 'Soll') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Actual', 'Ist') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Delta', 'Delta') ?> (EUR)</th>
-                <th class="text-right"><?= lang('Fulfillment', 'Erfüllung') ?></th>
-                <th class="text-right"><?= lang('Number of projects', 'Anzahl Projekte') ?></th>
+                <th style="width:90px;"><?= t('common.year') ?></th>
+                <th class="text-right"><?= t('common.planned') ?> (EUR)</th>
+                <th class="text-right"><?= t('common.actual') ?> (EUR)</th>
+                <th class="text-right"><?= t('common.delta') ?> (EUR)</th>
+                <th class="text-right"><?= t('common.fulfillment') ?></th>
+                <th class="text-right"><?= t('projects.number_of_projects_finance_statistics') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -541,20 +538,20 @@ $fundingByYear = $osiris->proposals->aggregate([
 <?php if (!empty($fundingByYear)) { ?>
     <div class="box padded">
         <h3 class="title text-center">
-            <?= lang('Planned vs. Actual Funding', 'Geplante vs. tatsächliche Einnahmen') ?>
+            <?= t('projects.planned_vs_actual_funding') ?>
         </h3>
         <div id="funding-plot" style="height:340px;"></div>
     </div>
     <div class="box padded">
         <h3 class="title text-center">
-            <?= lang('Funding Delta by Year', 'Einnahmen-Differenz pro Jahr') ?>
+            <?= t('projects.funding_delta_by_year') ?>
         </h3>
         <div id="delta-plot" style="height:340px;"></div>
     </div>
 
     <script src="<?= ROOTPATH ?>/js/plotly-3.0.1.min.js"></script>
     <script>
-        var fundingRows = <?= json_encode(array_map(function ($r) {
+        var fundingRows = <?= je(array_map(function ($r) {
                                 if (empty($r['_id']) || $r['_id'] < 1900) return null;
                                 return [
                                     'year' => $r['_id'],
@@ -577,7 +574,7 @@ $fundingByYear = $osiris->proposals->aggregate([
                 marker: {
                     color: OSIRIS_PRIMARY + 'CC'
                 },
-                name: lang('Planned', 'Soll')
+                name: <?= je(t('common.planned')) ?>
             },
             {
                 x: years,
@@ -586,7 +583,7 @@ $fundingByYear = $osiris->proposals->aggregate([
                 marker: {
                     color: OSIRIS_ACCENT + 'CC'
                 },
-                name: lang('Actual', 'Ist')
+                name: <?= je(t('common.actual')) ?>
             }
         ];
 
@@ -608,7 +605,7 @@ $fundingByYear = $osiris->proposals->aggregate([
                 y: -0.2
             },
             xaxis: {
-                title: lang('Year', 'Jahr'),
+                title: lang('common.year'),
                 // no decimals
                 tickformat: 'd',
                 dtick: 1
@@ -628,7 +625,7 @@ $fundingByYear = $osiris->proposals->aggregate([
             marker: {
                 color: delta.map(v => v < 0 ? OSIRIS_DANGER : OSIRIS_SUCCESS)
             },
-            name: lang('Delta', 'Delta')
+            name: <?= je(t('common.delta')) ?>
         }];
         const deltaLayout = {
             margin: {

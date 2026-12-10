@@ -1,6 +1,6 @@
 
 <h3>
-    <?=lang('Migrating to Version 1.8.0', 'Migriere zur Version 1.8.0')?>
+    <?='Migrating to Version 1.8.0'?>
 </h3>
 
 <p>
@@ -33,15 +33,9 @@ foreach ($projects as $project) {
     $updated++;
 }
 if ($N_ == 0) {
-    echo "<p>" . lang(
-        "No proposals found with grant_years field. No changes made.",
-        "Keine Anträge mit Drittmittel-Einnahmen gefunden. Es wurden keine Änderungen vorgenommen."
-    ) . "</p>";
+    echo "<p>" . 'No proposals found with grant_years field. No changes made.' . "</p>";
 } else {
-    echo "<p>" . lang(
-        "Transformed grant_years field for " . $updated . " out of " . $N_ . " proposals.",
-        "Drittmittel-Einnahmen für " . $updated . " von " . $N_ . " Anträgen umgewandelt."
-    ) . "</p>";
+    echo "<p>" . strtr('Transformed grant_years field for {{updated}} out of {{N}} proposals.', ['{{N}}' => $N_, '{{updated}}' => $updated]) . "</p>";
 }
 
 ?>
@@ -65,7 +59,7 @@ $osiris->adminRights->insertOne([
 
 <p>
     <a href="<?=ROOTPATH?>/migrate/files" class="btn primary">
-        <?=lang('Start File Migration', 'Dateimigration starten')?>
+        <?='Start File Migration'?>
     </a>
 </p>
 

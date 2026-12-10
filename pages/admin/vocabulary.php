@@ -15,20 +15,24 @@
  */
 
 $categories = [
+    'General' => [
+        'label' => t('common.general'),
+        'icon' => 'ph ph-users'
+    ],
     'Project' => [
-        'label' => lang('Projects', 'Projekte'),
+        'label' => t('common.projects'),
         'icon' => 'ph ph-tree-structure'
     ],
     'Infrastructure' => [
-        'label' => lang('Infrastructures', 'Infrastrukturen'),
+        'label' => t('common.infrastructures'),
         'icon' => 'ph ph-cube-transparent'
     ],
     'Event' => [
-        'label' => lang('Events', 'Veranstaltungen'),
+        'label' => t('common.events'),
         'icon' => 'ph ph-calendar'
     ],
     'Activity' => [
-        'label' => lang('Activities', 'Aktivitäten'),
+        'label' => t('common.activities'),
         'icon' => 'ph ph-folder'
     ],
 ];
@@ -38,14 +42,14 @@ $categories = [
 
     <h1>
         <i class="ph ph-book-bookmark text-primary"></i>
-        <?= lang('Vocabulary', 'Vokabular') ?>
+        <?= t('common.vocabulary') ?>
     </h1>
 
     <p>
-        <?= lang('Vocabularies are used to manage lists of values for dropdowns and other selection fields.', 'Vokabulare werden verwendet, um Listen von Werten für Dropdowns und andere Auswahlmöglichkeiten zu verwalten.') ?>
+        <?= t('admin.vocabularies_are_used_to_manage_lists_of_values_for_dropdowns_and_other_sel') ?>
     </p>
 
-    <input type="text" id="vocabulary-search" class="form-control" placeholder="<?= lang('Search vocabularies...', 'Vokabulare durchsuchen...') ?>">
+    <input type="text" id="vocabulary-search" class="form-control" placeholder="<?= t('admin.search_vocabularies') ?>">
 
     <div class="row row-eq-spacing mt-0">
 
@@ -77,7 +81,7 @@ $categories = [
         <div class="col-lg-3 d-none d-lg-block">
             <nav class="on-this-page-nav">
                 <div class="content">
-                    <h4 class=""><?= lang('Content', 'Inhalt') ?></h4>
+                    <h4 class=""><?= t('common.content') ?></h4>
                     <div class="list">
                         <?php
                         $cat = '';

@@ -14,101 +14,9 @@
  * @license     MIT
  */
 include_once BASEPATH . '/header-editor.php';
-include_once BASEPATH . '/php/Modules.php';
-
-$Modules = new Modules();
-$all = [];
-$tags = [];
-foreach ($Modules->all_modules as $key => $value) {
-    if (($value['show'] ?? true) === false) {
-        continue;
-    }
-    $all[$key] = [
-        'name' => $value['name'] ?? $key,
-        'name_de' => $value['name_de'] ?? null,
-        'label' => $value['label'] ?? $value['name'] ?? $key,
-        'label_de' => $value['label_de'] ?? null,
-        'width' => $value['width'] ?? '12',
-        'fields' => array_keys($value['fields'] ?? []),
-        'type' => 'field',
-        'portfolio' => $value['portfolio'] ?? false,
-        'tags' => implode(',', $value['tags'] ?? []),
-    ];
-    foreach ($value['tags'] ?? [] as $tag) {
-        if (!in_array($tag, $tags)) {
-            $tags[] = $tag;
-        }
-    }
-}
-
-$custom_fields = $osiris->adminFields->find()->toArray();
-foreach ($custom_fields as $f) {
-    $all[$f['id']] = [
-        'name' => $f['name'],
-        'name_de' => $f['name_de'] ?? null,
-        'label' => $f['name'] ?? $key,
-        'label_de' => $f['name_de'] ?? null,
-        'width' => $f['width'] ?? '12',
-        'fields' => [$f['id']],
-        'type' => 'custom',
-    ];
-}
-
-if (isset($_GET['copy']) && !empty($_GET['copy'])) {
-    // load fields from another form
-    $copy = $osiris->adminTypes->findOne(['id' => $_GET['copy']]);
-
-    $modules = $copy['modules'] ?? [];
-    $fields = DB::doc2Arr($copy['fields'] ?? []);
-    if (empty($fields)) {
-        foreach ($modules as $m) {
-            $req = str_ends_with($m, '*');
-            $id = $req ? substr($m, 0, -1) : $m;
-            $mod = $all[$id] ?? [];
-            $fields[] = [
-                'id' => $id,
-                'type' => $mod['type'] ?? 'field',
-                'props' => ['required' => $req]
-            ];
-        }
-    }
-} else {
-    // use current type
-    $copy = false;
-    $modules = $type['modules'] ?? [];
-    $fields = DB::doc2Arr($type['fields'] ?? []);
-    if (empty($fields)) {
-        foreach ($modules as $m) {
-            $req = str_ends_with($m, '*');
-            $id = $req ? substr($m, 0, -1) : $m;
-            $mod = $all[$id] ?? [];
-            $fields[] = [
-                'id' => $id,
-                'type' => $mod['type'] ?? 'field',
-                'props' => ['required' => $req]
-            ];
-        }
-    }
-}
-
-// remove important tag from tags
-if (($key = array_search('important', $tags)) !== false) {
-    unset($tags[$key]);
-}
-
-$tagLabels = [
-    'publication' => ['en' => 'Publication', 'de' => 'Publikation'],
-    'general' => ['en' => 'General', 'de' => 'Allgemein'],
-    'authors' => ['en' => 'Users', 'de' => 'Nutzende'],
-    'layout' => ['en' => 'Layout', 'de' => 'Layout'],
-    'location' => ['en' => 'Location', 'de' => 'Ort'],
-    'event' => ['en' => 'Event', 'de' => 'Ereignis'],
-    'date' => ['en' => 'Date', 'de' => 'Datum'],
-    // 'important' => ['en' => 'Important', 'de' => 'Wichtig'],
-    'teaching' => ['en' => 'Teaching', 'de' => 'Lehre'],
-    'organizations' => ['en' => 'Organisations', 'de' => 'Organisationen'],
-    'people' => ['en' => 'People', 'de' => 'Personen'],
-];
+$systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
+$fields = FormBuilder::prepareFields($fields, $systemFields);
+$fields = $config->availableFields($fields);
 
 ?>
 
@@ -157,7 +65,7 @@ $tagLabels = [
     }
 
     .row.row-eq-spacing.droparea::after {
-        content: "<?= lang('Select fields on the left and place them here.', 'Felder links auswählen und hier platzieren.') ?>";
+        content: "<?= t('admin.select_fields_on_the_left_and_place_them_here') ?>";
         position: absolute;
         bottom: 10px;
         left: 50%;
@@ -362,7 +270,7 @@ $tagLabels = [
             </button>
             <div id="field-preview"></div>
             <div class="text-right mt-20">
-                <button class="btn mr-5" type="button" data-dismiss="modal"><?= lang('Close', 'Schließen') ?></button>
+                <button class="btn mr-5" type="button" data-dismiss="modal"><?= t('action.close') ?></button>
             </div>
         </div>
     </div>
@@ -375,29 +283,29 @@ $tagLabels = [
                 <span aria-hidden="true">&times;</span>
             </button>
             <h2 class="title">
-                <?= lang('Field properties', 'Feldeigenschaften') ?>
+                <?= t('admin.field_properties') ?>
             </h2>
 
             <!-- required: cannot be saved without a value -->
             <!-- recommended: influences the quality score of the entry -->
             <p>
-                <?= lang('<b>Required fields</b> must be filled in by the user, otherwise the form cannot be saved.', '<b>Pflichtfelder</b> müssen vom Nutzer ausgefüllt werden, ansonsten kann das Formular nicht gespeichert werden. ') ?>
+                <?= t('admin.required_fields_must_be_filled_in_by_the_user_otherwise_the_form_cannot_be') ?>
             </p>
 
             <p>
-                <?= lang('<b>Recommended fields</b> are highlighted, but not mandatory. They will in the future influence the quality score of the entry.', '<b>Empfohlene Felder</b> werden hervorgehoben, sind aber nicht verpflichtend. Sie werden in Zukunft den Qualitätsscore der Einträge beeinflussen.') ?>
+                <?= t('admin.recommended_fields_are_highlighted_but_not_mandatory_they_will_in_the_futur') ?>
             </p>
 
             <div class="alert signal my-20">
-                <?=lang('Recommended fields have currently no impact, but are here in preparation for a future release.', 'Empfohlene Felder haben aktuell noch keine Auswirkung, sind aber hier in Vorbereitung auf eine zukünftige Version.')?>
+                <?=t('admin.recommended_fields_have_currently_no_impact_but_are_here_in_preparation_for')?>
             </div>
 
             <p>
-                <?= lang('Please be aware that the Portfolio setting only affects the visibility in the "fields" section (Metadata table in Portfolio). Fields that are for example part of the citation or general information like authors and affiliations will still be shown in Portfolio.', 'Bitte beachte, dass die Portfolio-Einstellung nur die Sichtbarkeit in der Metadaten-Tabelle in Portfolio beeinflusst. Felder, die z.B. Teil der Zitation sind oder allgemeine Informationen wie Autor:innen und Affiliationen, werden weiterhin im Portfolio angezeigt.') ?>
+                <?= t('admin.please_be_aware_that_the_portfolio_setting_only_affects_the_visibility_in_t') ?>
             </p>
 
             <div class="text-right mt-20">
-                <button class="btn mr-5" type="button" data-dismiss="modal"><?= lang('Close', 'Schließen') ?></button>
+                <button class="btn mr-5" type="button" data-dismiss="modal"><?= t('action.close') ?></button>
             </div>
         </div>
     </div>
@@ -410,18 +318,19 @@ $tagLabels = [
                 <span aria-hidden="true">&times;</span>
             </button>
             <h2 class="title">
-                <?= lang('Form preview', 'Vorschau des Formulars') ?>: <?= lang($type['name'] ?? $type['id'], $type['name_de'] ?? null) ?>
+                <?= t('admin.form_preview') ?>: <?= lang($type['name'] ?? $type['id'], $type['name_de'] ?? null) ?>
             </h2>
             <div id="data-modules" class="row row-eq-spacing">
             </div>
             <div class="text-right mt-20">
-                <button class="btn mr-5" type="button" data-dismiss="modal"><?= lang('Close', 'Schließen') ?></button>
+                <button class="btn mr-5" type="button" data-dismiss="modal"><?= t('action.close') ?></button>
             </div>
         </div>
     </div>
 </div>
 
 
+<?php if ($config->canBeCopied): ?>
 <div class="modal" id="load-form" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content bg-white">
@@ -429,19 +338,31 @@ $tagLabels = [
                 <span aria-hidden="true">&times;</span>
             </button>
             <h2 class="title">
-                <?= lang('Load form', 'Formular laden') ?>
+                <?= t('admin.load_form') ?>
             </h2>
 
             <p class="text-muted">
-                <?= lang('Select a form to load its fields into the builder.', 'Wähle ein Formular, um dessen Felder in den Builder zu laden.') ?>
+                <?= t('admin.select_a_form_to_load_its_fields_into_the_builder') ?>
             </p>
 
             <form action="#" method="GET">
                 <div class="form-group">
-                    <label for="load-form-select"><?= lang('Select form', 'Formular auswählen') ?></label>
+                    <label for="load-form-select"><?= t('admin.select_form') ?></label>
                     <select id="load-form-select" class="form-control" name="copy" required>
-                        <option value="" disabled selected><?= lang('Select a form', 'Ein Formular auswählen') ?></option>
-                        <?php foreach ($osiris->adminTypes->find() as $at): ?>
+                        <option value="" disabled selected><?= t('admin.select_a_form') ?></option>
+                        <?php 
+                        $formTypes = $osiris->adminTypes->find(['id' => ['$ne' => $type['id']]])->toArray();
+                        $currentParent = $type['parent'] ?? null;
+                        usort($formTypes, static function ($a, $b) use ($currentParent) {
+                            $parentOrder = (($b['parent'] ?? null) === $currentParent)
+                                <=> (($a['parent'] ?? null) === $currentParent);
+                            return $parentOrder ?: strcasecmp(
+                                lang($a['name'], $a['name_de'] ?? null),
+                                lang($b['name'], $b['name_de'] ?? null)
+                            );
+                        });
+
+                        foreach ($formTypes as $at): ?>
                             <option value="<?= $at['id'] ?>"><?= lang($at['name'], $at['name_de'] ?? null) ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -449,65 +370,71 @@ $tagLabels = [
 
                 <p class="text-signal">
                     <i class="ph ph-info"></i>
-                    <?= lang('This will load the select form into the builder, however, as long as you do not save your form will not be overwritten.', 'Dies lädt das ausgewählte Formular in den Builder, aber solange du nicht speicherst, wird dein Formular nicht überschrieben.') ?>
+                    <?= t('admin.this_will_load_the_select_form_into_the_builder_however_as_long_as_you_do_n') ?>
                 </p>
 
                 <button class="btn signal">
                     <i class="ph ph-download-simple"></i>
-                    <?= lang('Load form', 'Formular laden') ?>
+                    <?= t('admin.load_form') ?>
                 </button>
             </form>
             <div class="text-right mt-20">
-                <button class="btn mr-5" type="button" data-dismiss="modal"><?= lang('Close', 'Schließen') ?></button>
+                <button class="btn mr-5" type="button" data-dismiss="modal"><?= t('action.close') ?></button>
             </div>
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 
 <div class="btn-toolbar float-right">
+    <?php if ($config->canBeCopied): ?>
     <a class="btn" href="#load-form">
         <i class="ph ph-download-simple"></i>
-        <?= lang('Load form', 'Formular laden') ?>
+        <?= t('admin.load_form') ?>
     </a>
-    <a class="btn" href="<?= ROOTPATH ?>/admin/types/<?= $st ?>">
+    <?php endif; ?>
+    <a class="btn" href="<?= $config->backUrl ?>">
         <i class="ph ph-x"></i>
-        <?= lang('Cancel', 'Abbrechen') ?>
+        <?= t('action.cancel') ?>
     </a>
 </div>
 
-<a href="<?= ROOTPATH ?>/admin/types/<?= $st ?>">
+<a href="<?= $config->backUrl ?>">
     <i class="ph ph-arrow-left"></i>
-    <?= lang('Back to activity type', 'Zurück zum Aktivitätstyp') ?>
+    <?= t('admin.back_to_configuration') ?>
 </a>
 
 <h1 class="m-0">
-    <?= lang('Form Builder', 'Formular-Builder') ?>
+    <?= t('admin.form_builder') ?>
 </h1>
 
 <ul class="breadcrumb category" style="--highlight-color:<?= $parent['color'] ?? '' ?>">
+    <?php if (isset($parent)): ?>
     <li>
         <a href="<?= ROOTPATH ?>/admin/categories/<?= $t ?>" class="colorless">
             <?= lang($parent['name'], $parent['name_de'] ?? null) ?>
         </a>
     </li>
+    <?php endif; ?>
     <li>
-        <a href="<?= ROOTPATH ?>/admin/types/<?= $st ?>" class="colorless">
+        <a href="<?= $config->backUrl ?>" class="colorless">
             <?= lang($type['name'], $type['name_de'] ?? null) ?>
         </a>
     </li>
 </ul>
 
-<?php if ($copy) { ?>
+<?php if ($copy && $config->canBeCopied) { ?>
     <div class="alert info">
-        <?= lang('You have loaded the fields from the following activity into your working space', 'Du hast die Felder von folgender Aktivität in den Arbeitsbereich geladen') ?>: <strong><?= lang($copy['name'], $copy['name_de'] ?? null) ?></strong>.
+        <?= t('admin.you_have_loaded_the_fields_from_the_following_activity_into_your_working_sp') ?>: <strong><?= lang($copy['name'], $copy['name_de'] ?? null) ?></strong>.
         <br>
-        <?= lang('Once you save the form, it will overwrite the fields of this activity.', 'Sobald du das Formular speicherst, werden die Felder dieser Aktivität überschrieben.') ?>
+        <?= t('admin.once_you_save_the_form_it_will_overwrite_the_fields_of_this_activity') ?>
     </div>
 <?php } ?>
 
 
-<form id="activity-form" action="<?= ROOTPATH ?>/crud/admin/activity-fields" method="post">
+<form id="activity-form" action="<?= $config->redirectUrl; ?>" method="post">
+    <?php include BASEPATH . '/components/form-builder-errors.php'; ?>
     <input type="hidden" name="activityType" value="<?= $type['id'] ?>">
     <input type="hidden" name="schema" id="schema">
 
@@ -516,14 +443,14 @@ $tagLabels = [
         <div class="col-4" id="catalog-panel">
             <div class="panel card catalog sticky-panel pt-0">
                 <div class="card-header" id="catalog-search-header">
-                    <input id="catalog-search" type="search" class="form-control" placeholder="<?= lang('Search in fields …', 'Felder durchsuchen …') ?>">
+                    <input id="catalog-search" type="search" class="form-control" placeholder="<?= t('admin.search_in_fields') ?>">
 
                     <!-- Layout-Sektion -->
                     <div class="pillbar">
-                        <a class="badge tag" data-tag="all"><?= lang('All', 'Alle') ?></a>
+                        <a class="badge tag" data-tag="all"><?= t('common.all') ?></a>
                         <!-- <a class="badge tag" data-tag="layout">Layout</a> -->
-                        <?php foreach ($tags as $tag): ?>
-                            <a class="badge tag" data-tag="<?= $tag ?>"><?= lang($tagLabels[$tag]['en'] ?? ucfirst($tag), $tagLabels[$tag]['de'] ?? null) ?></a>
+                        <?php foreach ($config->tags as $tag): ?>
+                            <a class="badge tag" data-tag="<?= $tag ?>"><?= localized(FormBuilder::$tagLabels[$tag]?? ucfirst($tag)) ?></a>
                         <?php endforeach; ?>
                     </div>
                 </div>
@@ -535,24 +462,28 @@ $tagLabels = [
                         <li class="drag-item"
                             data-tag="layout"
                             data-type="layout-heading" data-label="Überschrift">
-                            <span><?= lang('Heading', 'Überschrift') ?></span>
+                            <span><?= t('common.heading') ?></span>
                             <!-- <span class="badge bg-light ">H2–H4</span> -->
                         </li>
                         <li class="drag-item"
                             data-tag="layout"
                             data-type="layout-hr" data-label="Trennlinie">
-                            <span><?= lang('Horizontal line', 'Trennlinie') ?></span>
+                            <span><?= t('admin.horizontal_line') ?></span>
                         </li>
                         <li class="drag-item"
                             data-tag="layout"
                             data-type="layout-paragraph" data-label="Absatz">
-                            <span><?= lang('Paragraph', 'Absatz') ?></span>
+                            <span><?= t('common.paragraph') ?></span>
                         </li>
                     </ul>
 
-                    <div class="font-size-12 text-muted"><?= lang('Custom Fields', 'Benutzerdefinierte Felder') ?></div>
+                    <div class="font-size-12 text-muted"><?= t('common.custom_fields') ?></div>
                     <ul id="catalog-custom" class="list-group mb-10">
-                        <?php foreach ($custom_fields as $field) { ?>
+                        <?php foreach ($config->modules as $id => $field) {
+                            if ($field['type'] !== 'custom' || in_array($id, array_column($fields, 'id'))) {
+                                continue;
+                            }
+                        ?>
                             <li class="drag-item"
                                 data-type="custom"
                                 data-id="<?= e($field['id']) ?>"
@@ -568,24 +499,24 @@ $tagLabels = [
 
                     </ul>
 
-                    <div class="font-size-12 text-muted mt-10"><?= lang('Data fields', 'Datenfelder') ?></div>
+                    <div class="font-size-12 text-muted mt-10"><?= t('common.data_fields') ?></div>
                     <ul id="catalog-list" class="list-group mb-10">
-                        <?php foreach ($Modules->all_modules as $id => $def):
+                        <?php foreach ($config->modules as $id => $def):
                             // skip elements that are in the form already
                             if (in_array($id, array_column($fields, 'id'))) {
                                 continue; // bereits im Formular enthalten
                             }
                             // skip elements that are hidden
-                            if (($def['show'] ?? true) === false) {
+                            if (($def['show'] ?? true) === false || $def['type'] === 'custom') {
                                 continue;
                             }
                         ?>
                             <li class="drag-item"
                                 data-type="field"
                                 data-id="<?= e($id) ?>"
-                                data-label="<?= $def['label'] ?? $def['name'] ?>"
-                                data-label-de="<?= $def['label_de'] ?? null ?>"
-                                data-tags="<?= e(implode(',', $def['tags'] ?? [])) ?>">
+                                data-label="<?= e($def['label'] ?? $def['name']) ?>"
+                                data-label-de="<?= e($def['label_de'] ?? '') ?>"
+                                data-tags="<?= e($def['tags'] ?? '') ?>">
                                 <div class="d-flex justify-content-between">
                                     <span><?= lang($def['name'] ?? $id, $def['name_de'] ?? null) ?></span>
                                     <a class="preview" href="#preview"><i class="ph ph-question"></i></a>
@@ -605,20 +536,25 @@ $tagLabels = [
                 <button type="button" class="close" role="button" aria-label="Close" id="close-properties-btn">
                     <span aria-hidden="true">&times;</span>
                 </button>
-                <!-- <b><?= lang('Properties of', 'Eigenschaften von') ?></b><br> -->
+                <!-- <b><?= t('admin.properties_of') ?></b><br> -->
                 <div class="title text-monospace" id="prop-id">
                 </div>
                 <div class="card-body">
 
                     <div class="action mb-20">
                         <button class="btn small danger" type="button" id="deleteSelection">
-                            <i class="ph ph-trash"></i> <?= lang('Delete element', 'Element löschen') ?>
+                            <i class="ph ph-trash"></i> <?= t('admin.delete_element') ?>
                         </button>
                     </div>
 
+                    <p id="system-field-note" class="text-muted" hidden>
+                        <i class="ph ph-lock-simple"></i>
+                        <?= t('admin.system_field_can_be_moved_but_cannot_be_removed_or_hidden') ?>
+                    </p>
+
                     <div id="props-field" style="display:none;">
                         <b>
-                            <?= lang('Overwrite the default label', 'Feldbezeichnung überschreiben') ?>
+                            <?= t('admin.overwrite_the_default_label') ?>
                         </b>
                         <div class="form-group">
                             <div class="input-group">
@@ -637,34 +573,34 @@ $tagLabels = [
 
                         <div class="form-group">
                             <b>
-                                <?= lang('Field properties', 'Feldeigenschaften') ?>
+                                <?= t('admin.field_properties') ?>
                                 <a href="#field-props-modal">
                                     <i class="ph ph-info"></i> 
                                 </a>
                             </b>
                             <div class="custom-checkbox radio mt-10">
                                 <input type="checkbox" id="prop-required" value="">
-                                <label for="prop-required"><?= lang('Required Field', 'Pflichtfeld') ?></label>
+                                <label for="prop-required"><?= t('admin.required_field') ?></label>
                             </div>
 
                             <div class="custom-checkbox radio mt-10">
                                 <input type="checkbox" id="prop-recommended" value="">
-                                <label for="prop-recommended"><?= lang('Recommended Field', 'Empfohlenes Feld') ?></label>
+                                <label for="prop-recommended"><?= t('admin.recommended_field') ?></label>
                             </div>
                         </div>
 
                         <div class="form-group">
                             <div class="custom-switch">
                                 <input type="checkbox" id="prop-portfolio" value="">
-                                <label for="prop-portfolio"><?= lang('Deliver in portfolio', 'Im Portfolio ausliefern') ?></label>
+                                <label for="prop-portfolio"><?= t('admin.deliver_in_portfolio') ?></label>
                             </div>
                         </div>
 
                         <!-- role visibility -->
                         <div class="form-group">
-                            <label class="font-weight-bold d-block mb-0"><?= lang('Visible for', 'Sichtbar für') ?></label>
+                            <label class="font-weight-bold d-block mb-0"><?= t('admin.visible_for') ?></label>
                             <select id="prop-roles" class="form-control">
-                                <option value="" selected><?= lang('All roles', 'Alle Rollen') ?></option>
+                                <option value="" selected><?= t('admin.all_roles') ?></option>
                                 <?php foreach ($Settings->getRoles() as $role) {
                                     if ($role === 'user') continue; // skip user role since it basically means everyone
                                 ?>
@@ -677,7 +613,7 @@ $tagLabels = [
 
 
                         <b>
-                            <?= lang('Help text', 'Hilfetext') ?>
+                            <?= t('admin.help_text') ?>
                         </b>
                         <div class="form-group">
                             <div class="input-group">
@@ -695,10 +631,10 @@ $tagLabels = [
                         </div>
 
                         <div class="form-group">
-                            <label class="font-weight-bold d-block mb-0"><?= lang('Width', 'Breite') ?></label>
+                            <label class="font-weight-bold d-block mb-0"><?= t('admin.width') ?></label>
                             <select class="form-control w-auto d-inline" id="prop-width">
                                 <option value="" selected>Default</option>
-                                <option value="12"><?= lang('Full width', 'Vollbreite') ?></option>
+                                <option value="12"><?= t('admin.full_width') ?></option>
                                 <option value="9">3/4</option>
                                 <option value="8">2/3</option>
                                 <option value="6">1/2</option>
@@ -730,9 +666,9 @@ $tagLabels = [
 
                         <!-- role visibility -->
                         <div class="form-group">
-                            <label class="font-weight-bold d-block mb-0" for="prop-heading-roles"><?= lang('Visible for', 'Sichtbar für') ?></label>
+                            <label class="font-weight-bold d-block mb-0" for="prop-heading-roles"><?= t('admin.visible_for') ?></label>
                             <select id="prop-heading-roles" class="form-control">
-                                <option value="" selected><?= lang('All roles', 'Alle Rollen') ?></option>
+                                <option value="" selected><?= t('admin.all_roles') ?></option>
                                 <?php foreach ($Settings->getRoles() as $role) {
                                     if ($role === 'user') continue; // skip user role since it basically means everyone
                                 ?>
@@ -754,9 +690,9 @@ $tagLabels = [
 
                         <!-- role visibility -->
                         <div class="form-group">
-                            <label class="font-weight-bold d-block mb-0" for="prop-paragraph-roles"><?= lang('Visible for', 'Sichtbar für') ?></label>
+                            <label class="font-weight-bold d-block mb-0" for="prop-paragraph-roles"><?= t('admin.visible_for') ?></label>
                             <select id="prop-paragraph-roles" class="form-control">
-                                <option value="" selected><?= lang('All roles', 'Alle Rollen') ?></option>
+                                <option value="" selected><?= t('admin.all_roles') ?></option>
                                 <?php foreach ($Settings->getRoles() as $role) {
                                     if ($role === 'user') continue; // skip user role since it basically means everyone
                                 ?>
@@ -777,7 +713,7 @@ $tagLabels = [
         <div class="col-8">
             <div class="panel card">
                 <div class="card-header d-flex align-items-center">
-                    <div class="title"><?= lang('This form', 'Dieses Formular') ?></div>
+                    <div class="title"><?= t('admin.this_form') ?></div>
                     <div class="ml-auto">
                         <span class="badge" id="field-count">Felder: 0</span>
                     </div>
@@ -789,16 +725,16 @@ $tagLabels = [
                                 $field_type = $it['type'] ?? 'field';
                                 $props = $it['props'] ?? [];
                                 if ($field_type === 'field' || $field_type === 'custom'):
-                                    $module = $all[$it['id']] ?? [];
-                                    $label = lang($module['name'] ?? $it['id'], $module['name_de'] ?? null);
-                                    if (!empty($props['label'] ?? null)) {
-                                        $label = lang($props['label'], $props['label_de'] ?? null);
+                                    $module = $config->modules[$it['id']] ?? [];
+                                    $label = $module['label'] ?? lang($module['name'] ?? $it['id'], $module['name_de'] ?? null);
+                                    if (!empty($props['label']) || !empty($props['label_de'])) {
+                                        $label = lang(($props['label'] ?? '') ?: $label, $props['label_de'] ?? null);
                                     }
                             ?>
                                     <li class="canvas-item col-sm-<?= $props['width'] ?? $module['width'] ?? 12 ?>"
-                                        data-type="field"
+                                        data-type="<?= e($field_type) ?>"
                                         data-id="<?= e($it['id']) ?>"
-                                        data-props='<?= json_encode($props ?? []) ?>'>
+                                        data-props='<?= je($props ?? []) ?>'>
                                         <div class="handle"></div>
                                         <div class="icon">
                                             <?php if ($field_type === 'field') { ?>
@@ -808,7 +744,12 @@ $tagLabels = [
                                             <?php } ?>
                                         </div>
                                         <div class="flex-fill">
-                                            <div class="title"><?= e($label) ?></div>
+                                            <div class="title">
+                                                <?php if (isset($systemFields[$it['id']])): ?>
+                                                    <i class="ph ph-lock-simple" title="<?= t('admin.system_field') ?>"></i>
+                                                <?php endif; ?>
+                                                <?= e($label) ?>
+                                            </div>
                                             <div class="subtitle">
                                                 <code class="badge"><?= $it['id'] ?></code>
                                                 <?php if (!empty($props['required'])): ?>
@@ -839,13 +780,13 @@ $tagLabels = [
                                             </div> -->
                                     </li>
                                 <?php elseif ($field_type === 'heading'): ?>
-                                    <li class="canvas-item" data-type="layout-heading" data-props='<?= json_encode($it['props'] ?? []) ?>'>
+                                    <li class="canvas-item" data-type="layout-heading" data-props='<?= je($it['props'] ?? []) ?>'>
                                         <div class="handle"></div>
                                         <div class="icon">
                                             <i class="ph ph-text-h"></i>
                                         </div>
                                         <div class="flex-fill">
-                                            <div class="title"><?= lang('Header', 'Überschrift') ?></div>
+                                            <div class="title"><?= t('admin.header_form_builder') ?></div>
                                             <div class="subtitle">
                                                 <?= (e($it['props']['text'] ?? 'Platzhaltertext')) ?>
                                                 <?php if (!empty($it['props']['roles'])): ?>
@@ -856,13 +797,13 @@ $tagLabels = [
                                         </div>
                                     </li>
                                 <?php elseif ($field_type === 'paragraph'): ?>
-                                    <li class="canvas-item" data-type="layout-paragraph" data-props='<?= json_encode($it['props'] ?? []) ?>'>
+                                    <li class="canvas-item" data-type="layout-paragraph" data-props='<?= je($it['props'] ?? []) ?>'>
                                         <div class="handle"></div>
                                         <div class="icon">
                                             <i class="ph ph-paragraph"></i>
                                         </div>
                                         <div class="flex-fill">
-                                            <div class="title"><?= lang('Paragraph', 'Absatz') ?></div>
+                                            <div class="title"><?= t('common.paragraph') ?></div>
                                             <div class="subtitle">
                                                 <?= e(($it['props']['text'] ?? 'Placeholder')) ?>
                                                 <?php if (!empty($it['props']['roles'])): ?>
@@ -878,7 +819,7 @@ $tagLabels = [
                                             <i class="ph ph-minus"></i>
                                         </div>
                                         <div class="flex-fill">
-                                            <div class="title"><?= lang('Horizontal Line', 'Trennlinie') ?></div>
+                                            <div class="title"><?= t('admin.horizontal_line_form_builder') ?></div>
                                         </div>
                                     </li>
                                 <?php endif; ?>
@@ -894,13 +835,13 @@ $tagLabels = [
                     <?php endif; ?> -->
                 </div>
                 <div class="sticky-footer text-end">
-                    <button class="btn primary" type="submit" id="saveBtn">
+                    <button class="btn primary" type="submit" id="saveBtn" <?= $config->errors ? 'disabled' : '' ?>>
                         <i class="ph ph-floppy-disk"></i>
-                        <?= lang('Save', 'Speichern') ?>
+                        <?= t('action.save') ?>
                     </button>
                     <button class="btn" type="button" id="preview-button">
                         <i class="ph ph-eye"></i>
-                        <?= lang('Preview', 'Vorschau') ?>
+                        <?= t('common.preview') ?>
                     </button>
                 </div>
             </div>
@@ -912,8 +853,17 @@ $tagLabels = [
 <script src="<?= ROOTPATH ?>/js/Sortable.min.js"></script>
 <script src="<?= ROOTPATH ?>/js/jquery-sortable.min.js"></script>
 <script>
-    const ALL = <?= json_encode($all) ?>;
-    console.log(ALL);
+    const ALL = <?= je($config->modules) ?>;
+    const SYSTEM_FIELDS = <?= je((object) $systemFields) ?>;
+    const UNIT_FIELDS = ['units', 'departments'];
+    const UNIT_FIELD_HINT = 'Use either organisational units or departments; both store the same selection.';
+    const INITIATIVE_FIELDS = ['initiatives', 'objectives', 'initiatives-objectives'];
+    const INITIATIVE_FIELD_HINT = <?= je(t('initiatives.combined_conflict')) ?>;
+
+    function systemFieldFor(id) {
+        const counterpart = id?.endsWith('-loc') ? id.slice(0, -4) : id + '-loc';
+        return SYSTEM_FIELDS[id] || SYSTEM_FIELDS[counterpart];
+    }
 
     $(function() {
 
@@ -952,10 +902,36 @@ $tagLabels = [
                 const $src = $(evt.item);
                 const t = $src.data('type'); // "field" | "layout-heading" | "layout-hr" | "layout-paragraph"
                 const id = $src.data('id') || null; // nur bei "field"
-                const label = $src.find('span').text() || $src.data('label') || '—'; // Fallback auf data-label
+                const label = ALL[id]?.label || $src.find('span').text() || $src.data('label') || '—'; // Fallback auf data-label
+
+                if (t === 'field' && UNIT_FIELDS.includes(id)
+                    && $('#canvas-list .canvas-item').toArray().some(item => $(item).data('type') === 'field' && UNIT_FIELDS.includes($(item).data('id')))) {
+                    evt.from.insertBefore(evt.item, evt.from.children[evt.oldIndex] || null);
+                    toastError(UNIT_FIELD_HINT);
+                    return;
+                }
+
+                if (t === 'field' && INITIATIVE_FIELDS.includes(id)
+                    && $('#canvas-list .canvas-item').toArray().some(item => $(item).data('type') === 'field' && INITIATIVE_FIELDS.includes($(item).data('id')))) {
+                    evt.from.insertBefore(evt.item, evt.from.children[evt.oldIndex] || null);
+                    toastError(INITIATIVE_FIELD_HINT);
+                    return;
+                }
 
                 // Ersetze den rohen <li> aus dem Katalog durch ein Canvas-Item-Template
                 const $item = buildCanvasItem(t, id, label);
+                let props = {};
+                if (t === 'field') {
+                    const counterpart = id.endsWith('-loc') ? id.slice(0, -4) : id + '-loc';
+                    $('#canvas-list .canvas-item').each(function () {
+                        const existing = $(this);
+                        if (existing.data('type') !== 'field' || existing.data('id') !== counterpart) return;
+                        props = existing.data('props') || {};
+                        deleteItem(existing, true);
+                    });
+                    if (systemFieldFor(id)?.required) props = {...props, required: true, recommended: false};
+                    $item.data('props', props);
+                }
                 $src.replaceWith($item);
             }
         });
@@ -970,7 +946,8 @@ $tagLabels = [
             $.ajax({
                 url: ROOTPATH + '/get-module/' + id,
                 data: {
-                    description: true
+                    description: true,
+                    entity: <?= je($config->entity) ?>
                 },
                 success: function(data) {
                     $('#field-preview').html(data);
@@ -990,7 +967,8 @@ $tagLabels = [
             $.ajax({
                 url: ROOTPATH + '/get-form-preview',
                 data: {
-                    schema: JSON.stringify(schema)
+                    schema: JSON.stringify(schema),
+                    entity: <?= je($config->entity) ?>
                 },
                 success: function(data) {
                     $('#data-modules').html(data);
@@ -1048,12 +1026,16 @@ $tagLabels = [
             var id = $(this).data('id') || '';
             var title = $(this).find('.title').text() || '—';
 
+            const systemField = systemFieldFor(id);
+            $('#deleteSelection').prop('disabled', !!systemField);
+            $('#system-field-note').prop('hidden', !systemField);
+
             if (type === 'field' || type === 'custom') {
                 const defaults = ALL[id] || {};
                 $('#prop-id').text(id);
                 $('#props-field').show();
 
-                $('#prop-label-en').attr('placeholder', defaults.label || title);
+                $('#prop-label-en').attr('placeholder', defaults.label_en || defaults.label || title);
                 $('#prop-label-de').attr('placeholder', defaults.label_de || title);
 
                 if (defaults.width === 0) {
@@ -1070,21 +1052,17 @@ $tagLabels = [
                 console.log('Feld-Eigenschaften:', props);
                 $('#prop-help').val(props.help || '');
                 $('#prop-help-de').val(props.help_de || props.help || '');
-                $('#prop-roles').val(props.roles || '');
+                $('#prop-roles').val(props.roles || '').prop('disabled', !!systemField);
                 $('#prop-width').val(props.width || '');
-                $('#prop-required').prop('checked', props.required || false);
-                $('#prop-recommended').prop('checked', props.recommended || false);
+                $('#prop-required').prop('checked', props.required || false).prop('disabled', !!systemField?.required);
+                $('#prop-recommended').prop('checked', props.recommended || false).prop('disabled', !!systemField?.required);
                 $('#prop-label-en').val(props.label || '');
                 $('#prop-label-de').val(props.label_de || '');
 
-                let portfolio = props.portfolio ?? defaults.portfolio ?? false;
-                if (defaults.portfolio === "impossible") {
-                    $('#prop-portfolio').prop('checked', false);
-                    $('#prop-portfolio').prop('disabled', true);
-                } else {
-                    $('#prop-portfolio').prop('checked', portfolio);
-                    $('#prop-portfolio').prop('disabled', false);
-                }
+                const fixedPortfolio = ['always', 'impossible'].includes(defaults.portfolio);
+                const portfolio = defaults.portfolio === 'always'
+                    || (!fixedPortfolio && (props.portfolio ?? defaults.portfolio ?? false));
+                $('#prop-portfolio').prop('checked', portfolio).prop('disabled', fixedPortfolio);
                 // Weitere Logik für Felder…
             } else if (type === 'layout-heading') {
                 $('#props-heading').show();
@@ -1118,11 +1096,16 @@ $tagLabels = [
                 let defaults = ALL[$selected.data('id')] || {};
                 let props = {}
 
+                if (systemFieldFor($selected.data('id'))?.required) {
+                    $('#prop-required').prop('checked', true);
+                    $('#prop-recommended').prop('checked', false);
+                }
+
                 // required/recommended must be mutually exclusive, but both can be false
                 if ($(this).attr('id') === 'prop-required' && $('#prop-required').is(':checked')) {
                     $('#prop-recommended').prop('checked', false);
                 }
-                if ($(this).attr('id') === 'prop-recommended' && $('#prop-recommended').is(':checked')) {
+                if ($(this).attr('id') === 'prop-recommended' && $('#prop-recommended').is(':checked') && !systemFieldFor($selected.data('id'))?.required) {
                     $('#prop-required').prop('checked', false);
                 }
 
@@ -1138,6 +1121,8 @@ $tagLabels = [
                 } else {
                     props.recommended = false;
                 }
+                delete props.label;
+                delete props.label_de;
                 if ($('#prop-label-en').val()) {
                     props.label = $('#prop-label-en').val();
                     $subtitle.append(' <span class="badge primary"><i class="ph ph-tag m-0"></i></span>');
@@ -1173,7 +1158,9 @@ $tagLabels = [
                     props.portfolio = false;
                 }
                 $selected.data('props', props);
-                // $selected.find('.title').text($('#prop-label-en').val() || '—');
+                const ownLabel = <?= je(t('common.this_language')) ?> === 'de' && props.label_de ? props.label_de : props.label;
+                if (ownLabel) $selected.find('.title').text(ownLabel);
+                else $selected.find('.title').html(defaults.label || '—');
 
             } else if (type === 'layout-heading') {
                 var props = {
@@ -1207,7 +1194,8 @@ $tagLabels = [
             console.log('Aktuelles Schema:', schema);
         });
 
-        function deleteItem(item) {
+        function deleteItem(item, replacing = false) {
+            if (!replacing && systemFieldFor(item.data('id'))) return;
             var type = item.data('type');
             if (item.hasClass('is-selected')) {
                 $('#properties-panel').addClass('d-none');
@@ -1307,6 +1295,7 @@ $tagLabels = [
 
         // --- 6) Serialisierung beim Speichern ---
         $('#activity-form').on('submit', function() {
+            if (<?= je(!empty($config->errors)) ?>) return false;
             var schema = readSchemaFromDOM();
             $('#schema').val(JSON.stringify(schema));
         });
@@ -1318,7 +1307,7 @@ $tagLabels = [
             console.log(schema);
             // check if schema is empty
             if (schema.items.length === 0) {
-                toastError(lang('The form does not contain any fields. Please add at least one field.', 'Das Formular enthält keine Felder. Bitte füge mindestens ein Feld hinzu.'));
+                toastError(<?= je(t('admin.the_form_does_not_contain_any_fields_please_add_at_least_one_field')) ?>);
                 return;
             }
 
@@ -1327,15 +1316,34 @@ $tagLabels = [
             ids = ids.filter(id => id); // remove empty IDs
             var duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
             if (duplicates.length > 0) {
-                toastError(lang('The form contains duplicate IDs:', 'Das Formular enthält doppelte IDs: ') + duplicates.join(', '));
+                toastError(<?= je(t('admin.the_form_contains_duplicate_ids')) ?> + duplicates.join(', '));
                 return;
             }
 
+            if (ids.some(id => id.endsWith('-loc') && ids.includes(id.slice(0, -4)))) {
+                toastError(<?= je(t('admin.use_only_one_version_of_each_field')) ?>);
+                return;
+            }
+            if (schema.items.filter(item => item.type === 'field' && UNIT_FIELDS.includes(item.id)).length > 1) {
+                toastError(UNIT_FIELD_HINT);
+                return;
+            }
+            if (schema.items.filter(item => item.type === 'field' && INITIATIVE_FIELDS.includes(item.id)).length > 1) {
+                toastError(INITIATIVE_FIELD_HINT);
+                return;
+            }
+            const personModules = schema.items.filter(item => item.type === 'field' && ['persons', 'persons-role'].includes(item.id));
+            if (personModules.length > 1) {
+                toastError(<?= je(t('admin.use_either_persons_or_persons_with_roles')) ?>);
+                return;
+            }
+
+            <?php if ($config->entity === 'activities'): ?>
             // check if an author field is present
-            let authorFields = ["authors", "author-table", "scientist", "supervisor", "supervisor-thesis", "supervisor-thesis-details", "editor"];
+            let authorFields = ["authors", "author-table", "scientist", "supervisor", "supervisor-thesis", "supervisor-thesis-details", "editor", "persons", "persons-role"];
             let hasAuthorField = schema.items.some(item => item.type === 'field' && authorFields.includes(item.id));
             if (!hasAuthorField) {
-                toastError(lang('The form must contain at least one person field.', 'Das Formular muss mindestens ein Personen-Feld enthalten.'));
+                toastError(<?= je(t('admin.the_form_must_contain_at_least_one_person_field')) ?>);
                 // filter by authors tag
                 $('.pillbar .tag').removeClass('active');
                 searchByTag('authors');
@@ -1354,6 +1362,7 @@ $tagLabels = [
                 $('.pillbar .tag[data-tag="date"]').addClass('active');
                 return;
             }
+            <?php endif; ?>
             // Alles ok, Formular absenden
             $('#activity-form').submit();
         });
@@ -1484,7 +1493,7 @@ $tagLabels = [
 
         function updateFieldCount() {
             var count = $('#canvas-list .canvas-item').length;
-            $('#field-count').text(lang('Fields: ', 'Felder: ') + count);
+            $('#field-count').text(<?= je(t('admin.fields_form_builder')) ?> + count);
         }
 
         // init count (falls serverseitig Items vorhanden)
@@ -1493,6 +1502,6 @@ $tagLabels = [
 
     $('#properties-panel').on('click', '.disabled', function(e) {
         e.preventDefault();
-        toastError(lang('This option is not available for this field.', 'Diese Option ist für dieses Feld nicht verfügbar.'));
+        toastError(<?= je(t('admin.this_option_is_not_available_for_this_field')) ?>);
     });
 </script>

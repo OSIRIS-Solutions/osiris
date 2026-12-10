@@ -17,7 +17,7 @@
 Route::get('/user/browse', function () {
     // if ($page == 'users') 
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen')]
+        ['name' => t('common.users')]
     ];
     include_once BASEPATH . "/php/init.php";
     include BASEPATH . "/header.php";
@@ -48,7 +48,7 @@ Route::get('/user/edit/(.*)', function ($user) {
     }
 
     if (!$Settings->hasPermission('user.edit') && $user != $_SESSION['username']) {
-        $_SESSION['msg'] = lang("You don't have permission to edit users.", "Du hast keine Berechtigung, Benutzer zu bearbeiten.");
+        $_SESSION['msg'] = t('people.you_don_t_have_permission_to_edit_users');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/$user");
         die;
@@ -59,9 +59,9 @@ Route::get('/user/edit/(.*)', function ($user) {
         die;
     }
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
+        ['name' => t('common.users'), 'path' => "/user/browse"],
         ['name' => $data['name'], 'path' => "/profile/$user"],
-        ['name' => lang("Edit", "Bearbeiten")]
+        ['name' => t('action.edit')]
     ];
 
     include BASEPATH . "/header.php";
@@ -73,7 +73,7 @@ Route::get('/user/edit/(.*)', function ($user) {
 Route::get('/user/units/(.*)', function ($user) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.edit') && $user != $_SESSION['username']) {
-        $_SESSION['msg'] = lang("You don't have permission to edit users.", "Du hast keine Berechtigung, Benutzer zu bearbeiten.");
+        $_SESSION['msg'] = t('people.you_don_t_have_permission_to_edit_users');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/$user");
         die;
@@ -84,9 +84,9 @@ Route::get('/user/units/(.*)', function ($user) {
         die;
     }
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
+        ['name' => t('common.users'), 'path' => "/user/browse"],
         ['name' => $data['name'], 'path' => "/profile/$user"],
-        ['name' => lang("Edit units", "Einheiten bearbeiten")]
+        ['name' => t('people.edit_units')]
     ];
 
     include BASEPATH . "/header.php";
@@ -99,7 +99,7 @@ Route::get('/user/visibility/(.*)', function ($user) {
     // include_once BASEPATH . "/php/Document.php";
 
     if (!$Settings->hasPermission('user.edit') && $user != $_SESSION['username']) {
-        $_SESSION['msg'] = lang("You don't have permission to edit users.", "Du hast keine Berechtigung, Benutzer zu bearbeiten.");
+        $_SESSION['msg'] = t('people.you_don_t_have_permission_to_edit_users');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/$user");
         die;
@@ -111,9 +111,9 @@ Route::get('/user/visibility/(.*)', function ($user) {
         die;
     }
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
+        ['name' => t('common.users'), 'path' => "/user/browse"],
         ['name' => $data['name'], 'path' => "/profile/$user"],
-        ['name' => lang("Configure web view", "Webansicht Konfigurieren")]
+        ['name' => t('people.configure_web_view')]
     ];
 
     include BASEPATH . "/header.php";
@@ -126,7 +126,7 @@ Route::get('/user/visibility/(.*)', function ($user) {
 Route::get('/user/inactivate/(.*)', function ($user) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.inactive')) {
-        $_SESSION['msg'] = lang("You don't have permission to inactivate users.", "Du hast keine Berechtigung, Benutzer zu inaktivieren.");
+        $_SESSION['msg'] = t('people.you_don_t_have_permission_to_inactivate_users');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/$user");
         die;
@@ -138,9 +138,9 @@ Route::get('/user/inactivate/(.*)', function ($user) {
         die;
     }
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
+        ['name' => t('common.users'), 'path' => "/user/browse"],
         ['name' => $data['name'], 'path' => "/profile/$user"],
-        ['name' => lang("Inactivate", "Inaktivieren")]
+        ['name' => t('people.inactivate_inactivate')]
     ];
 
     include BASEPATH . "/header.php";
@@ -153,7 +153,7 @@ Route::get('/user/inactivate/(.*)', function ($user) {
 Route::get('/user/delete/(.*)', function ($user) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.delete')) {
-        $_SESSION['msg'] = lang("You don't have permission to delete users.", "Du hast keine Berechtigung, Benutzer zu löschen.");
+        $_SESSION['msg'] = t('people.you_don_t_have_permission_to_delete_users');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/$user");
         die;
@@ -166,9 +166,9 @@ Route::get('/user/delete/(.*)', function ($user) {
         die;
     }
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
+        ['name' => t('common.users'), 'path' => "/user/browse"],
         ['name' => $data['name'], 'path' => "/profile/$user"],
-        ['name' => lang("Delete", "Löschen")]
+        ['name' => t('action.delete')]
     ];
 
     include BASEPATH . "/header.php";
@@ -189,8 +189,8 @@ Route::get('/user/ldap-example', function () {
     }
 
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
-        ['name' => lang("LDAP Example", "LDAP Beispiel")]
+        ['name' => t('common.users'), 'path' => "/user/browse"],
+        ['name' => t('people.ldap_example')]
     ];
 
     include BASEPATH . "/header.php";
@@ -217,7 +217,7 @@ Route::get('/profile/?(.*)', function ($user) {
     $Format = new Document($user);
 
     if (empty($scientist)) {
-        $_SESSION['msg'] = lang("User not found.", "Benutzer nicht gefunden.");
+        $_SESSION['msg'] = t('error.user_not_found');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/user/browse");
         die;
@@ -225,7 +225,7 @@ Route::get('/profile/?(.*)', function ($user) {
     $name = $scientist['displayname'];
 
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
+        ['name' => t('common.users'), 'path' => "/user/browse"],
         ['name' => $name]
     ];
 
@@ -246,9 +246,9 @@ Route::get('/my-year/?(.*)', function ($user) {
     $name = $scientist['displayname'];
 
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
-        ['name' => lang("$name", "$name"), 'path' => "/profile/$user"],
-        ['name' => lang("The Year", "Das Jahr")]
+        ['name' => t('common.users'), 'path' => "/user/browse"],
+        ['name' => $name, 'path' => "/profile/$user"],
+        ['name' => t('people.the_year')]
     ];
 
     include BASEPATH . "/header.php";
@@ -262,7 +262,7 @@ Route::get('/issues', function () {
     $user = $_SESSION['username'];
 
     $breadcrumb = [
-        ['name' => lang('Issues', 'Warnungen')]
+        ['name' => t('people.issues')]
     ];
 
     include BASEPATH . "/header.php";
@@ -275,7 +275,7 @@ Route::get('/messages', function () {
     $user = $_SESSION['username'];
 
     $breadcrumb = [
-        ['name' => lang('Messages', 'Benachrichtigungen')]
+        ['name' => t('people.messages')]
     ];
 
     include BASEPATH . "/header.php";
@@ -286,12 +286,12 @@ Route::get('/messages', function () {
 Route::get('/(expertise|keywords)', function ($collection) {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"]
+        ['name' => t('common.users'), 'path' => "/user/browse"]
     ];
     if ($collection == 'keywords') {
-        $breadcrumb[] = ['name' => lang('Keywords', 'Schlagwörter')];
+        $breadcrumb[] = ['name' => t('admin.keywords_persons')];
     } else if ($collection == 'expertise') {
-        $breadcrumb[] = ['name' => lang('Expertise search', 'Experten-Suche')];
+        $breadcrumb[] = ['name' => t('people.expertise_search')];
     }
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/expertise.php";
@@ -309,9 +309,9 @@ Route::get('/achievements/?(.*)', function ($user) {
     $name = $scientist['displayname'];
 
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
+        ['name' => t('common.users'), 'path' => "/user/browse"],
         ['name' => $name, 'path' => "/profile/$user"],
-        ['name' => lang('Achievements', 'Errungenschaften')]
+        ['name' => t('common.achievements')]
 
     ];
 
@@ -362,7 +362,7 @@ Route::get('/(synchronize-users)', function () {
 Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to synchronize users.', 'Du hast keine Berechtigung, Nutzende zu synchronisieren.'), '/admin', lang('Go back to settings', 'Zurück zu den Einstellungen'));
+        abortwith(403, t('people.you_do_not_have_permission_to_synchronize_users'), '/admin', t('people.go_back_to_settings'));
     }
     include_once BASEPATH . "/php/_login.php";
     include BASEPATH . "/header.php";
@@ -386,6 +386,7 @@ Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
             "created",
             "created_by",
             'uniqueid',
+            'is_functional',
         ];
         foreach ($_POST['inactivate'] as $username) {
             $data = $DB->getPerson($username);
@@ -435,6 +436,8 @@ Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
                 continue;
             }
             $osiris->persons->insertOne($new_user);
+            include_once BASEPATH . "/php/Render.php";
+            renderCurrentUnits(['username' => $new_user['username']]);
             echo "<p><i class='ph ph-user-plus text-success'></i> New user created: <a href='" . ROOTPATH . "/profile/$new_user[username]' target='_blank'> $new_user[displayname]</a> ($new_user[username])</p>";
         }
     }
@@ -519,7 +522,7 @@ Route::post('/switch-user', function () {
         $allowed = $osiris->persons->count(['username' => $username, 'maintenance' => $realusername]);
         // change username if user is allowed
         if ($allowed == 1 || $realusername == $username) {
-            $_SESSION['msg'] = lang("You are now logged in as", "Du bist jetzt angemeldet als") . " " . $DB->getNameFromId($username);
+            $_SESSION['msg'] = t('people.you_are_now_logged_in_as') . " " . $DB->getNameFromId($username);
             $_SESSION['msg_type'] = "info";
             $_SESSION['realuser'] = $realusername;
             $_SESSION['username'] = $username;
@@ -530,7 +533,7 @@ Route::post('/switch-user', function () {
         }
 
         // do nothing if user is not allowed
-        $_SESSION['msg'] = lang("You are not allowed to switch to this user.", "Du darfst dich nicht als diesen Benutzer anmelden.");
+        $_SESSION['msg'] = t('people.you_are_not_allowed_to_switch_to_this_user');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/" . $_SESSION['username']);
     }
@@ -542,9 +545,9 @@ Route::post('/switch-user', function () {
 
 Route::post('/crud/users/update/(.*)', function ($user) {
     include_once BASEPATH . "/php/init.php";
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     if (!$Settings->hasPermission('user.edit') && $user != $_SESSION['username']) {
-        $_SESSION['msg'] = lang("You don't have permission to edit users.", "Du hast keine Berechtigung, Benutzer zu bearbeiten.");
+        $_SESSION['msg'] = t('people.you_don_t_have_permission_to_edit_users');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/$user");
         die;
@@ -553,9 +556,89 @@ Route::post('/crud/users/update/(.*)', function ($user) {
     $values = $_POST['values'];
     $old = $DB->getPerson($user);
     $values = validateValues($values, $DB, old:$old);
+
+    if (isset($values['position']) && is_array($values['position'])) {
+        $allowedLanguages = array_values(array_unique(array_merge(
+            [OSIRIS_BASE_LANGUAGE],
+            $Settings->contentLanguages()
+        )));
+        $values['position'] = array_filter(
+            $values['position'],
+            fn($value, $language) => in_array($language, $allowedLanguages, true)
+                && (is_string($value) || is_numeric($value))
+                && trim((string) $value) !== '',
+            ARRAY_FILTER_USE_BOTH
+        );
+    }
+
+    if (isset($_POST['research_submitted'])) {
+        $allowedLanguages = array_values(array_unique(array_merge(
+            [OSIRIS_BASE_LANGUAGE],
+            array_filter($Settings->contentLanguages(), fn($language) => $language !== 'keys')
+        )));
+        $research = [];
+        foreach (DB::doc2Arr($values['research'] ?? []) as $entry) {
+            $entry = DB::doc2Arr($entry);
+            if (!is_array($entry)) continue;
+
+            $translations = [];
+            foreach ($allowedLanguages as $language) {
+                $translation = $entry[$language] ?? null;
+                if (!is_string($translation) && !is_numeric($translation)) continue;
+                $translation = trim((string) $translation);
+                if ($translation !== '') $translations[$language] = $translation;
+            }
+            if (empty($translations[OSIRIS_BASE_LANGUAGE])) continue;
+            $research[] = $translations;
+            if (count($research) === 5) break;
+        }
+        $values['research'] = $research;
+    }
+
     // separate personal and account information
     $person = $values;
+    foreach (array_keys($person) as $key) {
+        if (str_starts_with($key, 'is_functional.')) unset($person[$key]);
+    }
+    if (!$Settings->hasPermission('admin.give-right')) {
+        unset($person['is_functional']);
+    } elseif (array_key_exists('is_functional', $person)) {
+        if (!in_array($person['is_functional'], [true, false, 1, 0, '1', '0'], true)) {
+            abortwith(400, 'Invalid functional account flag.');
+        }
+        $person['is_functional'] = (bool) $person['is_functional'];
+    }
+    // Authentication identity can only be changed by the dedicated linking flow.
+    foreach (array_keys($person) as $key) {
+        if ($key === 'sso' || str_starts_with($key, 'sso.')) unset($person[$key]);
+    }
+    if (isset($person['home_screen'])) {
+        $allowedHomeScreens = ['home', 'resource-hub'];
+        if (!in_array($person['home_screen'], $allowedHomeScreens, true)) {
+            $person['home_screen'] = 'home';
+        }
+    }
     // $account = [];
+    // get old value for rendering
+    $old = $DB->getPerson($user);
+    if (osirisOAuthLinked($old)) {
+        unset($person['mail']);
+    }
+
+    $contactProfile = array_merge($old, $person);
+    $validLinks = getProfileContactMethods($contactProfile, array_fill_keys(['mail', 'slack', 'teams', 'matrix'], true));
+    foreach (['slack', 'teams', 'matrix'] as $type) {
+        $value = $person['socials'][$type] ?? null;
+        if (!empty($value) && !isset($validLinks[$type])) {
+            abortwith(400, t('people.please_enter_a_valid_contact_url'));
+        }
+    }
+    if (array_key_exists('contact-button', $person)) {
+        $person['contact-button'] = filter_var($person['contact-button'], FILTER_VALIDATE_BOOLEAN);
+        $availableContacts = getProfileContactMethods($contactProfile, DB::doc2Arr($Settings->get('contact-button', [])));
+        $preferredContact = $person['contact-button-type'] ?? $old['contact-button-type'] ?? 'mail';
+        $person['contact-button-type'] = is_string($preferredContact) && isset($availableContacts[$preferredContact]) ? $preferredContact : array_key_first($availableContacts);
+    }
 
     // update name information
     if (isset($values['last']) && isset($values['first'])) {
@@ -613,38 +696,44 @@ Route::post('/crud/users/update/(.*)', function ($user) {
     }
 
     // if new password is set, update password
-    if (isset($_POST['password']) && !empty($_POST['password']) && $user == $_SESSION['username']) {
+    if (strtoupper(USER_MANAGEMENT) === 'AUTH' && is_string($_POST['password'] ?? null) && $_POST['password'] !== ''
+        && $user === $_SESSION['username'] && ($_SESSION['realuser'] ?? $user) === $user) {
         // check if old password matches
         $account = $osiris->accounts->findOne(['username' => $user]);
-        if (!empty($account['password'] ?? null) && !password_verify($_POST['old_password'], $account['password'])) {
-            $_SESSION['msg'] = lang("Old password is incorrect.", "Vorheriges Passwort ist falsch.");
+        if (!empty($account['password'] ?? null) && !password_verify(is_string($_POST['old_password'] ?? null) ? $_POST['old_password'] : '', $account['password'])) {
+            $_SESSION['msg'] = t('people.old_password_is_incorrect');
             $_SESSION['msg_type'] = "error";
             header("Location: " . ROOTPATH . "/profile/$user");
             die;
-        } else if ($_POST['password'] != $_POST['password2']) {
-            $_SESSION['msg'] = lang("Passwords do not match.", "Passwörter stimmen nicht überein.");
+        } else if ($_POST['password'] !== ($_POST['password2'] ?? null)) {
+            $_SESSION['msg'] = t('common.passwords_do_not_match');
             $_SESSION['msg_type'] = "error";
             header("Location: " . ROOTPATH . "/profile/$user");
             die;
         } else {
             $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-            $osiris->accounts->deleteOne(['username' => $user]);
-            $osiris->accounts->insertOne([
-                'username' => $user,
-                'password' => $password
-            ]);
+            $osiris->accounts->updateOne(
+                ['username' => $user],
+                ['$set' => ['password' => $password], '$unset' => ['hash' => '', 'reset' => '']],
+                ['upsert' => true]
+            );
+            $osiris->rememberTokens->deleteMany(['username' => $user]);
             $osiris->persons->updateOne(
                 ['username' => $user],
                 ['$unset' => ['new' => '']]
             );
         }
     }
-    if (isset($values['position_both'])) {
-        $pos = explode(";;", $values['position_both']);
-        $person['position'] = $pos[0];
-        $person['position_de'] = trim($pos[1] ?? '');
-        if (empty($person['position_de'])) {
-            $person['position_de'] = null;
+    if (array_key_exists('position_vocabulary', $_POST) && $_POST['position_vocabulary'] !== 'current') {
+        $positionSelection = $_POST['position_vocabulary'];
+        $positionIndex = filter_var($_POST['position_vocabulary'], FILTER_VALIDATE_INT);
+        $staff = $Settings->get('staff');
+        $positions = DB::doc2Arr($staff['positions'] ?? []);
+        if ($positionSelection === '') {
+            $person['position'] = [];
+        } elseif ($positionIndex !== false && isset($positions[$positionIndex])) {
+            $position = DB::doc2Arr($positions[$positionIndex]);
+            if (is_array($position)) $person['position'] = $position;
         }
     }
 
@@ -691,7 +780,7 @@ Route::post('/crud/users/update/(.*)', function ($user) {
     }
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("User updated successfully.", "Benutzer erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('people.user_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -706,7 +795,7 @@ Route::post('/crud/users/units/(.*)', function ($user) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Render.php";
     if (!$Settings->hasPermission('user.edit') && $user != $_SESSION['username']) {
-        abortwith(403, lang("You don't have permission to edit users.", "Du hast keine Berechtigung, Benutzer zu bearbeiten."));
+        abortwith(403, t('people.you_don_t_have_permission_to_edit_users'));
     }
 
     if (!isset($_POST['values']) && isset($_POST['id'])) {
@@ -716,7 +805,7 @@ Route::post('/crud/users/units/(.*)', function ($user) {
             ['projection' => ['units.$' => 1]]
         );
         if (empty($unit)) {
-            abortwith(404, lang("Unit", "Einheit"), "/user/units/$user");
+            abortwith(404, t('common.unit'), "/user/units/$user");
         }
         $unit = $unit['units'][0];
 
@@ -725,11 +814,12 @@ Route::post('/crud/users/units/(.*)', function ($user) {
             ['username' => $user],
             ['$pull' => ['units' => ['id' => $_POST['id']]]]
         );
+        renderCurrentUnits(['username' => $user]);
 
         // update all activities that have this user as author
         if ($unit['scientific']) {
             // only necessary if unit is scientific
-            $filter = ['authors.user' => $user];
+            $filter = ['rendered.users' => $user];
             if (isset($unit['start'])) {
                 $filter['start_date'] = ['$gte' => $unit['start']];
             }
@@ -740,7 +830,7 @@ Route::post('/crud/users/units/(.*)', function ($user) {
             renderAuthorUnitsMany($filter);
         }
 
-        $_SESSION['msg'] = lang("Unit deleted successfully.", "Einheit erfolgreich gelöscht.");
+        $_SESSION['msg'] = t('common.unit_deleted_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . ROOTPATH . "/user/units/$user");
         die();
@@ -768,12 +858,14 @@ Route::post('/crud/users/units/(.*)', function ($user) {
         );
     }
 
+    renderCurrentUnits(['username' => $user]);
+
     // update all activities that have this user as author
-    $filter = ['authors.user' => $user];
+    $filter = ['rendered.users' => $user];
     renderAuthorUnitsMany($filter);
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Unit updated successfully.", "Einheit erfolgreich aktualisiert.");
+        $_SESSION['msg'] = t('common.unit_updated_successfully');
         $_SESSION['msg_type'] = "success";
         header("Location: " . $_POST['redirect']);
         die();
@@ -814,6 +906,7 @@ Route::post('/crud/users/inactivate/(.*)', function ($user) {
         "created_by",
         "search_text",
         'uniqueid',
+        'is_functional',
     ];
     $arr = [];
     foreach ($data as $key => $value) {
@@ -899,7 +992,7 @@ Route::post('/crud/users/inactivate/(.*)', function ($user) {
         unlink(BASEPATH . "/img/users/$user.jpg");
     }
 
-    $_SESSION['msg'] = lang("User inactivated successfully.", "Benutzer erfolgreich deaktiviert.");
+    $_SESSION['msg'] = t('people.user_inactivated_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/profile/" . $user);
     die();
@@ -911,7 +1004,7 @@ Route::post('/crud/users/delete/(.*)', function ($user) {
 
     // check permissions
     if (!$Settings->hasPermission('user.delete')) {
-        $_SESSION['msg'] = lang("You don't have permission to delete users.", "Du hast keine Berechtigung, Benutzer zu löschen.");
+        $_SESSION['msg'] = t('people.you_don_t_have_permission_to_delete_users');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/profile/$user");
         die();
@@ -919,18 +1012,22 @@ Route::post('/crud/users/delete/(.*)', function ($user) {
 
     $data = $DB->getPerson($user);
     if (empty($data)) {
-        $_SESSION['msg'] = lang("User not found.", "Benutzer nicht gefunden.");
+        $_SESSION['msg'] = t('error.user_not_found');
         $_SESSION['msg_type'] = "error";
         header("Location: " . ROOTPATH . "/user/browse");
         die();
     }
 
-    // delete username from all activities
-    $osiris->activities->updateMany(
-        ["authors.user" => $user],
-        ['$set' => ["authors.$[elem].user" => null]],
-        ['arrayFilters' => [["elem.user" => $user]]]
-    );
+    // Array-element updates deliberately target the relevant contributor group.
+    foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
+        $osiris->activities->updateMany(
+            ['rendered.users' => $user, $role . '.user' => $user],
+            ['$set' => [$role . '.$[person].user' => null]],
+            ['arrayFilters' => [['person.user' => $user]]]
+        );
+    }
+    include_once BASEPATH . '/php/Render.php';
+    renderActivities(['rendered.users' => $user]);
 
     // delete user from all projects
     $osiris->projects->updateMany(
@@ -963,7 +1060,7 @@ Route::post('/crud/users/delete/(.*)', function ($user) {
         unlink(BASEPATH . "/img/users/$user.jpg");
     }
 
-    $_SESSION['msg'] = lang("User deleted.", "Benutzer gelöscht.");
+    $_SESSION['msg'] = t('people.user_deleted');
     // redirect to user browse page
     header("Location: " . ROOTPATH . "/user/browse");
     die();
@@ -977,7 +1074,7 @@ Route::post('/crud/users/profile-picture/(.*)', function ($user) {
     include_once BASEPATH . "/php/init.php";
 
     if (!$Settings->hasPermission('user.image') && $user != $_SESSION['username']) {
-        abortwith(403, lang("You don't have permission to change profile picture.", "Du hast keine Berechtigung, das Profilbild zu ändern."));
+        abortwith(403, t('people.you_don_t_have_permission_to_change_profile_picture'));
     }
 
     if (isset($_FILES["file"])) {
@@ -985,35 +1082,41 @@ Route::post('/crud/users/profile-picture/(.*)', function ($user) {
 
         if ($_FILES['file']['error'] != UPLOAD_ERR_OK) {
             $errorMsg = match ($_FILES['file']['error']) {
-                1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-                2 => lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt."),
-                3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-                4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-                6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-                7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-                8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-                default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+                1 => t('error.file_upload_exceeds_limit'),
+                2 => t('error.file_upload_too_large', replace:['max' => '16 MB']),
+                3 => t('error.file_partially_uploaded'),
+                4 => t('error.no_file_uploaded'),
+                6 => t('error.file_upload_missing_temp'),
+                7 => t('error.file_upload_write_failed'),
+                8 => t('error.file_upload_stopped'),
+                default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
             };
             $_SESSION['msg'] = $errorMsg;
             $_SESSION['msg_type'] = 'error';
         } else if ($_FILES["file"]["size"] > 2000000) {
-            $_SESSION['msg'] = lang("File is too big: max 2 MB is allowed.", "Die Datei ist zu groß: maximal 2 MB sind erlaubt.");
+            $_SESSION['msg'] = t('error.file_too_big_max_2MB');
             $_SESSION['msg_type'] = 'error';
         } else {
             // check image settings
             if ($Settings->featureEnabled('db_pictures')) {
                 $file = file_get_contents($_FILES["file"]["tmp_name"]);
                 $type = pathinfo($_FILES["file"]["name"], PATHINFO_EXTENSION);
-                // encode image
-                $file = base64_encode($file);
-                $img = new MongoDB\BSON\Binary($file, MongoDB\BSON\Binary::TYPE_GENERIC);
-                // first: delete old image, then: insert new one
-                $osiris->userImages->deleteOne(['user' => $user]);
-                $updateResult = $osiris->userImages->insertOne([
+                $thumbnail = createPersonThumbnail($file);
+                $image = [
                     'user' => $user,
-                    'img' => $img,
+                    'img' => new MongoDB\BSON\Binary(base64_encode($file), MongoDB\BSON\Binary::TYPE_GENERIC),
                     'ext' => $type
-                ]);
+                ];
+                if ($thumbnail !== null) {
+                    $image['thumbnail'] = [
+                        'version' => 1,
+                        'img' => new MongoDB\BSON\Binary($thumbnail['bytes'], MongoDB\BSON\Binary::TYPE_GENERIC),
+                        'mime' => $thumbnail['mime']
+                    ];
+                }
+                // A replacement gets a new document ID, which also versions its thumbnail URL.
+                $osiris->userImages->deleteOne(['user' => $user]);
+                $updateResult = $osiris->userImages->insertOne($image);
             } else {
                 $target_dir = BASEPATH . "/img/users";
                 if (!is_writable($target_dir)) {
@@ -1023,7 +1126,7 @@ Route::post('/crud/users/profile-picture/(.*)', function ($user) {
                 $filename = "$user.jpg";
                 // upload to file system
                 if (move_uploaded_file($_FILES["file"]["tmp_name"], $target_dir . $filename)) {
-                    $_SESSION['msg'] = lang("Profile picture updated.", "Profilbild aktualisiert.");
+                    $_SESSION['msg'] = t('people.profile_picture_updated');
                     $_SESSION['msg_type'] = 'success';
                     header("Location: " . ROOTPATH . "/profile/$user");
                     die;
@@ -1031,13 +1134,13 @@ Route::post('/crud/users/profile-picture/(.*)', function ($user) {
             }
             header("Location: " . ROOTPATH . "/profile/$user");
             die;
-            // printMsg(lang("Sorry, there was an error uploading your file.", "Entschuldigung, aber es gab einen Fehler beim Dateiupload."), "error");
+            // printMsg(lang('error.file_upload_generic'), "error");
         }
     } else if (isset($_POST['delete'])) {
         $filename = "$user.jpg";
         if ($Settings->featureEnabled('db_pictures')) {
             $osiris->userImages->deleteOne(['user' => $user]);
-            $_SESSION['msg'] = lang("Profile picture deleted.", "Profilbild gelöscht.");
+            $_SESSION['msg'] = t('people.profile_picture_deleted');
         } else {
             $target_dir = BASEPATH . "/img/users/";
             if (!is_writable($target_dir)) {
@@ -1045,10 +1148,10 @@ Route::post('/crud/users/profile-picture/(.*)', function ($user) {
             } else if (!unlink($target_dir . $filename)) {
                 // get error message
                 $error = error_get_last();
-                $_SESSION['msg'] = lang("Error deleting file.", "Fehler beim Löschen der Datei.") . " " . $error['message'];
+                $_SESSION['msg'] = t('people.error_deleting_file') . " " . $error['message'];
                 $_SESSION['msg_type'] = 'error';
             } else {
-                $_SESSION['msg'] = lang("Profile picture deleted.", "Profilbild gelöscht.");
+                $_SESSION['msg'] = t('people.profile_picture_deleted');
                 $_SESSION['msg_type'] = 'success';
             }
         }
@@ -1075,7 +1178,7 @@ Route::post('/crud/users/approve', function () {
     $_SESSION['last_notification_check'] = 0;
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("You approved the activities for quarter $q.", "Du hast die Aktivitäten für Quartal $q genehmigt.");
+        $_SESSION['msg'] = t('people.you_approved_the_activities_for_quarter_q', replace: ['q' => $q]);
         $_SESSION['msg_type'] = 'success';
         header("Location: " . $_POST['redirect']);
         die();
@@ -1143,9 +1246,9 @@ Route::get('/claim/?(.*)', function ($user) {
     $name = $scientist['displayname'];
 
     $breadcrumb = [
-        ['name' => lang('Users', 'Personen'), 'path' => "/user/browse"],
-        ['name' => lang("$name", "$name"), 'path' => "/profile/$user"],
-        ['name' => lang("Claim", "Beanspruchen")]
+        ['name' => t('common.users'), 'path' => "/user/browse"],
+        ['name' => $name, 'path' => "/profile/$user"],
+        ['name' => t('action.claim')]
     ];
 
     include BASEPATH . "/header.php";
@@ -1160,14 +1263,14 @@ Route::post('/claim/?(.*)', function ($user) {
     if (empty($user)) $user = $_SESSION['username'];
 
     if (empty($_POST['activity'])) {
-        $_SESSION['msg'] = lang("No activity selected.", "Keine Aktivität ausgewählt.");
+        $_SESSION['msg'] = t('people.no_activity_selected');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/claim/$user");
         die;
     }
 
     if (empty($_POST['last']) || empty($_POST['first'])) {
-        $_SESSION['msg'] = lang("No valid submission.", "Keine gültige Eingabe.");
+        $_SESSION['msg'] = t('people.no_valid_submission');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/claim/$user");
         die;
@@ -1190,7 +1293,7 @@ Route::post('/claim/?(.*)', function ($user) {
         $N += $updateResult->getModifiedCount();
     }
 
-    $_SESSION['msg'] = lang("Claim successful: You claimed $N activities.", "Beanspruchung erfolgreich: Du hast $N Aktivitäten beansprucht.");
+    $_SESSION['msg'] = t('people.claim_successful_you_claimed_n_activities', replace: ['N' => $N]);
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/profile/$user");
 }, 'login');
@@ -1279,14 +1382,22 @@ Route::post('/crud/users/set-preference', function () {
     $key = $_POST['key'] ?? null;
     $value = $_POST['value'] ?? null;
     if (empty($key)) {
-        abortwith(400, lang("No preference key provided.", "Kein Präferenzschlüssel angegeben."));
+        abortwith(400, t('people.no_preference_key_provided'));
+    }
+    $allowedPreferences = [
+        'activity_view' => ['new', 'legacy'],
+        'resource_hub_view' => ['cards', 'image-map'],
+        'home_screen' => ['home', 'resource-hub'],
+    ];
+    if (!isset($allowedPreferences[$key]) || !in_array($value, $allowedPreferences[$key], true)) {
+        abortwith(400, t('people.invalid_preference'));
     }
     $updateResult = $osiris->persons->updateOne(
         ['username' => $user],
         ['$set' => [$key => $value]]
     );
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang("Preference updated.", "Präferenz aktualisiert.");
+        $_SESSION['msg'] = t('people.preference_updated');
         $_SESSION['msg_type'] = 'success';
         header("Location: " . $_POST['redirect']);
         die;

@@ -27,13 +27,8 @@ $person = $osiris->persons->findOne(['username' => $user]);
 // get persons unit hierarchy
 $units = [];
 $tree = [];
-if (isset($person['units'])) {
-    $units = DB::doc2Arr($person['units'] ?? []);
-    // filter units from the past
-    $units = array_filter($units, function ($unit) {
-        return !isset($unit['end']) || strtotime($unit['end']) > time();
-    });
-    $unit_ids = array_column($units, 'unit');
+if (!empty($person['current_units'])) {
+    $unit_ids = DB::doc2Arr($person['current_units']);
 
     $hierarchy = $Groups->getPersonHierarchyTree($unit_ids);
     $tree = $Groups->readableHierarchy($hierarchy);
@@ -45,19 +40,19 @@ if (isset($person['units'])) {
 
 <h1>
     <i class="ph-duotone ph-calendar"></i>
-    <?= lang('Calendar', 'Kalender') ?>
+    <?= t('dashboard.calendar') ?>
 </h1>
 
 <div class="row row-eq-spacing-md">
     <div class="col-12 col-md-4">
-        <h4 class="title"><?= lang('Filter', 'Filter') ?></h4>
+        <h4 class="title"><?= t('dashboard.filter') ?></h4>
 
         <div class="filter">
             <table id="filter-unit" class="table small simple">
                 <tr class="active" style="--highlight-color: var(--primary-color);">
                     <td>
                         <a data-type="all" onclick="updateCalendar(this, '')" class="item d-block colorless" id="all-btn">
-                            <span><?= lang('Only my own', 'Nur meine eigenen') ?></span>
+                            <span><?= t('dashboard.only_my_own') ?></span>
                         </a>
                     </td>
                 </tr>
@@ -209,7 +204,7 @@ function updateCalendar(el, unit) {
         var calendarEl = document.getElementById('calendar');
         Calendar = new FullCalendar.Calendar(calendarEl, {
             initialView: 'dayGridMonth',
-            locale: lang('en', 'de'),
+            locale: lang('common.this_language'),
             events: function(fetchInfo, successCallback, failureCallback) {
                 // start and end as ISO dates
                 var start = fetchInfo.startStr.split('T')[0];
@@ -285,28 +280,28 @@ function updateCalendar(el, unit) {
                 }
 
                 let type = info.event.extendedProps.type || 'na';
-                let label = lang('Unknown', 'Nicht angegeben');
+                let label = <?= je(t('dashboard.unknown')) ?>;
                 let link = '#';
 
                 switch (type) {
                     case 'event':
-                        label = lang('Event', 'Veranstaltung');
+                        label = lang('common.event');
                         link = ROOTPATH + '/conferences/view/' + info.event.id;
                         break;
                     case 'research_trip':
-                        label = lang('Field research', 'Forschungsreise');
+                        label = <?= je(t('dashboard.field_research')) ?>;
                         link = ROOTPATH + '/research-trips/' + info.event.id;
                         break;
                     case 'activity':
-                        label = lang('Activity', 'Aktivität');
+                        label = lang('common.activity');
                         link = ROOTPATH + '/activities/view/' + info.event.id;
                         break;
                     case 'project':
-                        label = lang('Project', 'Projekt');
+                        label = lang('common.project');
                         link = ROOTPATH + '/projects/view/' + info.event.id;
                         break;
                     case 'guest':
-                        label = lang('Guest', 'Gast');
+                        label = <?= je(t('dashboard.guest')) ?>;
                         link = ROOTPATH + '/guests/view/' + info.event.id;
                         break;
                 }
@@ -321,9 +316,9 @@ function updateCalendar(el, unit) {
                     content: `
                         <div class="calendar-tooltip">
                             <h3>${info.event.title}</h3>
-                            <p><strong>${lang('Type', 'Typ')}:</strong> <span class="badge ${type}">${label}</span></p>
-                            <p><strong>${lang('Date', 'Datum')}:</strong> ${date}</p>
-                            <a class="btn small" href="${link}">${lang('More details', 'Mehr Details')}</a>
+                            <p><strong>${lang('common.type')}:</strong> <span class="badge ${type}">${label}</span></p>
+                            <p><strong>${lang('common.date')}:</strong> ${date}</p>
+                            <a class="btn small" href="${link}">${<?= je(t('dashboard.more_details')) ?>}</a>
                             <button class="btn small" onclick="$('.popover').remove()">
                                 Schließen
                             </button>

@@ -1,4 +1,5 @@
 <?php
+require_once BASEPATH . '/php/RichText.php';
 
 /**
  * The detail view of an infrastructure
@@ -37,18 +38,11 @@ foreach ($persons as $p) {
 include_once BASEPATH . '/php/Vocabulary.php';
 $Vocabulary = new Vocabulary();
 
-$data_fields = $Settings->get('infrastructure-data');
-if (!is_null($data_fields)) {
-    $data_fields = DB::doc2Arr($data_fields);
-} else {
-    $fields = file_get_contents(BASEPATH . '/data/infrastructure-fields.json');
-    $fields = json_decode($fields, true);
-
-    $data_fields = array_filter($fields, function ($field) {
-        return $field['default'] ?? false;
-    });
-    $data_fields = array_column($data_fields, 'id');
-}
+require_once BASEPATH . '/php/InfrastructureForms.php';
+$infrastructureFields = InfrastructureForms::visibleFields($osiris, $Settings);
+$data_fields = [];
+$config = InfrastructureForms::builder();
+foreach ($infrastructureFields as $field) $data_fields = array_merge($data_fields, $config->modules[$field['id'] ?? '']['fields'] ?? []);
 
 $active = function ($field) use ($data_fields) {
     return in_array($field, $data_fields);
@@ -141,14 +135,14 @@ if ($edit_perm) { ?>
                 </a>
 
                 <h2 class="title">
-                    <?= lang('Change infrastructure logo', 'Infrastruktur-Logo ändern') ?>
+                    <?= t('infrastructures.change_infrastructure_logo') ?>
                 </h2>
 
                 <form action="<?= ROOTPATH ?>/crud/infrastructures/upload-picture/<?= $infrastructure['id'] ?>" method="post" enctype="multipart/form-data">
                     <input type="hidden" class="hidden" name="redirect" value="<?= $_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?>">
                     <div class="custom-file mb-20" id="file-input-div">
-                        <input type="file" id="profile-input" name="file" data-default-value="<?= lang("No file chosen", "Keine Datei ausgewählt") ?>" accept="image/*" required>
-                        <label for="profile-input"><?= lang('Select new logo', 'Wähle ein neues Logo') ?></label>
+                        <input type="file" id="profile-input" name="file" data-default-value="<?= t('common.no_file_chosen') ?>" accept="image/*" required>
+                        <label for="profile-input"><?= t('common.select_new_logo') ?></label>
                         <br><small class="text-danger">Max. 2 MB.</small>
                     </div>
 
@@ -157,14 +151,14 @@ if ($edit_perm) { ?>
 
                         uploadField.onchange = function() {
                             if (this.files[0].size > 2097152) {
-                                toastError(lang("File is too large! Max. 2MB is supported!", "Die Datei ist zu groß! Max. 2MB werden unterstützt."));
+                                toastError(<?= je(t('common.file_is_too_large_max_2mb_is_supported')) ?>);
                                 this.value = "";
                             };
                         };
                     </script>
                     <button class="btn primary">
                         <i class="ph ph-upload"></i>
-                        <?= lang('Upload', 'Hochladen') ?>
+                        <?= t('action.upload') ?>
                     </button>
                 </form>
 
@@ -173,7 +167,7 @@ if ($edit_perm) { ?>
                     <input type="hidden" name="delete" value="true">
                     <button class="btn danger">
                         <i class="ph ph-trash"></i>
-                        <?= lang('Delete current picture', 'Aktuelles Bild löschen') ?>
+                        <?= t('common.delete_current_picture') ?>
                     </button>
                 </form>
             </div>
@@ -187,14 +181,14 @@ if ($edit_perm) { ?>
 
     <a href="<?= ROOTPATH ?>/preview/infrastructure/<?= $infrastructure['id'] ?>" class="btn float-right">
         <i class="ph ph-eye"></i>
-        <?= lang('Preview', 'Vorschau') ?>
+        <?= t('common.preview') ?>
     </a>
 
     <div class="row align-items-center my-0">
         <div class="col flex-grow-0">
             <div class="position-relative">
                 <?php
-                $Infra->printLogo($infrastructure, 'infrastructure-logo', lang('Logo of', 'Logo von ') . ' ' . $infrastructure['name']);
+                $Infra->printLogo($infrastructure, 'infrastructure-logo', t('common.logo_of') . ' ' . localized($infrastructure['name']));
                 ?>
 
                 <?php if ($edit_perm) { ?>
@@ -204,12 +198,12 @@ if ($edit_perm) { ?>
         </div>
         <div class="col ml-20">
             <h1 class="title mt-0">
-                <?= lang($infrastructure['name'], $infrastructure['name_de'] ?? null) ?>
+                <?= e(localized($infrastructure['name'])) ?>
             </h1>
 
-            <h2 class="subtitle">
-                <?= lang($infrastructure['subtitle'], $infrastructure['subtitle_de'] ?? null) ?>
-            </h2>
+            <?php if (in_array('subtitle', $data_fields, true) && !empty(localized($infrastructure['subtitle'] ?? ''))): ?>
+                <h2 class="subtitle"><?= e(localized($infrastructure['subtitle'])) ?></h2>
+            <?php endif; ?>
 
             <!-- show research topics -->
             <?php
@@ -225,223 +219,99 @@ if ($edit_perm) { ?>
         <?php if ($edit_perm) { ?>
             <a href="<?= ROOTPATH ?>/infrastructures/edit/<?= $infrastructure['_id'] ?>" class="btn primary">
                 <i class="ph ph-edit"></i>
-                <span><?= lang('Edit', 'Bearbeiten') ?></span>
+                <span><?= t('action.edit') ?></span>
             </a>
         <?php } ?>
     </div>
     <div class="row row-eq-spacing">
 
-        <div class="col-md-6">
+        <div class="col-md-8">
             <table class="table small mt-0" id="infrastructure-details">
-                <tr>
-                    <td>
-                        <span class="key">ID: </span>
-                        <?= $infrastructure['id'] ?? '-' ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <span class="key"><?= lang('Start date', 'Anfangsdatum') ?>: </span>
-                        <?= format_date($infrastructure['start_date']) ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <span class="key"><?= lang('End date', 'Enddatum') ?>: </span>
-                        <?php if (!empty($infrastructure['end_date'])) {
-                            echo '<span class="badge signal">' . format_date($infrastructure['end_date']) . '</span>';
-                        } else {
-                            echo '<span class="badge primary">' . lang('Open', 'Offen') . '</span>';
-                        } ?>
-                    </td>
-                </tr>
-                <?php if ($active('type')) { ?>
-                    <tr>
-                        <td>
-                            <span class="key"><?= lang('Category', 'Kategorie') ?>: </span>
-                            <?= $Vocabulary->getValue('infrastructure-category', $infrastructure['type'] ?? '-') ?>
-                        </td>
-                    </tr>
-                <?php } ?>
-                <?php if ($active('infrastructure_type')) { ?>
-                    <tr>
-                        <td>
-                            <span class="key"><?= lang('Type', 'Art') ?>: </span>
-                            <?= $Vocabulary->getValue('infrastructure-type', $infrastructure['infrastructure_type'] ?? '-') ?>
-                        </td>
-                    </tr>
-                <?php } ?>
-                <?php if ($active('access')) { ?>
-                    <tr>
-                        <td>
-                            <span class="key"><?= lang('User Access', 'Art des Zugangs') ?>: </span>
-                            <?= $Vocabulary->getValue('infrastructure-access', $infrastructure['access'] ?? '-') ?>
-                        </td>
-                    </tr>
-                <?php } ?>
-                <?php if ($active('collaborative') && $infrastructure['collaborative'] ?? false) { ?>
-                    <tr>
-                        <td>
-                            <span class="key"><?= lang('Collaborative infrastructure', 'Verbundinfrastruktur') ?>: </span>
-                            <a href="#collaborative" class="badge success"><?= count($infrastructure['collaborators'] ?? []) ?> <?= lang('partners', 'Partner') ?></a>
-                        </td>
-                    </tr>
-                <?php } ?>
-                <?php if ($active('link') && !empty($infrastructure['link'])) : ?>
-                    <tr>
-                        <td>
-                            <span class="key"><?= lang('Link', 'Link') ?>: </span>
-                            <a href="<?= e($infrastructure['link']) ?>" target="_blank"><?= e($infrastructure['link']) ?></a>
-                        </td>
-                    </tr>
-                <?php endif; ?>
-                <?php if ($active('contact_email') && !empty($infrastructure['contact_email'])) : ?>
-                    <tr>
-                        <td>
-                            <span class="key"><?= lang('Contact Email', 'Kontakt E-Mail') ?>: </span>
-                            <a href="mailto:<?= e($infrastructure['contact_email']) ?>"><?= e($infrastructure['contact_email']) ?></a>
-                        </td>
-                    </tr>
-                <?php endif; ?>
-                <!-- visibility -->
-                <?php if ($Settings->featureEnabled('portal')) {
-                    $public = $infrastructure['public'] ?? false;
+                <?php
+                require_once BASEPATH . '/php/Modules.php';
+                require_once BASEPATH . '/php/Document.php';
+                $modules = new Modules(DB::doc2Arr($infrastructure), entity: 'infrastructures');
+                $modules->setFields($infrastructureFields);
+                $document = new Document(false, 'list');
+                $pendingHeading = null;
+                foreach ($infrastructureFields as $field):
+                    $field_id = $field['id'] ?? '';
+                    $field_type = $field['type'] ?? 'field';
+                    $props = $field['props'] ?? [];
+                    if (in_array($field_id, ['name-loc', 'subtitle-loc', 'persons', 'persons-role', 'units', 'departments'], true)) continue;
+                    if ($field_type === 'heading') {
+                        $pendingHeading = lang($props['text'] ?? '', $props['text_de'] ?? null);
+                        continue;
+                    }
+                    if (in_array($field_type, ['field', 'custom'], true)) {
+                        $value = $document->getInfrastructureField(DB::doc2Arr($infrastructure), $field_id);
+                        if ($value === null || $value === '' || $value === '-') continue;
+                    } elseif ($field_type === 'paragraph' && trim(lang($props['text'] ?? '', $props['text_de'] ?? null)) === '') continue;
+                    if ($pendingHeading !== null && $field_type !== 'hr') {
+                        if (trim($pendingHeading) !== '') echo '<tr class="project-detail-section"><td><strong>' . e($pendingHeading) . '</strong></td></tr>';
+                        $pendingHeading = null;
+                    } elseif ($pendingHeading !== null) continue;
+
                 ?>
                     <tr>
                         <td>
-                            <span class="key"><?= lang('Portfolio Visibility', 'Sichtbarkeit in Portfolio') ?>: </span>
-                            <?php if ($public) { ?>
-                                <span class="badge success">
-                                    <i class="ph ph-globe m-0"></i> <?= lang('Shown', 'Gezeigt') ?>
-                                </span>
-                            <?php } else { ?>
-                                <span class="badge signal">
-                                    <i class="ph ph-globe-x m-0"></i> <?= lang('Not shown', 'Nicht gezeigt') ?>
-                                </span>
-                            <?php } ?>
+                            <?php if ($field_type === 'heading'): ?>
+                                <strong><?= e(lang($props['text'] ?? '', $props['text_de'] ?? null)) ?></strong>
+                            <?php elseif ($field_type === 'paragraph'): ?>
+                                <?= nl2br(e(lang($props['text'] ?? '', $props['text_de'] ?? null))) ?>
+                            <?php elseif ($field_type === 'hr'): ?>
+                                <hr>
+                            <?php else: ?>
+                                <span class="key"><?= e($modules->get_name($field_id)) ?></span>
+
+                                <?= ($field_id === 'description-loc' || ($document->custom_fields[$field_id]['format'] ?? '') === 'text-format') ? (RichText::render((string) $value, shorten: true) ?: '-') : ($value ?: '-') ?>
+                            <?php endif; ?>
                         </td>
                     </tr>
-                <?php } ?>
-
-                <?php
-                // check if user has custom fields
-                $custom_fields = $osiris->adminFields->find()->toArray();
-                if (!empty($custom_fields)) {
-                    foreach ($custom_fields as $field) {
-                        if ($active($field['id']) && isset($infrastructure[$field['id']])) { ?>
-                            <tr>
-                                <td>
-                                    <span class="key"><?= lang($field['name'], $field['name_de'] ?? null) ?></span>
-                                    <?= $infrastructure[$field['id']] ?>
-                                </td>
-                            </tr>
-                <?php }
-                    }
-                } ?>
+                <?php endforeach; ?>
+                <?php if ($Settings->featureEnabled('portal') && $edit_perm): ?>
+                    <tr>
+                        <td><span class="key"><?= t('common.public') ?></span><span class="badge"><?= t(!empty($infrastructure['public']) ? 'common.shown' : 'common.not_shown') ?></span></td>
+                    </tr>
+                <?php endif; ?>
             </table>
         </div>
-        <div class="col-md-6">
-            <div class="box padded mt-0" id="description" style="height: 100%;max-height: 400px;overflow-y: auto;">
-                <h3 class="title">
-                    <?= lang('About', 'Über') ?>
-                </h3>
-                <?= ($infrastructure['description'] ?? '-') ?>
-            </div>
-        </div>
+        <aside class="col-md-4">
+            <h2 class="mt-0 d-flex align-items-center gap-10"><i class="ph ph-users text-primary"></i> <?= t('common.operating_personnel') ?>
+                <?php if ($edit_perm): ?><a href="<?= ROOTPATH ?>/infrastructures/persons/<?= e($id) ?>" class="btn primary small"><i class="ph ph-edit"></i> <?= t('action.edit') ?></a><?php endif; ?>
+            </h2>
+            <?php
+            $cardPersons = $persons;
+            $cardRole = fn($person) => $Infra->getRole($person['role'] ?? '');
+            $cardDates = [];
+            if ($cardPersons) include BASEPATH . '/components/person-cards.php';
+            else echo '<p class="text-muted">' . t('common.no_persons_connected') . '</p>';
+
+            if (array_intersect(['units', 'departments'], array_column($infrastructureFields, 'id')) && !empty($infrastructure['units'])) {
+                $widgetUnits = DB::doc2Arr($infrastructure['units']);
+                include BASEPATH . '/components/unit-hierarchy.php';
+            }
+            ?>
+        </aside>
     </div>
 
-    <script>
-        // adjust height of description box to match the height of the left column
-        function adjustDescriptionHeight() {
-            var leftCol = document.getElementById('infrastructure-details');
-            var rightCol = document.getElementById('description');
-            if (leftCol && rightCol) {
-                var leftHeight = leftCol.offsetHeight;
-                rightCol.style.maxHeight = leftHeight + 'px';
-            }
-        }
-        window.addEventListener('resize', adjustDescriptionHeight);
-        window.addEventListener('load', adjustDescriptionHeight);
-    </script>
-
-
-    <h2>
-        <i class="ph ph-users text-primary"></i>
-        <?= lang('Operating personnel', 'Betriebspersonal') ?>
-        <?php if ($edit_perm) { ?>
-            <a href="<?= ROOTPATH ?>/infrastructures/persons/<?= $id ?>" class="font-size-16">
-                <i class="ph ph-edit"></i>
-                <span class="sr-only"><?= lang('Edit', 'Bearbeiten') ?></span>
-            </a>
-        <?php } ?>
-    </h2>
-
-
-    <div class="row row-eq-spacing mb-0">
-
-        <?php
-        if (empty($persons)) {
-        ?>
-            <div class="col-md-6">
-                <div class="alert primary mb-20">
-                    <?= lang('No persons connected.', 'Keine Personen verknüpft.') ?>
-                </div>
-            </div>
-        <?php
-        } else foreach ($persons as $person) {
-            if (empty($person['user'])) {
-                continue;
-            }
-            $username = strval($person['user']);
-            $past = '';
-            if ($person['end'] && strtotime($person['end']) < time()) {
-                $past = 'inactive';
-            }
-        ?>
-            <div class="col-sm-6 col-md-4 col-lg-3">
-                <div class="d-flex align-items-center box p-10 mt-0 <?= $past ?>">
-
-                    <?= $Settings->printProfilePicture($username, 'profile-img small mr-20') ?>
-                    <div>
-                        <h5 class="my-0">
-                            <a href="<?= ROOTPATH ?>/profile/<?= $username ?>" class="colorless">
-                                <?= $person['name'] ?? $username ?>
-                            </a>
-                        </h5>
-                        <?= $Infra->getRole($person['role'] ?? '') ?>
-                        <?php if ($person['reporter'] ?? false) { ?>
-                            <span class="primary ml-5" data-toggle="tooltip" data-title="<?= lang('Reporter', 'Berichterstatter') ?>">
-                                <i class="ph ph-clipboard-text"></i>
-                            </span>
-                        <?php } ?>
-                        <br>
-
-                        <?= fromToYear($person['start'], $person['end'] ?? null, true) ?>
-
-                    </div>
-                </div>
-            </div>
-        <?php
-        } ?>
-
-    </div>
 
 
     <h2>
         <i class="ph ph-book-bookmark text-primary"></i>
-        <?= lang('Connected activities', 'Verknüpfte Aktivitäten') ?>
+        <?= t('common.connected_activities') ?>
     </h2>
 
     <small>
-        <?= lang('You can connect an activity to an infrastructure on the activity page itself.', 'Du kannst eine Aktivität auf der Aktivitätsseite mit einer Infrastruktur verbinden.') ?>
+        <?= t('infrastructures.you_can_connect_an_activity_to_an_infrastructure_on_the_activity_page_itsel') ?>
     </small>
 
     <div class="mt-20 w-full">
         <table class="table dataTable responsive" id="activities-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Activity', 'Aktivität') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.activity') ?></th>
                     <th></th>
                 </tr>
             </thead>
@@ -501,24 +371,16 @@ if ($edit_perm) { ?>
 
     <h2 id="statistics">
         <i class="ph ph-chart-line-up text-primary"></i>
-        <?= lang('Statistics', 'Statistiken') ?>
+        <?= t('common.statistics') ?>
     </h2>
 
     <?php if ($reporter || $Settings->hasPermission('infrastructures.statistics') || $edit_perm) {
-
-        $kdsf_mapping = [
-            'internal' => 'KDSF-B-13-8-B',
-            'national' => 'KDSF-B-13-8-C',
-            'international' => 'KDSF-B-13-8-D',
-            'hours' => 'KDSF-B-13-9-B',
-            'accesses' => 'KDSF-B-13-10-B',
-        ];
 
     ?>
 
         <button type="button" class="btn" id="add-stat-btn" onclick="$('#infra-stat-edit-box').toggleClass('hidden');">
             <i class="ph ph-plus"></i>
-            <?= lang('Add ' . $stat_frequency . ' statistics', ucfirst('' . $stat_frequency . ' Statistik hinzufügen')) ?>
+            <?= ucfirst(t('infrastructures.add_statistics', replace: ['frequency' => $stat_frequency])) ?>
         </button>
 
         <div class="box padded small hidden" id="infra-stat-edit-box">
@@ -528,18 +390,18 @@ if ($edit_perm) { ?>
                     <?php
                     switch ($stat_frequency) {
                         case 'annual': ?>
-                            <label for="year" class="w-300 font-weight-bold"><?= lang('Year', 'Jahr') ?>:</label>
+                            <label for="year" class="w-300 font-weight-bold"><?= t('common.year') ?>:</label>
                             <input type="number" name="year" id="add-stat-year" class="form-control w-200" value="<?= CURRENTYEAR - 1 ?>" min="1900" max="<?= CURRENTYEAR + 1 ?>" />
                         <?php
                             break;
                         case 'monthly': ?>
-                            <label for="month" class="w-300 font-weight-bold"><?= lang('Month', 'Monat') ?>:</label>
+                            <label for="month" class="w-300 font-weight-bold"><?= t('common.month') ?>:</label>
                             <input type="month" name="month" id="add-stat-month" class="form-control w-200" value="<?= date('Y-m', strtotime('-1 month')) ?>" />
                         <?php
                             break;
                         case 'quarterly':
                         ?>
-                            <label for="quarter" class="w-300 font-weight-bold"><?= lang('Quarter', 'Quartal') ?>:</label>
+                            <label for="quarter" class="w-300 font-weight-bold"><?= t('common.quarter') ?>:</label>
                             <select name="quarter" id="add-stat-quarter" class="form-control w-200">
                                 <?php
                                 $current_year = date('Y');
@@ -554,7 +416,7 @@ if ($edit_perm) { ?>
                         <?php
                             break;
                         case 'irregularly': ?>
-                            <label for="date" class="w-300 font-weight-bold"><?= lang('Date', 'Datum') ?>:</label>
+                            <label for="date" class="w-300 font-weight-bold"><?= t('common.date') ?>:</label>
                             <input type="date" name="date" id="add-stat-date" class="form-control w-200" value="<?= date('Y-m-d') ?>" />
                     <?php
                             break;
@@ -569,25 +431,23 @@ if ($edit_perm) { ?>
                         </label>
                         <input type="number" class="form-control w-200" name="values[<?= $key['id'] ?>]" id="<?= $key['id'] ?>" value="0" />
 
-                        <?php if (!empty($kdsf_mapping[$key['id']])): ?>
-                            <span class="badge kdsf"><?= $kdsf_mapping[$key['id']] ?? '' ?></span>
-                        <?php endif; ?>
+
                     </div>
                 <?php } ?>
                 <!-- comment -->
                 <div class="form-group d-flex align-items-center mr-20 mb-10">
-                    <label for="comment" class="w-300 font-weight-bold"><?= lang('Comment', 'Kommentar') ?>:</label>
+                    <label for="comment" class="w-300 font-weight-bold"><?= t('common.comment') ?>:</label>
                     <input type="text" name="comment" id="comment" class="form-control w-400" />
                 </div>
 
                 <small class="text-muted">
-                    <?= lang('If you fill in statistics for a period that already exists, the existing entry will be overwritten. If the value is 0, the corresponding statistics will be deleted.', 'Wenn du eine Statistik für einen Zeitraum ausfüllst, der bereits existiert, wird der vorhandene Eintrag überschrieben. Wenn der Wert 0 beträgt, wird die entsprechende Statistik gelöscht.') ?>
+                    <?= t('infrastructures.if_you_fill_in_statistics_for_a_period_that_already_exists_the_existing_ent') ?>
                 </small>
                 <br>
 
                 <button class="btn btn-primary">
                     <i class="ph ph-save"></i>
-                    <?= lang('Save', 'Speichern') ?>
+                    <?= t('action.save') ?>
                 </button>
             </form>
         </div>
@@ -596,13 +456,13 @@ if ($edit_perm) { ?>
 
     <?php if (empty($statistics)) { ?>
         <div class="alert primary my-20 w-md-half">
-            <?= lang('No statistics found.', 'Keine Statistiken vorhanden.') ?>
+            <?= t('infrastructures.no_statistics_found') ?>
         </div>
     <?php } else {
     ?>
         <a href="#detailed-example-modal" class="btn primary" role="button">
             <i class="ph ph-eye"></i>
-            <?= lang('Show detailed statistics', 'Detaillierte Statistiken anzeigen') ?>
+            <?= t('infrastructures.show_detailed_statistics') ?>
         </a>
 
         <div class="modal" id="detailed-example-modal" tabindex="-1" role="dialog">
@@ -611,23 +471,23 @@ if ($edit_perm) { ?>
                     <a href="#close-modal" class="close" role="button" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </a>
-                    <h5 class="title"><?= lang('Detailed statistics', 'Detaillierte Statistiken') ?></h5>
+                    <h5 class="title"><?= t('infrastructures.detailed_statistics') ?></h5>
 
                     <table class="table" id="detailed-statistics">
                         <thead>
                             <tr>
-                                <th><?= lang('Year', 'Jahr') ?></th>
+                                <th><?= t('common.year') ?></th>
                                 <?php if ($stat_frequency == 'monthly') { ?>
-                                    <th><?= lang('Month', 'Monat') ?></th>
+                                    <th><?= t('common.month') ?></th>
                                 <?php } elseif ($stat_frequency == 'quarterly') { ?>
-                                    <th><?= lang('Quarter', 'Quartal') ?></th>
+                                    <th><?= t('common.quarter') ?></th>
                                 <?php } elseif ($stat_frequency == 'irregularly') { ?>
-                                    <th><?= lang('Date', 'Datum') ?></th>
+                                    <th><?= t('common.date') ?></th>
                                 <?php } ?>
-                                <th><?= lang('Field', 'Feld') ?></th>
-                                <th class="text-right"><?= lang('Value', 'Wert') ?></th>
-                                <th><?= lang('Entered by', 'Eingegeben von') ?></th>
-                                <th><?= lang('Comment', 'Kommentar') ?></th>
+                                <th><?= t('common.field') ?></th>
+                                <th class="text-right"><?= t('common.value') ?></th>
+                                <th><?= t('infrastructures.entered_by') ?></th>
+                                <th><?= t('common.comment') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -721,7 +581,7 @@ if ($edit_perm) { ?>
             <table class="table small my-20 w-auto" id="yearly-statistics">
                 <thead>
                     <tr>
-                        <th><?= lang('Year', 'Jahr') ?></th>
+                        <th><?= t('common.year') ?></th>
                         <?php foreach ($fields as $field) { ?>
                             <th class="text-right"><?= lang($field['en'], $field['de'] ?? null) ?></th>
                         <?php } ?>
@@ -744,7 +604,7 @@ if ($edit_perm) { ?>
         <div class="box">
             <div class="chart content text-center">
                 <h5 class="title mb-0">
-                    <?= lang('Infrastructure statistics over time', 'Infrastrukturstatistiken im Zeitverlauf') ?>
+                    <?= t('infrastructures.infrastructure_statistics_over_time') ?>
                 </h5>
 
                 <div id="chart-infrastructure-stats"></div>
@@ -812,11 +672,11 @@ if ($edit_perm) { ?>
         <div id="collaborative">
             <h2>
                 <i class="ph ph-handshake text-primary"></i>
-                <?= lang('Collaborative research infrastructure', 'Verbundforschungsinfrastruktur') ?>
+                <?= t('common.collaborative_research_infrastructure') ?>
             </h2>
 
             <h5>
-                <?= lang('Coordinator', 'Koordinator-Einrichtung') ?>
+                <?= t('infrastructures.coordinator') ?>
             </h5>
             <table class="table">
 
@@ -838,12 +698,12 @@ if ($edit_perm) { ?>
                                             <a href="<?= $org['ror'] ?>" class="ml-10" target="_blank" rel="noopener noreferrer">ROR <i class="ph ph-arrow-square-out"></i></a>
                                         <?php } ?>
                                         <br>
-                                        <small class="text-success"><?= lang('This is your own organization.', 'Dies ist deine eigene Organisation.') ?></small>
+                                        <small class="text-success"><?= t('infrastructures.this_is_your_own_organization') ?></small>
                                     </div>
                                 </div>
 
                             <?php } else {
-                                $org = $osiris->organizations->findOne(['_id' => $infrastructure['coordinator_organization']]);
+                                $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($infrastructure['coordinator_organization'])]);
                             ?>
                                 <div class="d-flex align-items-center">
                                     <span data-toggle="tooltip" data-title="<?= $org['type'] ?>" class="badge mr-10">
@@ -868,7 +728,7 @@ if ($edit_perm) { ?>
             </table>
 
             <h5>
-                <?= lang('Partners', 'Partner') ?>
+                <?= t('infrastructures.partners_view') ?>
             </h5>
             <table class="table">
 
@@ -890,7 +750,7 @@ if ($edit_perm) { ?>
                                             <a href="<?= $org['ror'] ?>" class="ml-10" target="_blank" rel="noopener noreferrer">ROR <i class="ph ph-arrow-square-out"></i></a>
                                         <?php } ?>
                                         <br>
-                                        <small class="text-success"><?= lang('This is your own organization.', 'Dies ist deine eigene Organisation.') ?></small>
+                                        <small class="text-success"><?= t('infrastructures.this_is_your_own_organization') ?></small>
                                     </div>
                                 </div>
                             </td>
@@ -901,12 +761,12 @@ if ($edit_perm) { ?>
                     <?php if (empty($infrastructure['collaborative'])) { ?>
                         <tr>
                             <td colspan="2">
-                                <?= lang('No partners connected.', 'Keine Partner verknüpft.') ?>
+                                <?= t('infrastructures.no_partners_connected') ?>
                             </td>
                         </tr>
                         <?php } else foreach ($infrastructure['collaborators'] as $org) {
 
-                        $org = $osiris->organizations->findOne(['_id' => $org]);
+                        $org = $osiris->organizations->findOne(['_id' => DB::to_ObjectID($org)]);
                         if ($org) { ?>
                             <tr>
                                 <td>
@@ -940,20 +800,17 @@ if ($edit_perm) { ?>
 
         <button class="btn danger" type="button" id="delete-infrastructure" aria-haspopup="true" aria-expanded="false" onclick="$(this).next().slideToggle()">
             <i class="ph ph-trash"></i>
-            <?= lang('Delete', 'Löschen') ?>
+            <?= t('action.delete') ?>
             <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
         </button>
         <div aria-labelledby="delete-infrastructure" style="display: none;">
             <div class="my-20">
-                <b class="text-danger"><?= lang('Attention', 'Achtung') ?>!</b><br>
+                <b class="text-danger"><?= t('common.attention') ?>!</b><br>
                 <small>
-                    <?= lang(
-                        'The infrastructure is permanently deleted and the connection to all associated persons and activities is also removed. This cannot be undone.',
-                        'Die Infrastruktur wird permanent gelöscht und auch die Verbindung zu allen zugehörigen Personen und Aktivitäten entfernt. Dies kann nicht rückgängig gemacht werden.'
-                    ) ?>
+                    <?= t('infrastructures.the_infrastructure_is_permanently_deleted_and_the_connection_to_all_associa') ?>
                 </small>
                 <form action="<?= ROOTPATH ?>/crud/infrastructures/delete/<?= $infrastructure['_id'] ?>" method="post">
-                    <button class="btn btn-block danger" type="submit"><?= lang('Delete permanently', 'Permanent löschen') ?></button>
+                    <button class="btn btn-block danger" type="submit"><?= t('common.delete_permanently') ?></button>
                 </form>
             </div>
         </div>

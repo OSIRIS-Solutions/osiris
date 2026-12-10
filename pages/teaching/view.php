@@ -34,7 +34,7 @@
      <div class="btn-toolbar">
          <a href="<?= ROOTPATH ?>/teaching/edit/<?= $module['_id'] ?>" class="btn">
              <i class="ph ph-edit"></i>
-             <?= lang('Edit Teaching Module', 'Lehrveranstaltung bearbeiten') ?>
+             <?= t('common.edit_teaching_module') ?>
          </a>
      </div>
  <?php } ?>
@@ -43,15 +43,15 @@
  <table class="table">
      <tbody>
          <tr>
-             <th><?= lang('Module No.', 'Modulnummer') ?></th>
+             <th><?= t('common.module_no') ?></th>
              <td><?= $module['module'] ?></td>
          </tr>
          <tr>
-             <th><?= lang('Title', 'Titel') ?></th>
+             <th><?= t('common.title') ?></th>
              <td><?= $module['title'] ?></td>
          </tr>
          <tr>
-             <th><?= lang('Teaching venue / University', 'Lehrort / Hochschule') ?></th>
+             <th><?= t('common.teaching_venue_university') ?></th>
              <td>
                  <?php
                     $affiliation = '';
@@ -76,25 +76,25 @@
 
  <div class="">
      <h2>
-         <?= lang('Connected Activities', 'Verknüpfte Aktivitäten') ?>
+         <?= t('common.connected_activities') ?>
      </h2>
      <?php
         if (count($activities) != 0) {
         ?>
          <h6>
-             <?= lang('Activities with supervisors', 'Aktivitäten mit Betreuenden') ?>
+             <?= t('teaching.activities_with_supervisors') ?>
          </h6>
          <table class="table" id="supervisor-table">
              <thead>
                  <tr>
                      <th></th>
-                     <th><?= lang('Supervisors', 'Betreuende') ?></th>
-                     <th><?= lang('Category', 'Kategorie') ?></th>
-                     <th><?= lang('Start Date', 'Anfangsdatum') ?></th>
-                     <th><?= lang('End Date', 'Enddatum') ?></th>
-                     <th><?= lang('Affiliated', 'Zugehörig') ?></th>
-                     <th><?= lang('Total SWS', 'Gesamt SWS') ?></th>
-                     <th><?= lang('Affiliated SWS', 'Zugehörige SWS') ?></th>
+                     <th><?= t('teaching.supervisors') ?></th>
+                     <th><?= t('common.category') ?></th>
+                     <th><?= t('common.start_date') ?></th>
+                     <th><?= t('common.end_date') ?></th>
+                     <th><?= t('teaching.affiliated') ?></th>
+                     <th><?= t('teaching.total_sws') ?></th>
+                     <th><?= t('teaching.affiliated_sws') ?></th>
                  </tr>
              </thead>
              <tbody>
@@ -153,15 +153,15 @@
          </table>
 
          <h6>
-             <?= lang('All other activities', 'Alle anderen Aktivitäten') ?>
+             <?= t('teaching.all_other_activities') ?>
          </h6>
 
          <table class="table" id="activities-table">
              <thead>
                  <tr>
                      <th></th>
-                     <th><?= lang('Type', 'Typ') ?></th>
-                     <th><?= lang('Activity', 'Aktivität') ?></th>
+                     <th><?= t('common.type') ?></th>
+                     <th><?= t('common.activity') ?></th>
                  </tr>
              </thead>
              <tbody>
@@ -187,7 +187,7 @@
 
      <?php } else { ?>
 
-         <?= lang('No activities connected.', 'Keine Aktivitäten verknüpft.') ?>
+         <?= t('common.no_activities_connected') ?>
 
      <?php } ?>
  </div>
@@ -200,12 +200,12 @@
                  <input type="hidden" name="redirect" value="<?= $_SERVER['REQUEST_URI'] ?>">
                  <button class="btn danger small">
                      <i class="ph ph-trash"></i>
-                     <?= lang('Delete', 'Löschen') ?>
+                     <?= t('action.delete') ?>
                  </button>
              </form>
          <?php } else { ?>
-             <div class="alert warning">
-                 <?= lang('Teaching module cannot be deleted because there are activities connected to it.', 'Die Lehrveranstaltung kann nicht gelöscht werden, da Aktivitäten mit ihr verknüpft sind.') ?>
+             <div class="alert signal">
+                 <?= t('teaching.teaching_module_cannot_be_deleted_because_there_are_activities_connected_to') ?>
              </div>
          <?php } ?>
      </div>

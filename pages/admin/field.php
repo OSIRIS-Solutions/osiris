@@ -16,17 +16,22 @@
  * @license     MIT
  */
 
+require_once BASEPATH . '/php/CustomFields.php';
+$existingField = isset($form['id']);
+$localizedLocked = CustomFields::isLocalized($form ?? []);
+$canLocalize = $existingField && !$localizedLocked && in_array($form['format'] ?? '', ['string', 'text', 'text-format'], true);
+
 $formaction = ROOTPATH;
 if (!empty($form) && isset($form['id'])) {
     $formaction .= "/crud/fields/update/" . $form['id'];
-    $btntext = '<i class="ph ph-check"></i> ' . lang("Update", "Aktualisieren");
+    $btntext = '<i class="ph ph-check"></i> ' . t('action.update');
     $url = ROOTPATH . "/admin/fields/" . $form['id'];
     $title = $name;
 } else {
     $formaction .= "/crud/fields/create";
-    $btntext = '<i class="ph ph-check"></i> ' . lang("Save", "Speichern");
+    $btntext = '<i class="ph ph-check"></i> ' . t('action.save');
     $url = ROOTPATH . "/admin/fields";
-    $title = lang('New field', 'Neues Feld');
+    $title = t('admin.new_field');
 }
 $affiliation = (strtolower($Settings->get('affiliation')));
 // keep only letters and numbers
@@ -45,16 +50,16 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
             <a href="#/" class="close" role="button" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
             </a>
-            <h5 class="title"><?= lang('ID must be unique', 'Die ID muss einzigartig sein.') ?></h5>
+            <h5 class="title"><?= t('common.id_must_be_unique') ?></h5>
 
             <p>
-                <?= lang('The ID is used internally to save data for this data field in the database. Furthermore, it will be used in templates to display the data. Therefore, it must be unique and may only contain lowercase letters (a-z), numbers (0-9), and hyphens (-). Spaces and special characters are not allowed. The suffix --confirmed is reserved for Yes/No answers.', 'Die ID wird intern verwendet, um Daten für dieses Datenfeld in der Datenbank zu speichern. Außerdem wird sie in Vorlagen verwendet, um die Daten anzuzeigen. Daher muss sie einzigartig sein und darf nur Kleinbuchstaben (a-z), Zahlen (0-9) und Bindestriche (-) enthalten. Leerzeichen und Sonderzeichen sind nicht erlaubt. Der Zusatz --confirmed ist für Ja/Nein-Antworten reserviert.') ?>
+                <?= t('admin.the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database') ?>
             </p>
             <p>
-                <?= lang('As the ID must be unique, the following previously used IDs and keywords (new) cannot be used as IDs:', 'Da die ID einzigartig sein muss, können folgende bereits verwendete IDs und Schlüsselwörter (new) nicht als ID verwendet werden:') ?>
+                <?= t('common.as_the_id_must_be_unique_the_following_previously_used_ids_and_keywords_new') ?>
             </p>
             <ul class="list" id="used-ids">
-                <li class="font-weight-bold">--- <?= lang('OSIRIS Fields', 'OSIRIS-Felder') ?> ---</li>
+                <li class="font-weight-bold">--- <?= t('admin.osiris_fields') ?> ---</li>
                 <?php
                 require_once BASEPATH . '/php/activity_fields.php';
                 $Fields = new ActivityFields();
@@ -69,12 +74,12 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
                 <?php foreach ($osiris->adminFields->distinct('id') as $k) { ?>
                     <li><?= $k ?></li>
                 <?php } ?>
-                <li class="font-weight-bold">--- <?= lang('Keywords', 'Schlüsselwörter') ?> ---</li>
+                <li class="font-weight-bold">--- <?= t('admin.keywords') ?> ---</li>
                 <li>language</li>
                 <li>new</li>
             </ul>
             <div class="text-right mt-20">
-                <a href="#/" class="btn secondary" role="button"><?= lang('I understand', 'Ich verstehe') ?></a>
+                <a href="#/" class="btn secondary" role="button"><?= t('common.understand') ?></a>
             </div>
         </div>
     </div>
@@ -97,7 +102,7 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
 
                 <small>
                     <a href="#unique"><i class="ph ph-info"></i>
-                        <?= lang('Important! Must be unique.', 'Wichtig! Die ID muss einzigartig sein.') ?>
+                        <?= t('common.important_must_be_unique') ?>
                     </a>
                 </small>
             </div>
@@ -117,20 +122,21 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
             <div class="row row-eq-spacing">
                 <div class="col-sm-6">
                     <label for="format">Format</label>
-                    <select class="form-control" name="values[format]" id="format" onchange="updateFields(this.value)">
-                        <option value="string" <?= ($form['format'] ?? '') == 'string' ? 'selected' : '' ?>><?= lang('Normal Text', 'Normaler Text') ?></option>
-                        <option value="text" <?= ($form['format'] ?? '') == 'text' ? 'selected' : '' ?>><?= lang('Long text', 'Langer Text') ?></option>
-                        <option value="text-format" <?= ($form['format'] ?? '') == 'text-format' ? 'selected' : '' ?>><?= lang('Text with formatting', 'Text mit Formatierung') ?></option>
-                        <option value="int" <?= ($form['format'] ?? '') == 'int' ? 'selected' : '' ?>><?= lang('Integer', 'Ganzzahl') ?></option>
-                        <option value="float" <?= ($form['format'] ?? '') == 'float' ? 'selected' : '' ?>><?= lang('Float', 'Gleitkommazahl') ?></option>
-                        <option value="list" <?= ($form['format'] ?? '') == 'list' ? 'selected' : '' ?>><?= lang('Dropdown (Select from list)', 'Dropdown (Wähle aus einer Liste)') ?></option>
-                        <option value="date" <?= ($form['format'] ?? '') == 'date' ? 'selected' : '' ?>><?= lang('Date', 'Datum') ?></option>
-                        <option value="bool" <?= ($form['format'] ?? '') == 'bool' ? 'selected' : '' ?>><?= lang('Boolean (Yes/No)', 'Boolean (Ja/Nein)') ?></option>
-                        <option value="bool-check" <?= ($form['format'] ?? '') == 'bool-check' ? 'selected' : '' ?>><?= lang('Boolean (as checkbox)', 'Boolean (als Checkbox)') ?></option>
+                    <select class="form-control" name="values[format]" id="format" onchange="updateFields(this.value)" <?= $localizedLocked ? 'disabled' : '' ?>>
+                        <option value="string" <?= ($form['format'] ?? '') == 'string' ? 'selected' : '' ?>><?= t('admin.normal_text') ?></option>
+                        <option value="text" <?= ($form['format'] ?? '') == 'text' ? 'selected' : '' ?>><?= t('admin.long_text') ?></option>
+                        <option value="text-format" <?= ($form['format'] ?? '') == 'text-format' ? 'selected' : '' ?>><?= t('admin.text_with_formatting') ?></option>
+                        <option value="int" <?= ($form['format'] ?? '') == 'int' ? 'selected' : '' ?>><?= t('admin.integer') ?></option>
+                        <option value="float" <?= ($form['format'] ?? '') == 'float' ? 'selected' : '' ?>><?= t('admin.float') ?></option>
+                        <option value="list" <?= ($form['format'] ?? '') == 'list' ? 'selected' : '' ?>><?= t('admin.dropdown_select_from_list') ?></option>
+                        <option value="date" <?= ($form['format'] ?? '') == 'date' ? 'selected' : '' ?>><?= t('common.date') ?></option>
+                        <option value="bool" <?= ($form['format'] ?? '') == 'bool' ? 'selected' : '' ?>><?= t('admin.boolean_yes_no') ?></option>
+                        <option value="bool-check" <?= ($form['format'] ?? '') == 'bool-check' ? 'selected' : '' ?>><?= t('admin.boolean_as_checkbox') ?></option>
                         <option value="url" <?= ($form['format'] ?? '') == 'url' ? 'selected' : '' ?>>URL</option>
-                        <option value="str-list" <?= ($form['format'] ?? '') == 'str-list' ? 'selected' : '' ?>><?= lang('Free text list (without predefined values)', 'Freitext-Liste (ohne vordefinierte Werte)') ?></option>
+                        <option value="str-list" <?= ($form['format'] ?? '') == 'str-list' ? 'selected' : '' ?>><?= t('admin.free_text_list_without_predefined_values') ?></option>
                         <!-- <option value="user">User</option> -->
                     </select>
+                    <?php if ($localizedLocked): ?><input type="hidden" name="values[format]" value="<?= e($form['format']) ?>"><?php endif; ?>
                 </div>
                 <div class="col-sm-6">
                     <label for="default">Default</label>
@@ -139,6 +145,20 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
             </div>
 
 
+
+            <div class="form-group" id="localized-option" <?= in_array($form['format'] ?? 'string', ['string', 'text', 'text-format'], true) ? '' : 'style="display:none"' ?>>
+                <?php if (!$existingField): ?>
+                    <input type="hidden" name="values[localized]" value="false">
+                    <label><input type="checkbox" id="localized" name="values[localized]" value="true"> <?= t('admin.localized_custom_field') ?></label>
+                    <small class="d-block text-muted"><?= t('admin.localized_custom_field_help') ?></small>
+                <?php elseif ($localizedLocked): ?>
+                    <span><i class="ph ph-lock-simple"></i> <?= t('admin.localized_custom_field') ?></span>
+                    <small class="d-block text-muted"><?= t('admin.localized_field_locked') ?></small>
+                <?php elseif ($canLocalize): ?>
+                    <a href="#localize-field" class="btn secondary"><i class="ph ph-translate"></i> <?= t('admin.convert_to_localized_field') ?></a>
+                    <small class="d-block text-muted"><?= t('admin.localized_conversion_warning') ?></small>
+                <?php endif; ?>
+            </div>
 
             <div class="form-group mt-20">
                 <div class="custom-checkbox">
@@ -165,7 +185,7 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
             </fieldset>
 
             <fieldset id="values-field" <?= ($form['format'] ?? null) != 'list' ? 'style="display: none;"' : '' ?>>
-                <legend><?= lang('Possible values', 'Mögliche Werte') ?></legend>
+                <legend><?= t('admin.possible_values') ?></legend>
                 <table class="table simple small">
                     <thead>
                         <tr>
@@ -220,7 +240,7 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
                     <div class="custom-checkbox">
                         <input type="hidden" name="values[multiple]" value="0">
                         <input type="checkbox" name="values[multiple]" id="multiple" value="1" <?= ($form['multiple'] ?? 0) == 1 ? 'checked' : '' ?>>
-                        <label for="multiple"><?= lang('Multiple Select', 'Mehrfachauswahl möglich') ?></label>
+                        <label for="multiple"><?= t('admin.multiple_select') ?></label>
                     </div>
                 </div>
 
@@ -228,10 +248,10 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
                     <div class="custom-checkbox">
                         <input type="hidden" name="values[others]" value="0">
                         <input type="checkbox" name="values[others]" id="others" value="1" <?= ($form['others'] ?? 0) == 1 ? 'checked' : '' ?>>
-                        <label for="others"><?= lang('Allow text input as <em>Others</em>', 'Erlaube Text-Input als <em>Sonstiges</em>') ?></label>
+                        <label for="others"><?= t('admin.allow_text_input_as_others') ?></label>
                     </div>
                     <small class="text-muted">
-                        <?= lang('Currently not supported in combination with multiple select.', 'Zurzeit noch nicht mit Mehrfachauswahl unterstützt.') ?>
+                        <?= t('admin.currently_not_supported_in_combination_with_multiple_select') ?>
                     </small>
                 </div>
             </fieldset>
@@ -244,18 +264,32 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
 
 </form>
 
+<?php if ($canLocalize): ?>
+    <div class="modal" id="localize-field" tabindex="-1" role="dialog" aria-labelledby="localize-field-title">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <a href="#close-modal" class="close" role="button" aria-label="<?= e(t('action.cancel')) ?>"><span aria-hidden="true">&times;</span></a>
+                <h3 class="title" id="localize-field-title"><?= t('admin.convert_to_localized_field') ?></h3>
+                <p><strong><?= t('admin.localized_conversion_warning') ?></strong></p>
+                <p><?= t('admin.localized_conversion_details') ?></p>
+                <form action="<?= ROOTPATH ?>/crud/fields/localize/<?= e(rawurlencode($form['id'])) ?>" method="post">
+                    <button type="submit" class="btn secondary" name="confirm_localize" value="yes"><?= t('admin.localized_conversion_confirm') ?></button>
+                    <a href="#close-modal" class="btn"><?= t('action.cancel') ?></a>
+                </form>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
 <?php if (!empty($form['id'] ?? null)) { ?>
     <h3>
-        <?= lang('Entities that use this field', 'Entitäten, die dieses Feld verwenden') ?>
+        <?= t('admin.entities_that_use_this_field') ?>
     </h3>
 
     <?php
     $id = $form['id'] ?? '';
     $activities = $osiris->adminTypes->find([
-        '$or' => [
-            ['modules' => ['$in' => [$id, $id . '*']]],
-            ['fields.id' => $id]
-        ]
+        'fields' => ['$elemMatch' => ['id' => $id, 'type' => 'custom']]
     ], [
         'projection' => ['icon' => 1, 'name' => 1, 'id' => 1, 'name_de' => 1, 'parent' => 1]
     ])->toArray();
@@ -282,7 +316,7 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
         <tbody>
             <tr>
                 <th class="w-200">
-                    <?= lang('Activities', 'Aktivitäten') ?>
+                    <?= t('common.activities') ?>
                 </th>
                 <td>
                     <?php if (!empty($activities)) { ?>
@@ -293,13 +327,13 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
                             </a>
                         <?php } ?>
                     <?php } else { ?>
-                        <em class="text-muted"><?= lang('No activity type uses this field.', 'Keine Aktivitätstyp verwendet dieses Feld.') ?></em>
+                        <em class="text-muted"><?= t('admin.no_activity_type_uses_this_field') ?></em>
                     <?php } ?>
                 </td>
             </tr>
             <tr>
                 <th class="w-200">
-                    <?= lang('Projects', 'Projekte') ?>
+                    <?= t('common.projects') ?>
                 </th>
                 <td>
                     <?php if (!empty($projects)) { ?>
@@ -310,33 +344,33 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
                             </a>
                         <?php } ?>
                     <?php } else { ?>
-                        <em class="text-muted"><?= lang('No project type uses this field.', 'Kein Projekttyp verwendet dieses Feld.') ?></em>
+                        <em class="text-muted"><?= t('admin.no_project_type_uses_this_field') ?></em>
                     <?php } ?>
                 </td>
             </tr>
             <tr>
                 <th class="w-200">
-                    <?= lang('Persons', 'Personen') ?>
+                    <?= t('common.persons') ?>
                 </th>
                 <td>
                     <?php if ($persons) { ?>
                         <i class="ph ph-check-circle text-success"></i>
-                        <?= lang('Persons use this field.', 'Personen verwenden dieses Feld.') ?>
+                        <?= t('admin.persons_use_this_field') ?>
                     <?php } else { ?>
-                        <em class="text-muted"><?= lang('Persons do not use this field.', 'Personen verwenden dieses Feld nicht.') ?></em>
+                        <em class="text-muted"><?= t('admin.persons_do_not_use_this_field') ?></em>
                     <?php } ?>
                 </td>
             </tr>
             <tr>
                 <th class="w-200">
-                    <?= lang('Infrastructure', 'Infrastruktur') ?>
+                    <?= t('common.infrastructure') ?>
                 </th>
                 <td>
                     <?php if ($infrastructure) { ?>
                         <i class="ph ph-check-circle text-success"></i>
-                        <?= lang('Infrastructures use this field.', 'Infrastrukturen verwenden dieses Feld.') ?>
+                        <?= t('admin.infrastructures_use_this_field') ?>
                     <?php } else { ?>
-                        <em class="text-muted"><?= lang('Infrastructures do not use this field.', 'Infrastrukturen verwenden dieses Feld nicht.') ?></em>
+                        <em class="text-muted"><?= t('admin.infrastructures_do_not_use_this_field') ?></em>
                     <?php } ?>
                 </td>
             </tr>
@@ -350,17 +384,17 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
     <div class="alert danger mt-20">
         <form action="<?= ROOTPATH ?>/crud/fields/delete/<?= $form['_id'] ?>" method="post">
             <h5 class="title">
-                <?= lang('Delete this field', 'Dieses Feld löschen') ?>
+                <?= t('admin.delete_this_field') ?>
             </h5>
             <p>
-                <?= lang('Are you sure you want to delete this field? This action cannot be undone.', 'Bist du sicher, dass du dieses Feld löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.') ?>
+                <?= t('admin.are_you_sure_you_want_to_delete_this_field_this_action_cannot_be_undone') ?>
                 <br>
-                <?= lang('<b>Hint:</b> this won\'t automatically remove the field from all associated forms! Please make sure to do this before removing the field.', '<b>Hinweis:</b> Dies entfernt das Feld nicht automatisch aus allen zugehörigen Formularen! Bitte stelle sicher, dies vor dem Entfernen des Feldes zu tun.') ?>
+                <?= t('admin.hint_this_won_t_automatically_remove_the_field_from_all_associated_forms_pl') ?>
                 <br>
-                <?= lang('<b>Hint:</b> We won\'t remove any data from activities.', '<b>Hinweis:</b> Wir werden keine Daten aus Aktivitäten entfernen.') ?>
+                <?= t('admin.hint_we_won_t_remove_any_data_from_activities') ?>
             </p>
 
-            <button type="submit" class="btn danger mt-10"><i class="ph-duotone ph-trash text-danger"></i> <?= lang('Delete', 'Löschen') ?></button>
+            <button type="submit" class="btn danger mt-10"><i class="ph-duotone ph-trash text-danger"></i> <?= t('action.delete') ?></button>
 
         </form>
     </div>
@@ -390,6 +424,9 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
     }
 
     function updateFields(name) {
+        const localized = ['string', 'text', 'text-format'].includes(name);
+        $('#localized-option').toggle(<?= je($existingField) ?> ? <?= je($canLocalize || $localizedLocked) ?> : localized);
+        $('#localized').prop('disabled', !localized || <?= je($localizedLocked) ?>);
         $('#values-field').hide()
         switch (name) {
             case 'string':

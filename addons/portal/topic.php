@@ -75,11 +75,11 @@ $preselect = $open ?? $_GET['open'] ?? null;
                 <i class="ph ph-caret-left" aria-hidden="true"></i>
                 <span>
                     <?php if ($topics_and_groups) { ?>
-                        <?= lang('Explore by topic & unit', 'Erkunden nach Schwerpunkt & Einheit') ?>
+                        <?= t('common.explore_by_topic_unit') ?>
                     <?php } else if (!empty($topics)) { ?>
-                        <?= lang('Explore by topic', 'Erkunden nach Schwerpunkt') ?>
+                        <?= t('common.explore_by_topic') ?>
                     <?php } else if (!empty($hierarchy)) { ?>
-                        <?= lang('Explore by unit', 'Erkunden nach Einheit') ?>
+                        <?= t('common.explore_by_unit') ?>
                     <?php } ?>
                 </span>
             </div>
@@ -170,12 +170,12 @@ $preselect = $open ?? $_GET['open'] ?? null;
             <nav id="group-pills">
                 <a onclick="navigate('general')" id="btn-general" class="<?= empty($preselect) || $preselect === 'info' ? 'active' : '' ?>">
                     <i class="ph ph-info" aria-hidden="true"></i>
-                    <?= lang('Info', 'Info') ?>
+                    <?= t('common.info') ?>
                 </a>
 
                 <a onclick="navigate('persons')" id="btn-persons" class="<?= $preselect === 'persons' ? 'active' : '' ?>">
                     <i class="ph ph-users" aria-hidden="true"></i>
-                    <?= lang('Team', 'Team') ?>
+                    <?= t('common.team') ?>
                     <span class="index"><?= $numbers['persons'] ?></span>
                 </a>
 
@@ -183,7 +183,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
                 if ($numbers['units'] > 0) { ?>
                     <a onclick="navigate('units')" id="btn-units" class="<?= $preselect === 'units' ? 'active' : '' ?>">
                         <i class="ph ph-users-three" aria-hidden="true"></i>
-                        <?= lang('Units', 'Einheiten')  ?>
+                        <?= t('common.units')  ?>
                         <span class="index"><?= $numbers['units'] ?></span>
                     </a>
                 <?php } ?>
@@ -192,7 +192,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
                 if ($numbers['publications'] > 0) { ?>
                     <a onclick="navigate('publications')" id="btn-publications" class="<?= $preselect === 'publications' ? 'active' : '' ?>">
                         <i class="ph ph-books" aria-hidden="true"></i>
-                        <?= lang('Publications', 'Publikationen')  ?>
+                        <?= t('common.publications')  ?>
                         <span class="index"><?= $numbers['publications'] ?></span>
                     </a>
                 <?php } ?>
@@ -201,7 +201,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
                 if ($numbers['activities'] > 0) { ?>
                     <a onclick="navigate('activities')" id="btn-activities" class="<?= $preselect === 'activities' ? 'active' : '' ?>">
                         <i class="ph ph-briefcase" aria-hidden="true"></i>
-                        <?= lang('Activities', 'Aktivitäten')  ?>
+                        <?= t('common.activities')  ?>
                         <span class="index"><?= $numbers['activities'] ?></span>
                     </a>
                 <?php } ?>
@@ -210,7 +210,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
                 if ($numbers['projects'] > 0) { ?>
                     <a onclick="navigate('projects')" id="btn-projects" class="<?= $preselect === 'projects' ? 'active' : '' ?>">
                         <i class="ph ph-tree-structure" aria-hidden="true"></i>
-                        <?= lang('Projects', 'Projekte')  ?>
+                        <?= t('common.projects')  ?>
                         <span class="index"><?= $numbers['projects'] ?></span>
                     </a>
                 <?php } ?>
@@ -218,7 +218,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
             </nav>
 
 
-            <section id="general" <?= empty($preselect) || $preselect === 'info' ? '' : 'style="display:none"' ?> data-title="<?= lang('General information', 'Allgemeine Informationen') ?>">
+            <section id="general" <?= empty($preselect) || $preselect === 'info' ? '' : 'style="display:none"' ?> data-title="<?= t('projects.general_information') ?>">
                 <!-- head -->
                 <?php
                 $head = $data['heads'] ?? [];
@@ -236,7 +236,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
                                             <?= $h['name'] ?>
                                         </h5>
                                         <small>
-                                            <?= lang($h['position'], $h['position_de'] ?? null) ?>
+                                            <?= e(localized($h['position'] ?? '')) ?>
                                         </small>
                                     </div>
                                 </a>
@@ -258,7 +258,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
             </section>
 
 
-            <section id="persons" <?= $preselect === 'persons' ? '' : 'style="display:none"' ?> data-title="<?= lang('Employees', 'Mitarbeitende Personen') ?>">
+            <section id="persons" <?= $preselect === 'persons' ? '' : 'style="display:none"' ?> data-title="<?= t('common.employees') ?>">
 
                 <table class="table cards w-full datatable" id="users-table" data-page-length="18">
                     <thead>
@@ -281,7 +281,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
                                             </a>
                                         </h5>
                                         <small>
-                                            <?= lang($s['position'] ?? '', $s['position_de'] ?? null) ?>
+                                            <?= e(localized($s['position'] ?? '')) ?>
                                         </small>
                                     </div>
                                 </td>
@@ -293,7 +293,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
 
 
 
-            <section id="units" <?= $preselect === 'units' ? '' : 'style="display:none"' ?> data-title="<?= lang('Units', 'Einheiten') ?>">
+            <section id="units" <?= $preselect === 'units' ? '' : 'style="display:none"' ?> data-title="<?= t('common.units') ?>">
 
                 <table class="table cards w-full datatable" id="units-table" data-page-length="18">
                     <thead>
@@ -323,18 +323,18 @@ $preselect = $open ?? $_GET['open'] ?? null;
                 </table>
             </section>
 
-            <section id="publications" <?= $preselect === 'publications' ? '' : 'style="display:none"' ?> data-title="<?= lang('Publications', 'Publikationen') ?>">
+            <section id="publications" <?= $preselect === 'publications' ? '' : 'style="display:none"' ?> data-title="<?= t('common.publications') ?>">
 
                 <table class="table datatable" id="publication-table"
                     data-table="publications"
                     data-tab="publications"
                     data-source="./publications.json"
                     data-page-length="20"
-                    data-lang="<?= lang('en', 'de') ?>">
+                    data-lang="<?= t('common.this_language') ?>">
                     <thead>
                         <tr>
-                            <th data-col="icon" data-orderable="false" data-searchable="false"><?=lang('Type', 'Art')?></th>
-                            <th data-col="html" data-search-col="search"><?= lang('Publication', 'Publikation') ?></th>
+                            <th data-col="icon" data-orderable="false" data-searchable="false"><?=t('common.type_statistics')?></th>
+                            <th data-col="html" data-search-col="search"><?= t('common.publication') ?></th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -342,10 +342,10 @@ $preselect = $open ?? $_GET['open'] ?? null;
             </section>
 
 
-            <section id="activities" <?= $preselect === 'activities' ? '' : 'style="display:none"' ?> data-title="<?= lang('Other activities', 'Andere Aktivitäten') ?>">
+            <section id="activities" <?= $preselect === 'activities' ? '' : 'style="display:none"' ?> data-title="<?= t('common.other_activities') ?>">
 
 
-                <!-- <h2><?= lang('Other activities', 'Andere Aktivitäten') ?></h2> -->
+                <!-- <h2><?= t('common.other_activities') ?></h2> -->
 
                 <div class="w-full">
 
@@ -354,11 +354,11 @@ $preselect = $open ?? $_GET['open'] ?? null;
                         data-tab="activities"
                         data-source="./activities.json"
                         data-page-length="20"
-                        data-lang="<?= lang('en', 'de') ?>">
+                        data-lang="<?= t('common.this_language') ?>">
                         <thead>
                             <tr>
-                                <th data-col="icon" data-orderable="false" data-searchable="false"><?=lang('Type', 'Art')?></th>
-                                <th data-col="html" data-search-col="search"><?=lang('Activity', 'Aktivität')?></th>
+                                <th data-col="icon" data-orderable="false" data-searchable="false"><?=t('common.type_statistics')?></th>
+                                <th data-col="html" data-search-col="search"><?=t('common.activity')?></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -369,7 +369,7 @@ $preselect = $open ?? $_GET['open'] ?? null;
             </section>
 
 
-            <section id="projects" <?= $preselect === 'projects' ? '' : 'style="display:none"' ?> data-title="<?= lang('Projects', 'Projekte') ?>">
+            <section id="projects" <?= $preselect === 'projects' ? '' : 'style="display:none"' ?> data-title="<?= t('common.projects') ?>">
 
 
                 <?php if ($numbers['projects'] > 0) { ?>
@@ -380,10 +380,10 @@ $preselect = $open ?? $_GET['open'] ?? null;
                             data-tab="projects"
                             data-source="./projects.json"
                             data-page-length="8"
-                            data-lang="<?= lang('en', 'de') ?>">
+                            data-lang="<?= t('common.this_language') ?>">
                             <thead>
                                 <tr>
-                                    <th data><?= lang('Project', 'Projekt') ?></th>
+                                    <th data><?= t('common.project') ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -400,12 +400,12 @@ $preselect = $open ?? $_GET['open'] ?? null;
                                 data-source="./collaborators-map.json"
                                 data-tab="projects"
                                 data-context="unit"
-                                data-lang="<?= lang('en', 'de') ?>">
+                                data-lang="<?= t('common.this_language') ?>">
                             </div>
                         </div>
                         <p>
-                            <span style="color:var(--secondary-color)">&#9673;</span> <?= lang("This institution", "Diese Einrichtung") ?><br>
-                            <span style="color:var(--primary-color)">&#9673;</span> <?= lang("Cooperation partner", "Kooperationspartner") ?>
+                            <span style="color:var(--secondary-color)">&#9673;</span> <?= t('common.this_institution') ?><br>
+                            <span style="color:var(--primary-color)">&#9673;</span> <?= t('common.cooperation_partner') ?>
                         </p>
                     </div>
 

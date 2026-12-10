@@ -35,9 +35,9 @@ $form = $form ?? array();
 
 $formaction = ROOTPATH;
 $formaction .= "/crud/groups/update/" . $form['_id'];
-$btntext = '<i class="ph ph-check"></i> ' . lang("Update", "Aktualisieren");
+$btntext = '<i class="ph ph-check"></i> ' . t('action.update');
 $url = ROOTPATH . "/groups/edit/" . $form['_id'];
-$title = lang('Edit group: ', 'Gruppe bearbeiten: ') . $id;
+$title = t('common.edit_group') . $id;
 
 $level = $Groups->getLevel($id);
 
@@ -56,9 +56,9 @@ function sel($index, $value)
 }
 
 ?>
-
-<script src="<?= ROOTPATH ?>/js/selectize.min.js"></script>
-<link rel="stylesheet" href="<?= ROOTPATH ?>/css/selectize.css">
+<?php
+include_once BASEPATH . '/header-editor.php';
+?>
 
 <style>
     section {
@@ -107,7 +107,6 @@ function sel($index, $value)
 <script>
     const UNIT = '<?= $id ?>';
 </script>
-<?php include_once BASEPATH . '/header-editor.php'; ?>
 <script src="<?= ROOTPATH ?>/js/groups-editor.js?v=<?= OSIRIS_BUILD ?>"></script>
 
 
@@ -118,7 +117,7 @@ function sel($index, $value)
 <?php if ($form['inactive'] ?? false) { ?>
     <div>
         <span class="badge danger">
-            <?= lang('inactive', 'inaktiv') ?>
+            <?= t('groups.inactive') ?>
         </span>
     </div>
 <?php } ?>
@@ -127,20 +126,20 @@ function sel($index, $value)
 <nav class="pills mt-20 mb-0">
     <a onclick="navigate('general')" id="btn-general" class="btn active">
         <i class="ph ph-gear" aria-hidden="true"></i>
-        <?= lang('General', 'Allgemein') ?>
+        <?= t('common.general') ?>
     </a>
     <a onclick="navigate('personnel')" id="btn-personnel" class="btn">
         <i class="ph ph-users" aria-hidden="true"></i>
-        <?= lang('Personnel', 'Personal') ?>
+        <?= t('groups.personnel') ?>
     </a>
 
     <a onclick="navigate('research-interest')" id="btn-research-interest" class="btn">
         <i class="ph ph-flask" aria-hidden="true"></i>
-        <?= lang('Research', 'Forschung') ?>
+        <?= t('common.research') ?>
     </a>
     <a onclick="navigate('settings')" id="btn-settings" class="btn">
         <i class="ph ph-trash" aria-hidden="true"></i>
-        <?= lang('Delete', 'Löschen') ?>
+        <?= t('action.delete') ?>
     </a>
 
 </nav>
@@ -151,57 +150,24 @@ function sel($index, $value)
 
     <section id="general">
 
-        <h3 class=""><?= lang('Name and description', 'Name und Beschreibung') ?></h3>
-        <div class="row row-eq-spacing mb-0">
-            <div class="col-md-6">
-                <fieldset>
-                    <legend class="d-flex"><?= lang('English', 'Englisch') ?> <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></legend>
-                    <div class="form-group">
-                        <label for="name" class="required">
-                            <?= lang('Full Name', 'Voller Name') ?> (EN)
-                        </label>
-                        <input type="text" class="form-control large" name="values[name]" id="name" required value="<?= val('name') ?>">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="description"><?= lang('Description', 'Beschreibung') ?> (EN)</label>
-
-                        <div id="description-quill"><?= $form['description'] ?? '' ?></div>
-                        <textarea name="values[description]" id="description" class="d-none" readonly><?= $form['description'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('description');
-                        </script>
-                    </div>
-                </fieldset>
-            </div>
-            <div class="col-md-6">
-                <fieldset>
-                    <legend class="d-flex"><?= lang('German', 'Deutsch') ?> <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></legend>
-                    <div class="form-group">
-                        <label for="name_de" class="required">
-                            <?= lang('Full Name', 'Voller Name') ?> (DE)
-                        </label>
-                        <input type="text" class="form-control large" name="values[name_de]" id="name_de" required value="<?= val('name_de') ?>">
-                    </div>
-                    <div class="form-group">
-                        <label for="description_de"><?= lang('Description', 'Beschreibung') ?> (DE)</label>
-
-                        <div id="description_de-quill"><?= $form['description_de'] ?? '' ?></div>
-                        <textarea name="values[description_de]" id="description_de" class="d-none" readonly><?= $form['description_de'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('description_de');
-                        </script>
-                    </div>
-                </fieldset>
-            </div>
-        </div>
+        <h3 class=""><?= t('groups.name_and_description') ?></h3>
+        <fieldset>
+            <?php
+            localizedField($form, 'name', t('forms.full_name'), [
+                'required' => true,
+                'class' => 'large',
+                'group' => 'general'
+            ]);
+            localizedField($form, 'description', t('common.description'), ['type' => 'richtext', 'group' => 'general']);
+            ?>
+        </fieldset>
 
 
-        <h3 class="mt-0"><?= lang('General', 'Allgemein') ?></h3>
+        <h3 class="mt-0"><?= t('common.general') ?></h3>
         <fieldset>
             <?php if ($Settings->featureEnabled('portal') && $level != 0) { ?>
                 <h5 class="mt-0">
-                    <?= lang('Visibility on Website', 'Darstellung auf der Webseite') ?>
+                    <?= t('common.visibility_on_website') ?>
                 </h5>
 
                 <div class="form-group">
@@ -209,7 +175,7 @@ function sel($index, $value)
                     <div class="custom-switch">
                         <input type="checkbox" id="hide-check" <?= val('hide') ? 'checked' : '' ?> name="values[hide]" value="1">
                         <label for="hide-check">
-                            <?= lang('Hide group from public view', 'Gruppe <b>nicht</b> öffentlich anzeigen') ?>
+                            <?= t('groups.hide_group_from_public_view_edit') ?>
                         </label>
                     </div>
                 </div>
@@ -222,7 +188,7 @@ function sel($index, $value)
                 <div class="custom-switch">
                     <input type="checkbox" id="inactive-check" <?= val('inactive') ? 'checked' : '' ?> name="values[inactive]" value="1">
                     <label for="inactive-check">
-                        <?= lang('Mark group as inactive', 'Gruppe als inaktiv markieren') ?>
+                        <?= t('groups.mark_group_as_inactive') ?>
                     </label>
                 </div>
             </div>
@@ -230,20 +196,21 @@ function sel($index, $value)
             <div class="row row-eq-spacing mt-0">
                 <div class="col-md-2">
                     <label for="id" class="required">
-                        <?= lang('Acronym', 'Abkürzung') ?>
+                        <?= t('common.acronym') ?>
                     </label>
                     <input type="text" class="form-control" name="values[id]" id="id" required value="<?= val('id') ?>" maxlength="9">
                 </div>
 
                 <div class="col-sm-5">
                     <label for="parent">
-                        <?= lang('Parent group', 'Übergeordnete Gruppe') ?>
+                        <?= t('common.parent_group') ?>
                     </label>
                     <select class="form-control" name="values[parent]" id="parent" onchange="deptSelect(this.value)">
-                        <option value="" data-level="99"><?= lang('!!!Attention: No parent group chosen', '!!! Achtung: Keine übergeordnete Gruppe gewählt') ?></option>
+                        <option value="" data-level="99"><?= t('common.attention_no_parent_group_chosen') ?></option>
                         <?php foreach ($Groups->groups as $d => $dept) { ?>
                             <option value="<?= $d ?>" <?= sel('parent', $d) ?> data-level="<?= $dept['level'] ?? $Groups->getLevel($d) ?>">
-                                <?= $dept['name'] != $d ? "$d: " : '' ?><?= $dept['name'] ?>
+                                <?php $departmentName = localized($dept['name']); ?>
+                                <?= $departmentName != $d ? "$d: " : '' ?><?= e($departmentName) ?>
                             </option>
                         <?php } ?>
                     </select>
@@ -252,35 +219,34 @@ function sel($index, $value)
 
                 <div class="col-sm-5">
                     <label for="unit" class="required">
-                        <?= lang('Type of group', 'Art der Gruppe') ?>
+                        <?= t('common.type_of_group') ?>
                     </label>
-                    <input type="text" class="form-control" name="values[unit]" id="unit" required value="<?= val('unit') ?>" placeholder="<?= lang('Double click to see suggestions', 'Doppelklick für Vorschläge') ?>" list="unit-list">
+                    <input type="text" class="form-control" name="values[unit]" id="unit" required value="<?= val('unit') ?>" placeholder="<?= t('common.double_click_to_see_suggestions') ?>" list="unit-list">
                 </div>
-
             </div>
             <div class="form-group" id="color-row" <?= $level != 1 ? 'style="display:none;"' : '' ?>>
-                <label for="color" class=""><?= lang('Color', 'Farbe') ?></label>
-                <input type="color" class="form-control w-50" name="values[color]" required value="<?= val('color') ?>">
-                <span><?= lang('Note that only level 1 groups can have a color.', 'Bitte beachte, dass nur Level 1-Gruppen eine eigene Farbe haben können.') ?></span>
+                <label for="color" class=""><?= t('common.color') ?></label>
+                <input type="color" class="form-control w-100" name="values[color]" required value="<?= val('color') ?>">
+                <span><?= t('common.note_that_only_level_1_groups_can_have_a_color') ?></span>
             </div>
 
             <!-- synonyms -->
             <div class="form-group">
                 <label for="synonyms">
-                    <?= lang('Synonyms', 'Synonyme') ?>
+                    <?= t('common.synonyms') ?>
                 </label>
                 <?php
                 $synonyms = DB::doc2Arr($form['synonyms'] ?? []);
                 ?>
 
                 <input type="text" class="form-control" name="values[synonyms]" id="synonyms" value="<?= e(is_array($synonyms) ? implode('; ', $synonyms) : $synonyms) ?>">
-                <small class="text-muted"><?= lang('Separate multiple synonyms with semi-colons.', 'Mehrere Synonyme mit Semikolons trennen.') ?></small>
+                <small class="text-muted"><?= t('groups.separate_multiple_synonyms_with_semi_colons') ?></small>
             </div>
 
             <!-- cost center -->
             <div class="form-group">
                 <label for="costcenter">
-                    <?= lang('Cost Center', 'Kostenstelle') ?>
+                    <?= t('groups.cost_center') ?>
                 </label>
                 <input type="text" class="form-control" name="values[costcenter]" id="costcenter" value="<?= val('costcenter') ?>">
             </div>
@@ -294,7 +260,7 @@ function sel($index, $value)
         </fieldset>
 
         <button class="btn secondary" type="submit" id="submit-btn">
-            <i class="ph ph-check"></i> <?= lang("Save", "Speichern") ?>
+            <i class="ph ph-check"></i> <?= t('action.save') ?>
         </button>
 
     </section>
@@ -302,7 +268,7 @@ function sel($index, $value)
 
     <section id="research-interest" style="display:none;">
 
-        <h3><?= lang('Research interest', 'Forschungsinteressen') ?></h3>
+        <h3><?= t('common.research_interests') ?></h3>
 
         <!-- ensure empty list gets still submitted -->
         <input type="hidden" name="values[research]" value="">
@@ -324,7 +290,7 @@ function sel($index, $value)
 
                     <div class="box">
                         <div class="header">
-                            <h4 class="m-0"><q><?= e($con['title'] ?? lang('Research interest', 'Forschungsinteresse')) ?></q></h4>
+                            <h4 class="m-0"><q><?= e(localized($con['title'] ?? t('common.research_interest'))) ?></q></h4>
                             <div class="btn-group ml-auto">
                                 <button class="btn" type="button" onclick="moveResearchrow(this, 'up')"><i class="ph ph-arrow-up"></i></button>
                                 <button class="btn" type="button" onclick="moveResearchrow(this, 'down')"><i class="ph ph-arrow-down"></i></button>
@@ -333,76 +299,53 @@ function sel($index, $value)
                         </div>
 
                         <div class="content">
-                            <div class="row row-eq-spacing">
-                                <div class="col-md-6">
-                                    <h5 class="mt-0 ">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></h5>
-                                    <div class="form-group floating-form">
-                                        <input name="values[research][<?= $i ?>][title]" type="text" class="form-control large" value="<?= e($con['title'] ?? '') ?>" placeholder="Title" required>
-                                        <label for="values[research][<?= $i ?>][title]" class="required"><?= lang('Title', 'Titel') ?></label>
-                                    </div>
-                                    <div class="form-group floating-form">
-                                        <input name="values[research][<?= $i ?>][subtitle]" type="text" class="form-control" value="<?= e($con['subtitle'] ?? '') ?>" placeholder="Subtitle">
-                                        <label for="values[research][<?= $i ?>][subtitle]"><?= lang('Subtitle', 'Untertitel') ?></label>
-                                    </div>
-                                    <div class="form-group mb-0">
-                                        <div id="info-<?= $i ?>-quill"><?= $con['info'] ?? '' ?></div>
-                                        <textarea name="values[research][<?= $i ?>][info]" id="info-<?= $i ?>" class="d-none" readonly><?= $con['info'] ?? '' ?></textarea>
-                                        <script>
-                                            quillEditor('info-<?= $i ?>');
-                                        </script>
-                                    </div>
 
-                                </div>
-                                <div class="col-md-6">
-                                    <h5 class="mt-0 ">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></h5>
-                                    <div class="form-group floating-form">
-                                        <input name="values[research][<?= $i ?>][title_de]" type="text" class="form-control large" value="<?= e($con['title_de'] ?? '') ?>" placeholder="Title">
-                                        <label for="values[research][<?= $i ?>][title_de]"><?= lang('Title', 'Titel') ?></label>
-                                    </div>
-                                    <div class="form-group floating-form">
-                                        <input name="values[research][<?= $i ?>][subtitle_de]" type="text" class="form-control" value="<?= e($con['subtitle_de'] ?? '') ?>" placeholder="Subtitle">
-                                        <label for="values[research][<?= $i ?>][subtitle_de]"><?= lang('Subtitle', 'Untertitel') ?></label>
-                                    </div>
-                                    <div class="form-group mb-0">
-                                        <div id="info_de-<?= $i ?>-quill"><?= $con['info_de'] ?? '' ?></div>
-                                        <textarea name="values[research][<?= $i ?>][info_de]" id="info_de-<?= $i ?>" class="d-none" readonly><?= $con['info_de'] ?? '' ?></textarea>
-                                        <script>
-                                            quillEditor('info_de-<?= $i ?>');
-                                        </script>
-                                    </div>
-                                </div>
-                            </div>
+                            <?php
+                            $languageGroup = "research.$i";
+                            localizedField($form, "research.$i.title", t('common.title'), [
+                                'required' => true,
+                                'class' => 'large',
+                                'group' => $languageGroup,
+                            ]);
+                            localizedField($form, "research.$i.subtitle", t('common.subtitle'), [
+                                'group' => $languageGroup,
+                            ]);
+                            localizedField($form, "research.$i.info", t('common.description'), [
+                                'type' => 'richtext',
+                                'group' => $languageGroup,
+                            ]);
+                            ?>
                         </div>
                         <hr>
                         <div id="activities-<?= $i ?>" class="content">
-                            <h5><?= lang('Connected activities', 'Verknüpfte Aktivitäten') ?></h5>
+                            <h5><?= t('common.connected_activities') ?></h5>
 
                             <table class="table simple small">
                                 <tbody class="activity-list">
-                                    
-                                <?php foreach ($con['activities'] ?? [] as $res) {
-                                    $doc = $DB->getActivity($res);
-                                ?>
-                                    <tr>
-                                        <td><i class="ph ph-dots-six-vertical handle"></i></td>
-                                        <td>
-                                            <?= $doc['rendered']['icon'] ?>
-                                            <?= $doc['rendered']['plain'] ?>
-                                            <input type="hidden" name="values[research][<?= $i ?>][activities][]" value="<?= $res ?>">
-                                        </td>
-                                        <td>
-                                            <button class="btn link text-danger small" type="button" onclick="$(this).closest('tr').remove()"><i class="ph ph-trash"></i></button>
-                                        </td>
-                                    </tr>
-                                <?php } ?>
+
+                                    <?php foreach ($con['activities'] ?? [] as $res) {
+                                        $doc = $DB->getActivity($res);
+                                    ?>
+                                        <tr>
+                                            <td><i class="ph ph-dots-six-vertical handle"></i></td>
+                                            <td>
+                                                <?= $doc['rendered']['icon'] ?>
+                                                <?= $doc['rendered']['plain'] ?>
+                                                <input type="hidden" name="values[research][<?= $i ?>][activities][]" value="<?= $res ?>">
+                                            </td>
+                                            <td>
+                                                <button class="btn link text-danger small" type="button" onclick="$(this).closest('tr').remove()"><i class="ph ph-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    <?php } ?>
                                 </tbody>
 
                             </table>
 
                             <div class="input-group">
-                                <input type="text" class="form-control" placeholder="Search for Activity" onkeypress="if(event.key === 'Enter') { searchActivities('<?= $i ?>'); event.preventDefault(); }">
+                                <input type="text" class="form-control" placeholder="<?= t('action.search') ?>" onkeypress="if(event.key === 'Enter') { searchActivities('<?= $i ?>'); event.preventDefault(); }">
                                 <div class="input-group-append">
-                                    <button class="btn secondary" type="button" onclick="searchActivities('<?= $i ?>')"><?= lang('Search', 'Suchen') ?></button>
+                                    <button class="btn secondary" type="button" onclick="searchActivities('<?= $i ?>')"><?= t('action.search') ?></button>
                                 </div>
                             </div>
 
@@ -414,20 +357,75 @@ function sel($index, $value)
             } ?>
 
         </div>
-        <button class="btn" type="button" onclick="addResearchrow(event, '#research-list')">
-            <i class="ph ph-plus text-success"></i> <?= lang('Add research interest', 'Forschungsinteresse hinzufügen') ?>
+
+        <?php
+        $templateIndex = '__INDEX__';
+        $templateForm = ['research' => [$templateIndex => []]];
+        $templateLanguageGroup = "research.$templateIndex";
+        ?>
+        <template id="research-row-template">
+            <div class="box">
+                <div class="header">
+                    <h4 class="m-0"><q><?= t('common.research_interest') ?></q></h4>
+                    <div class="btn-group ml-auto">
+                        <button class="btn" type="button" onclick="moveResearchrow(this, 'up')"><i class="ph ph-arrow-up"></i></button>
+                        <button class="btn" type="button" onclick="moveResearchrow(this, 'down')"><i class="ph ph-arrow-down"></i></button>
+                        <button class="btn danger" type="button" onclick="$(this).closest('.box').remove()"><i class="ph ph-trash"></i></button>
+                    </div>
+                </div>
+
+                <div class="content">
+                    <?php
+                    localizedField($templateForm, "research.$templateIndex.title", t('common.title'), [
+                        'required' => true,
+                        'class' => 'large',
+                        'group' => $templateLanguageGroup,
+                    ]);
+                    localizedField($templateForm, "research.$templateIndex.subtitle", t('common.subtitle'), [
+                        'group' => $templateLanguageGroup,
+                    ]);
+                    localizedField($templateForm, "research.$templateIndex.info", t('common.description'), [
+                        'type' => 'richtext',
+                        'group' => $templateLanguageGroup,
+                    ]);
+                    ?>
+                </div>
+
+                <hr>
+
+                <div id="activities-<?= $templateIndex ?>" class="content">
+                    <h5><?= t('common.connected_activities') ?></h5>
+
+                    <table class="table simple small">
+                        <tbody class="activity-list"></tbody>
+                    </table>
+
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="<?= t('action.search') ?>" onkeypress="if(event.key === 'Enter') { searchActivities('<?= $templateIndex ?>'); event.preventDefault(); }">
+                        <div class="input-group-append">
+                            <button class="btn secondary" type="button" onclick="searchActivities('<?= $templateIndex ?>')"><?= t('action.search') ?></button>
+                        </div>
+                    </div>
+
+                    <div class="suggestions" style="display:none;"></div>
+                </div>
+            </div>
+        </template>
+
+        <button class="btn" type="button" onclick="addResearchrow(event)">
+            <i class="ph ph-plus text-success"></i> <?= t('groups.add_research_interest') ?>
         </button>
         <br>
 
         <h3>
-            <?= lang('Research Field Classification', 'Forschungsfeldklassifikation') ?>
+            <?= t('groups.research_field_classification') ?>
         </h3>
         <?php
         include_once BASEPATH . "/components/kdsf-ffk-select.php";
         ?>
 
         <button class="btn secondary" type="submit" id="submit-btn">
-            <i class="ph ph-check"></i> <?= lang("Save", "Speichern") ?>
+            <i class="ph ph-check"></i> <?= t('action.save') ?>
         </button>
 
 
@@ -436,9 +434,9 @@ function sel($index, $value)
 
     <section id="personnel" style="display:none;">
 
-        <h3><?= lang('Staff', 'Personal') ?></h3>
+        <h3><?= t('common.staff') ?></h3>
         <h5>
-            <?= lang('Head(s)', 'Leitende Person(en)') ?>
+            <?= t('common.head_s') ?>
         </h5>
         <div class="form-group">
             <!-- save empty -->
@@ -452,7 +450,7 @@ function sel($index, $value)
                         $name = $person['last'] . ', ' . $person['first'];
                         $active = $person['is_active'] ?? true;
                         if (!$active) {
-                            $name .= ' <small class="text-danger">(' . lang('inactive', 'inaktiv') . ')</small>';
+                            $name .= ' <small class="text-danger">(' . t('groups.inactive') . ')</small>';
                         }
                     ?>
                         <div class='author'>
@@ -466,9 +464,9 @@ function sel($index, $value)
                 <div class="footer">
                     <div class="input-group d-inline-flex w-auto">
                         <select class="head-input form-control" id="head-select">
-                            <option value="" disabled selected><?= lang('Add head ...', 'Füge leitende Person hinzu ...') ?></option>
+                            <option value="" disabled selected><?= t('common.add_head') ?></option>
                             <?php
-                            $userlist = $osiris->persons->find(['username' => ['$ne' => null]], ['sort' => ['is_active' => -1, 'last' => 1]]);
+                            $userlist = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null]], ['sort' => ['is_active' => -1, 'last' => 1]]);
                             foreach ($userlist as $j) {
                                 if (in_array($j['username'], $heads) || empty($j['last'])) continue;
                             ?>
@@ -488,7 +486,7 @@ function sel($index, $value)
             </div>
         </div>
         <button class="btn secondary" type="submit" id="submit-btn">
-            <i class="ph ph-check"></i> <?= lang("Save", "Speichern") ?>
+            <i class="ph ph-check"></i> <?= t('action.save') ?>
         </button>
 
     </section>
@@ -500,8 +498,8 @@ function sel($index, $value)
     <div class="alert danger mt-20">
         <form action="<?= ROOTPATH ?>/crud/groups/delete/<?= $group['_id'] ?>" method="post">
             <input type="hidden" class="hidden" name="redirect" value="<?= ROOTPATH ?>/groups">
-            <button class="btn danger"><i class="ph ph-trash"></i> <?= lang('Delete', 'Löschen') ?></button>
-            <span class="ml-20"><?= lang('Warning! Cannot be undone.', 'Warnung, kann nicht rückgängig gemacht werden!') ?></span>
+            <button class="btn danger"><i class="ph ph-trash"></i> <?= t('action.delete') ?></button>
+            <span class="ml-20"><?= t('common.warning_cannot_be_undone') ?></span>
         </form>
     </div>
 
@@ -509,24 +507,24 @@ function sel($index, $value)
 
 <section id="personnel-2" style="display:none;">
     <h5>
-        <?= lang('Directly associated persons', 'Direkt zugeordnete Personen') ?>
+        <?= t('groups.directly_associated_persons') ?>
     </h5>
     <p>
-        <?= lang('These persons are directly associated with this group. Persons who belong to a sub-unit are shown in the overview, but are not visible here.', 'Diese Personen sind direkt mit dieser Gruppe verbunden. Personen, die einer Untereinheit angehören, werden in der Übersicht gezeigt, sind hier aber nicht zu sehen.') ?>
+        <?= t('groups.these_persons_are_directly_associated_with_this_group_persons_who_belong_to') ?>
     </p>
 
     <a class="btn primary" href="#add-person-modal">
         <i class="ph ph-user-plus ph-fw"></i>
-        <?= lang('Add person', 'Person hinzufügen') ?>
+        <?= t('common.add_person') ?>
     </a>
 
     <table class="table mt-20">
         <thead>
             <tr>
-                <th><?= lang('Name', 'Name') ?></th>
-                <th><?= lang('Position', 'Position') ?></th>
-                <th><?= lang('Since', 'seit') ?></th>
-                <th><?= lang('Actions', 'Aktionen') ?></th>
+                <th><?= t('common.name') ?></th>
+                <th><?= t('common.position') ?></th>
+                <th><?= t('groups.since') ?></th>
+                <th><?= t('common.actions') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -564,40 +562,40 @@ function sel($index, $value)
                     <td><?= $p['last'] ?>, <?= $p['first'] ?></td>
                     <td>
                         <?php if ($is_head) { ?>
-                            <i class="ph ph-crown-simple text-secondary"></i>
+                            <i class="ph ph-flag-banner text-secondary"></i>
                         <?php } elseif ($unit['editor'] ?? false) { ?>
                             <i class="ph ph-clipboard-text text-primary"></i>
                         <?php } ?>
 
-                        <?= $p['position'] ?? '' ?>
+                        <?= e(localized($p['position'] ?? '')) ?>
                     </td>
                     <td>
                         <?php if ($unit['start'] ?? false) { ?>
                             <?= date('d.m.Y', strtotime($unit['start'])) ?>
                         <?php } else { ?>
-                            <em class="text-muted"><?= lang('undefined', 'undefiniert') ?></em>
+                            <em class="text-muted"><?= t('groups.undefined') ?></em>
                         <?php } ?>
                     </td>
                     <td>
                         <a href="<?= ROOTPATH ?>/profile/<?= $p['username'] ?>" class="btn small">
-                            <i class="ph ph-eye"></i> <?= lang('View', 'Ansehen') ?>
+                            <i class="ph ph-eye"></i> <?= t('groups.view') ?>
                         </a>
                         <form action="<?= ROOTPATH ?>/crud/groups/removeperson/<?= $id ?>" method="post" class="d-inline">
                             <input type="hidden" name="username" value="<?= $p['username'] ?>">
-                            <button class="btn danger small"><i class="ph ph-trash"></i> <?= lang('Remove', 'Entfernen') ?></button>
+                            <button class="btn danger small"><i class="ph ph-trash"></i> <?= t('action.remove') ?></button>
                         </form>
                         <!-- delegate editing rights -->
                         <form action="<?= ROOTPATH ?>/crud/groups/editorperson/<?= $id ?>" method="post" class="d-inline">
                             <input type="hidden" name="username" value="<?= $p['username'] ?>">
                             <?php if ($has_editor_rights) { ?>
 
-                                <button class="btn muted small" disabled><i class="ph ph-shield-check"></i> <?= lang('Has admin rights', 'Hat Admin-Rechte') ?></button>
+                                <button class="btn muted small" disabled><i class="ph ph-shield-check"></i> <?= t('groups.has_admin_rights') ?></button>
                             <?php } elseif ($unit['editor'] ?? false) { ?>
                                 <input type="hidden" name="action" value="remove">
-                                <button class="btn secondary small"><i class="ph ph-minus"></i> <?= lang('Editor rights', 'Editor-Rechte') ?></button>
+                                <button class="btn secondary small"><i class="ph ph-minus"></i> <?= t('groups.editor_rights') ?></button>
                             <?php } else { ?>
                                 <input type="hidden" name="action" value="add">
-                                <button class="btn primary small"><i class="ph ph-plus"></i> <?= lang('Editor rights', 'Editor-Rechte') ?>*</button>
+                                <button class="btn primary small"><i class="ph ph-plus"></i> <?= t('groups.editor_rights') ?>*</button>
                             <?php } ?>
                         </form>
                     </td>
@@ -607,7 +605,7 @@ function sel($index, $value)
     </table>
 
     <small class="text-muted">
-        * <?= lang('Persons with editor rights can edit the group details, and add/remove other persons.', 'Personen mit Editor-Rechten können die Gruppendetails bearbeiten und andere Personen hinzufügen/entfernen.') ?>
+        * <?= t('groups.persons_with_editor_rights_can_edit_the_group_details_and_add_remove_other') ?>
     </small>
 
 </section>
@@ -618,6 +616,10 @@ function sel($index, $value)
 <datalist id="unit-list">
     <?php
     $units = $osiris->groups->distinct('unit');
+    $standard_keys = $Groups->getUnitKeys();
+    $standard_keys = array_map('ucfirst', $standard_keys);
+    $units = array_merge($units, $standard_keys);
+    $units = array_unique($units);
     foreach ($units as $u) { ?>
         <option><?= $u ?></option>
     <?php } ?>
@@ -636,17 +638,17 @@ function sel($index, $value)
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <span class="close">&times;</span>
-            <h2><?= lang('Add person', 'Person hinzufügen') ?></h2>
+            <h2><?= t('common.add_person') ?></h2>
             <form action="<?= ROOTPATH ?>/crud/groups/addperson/<?= $id ?>" method="post">
 
                 <input type="hidden" name="redirect" value="<?= ROOTPATH ?>/groups/edit/<?= $id ?>#section-personnel">
 
                 <div class="form-group">
-                    <label for="person-username"><?= lang('Person', 'Person') ?></label>
+                    <label for="person-username"><?= t('common.person') ?></label>
                     <!-- select for distinct user names from DB -->
                     <select name="username" id="person-username" class="form-control" required>
-                        <option value="" disabled selected><?= lang('Select person', 'Person auswählen') ?></option>
-                        <?php foreach ($osiris->persons->find(['is_active' => ['$ne' => false], 'units.unit' => ['$ne' => $id]], ['sort' => ['last' => 1]]) as $person) { ?>
+                        <option value="" disabled selected><?= t('groups.select_person') ?></option>
+                        <?php foreach ($osiris->persons->find(['is_functional' => ['$ne' => true], 'is_active' => ['$ne' => false], 'units.unit' => ['$ne' => $id]], ['sort' => ['last' => 1]]) as $person) { ?>
                             <option value="<?= $person['username'] ?>"><?= $person['last'] . ', ' . $person['first'] ?></option>
                         <?php } ?>
                     </select>
@@ -656,27 +658,27 @@ function sel($index, $value)
                 </div>
 
                 <div class="form-group">
-                    <label for="start"><?= lang('Start date', 'Anfangsdatum') ?></label>
+                    <label for="start"><?= t('common.start_date') ?></label>
                     <input type="date" name="start" id="person-start" class="form-control">
                 </div>
 
                 <div class="form-group">
-                    <label for="scientific"><?= lang('Scientific', 'Wissenschaftlich') ?></label>
+                    <label for="scientific"><?= t('common.scientific') ?></label>
                     <select class="form-control" id="scientific" name="scientific">
-                        <option value="1"><?= lang('yes', 'ja') ?></option>
-                        <option value="0"><?= lang('no', 'nein') ?></option>
+                        <option value="1"><?= t('common.yes') ?></option>
+                        <option value="0"><?= t('common.no') ?></option>
                     </select>
                 </div>
 
                 <div id="person-affiliated" style="display: none;">
                     <p>
-                        <?= lang('This person is currently affiliated with the following units without end date:', 'Diese Person ist zurzeit zu folgenden Einheiten zugehörig (bei denen kein Enddatum angegeben ist):') ?>
+                        <?= t('groups.this_person_is_currently_affiliated_with_the_following_units_without_end_da') ?>
                     </p>
                     <table class="table">
                         <thead>
                             <tr>
-                                <th><?= lang('Unit', 'Einheit') ?></th>
-                                <th><?= lang('Since', 'seit') ?></th>
+                                <th><?= t('common.unit') ?></th>
+                                <th><?= t('groups.since') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -684,15 +686,15 @@ function sel($index, $value)
                     </table>
 
                     <p>
-                        <?= lang('Should the existing unit be retained or terminated?', 'Soll die vorhandene Einheit beibehalten oder beendet werden?') ?>
+                        <?= t('groups.should_the_existing_unit_be_retained_or_terminated') ?>
                     </p>
 
                     <div class="form-group">
                         <div class="custom-radio">
                             <input type="radio" name="change-or-add" id="person-add" value="add" checked="checked">
                             <label for="person-add">
-                                <b><?= lang('Add', 'Hinzufügen') ?>:</b>
-                                <?= lang('Add this unit as additional unit and keep other units unchanged.', 'Füge diese Einheit der Person zusätzlich hinzu und behalte die vorhandenen Einheiten ungeändert.') ?>
+                                <b><?= t('action.add') ?>:</b>
+                                <?= t('groups.add_this_unit_as_additional_unit_and_keep_other_units_unchanged') ?>
                             </label>
                         </div>
                     </div>
@@ -701,18 +703,18 @@ function sel($index, $value)
                         <div class="custom-radio">
                             <input type="radio" name="change-or-add" id="person-change" value="change">
                             <label for="person-change">
-                                <b><?= lang('Change', 'Wechseln') ?>:</b>
-                                <?= lang('Terminate existing units and add this unit as new.', 'Beende bestehende Einheiten und füge diese Einheit als neue hinzu.') ?>
+                                <b><?= t('groups.change') ?>:</b>
+                                <?= t('groups.terminate_existing_units_and_add_this_unit_as_new') ?>
                             </label>
                             <br>
                             <small class="text-danger" id="person-change-warning">
-                                <?= lang('Only possible when a starting date is set.', 'Nur möglich, wenn ein Anfangsdatum ausgewählt ist.') ?>
+                                <?= t('groups.only_possible_when_a_starting_date_is_set') ?>
                             </small>
                         </div>
                     </div>
                 </div>
 
-                <button type="submit" class="btn"><?= lang('Add', 'Hinzufügen') ?></button>
+                <button type="submit" class="btn"><?= t('action.add') ?></button>
             </form>
 
             <script>
@@ -769,11 +771,10 @@ function sel($index, $value)
 
 
 <script>
-    
-                $(document).ready(function() {
-                    $('.activity-list').sortable({
-                        handle: ".handle",
-                        // change: function( event, ui ) {}
-                    });
-                })
+    $(document).ready(function() {
+        $('.activity-list').sortable({
+            handle: ".handle",
+            // change: function( event, ui ) {}
+        });
+    })
 </script>

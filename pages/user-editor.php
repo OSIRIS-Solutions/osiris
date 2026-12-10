@@ -27,7 +27,7 @@ if (strtoupper(USER_MANAGEMENT) == 'LDAP') {
     $ldap_fields = array_keys(array_filter($ldap_fields));
 }
 
-$ldap_msg = '<small class="text-muted">' . lang('This field is centrally managed by your organisation.', 'Dieses Feld wird durch deine Organisation zentral verwaltet.') . '</small>';
+$ldap_msg = '<small class="text-muted">' . t('people.this_field_is_centrally_managed_by_your_organisation') . '</small>';
 
 $data_fields = $Settings->get('person-data');
 if (!is_null($data_fields)) {
@@ -45,10 +45,14 @@ if (!is_null($data_fields)) {
 $active = function ($field) use ($data_fields) {
     return in_array($field, $data_fields);
 };
+
+$contactLabels = ['mail' => 'E-Mail', 'slack' => 'Slack', 'teams' => 'Teams', 'matrix' => 'Matrix'];
+$contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
+
 ?>
 
 <script>
-    const selectedOrgIds = JSON.parse('<?= json_encode($depts) ?>');
+    const selectedOrgIds = <?= je($depts) ?>;
 </script>
 <?php include_once BASEPATH . '/header-editor.php'; ?>
 
@@ -65,6 +69,34 @@ $active = function ($field) use ($data_fields) {
         cursor: not-allowed;
         box-shadow: none;
     }
+
+    #research-interests {
+        margin-top: 1rem;
+    }
+
+    .research-interest {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .8rem;
+        align-items: end;
+    }
+
+
+    .research-interest .localized-field {
+        min-width: 0;
+    }
+
+    .research-interest+.research-interest .localized-language-tabs {
+        display: none;
+    }
+
+    .research-interest+.research-interest .localized-field-heading {
+        display: none;
+    }
+
+    .research-interest-remove {
+        margin-bottom: 1.8rem;
+    }
 </style>
 
 <h1 class="mt-0">
@@ -74,11 +106,11 @@ $active = function ($field) use ($data_fields) {
 
 <?php if ($data['is_active'] ?? true) { ?>
     <div class="text-success">
-        <?= lang('This user account is active.', 'Dieser Benutzeraccount ist aktiv.') ?>
+        <?= t('people.this_user_account_is_active') ?>
     </div>
 <?php } else { ?>
     <div class="text-danger">
-        <?= lang('This user account is inactive.', 'Dieser Benutzeraccount ist inaktiv.') ?>
+        <?= t('people.this_user_account_is_inactive') ?>
     </div>
 <?php } ?>
 
@@ -86,52 +118,52 @@ $active = function ($field) use ($data_fields) {
 <nav class="pills mt-20 mb-0">
     <a onclick="navigate('personal')" id="btn-personal" class="btn active">
         <i class="ph ph-user" aria-hidden="true"></i>
-        <?= lang('Personal', 'Persönlich') ?>
+        <?= t('people.personal') ?>
     </a>
 
     <a onclick="navigate('contact')" id="btn-contact" class="btn">
         <i class="ph ph-identification-card" aria-hidden="true"></i>
-        <?= lang('Contact &amp; Profile', 'Kontakt &amp; Profil') ?>
+        <?= t('people.contact_amp_profile') ?>
     </a>
 
     <a onclick="navigate('organization')" id="btn-organization" class="btn">
         <i class="ph ph-building" aria-hidden="true"></i>
-        <?= lang('Organisation', 'Organisation') ?>
+        <?= t('common.organization') ?>
     </a>
 
     <a onclick="navigate('research')" id="btn-research" class="btn">
         <i class="ph ph-flask" aria-hidden="true"></i>
-        <?= lang('Research', 'Forschung') ?>
+        <?= t('common.research') ?>
     </a>
 
     <a onclick="navigate('biography')" id="btn-biography" class="btn">
         <i class="ph ph-book-open-text" aria-hidden="true"></i>
-        <?= lang('Biography', 'Biografie') ?>
+        <?= t('common.biography') ?>
     </a>
 
     <?php if ($Settings->featureEnabled('portal')) { ?>
         <a onclick="navigate('portfolio')" id="btn-portfolio" class="btn">
             <i class="ph ph-eye" aria-hidden="true"></i>
-            <?= lang('Portfolio', 'Portfolio') ?>
+            <?= t('admin.portfolio') ?>
         </a>
     <?php } ?>
     <a onclick="navigate('account')" id="btn-account" class="btn">
         <i class="ph ph-key" aria-hidden="true"></i>
-        <?= lang('Account', 'Account') ?>
+        <?= t('people.account') ?>
     </a>
     <?php if ($data['username'] == $_SESSION['username'] || $Settings->hasPermission('user.settings')) { ?>
         <a onclick="navigate('preferences')" id="btn-preferences" class="btn">
             <i class="ph ph-gear" aria-hidden="true"></i>
-            <?= lang('Preferences', 'Einstellungen') ?>
+            <?= t('people.preferences') ?>
         </a>
     <?php } ?>
 </nav>
 
-<form action="<?= ROOTPATH ?>/crud/users/update/<?= $data['username'] ?>" method="post">
+<form action="<?= ROOTPATH ?>/crud/users/update/<?= $data['username'] ?>" method="post" novalidate onsubmit="return validateUserForm(event);">
     <input type="hidden" class="hidden" name="redirect" value="<?= $url ?? $_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?>">
 
     <section id="personal">
-        <h2 class="title"><?= lang('Name and personal information', 'Name und persönliche Informationen') ?></h2>
+        <h2 class="title"><?= t('people.name_and_personal_information') ?></h2>
 
         <div class="form-row row-eq-spacing">
             <div class="col-sm-2">
@@ -150,14 +182,14 @@ $active = function ($field) use ($data_fields) {
                 } ?>
             </div>
             <div class="col-sm">
-                <label for="first"><?= lang('First name', 'Vorname') ?></label>
+                <label for="first"><?= t('common.name_first') ?></label>
                 <input type="text" name="values[first]" id="first" class="form-control" value="<?= $data['first'] ?? '' ?>" <?= in_array('first', $ldap_fields) ? 'disabled' : 'required' ?>>
                 <?php if (in_array('first', $ldap_fields)) {
                     echo $ldap_msg;
                 } ?>
             </div>
             <div class="col-sm">
-                <label for="last"><?= lang('Last name', 'Nachname') ?></label>
+                <label for="last"><?= t('common.name_last') ?></label>
                 <input type="text" name="values[last]" id="last" class="form-control" value="<?= $data['last'] ?? '' ?>" <?= in_array('last', $ldap_fields) ? 'disabled' : 'required' ?>>
                 <?php if (in_array('last', $ldap_fields)) {
                     echo $ldap_msg;
@@ -179,46 +211,51 @@ $active = function ($field) use ($data_fields) {
 
 
         <div class="form-group">
-            <label for="names" class=""><?= lang('Names for author matching', 'Namen für das Autoren-Matching') ?></label>
+            <label for="names" class=""><?= t('people.names_for_author_matching') ?></label>
 
             <div class="box m-0 p-5">
-                <?php foreach ($names as $n) { ?>
+                <?php foreach ($names as $n) { 
+                    // if name is not empty
+                    if (!is_string($n) || empty(trim($n))) {
+                        continue;
+                    }
+                    ?>
                     <div class="input-group d-inline-flex w-auto m-5">
                         <input type="text" name="values[names][]" value="<?= $n ?>" required class="form-control">
                         <div class="input-group-append">
-                            <a class="btn text-danger" onclick="$(this).closest('.input-group').remove();">×</a>
+                            <a class="btn text-danger" onclick="$(this).closest('.input-group').remove(); updateContactMethods();">×</a>
                         </div>
                     </div>
                 <?php } ?>
 
                 <button class="btn secondary m-5" type="button" onclick="addName(event, this);">
-                    <i class="ph ph-plus"></i> <?= lang('Add name', 'Füge Namen hinzu') ?>
+                    <i class="ph ph-plus"></i> <?= t('people.add_name') ?>
                 </button>
             </div>
         </div>
 
         <?php if ($active('gender')) { ?>
             <div class="form-group">
-                <span><?= lang('Gender', 'Geschlecht') ?>:</span><br>
+                <span><?= t('common.gender') ?>:</span><br>
                 <?php
                 $gender = $data['gender'] ?? 'n';
                 ?>
 
                 <div class="custom-radio d-inline-block mr-10">
                     <input type="radio" name="values[gender]" id="gender-m" value="m" <?= $gender == 'm' ? 'checked' : '' ?>>
-                    <label for="gender-m"><?= lang('Male', 'Männlich') ?></label>
+                    <label for="gender-m"><?= t('common.gender_male') ?></label>
                 </div>
                 <div class="custom-radio d-inline-block mr-10">
                     <input type="radio" name="values[gender]" id="gender-f" value="f" <?= $gender == 'f' ? 'checked' : '' ?>>
-                    <label for="gender-f"><?= lang('Female', 'Weiblich') ?></label>
+                    <label for="gender-f"><?= t('common.gender_female') ?></label>
                 </div>
                 <div class="custom-radio d-inline-block mr-10">
                     <input type="radio" name="values[gender]" id="gender-d" value="d" <?= $gender == 'd' ? 'checked' : '' ?>>
-                    <label for="gender-d"><?= lang('Non-binary', 'Divers') ?></label>
+                    <label for="gender-d"><?= t('common.gender_non_binary') ?></label>
                 </div>
                 <div class="custom-radio d-inline-block mr-10">
                     <input type="radio" name="values[gender]" id="gender-n" value="n" <?= $gender == 'n' ? 'checked' : '' ?>>
-                    <label for="gender-n"><?= lang('Not specified', 'Nicht angegeben') ?></label>
+                    <label for="gender-n"><?= t('common.gender_not_specified') ?></label>
                 </div>
 
             </div>
@@ -230,21 +267,21 @@ $active = function ($field) use ($data_fields) {
     <section id="organization" style="display:none;">
 
         <h2 class="title mb-0">
-            <?= lang('Organisational information', 'Organisatorische Informationen') ?>
+            <?= t('people.organisational_information') ?>
         </h2>
 
         <p>
-            <strong><?= lang('Username', 'Benutzername') ?>:</strong> <code class="code"><?= $data['username'] ?></code>
+            <strong><?= t('common.username') ?>:</strong> <code class="code"><?= $data['username'] ?></code>
             <br>
             <small class="text-muted">
-                <?= lang('The username cannot be changed.', 'Der Benutzername kann nicht geändert werden.') ?>
+                <?= t('people.the_username_cannot_be_changed') ?>
             </small>
         </p>
 
         <!-- internal_id -->
         <?php if ($active('internal_id')) { ?>
             <div class="form-group">
-                <label for="internal_id"><?= lang('Internal ID', 'Interne ID') ?></label>
+                <label for="internal_id"><?= t('common.internal_id') ?></label>
                 <input type="text" name="values[internal_id]" id="internal_id" class="form-control w-auto" value="<?= $data['internal_id'] ?? '' ?>" <?= in_array('internal_id', $ldap_fields) ? 'disabled' : '' ?>>
                 <?php if (in_array('internal_id', $ldap_fields)) {
                     echo $ldap_msg;
@@ -260,7 +297,7 @@ $active = function ($field) use ($data_fields) {
             require_once BASEPATH . "/php/Modules.php";
             $Modules = new Modules($data);
 
-            // echo "<h5>" . lang('Institutional fields', 'Institutionelle Felder') . "</h5>";
+            // echo "<h5>" . lang('projects.institutional_fields') . "</h5>";
             foreach ($custom_fields as $field) {
                 $key = $field['id'] ?? null;
                 if ($active($key)) {
@@ -277,7 +314,7 @@ $active = function ($field) use ($data_fields) {
         <!-- room -->
         <?php if ($active('room')) { ?>
             <div class="form-group">
-                <label for="room"><?= lang('Room', 'Raum') ?></label>
+                <label for="room"><?= t('common.room') ?></label>
                 <input type="text" name="values[room]" id="room" class="form-control w-auto" value="<?= $data['room'] ?? '' ?>" <?= in_array('room', $ldap_fields) ? 'disabled' : '' ?>>
                 <?php if (in_array('room', $ldap_fields)) {
                     echo $ldap_msg;
@@ -298,50 +335,49 @@ $active = function ($field) use ($data_fields) {
 
             <?php if ($active('position')) { ?>
                 <div class="form-group">
-                    <label for="position">
-                        <h5><?= lang('Current Position', 'Aktuelle Position') ?></h5>
-                    </label>
-
                     <?php
                     $staff = $Settings->get('staff');
-                    $staffPos = $staff['positions'] ?? [];
+                    $staffPos = array_map(
+                        fn($position) => DB::doc2Arr($position),
+                        DB::doc2Arr($staff['positions'] ?? [])
+                    );
                     $staffFree = $staff['free'] ?? true;
                     ?>
                     <?php if ($staffFree) { ?>
-                        <div class="row row-eq-spacing my-0">
-                            <div class="col-md-6">
-                                <label for="position" class="d-flex">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                                <input name="values[position]" id="position" type="text" class="form-control" value="<?= e($data['position'] ?? '') ?>" <?= in_array('position', $ldap_fields) ? 'disabled' : '' ?>>
-                                <?php if (in_array('position', $ldap_fields)) {
-                                    echo $ldap_msg;
-                                } ?>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="position_de" class="d-flex">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                                <input name="values[position_de]" id="position_de" type="text" class="form-control" value="<?= e($data['position_de'] ?? '') ?>" <?= in_array('position', $ldap_fields) ? 'disabled' : '' ?>>
-                                <?php if (in_array('position', $ldap_fields)) {
-                                    echo $ldap_msg;
-                                } ?>
-                            </div>
-                        </div>
+                        <?php localizedField($data, 'position', t('common.current_position'), [
+                            'disabled' => in_array('position', $ldap_fields),
+                        ]); ?>
+                        <?php if (in_array('position', $ldap_fields)) echo $ldap_msg; ?>
                     <?php } else { ?>
-                        <!-- select list from predifined pos -->
-                        <select name="values[position_both]" id="position" class="form-control">
-                            <option value=""> -- <?= lang('no position selected', 'keine Position gewählt') ?> --- </option>
-                            <?php foreach ($staffPos as $pos) {
-                                $en = $pos[0] ?? '-';
-                                $de = $pos[1] ?? '-';
-                            ?>
-                                <option value="<?= $en ?>;;<?= $de ?>" <?= ($data['position'] ?? '') == $en ? 'selected' : '' ?>><?= $en ?> // <?= $de ?></option>
+                        <?php
+                        $currentPosition = DB::doc2Arr($data['position'] ?? []);
+                        $selectedPosition = null;
+                        foreach ($staffPos as $index => $position) {
+                            if ($position == $currentPosition) $selectedPosition = (string) $index;
+                        }
+                        $hasCurrentPosition = localized($currentPosition) !== '';
+                        ?>
+                        <label for="position"><h5><?= t('common.current_position') ?></h5></label>
+                        <select name="position_vocabulary" id="position" class="form-control"
+                                <?= in_array('position', $ldap_fields) ? 'disabled' : '' ?>>
+                            <option value=""> -- <?= t('common.no_position_selected') ?> --- </option>
+                            <?php if ($selectedPosition === null && $hasCurrentPosition) { ?>
+                                <option value="current" selected><?= e(localized($currentPosition)) ?></option>
+                            <?php } ?>
+                            <?php foreach ($staffPos as $index => $position) { ?>
+                                <option value="<?= $index ?>" <?= $selectedPosition === (string) $index ? 'selected' : '' ?>>
+                                    <?= e(localized($position)) ?>
+                                </option>
                             <?php } ?>
                         </select>
+                        <?php if (in_array('position', $ldap_fields)) echo $ldap_msg; ?>
                     <?php } ?>
 
                 </div>
             <?php } ?>
 
             <h5>
-                <?= lang('Organisational units', 'Organisationseinheiten') ?>
+                <?= t('people.organisational_units') ?>
             </h5>
 
             <?php
@@ -350,20 +386,20 @@ $active = function ($field) use ($data_fields) {
 
             <a href="<?= ROOTPATH ?>/user/units/<?= $user ?>" target="_blank" rel="noopener noreferrer">
                 <i class="ph ph-edit"></i>
-                <?= lang('Edit units', 'Einheiten bearbeiten') ?>
+                <?= t('people.edit_units') ?>
             </a>
 
             <table class="table w-auto mt-10">
                 <thead>
                     <tr>
                         <th>
-                            <?= lang('Unit', 'Einheit') ?>
+                            <?= t('common.unit') ?>
                         </th>
                         <th>
-                            <?= lang('Start', 'Start') ?>
+                            <?= t('common.start') ?>
                         </th>
                         <th>
-                            <?= lang('End', 'Ende') ?>
+                            <?= t('common.end') ?>
                         </th>
                     </tr>
                 </thead>
@@ -373,8 +409,8 @@ $active = function ($field) use ($data_fields) {
                     ?>
                         <tr data-id="<?= $dept['id'] ?>">
                             <td><?= $d ?></td>
-                            <td><?= $dept['start'] ?? '<em class="text-danger">' . lang('unknown', 'unbekannt') . '</em>' ?></td>
-                            <td><?= $dept['end'] ?? '<em class="text-success">' . lang('current', 'laufend') . '</em>' ?></td>
+                            <td><?= $dept['start'] ?? '<em class="text-danger">' . t('common.unknown') . '</em>' ?></td>
+                            <td><?= $dept['end'] ?? '<em class="text-success">' . t('common.current') . '</em>' ?></td>
                         </tr>
                     <?php } ?>
                 </tbody>
@@ -389,35 +425,29 @@ $active = function ($field) use ($data_fields) {
     <?php if ($Settings->featureEnabled('portal')) { ?>
 
         <section id="portfolio" style="display:none;">
-            <h2 class="title"><?= lang('Public visibility', 'Öffentliche Darstellung') ?> (Portfolio)</h2>
+            <h2 class="title"><?= t('people.public_visibility') ?> (Portfolio)</h2>
 
 
             <?php if ($active('hide')) { ?>
                 <div class="alert danger">
                     <div class="custom-checkbox">
                         <input type="checkbox" id="hide" value="1" name="values[hide]" <?= ($data['hide'] ?? false) ? 'checked' : '' ?>>
-                        <label for="hide"><?= lang('Hide profile in Portfolio', 'Profil nicht im Portfolio zeigen') ?></label>
+                        <label for="hide"><?= t('people.hide_profile_in_portfolio') ?></label>
                     </div>
                     <small class="text-danger">
-                        <?= lang(
-                            'By hiding your profile, you prevent OSIRIS Portfolio from displaying your profile to the public. You can revoke this at any time by unticking the checkbox again.',
-                            'Indem du dein Profil versteckst, verhinderst du, dass OSIRIS Portfolio dein Profil öffentlich zeigt. Du kannst dies jederzeit wieder rückgängig machen, indem du das Häkchen wieder entfernst.'
-                        ) ?>
+                        <?= t('people.by_hiding_your_profile_you_prevent_osiris_portfolio_from_displaying_your_pr') ?>
                     </small>
                 </div>
             <?php } ?>
 
             <p class="text-danger">
-                <?= lang(
-                    'By setting the image, mail or phone number to publicly visible, you allow OSIRIS Portfolio to display this personal data of yours to the open public. You can retract this at any time by unticking the check boxes again.',
-                    'Indem du das Bild, die Mail oder die Telefonnummer auf öffentlich sichtbar setzt, erlaubst du OSIRIS Portfolio, diese persönlichen Daten öffentlich zu zeigen. Du kannst dies jederzeit wieder rückgängig machen, indem du die Häkchen wieder entfernst.'
-                ) ?>
+                <?= t('people.by_setting_the_image_mail_or_phone_number_to_publicly_visible_you_allow_osi') ?>
             </p>
             <?php if ($active('public_image')) { ?>
                 <!-- show profile picture -->
                 <div class="custom-checkbox mb-20">
                     <input type="checkbox" id="public_image" value="1" name="values[public_image]" <?= ($data['public_image'] ?? false) ? 'checked' : '' ?>>
-                    <label for="public_image"><?= lang('Show profile picture', 'Zeige Profilbild') ?></label>
+                    <label for="public_image"><?= t('people.show_profile_picture') ?></label>
                 </div>
             <?php } ?>
 
@@ -426,7 +456,7 @@ $active = function ($field) use ($data_fields) {
                 <input type="hidden" name="values[public_other_activities]" value="false">
                 <div class="custom-checkbox mb-20">
                     <input type="checkbox" id="public_other_activities" value="true" name="values[public_other_activities]" <?= ($data['public_other_activities'] ?? true) ? 'checked' : '' ?>>
-                    <label for="public_other_activities"><?= lang('Show other activities (not publications) as a separate section in the profile', 'Zeige sonstige Aktivitäten (nicht Publikationen) als eigene Sektion im Profil') ?></label>
+                    <label for="public_other_activities"><?= t('people.show_other_activities_not_publications_as_a_separate_section_in_the_profile') ?></label>
                 </div>
             <?php } ?>
 
@@ -435,30 +465,30 @@ $active = function ($field) use ($data_fields) {
                 <input type="hidden" name="values[public_teaching]" value="false">
                 <div class="custom-checkbox mb-20">
                     <input type="checkbox" id="public_teaching" value="true" name="values[public_teaching]" <?= ($data['public_teaching'] ?? true) ? 'checked' : '' ?>>
-                    <label for="public_teaching"><?= lang('Show teaching activities as a separate section in the profile', 'Zeige Lehraktivitäten als eigene Sektion im Profil') ?></label>
+                    <label for="public_teaching"><?= t('people.show_teaching_activities_as_a_separate_section_in_the_profile') ?></label>
                 </div>
             <?php } ?>
 
             <?php if ($active('public_email')) { ?>
                 <div class="custom-checkbox mb-20">
                     <input type="checkbox" id="public_email" value="1" name="values[public_email]" <?= ($data['public_email'] ?? true) ? 'checked' : '' ?>>
-                    <label for="public_email"><?= lang('Show email address', 'Zeige E-Mail-Adresse') ?></label>
+                    <label for="public_email"><?= t('people.show_email_address') ?></label>
                 </div>
             <?php } ?>
 
             <div class="custom-checkbox mb-20">
                 <input type="checkbox" id="public_phone" value="1" name="values[public_phone]" <?= ($data['public_phone'] ?? false) ? 'checked' : '' ?>>
-                <label for="public_phone"><?= lang('Show telephone number', 'Zeige Telefonnummer') ?></label>
+                <label for="public_phone"><?= t('people.show_telephone_number') ?></label>
             </div>
 
             <!-- alternative mail -->
             <div class="form-group">
-                <label for="mail_alternative"><?= lang('Alternative Mail', 'Alternative Mail-Adresse') ?></label>
+                <label for="mail_alternative"><?= t('people.alternative_mail') ?></label>
                 <input type="text" name="values[mail_alternative]" id="mail_alternative" class="form-control" value="<?= $data['mail_alternative'] ?? '' ?>">
             </div>
             <!-- comment for mail -->
             <div class="form-group">
-                <label for="mail_alternative_comment"><?= lang('Explanation for alternative mail', 'Erklärung für die alternative Mail') ?></label>
+                <label for="mail_alternative_comment"><?= t('people.explanation_for_alternative_mail') ?></label>
                 <input type="text" name="values[mail_alternative_comment]" id="mail_alternative_comment" class="form-control" value="<?= $data['mail_alternative_comment'] ?? '' ?>">
             </div>
 
@@ -467,10 +497,10 @@ $active = function ($field) use ($data_fields) {
 
 
     <section id="contact" style="display:none;">
-        <h4 class="title"><?= lang('Contact', 'Kontakt') ?></h4>
+        <h4 class="title"><?= t('common.contact') ?></h4>
         <div class="form-group">
             <label for="mail">Mail</label>
-            <input type="text" name="values[mail]" id="mail" class="form-control need-validation" data-validator="email" value="<?= $data['mail'] ?? '' ?>" <?= in_array('mail', $ldap_fields) ? 'disabled' : '' ?> onblur="validateEmail(this)">
+            <input type="text" name="values[mail]" id="mail" class="form-control need-validation" data-validator="email" value="<?= $data['mail'] ?? '' ?>" <?= in_array('mail', $ldap_fields) || osirisOAuthLinked($data) ? 'disabled' : '' ?> onblur="validateEmail(this)">
             <?php if (in_array('mail', $ldap_fields)) {
                 echo $ldap_msg;
             } ?>
@@ -486,17 +516,17 @@ $active = function ($field) use ($data_fields) {
             }
         ?>
             <div class="form-group">
-                <label for="mail_digest"><?= lang('Mail Digest', 'E-Mail-Zusammenfassung') ?></label>
+                <label for="mail_digest"><?= t('people.mail_digest') ?></label>
                 <select name="values[mail_digest]" id="mail_digest" class="form-control w-auto">
-                    <option value="default" <?= $user_digest == 'default' ? 'selected' : '' ?>>--- <?= lang('Use default setting', 'Standard-Einstellung verwenden') ?> (<?= lang(ucfirst($digest), ucfirst($digest)) ?>)</option>
-                    <option value="none" <?= $user_digest == 'none' ? 'selected' : '' ?>><?= lang('No mail digest', 'Keine E-Mail-Zusammenfassung') ?></option>
-                    <option value="daily" <?= $user_digest == 'daily' ? 'selected' : '' ?>><?= lang('Daily mail digest', 'Tägliche E-Mail-Zusammenfassung') ?></option>
-                    <option value="weekly" <?= $user_digest == 'weekly' ? 'selected' : '' ?>><?= lang('Weekly mail digest', 'Wöchentliche E-Mail-Zusammenfassung') ?></option>
-                    <option value="monthly" <?= $user_digest == 'monthly' ? 'selected' : '' ?>><?= lang('Monthly mail digest', 'Monatliche E-Mail-Zusammenfassung') ?></option>
+                    <option value="default" <?= $user_digest == 'default' ? 'selected' : '' ?>>--- <?= t('people.use_default_setting') ?> (<?= ucfirst($digest) ?>)</option>
+                    <option value="none" <?= $user_digest == 'none' ? 'selected' : '' ?>><?= t('people.no_mail_digest') ?></option>
+                    <option value="daily" <?= $user_digest == 'daily' ? 'selected' : '' ?>><?= t('people.daily_mail_digest') ?></option>
+                    <option value="weekly" <?= $user_digest == 'weekly' ? 'selected' : '' ?>><?= t('people.weekly_mail_digest') ?></option>
+                    <option value="monthly" <?= $user_digest == 'monthly' ? 'selected' : '' ?>><?= t('people.monthly_mail_digest') ?></option>
                 </select>
                 <small class="text-muted">
-                    <?= lang('You can choose to receive a summary of your activities by email at regular intervals. You can also opt out of this at any time.', 'Du kannst wählen, ob du in regelmäßigen Abständen eine Zusammenfassung deiner Aktivitäten per E-Mail erhalten möchtest. Du kannst dies auch jederzeit wieder abwählen.') ?>
-                    <?= lang('Preferred language based on interface:', 'Bevorzugte Sprache basierend auf der Benutzeroberfläche:') ?>
+                    <?= t('people.you_can_choose_to_receive_a_summary_of_your_activities_by_email_at_regular') ?>
+                    <?= t('people.preferred_language_based_on_interface') ?>
                     <strong><?= strtoupper($data['lang'] ?? 'de') ?></strong>
                 </small>
             </div>
@@ -505,7 +535,7 @@ $active = function ($field) use ($data_fields) {
         <div class="form-row row-eq-spacing">
             <?php if ($active('telephone')) { ?>
                 <div class="col-sm-6">
-                    <label for="telephone"><?= lang('Telephone', 'Telefon') ?></label>
+                    <label for="telephone"><?= t('common.telephone') ?></label>
                     <input type="tel" name="values[telephone]" id="telephone" class="form-control need-validation" data-validator="telephone" value="<?= $data['telephone'] ?? '' ?>" <?= in_array('telephone', $ldap_fields) ? 'disabled' : '' ?> onblur="validateTelephone(this)">
                     <?php if (in_array('telephone', $ldap_fields)) {
                         echo $ldap_msg;
@@ -515,7 +545,7 @@ $active = function ($field) use ($data_fields) {
 
             <?php if ($active('mobile')) { ?>
                 <div class="col-sm-6">
-                    <label for="mobile"><?= lang('Mobile', 'Mobil') ?></label>
+                    <label for="mobile"><?= t('common.mobile') ?></label>
                     <input type="tel" name="values[mobile]" id="mobile" class="form-control need-validation" data-validator="telephone" value="<?= $data['mobile'] ?? '' ?>" <?= in_array('mobile', $ldap_fields) ? 'disabled' : '' ?> onblur="validateTelephone(this)">
                     <?php if (in_array('mobile', $ldap_fields)) {
                         echo $ldap_msg;
@@ -525,7 +555,7 @@ $active = function ($field) use ($data_fields) {
 
         </div>
 
-        <h4 class="title"><?= lang('Researcher IDs', 'Forschenden-IDs') ?></h4>
+        <h4 class="title"><?= t('people.researcher_ids') ?></h4>
 
         <div class="form-row row-eq-spacing">
             <div class="col-sm-6">
@@ -536,7 +566,7 @@ $active = function ($field) use ($data_fields) {
                 if (!isset($data['orcid_validated']) || !$data['orcid_validated'] || !$Settings->featureEnabled('orcid')) { ?>
                     <input type="text" name="values[orcid]" id="orcid" class="form-control need-validation" data-validator="orcid" value="<?= $data['orcid'] ?? '' ?>" oninput="validateORCID(this);">
                     <small class="text-danger" id="orcid-wrong" style="display: none;">
-                        <?= lang('The ORCID should be in the format 0000-0000-0000-0000', 'Die ORCID sollte im Format 0000-0000-0000-0000 angegeben werden') ?>
+                        <?= t('people.the_orcid_should_be_in_the_format_0000_0000_0000_0000') ?>
                     </small>
                 <?php } else { ?>
                     <div class="input-group">
@@ -546,33 +576,33 @@ $active = function ($field) use ($data_fields) {
                         </div>
                     </div>
                     <small class="text-muted">
-                        <?= lang('ORCID is already connected', 'Die ORCID ist bereits verknüpft') ?>
+                        <?= t('people.orcid_is_already_connected') ?>
                     </small>
                     <br>
                     <script>
                         function disconnectORCID() {
-                            if (confirm('<?= lang('Are you sure you want to disconnect your ORCID?', 'Bist du sicher, dass du deine ORCID trennen möchtest?') ?>')) {
+                            if (confirm('<?= t('people.are_you_sure_you_want_to_disconnect_your_orcid') ?>')) {
                                 // /crud/orcid/disconnect
                                 fetch('<?= ROOTPATH ?>/crud/orcid/disconnect', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json'
-                                    },
-                                    body: JSON.stringify({
-                                        username: '<?= $data['username'] ?>'
-                                    })
-                                }).then(response => response.json())
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        },
+                                        body: JSON.stringify({
+                                            username: '<?= $data['username'] ?>'
+                                        })
+                                    }).then(response => response.json())
                                     .then(data => {
                                         if (data.success) {
-                                            alert('<?= lang('ORCID disconnected successfully.', 'ORCID erfolgreich getrennt.') ?>');
+                                            alert('<?= t('people.orcid_disconnected_successfully') ?>');
                                             location.reload();
                                         } else {
-                                            alert('<?= lang('Error disconnecting ORCID.', 'Fehler beim Trennen der ORCID.') ?>');
+                                            alert('<?= t('people.error_disconnecting_orcid') ?>');
                                         }
                                     })
                                     .catch(error => {
                                         console.error('Error:', error);
-                                        alert('<?= lang('Error disconnecting ORCID.', 'Fehler beim Trennen der ORCID.') ?>');
+                                        alert('<?= t('people.error_disconnecting_orcid') ?>');
                                     });
                             }
                         }
@@ -583,12 +613,12 @@ $active = function ($field) use ($data_fields) {
                 if ($data['username'] == $_SESSION['username'] && $Settings->featureEnabled('orcid')) {
                 ?>
                     <small class="text-muted">
-                        <?= lang('or', 'oder') ?>
+                        <?= t('common.or_auth_page') ?>
                     </small>
                     <br>
                     <a href="<?= $orcid_settings->api_auth_url ?>oauth/authorize?client_id=<?= $orcid_settings->client_id ?>&response_type=code&scope=/authenticate&redirect_uri=<?= BASE_URL . ROOTPATH ?>/orcid/validate" id="orcid-validation" class="btn">
                         <i class="ph ph-user-circle-check" aria-hidden="true"></i>
-                        <?= lang('Connect ORCID', 'ORCID verknüpfen') ?>
+                        <?= t('common.connect_orcid') ?>
                     </a>
                 <?php } ?>
             </div>
@@ -598,10 +628,10 @@ $active = function ($field) use ($data_fields) {
                 <label for="google_scholar">Google Scholar ID</label>
                 <input type="text" name="values[google_scholar]" id="google_scholar" class="form-control need-validation" data-validator="googleScholar" value="<?= $data['google_scholar'] ?? '' ?>" oninput="validateGoogleScholar(this)">
                 <small class="text-muted">
-                    <?= lang('Not the URL! Only the bold part: https://scholar.google.com/citations?user=<b>2G1YzvwAAAAJ</b>&hl=de ', 'Nicht die URL! Nur der fettgedruckte Teil: https://scholar.google.com/citations?user=<b>2G1YzvwAAAAJ</b>&hl=de') ?>
+                    <?= t('people.not_the_url_only_the_bold_part_https_scholar_google_com_citations_user_2g1y') ?>
                 </small>
                 <div class="text-danger" id="google-scholar-wrong" style="display: none;">
-                    <?= lang('Please enter a valid Google Scholar ID.', 'Bitte gib eine gültige Google Scholar ID ein.') ?>
+                    <?= t('people.please_enter_a_valid_google_scholar_id') ?>
                 </div>
             </div>
         </div>
@@ -610,16 +640,12 @@ $active = function ($field) use ($data_fields) {
         <?php if ($active('socials')) { ?>
             <?php if ($Settings->featureEnabled('portal')) { ?>
                 <p class="text-danger">
-                    <?= lang('
-            Please note that the following information is optional. If you do not wish to make your contact information publicly visible, you can leave the corresponding fields blank. If you fill them in, you authorise OSIRIS Portfolio to show this data publicly. You can revoke this at any time by leaving the fields blank.
-            ', '
-            Bitte beachte, dass die folgenden Informationen freiwillige Angaben sind. Wenn du deine Kontaktinformationen nicht öffentlich sichtbar machen möchtest, kannst du die entsprechenden Felder leer lassen. Solltest du sie ausfüllen, erlaubst du OSIRIS Portfolio, diese Daten öffentlich zu zeigen. Du kannst dies jederzeit wieder rückgängig machen, indem du die Felder leer lässt.
-            ') ?>
+                    <?= t('people.please_note_that_the_following_information_is_optional_if_you_do_not_wish_t') ?>
                 </p>
             <?php } ?>
 
             <h4>
-                <?= lang('Social Media', 'Soziale Medien') ?>
+                <?= t('people.social_media') ?>
             </h4>
             <div id="socials">
                 <input type="hidden" name="values[socials]" value="">
@@ -640,9 +666,9 @@ $active = function ($field) use ($data_fields) {
                                     <?= ucfirst($t) ?>
                                 </span>
                             </div>
-                            <input type="text" name="values[socials][<?= $t ?>]" class="form-control need-validation" data-validator="social" value="<?= $url ?>" placeholder="<?= $socialData[$t]['placeholder'] ?? '' ?>">
+                            <input type="text" name="values[socials][<?= $t ?>]" class="form-control need-validation" data-validator="social" value="<?= e($url) ?>" placeholder="<?= $socialData[$t]['placeholder'] ?? '' ?>">
                             <div class="input-group-append">
-                                <a class="btn text-danger" onclick="$(this).closest('.input-group').remove();">×</a>
+                                <a class="btn text-danger" onclick="$(this).closest('.input-group').remove(); updateContactMethods();">×</a>
                             </div>
                         </div>
                     </div>
@@ -653,7 +679,7 @@ $active = function ($field) use ($data_fields) {
             <div class="dropdown">
                 <button class="btn" data-toggle="dropdown" type="button" id="socials-dropdown" aria-haspopup="true" aria-expanded="false">
                     <i class="ph ph-plus"></i>
-                    <?= lang('Add new social', 'Füge soziale Medien hinzu') ?>
+                    <?= t('people.add_new_social') ?>
                 </button>
                 <div class="dropdown-menu" aria-labelledby="socials-dropdown">
                     <?php 
@@ -698,70 +724,139 @@ $active = function ($field) use ($data_fields) {
                 });
             </script>
         <?php } ?>
+
+        <!-- Contact button -->
+        <?php if ($Settings->featureEnabled('contact-button')) {
+            $contact_button = $data['contact-button'] ?? true;
+            $contactMethods = getProfileContactMethods($data, $contactSettings);
+            $preferredContact = $data['contact-button-type'] ?? 'mail';
+            if (!isset($contactMethods[$preferredContact])) $preferredContact = array_key_first($contactMethods);
+        ?>
+            <h4><?= t('people.contact_button') ?></h4>
+            <div class="form-group">
+                <div>
+                    <div class="custom-radio d-inline-block ml-10">
+                        <input type="radio" id="contact-button-true" value="1" name="values[contact-button]" <?= $contact_button ? 'checked' : '' ?>>
+                        <label for="contact-button-true"><?= t('common.enabled_features') ?></label>
+                    </div>
+                    <div class="custom-radio d-inline-block ml-10">
+                        <input type="radio" id="contact-button-false" value="0" name="values[contact-button]" <?= $contact_button ? '' : 'checked' ?>>
+                        <label for="contact-button-false"><?= t('common.disabled_features') ?></label>
+                    </div>
+                </div>
+                <small class="d-block text-muted"><?= t('people.the_button_uses_the_contact_details_in_your_profile_that_your_organisation_allows_oth') ?></small>
+                <div id="contact-button-settings" class="mt-10" <?= $contact_button ? '' : 'hidden' ?>>
+                    <label for="contact-button-type"><?= t('people.preferred_contact_method') ?></label>
+                    <select id="contact-button-type" name="values[contact-button-type]" class="form-control" <?= $contactMethods ? '' : 'disabled' ?>>
+                        <?php foreach ($contactMethods as $type => $url) { ?>
+                            <option value="<?= $type ?>" <?= $preferredContact === $type ? 'selected' : '' ?>><?= e($contactLabels[$type]) ?></option>
+                        <?php } ?>
+                    </select>
+                    <small id="contact-methods-empty" class="text-muted" <?= $contactMethods ? 'hidden' : '' ?>><?= t('people.no_permitted_contact_details_are_available_add_an_email_address_or_a_slack_teams_or_m') ?></small>
+                </div>
+            </div>
+            <script>
+                const allowedContactMethods = <?= je($contactSettings) ?>;
+                const contactMethodLabels = <?= je($contactLabels) ?>;
+            </script>
+        <?php } ?>
+
     </section>
 
 
 
     <section id="account" style="display:none;">
+        <?php if (strtoupper(USER_MANAGEMENT) === 'AUTH' && osirisOAuthEnabled()
+            && $data['username'] === ($_SESSION['username'] ?? '')
+            && ($_SESSION['realuser'] ?? $_SESSION['username']) === $_SESSION['username']) { ?>
+            <h5><?= e(osirisOAuthLabel()) ?></h5>
+            <?php if (osirisOAuthLinked($data)) { ?>
+                <p><?= t('people.this_profile_is_linked_to_single_sign_on_you_can_also_log_in_with_your_osiris_usernam') ?></p>
+            <?php } else { ?>
+                <p><?= t('people.link_your_existing_profile_to_use_single_sign_on_as_an_additional_login_option') ?></p>
+                <a class="btn primary" href="<?= ROOTPATH ?>/user/oauth-link"><?= t('people.link_single_sign_on') ?></a>
+            <?php } ?>
+        <?php } ?>
+
         <h2 class="title">
-            <?= lang('Account settings', 'Account-Einstellungen') ?>
+            <?= t('people.account_settings') ?>
         </h2>
 
         <?php if (!($data['is_active'] ?? true)) { ?>
             <h5>
-                <?= lang('Reactivate inactive user account', 'Inaktiven Account reaktivieren') ?>
+                <?= t('people.reactivate_inactive_user_account') ?>
             </h5>
             <div class="custom-checkbox mb-10">
                 <input type="checkbox" id="is_active" value="1" name="values[is_active]">
-                <label for="is_active"><?= lang('Reactivate', 'Reaktivieren') ?></label>
+                <label for="is_active"><?= t('people.reactivate') ?></label>
             </div>
         <?php } ?>
 
         <?php if (
-            USER_MANAGEMENT == 'AUTH' &&
-            $data['username'] == ($_SESSION['realuser'] ?? $_SESSION['username'])
-        ) { ?>
+            strtoupper(USER_MANAGEMENT) === 'AUTH' &&
+            $data['username'] === ($_SESSION['username'] ?? '') &&
+            ($_SESSION['realuser'] ?? $_SESSION['username']) === $_SESSION['username']
+        ) {
+            $localAccount = $osiris->accounts->findOne(['username' => $data['username']]);
+            $hasLocalPassword = !empty($localAccount['password']);
+        ?>
 
             <h5>
-                <?= lang('Change password', 'Passwort ändern') ?>
+                <?= $hasLocalPassword ? t('people.change_password') : t('people.set_osiris_password') ?>
             </h5>
 
+            <?php if ($hasLocalPassword) { ?>
             <div class="form-group">
-                <label for="old_password"><?= lang('Old password', 'Vorheriges Password') ?></label>
-                <input type="password" name="old_password" id="old_password" class="form-control">
+                <label for="old_password"><?= t('people.old_password') ?></label>
+                <input type="password" name="old_password" id="old_password" class="form-control" autocomplete="current-password">
             </div>
+            <?php } else { ?>
+                <p><?= t('people.set_a_local_password_to_log_in_even_when_single_sign_on_is_unavailable_your_osiris_us') ?> <strong><?= e($data['username']) ?></strong></p>
+            <?php } ?>
 
             <div class="form-row row-eq-spacing">
                 <div class="col-sm-6">
-                    <label for="password"><?= lang('New password', 'Neues Passwort') ?></label>
+                    <label for="password"><?= t('auth.password_new') ?></label>
                     <input type="password" name="password" id="password" class="form-control need-validation" data-validator="password" oninput="validatePassword(this);">
                     <small id="password-wrong-length">
-                        <?= lang('The password should be at least 8 characters long.', 'Das Passwort sollte mindestens 8 Zeichen lang sein.') ?>
+                        <?= t('people.the_password_should_be_at_least_8_characters_long') ?>
                     </small>
                     <br>
                     <small id="password-wrong-uppercase">
-                        <?= lang('The password must contain at least one uppercase letter.', 'Das Passwort muss mindestens einen Großbuchstaben enthalten.') ?>
+                        <?= t('people.the_password_must_contain_at_least_one_uppercase_letter') ?>
                     </small>
                     <br>
                     <small id="password-wrong-lowercase">
-                        <?= lang('The password must contain at least one lowercase letter.', 'Das Passwort muss mindestens einen Kleinbuchstaben enthalten.') ?>
+                        <?= t('people.the_password_must_contain_at_least_one_lowercase_letter') ?>
                     </small>
                 </div>
 
                 <div class="col-sm-6">
-                    <label for="password2"><?= lang('Repeat password', 'Passwort wiederholen') ?></label>
+                    <label for="password2"><?= t('people.repeat_password') ?></label>
                     <input type="password" name="password2" id="password2" class="form-control need-validation" data-validator="password2" oninput="validatePassword2(this)">
                     <br>
                     <small class="text-danger" id="password2-wrong" style="display: none;">
-                        <?= lang('Passwords do not match.', 'Die Passwörter stimmen nicht überein.') ?>
+                        <?= t('people.passwords_do_not_match') ?>
                     </small>
                 </div>
+            </div>
+        <?php } ?>
+
+        <?php if ($Settings->hasPermission('admin.give-right')) { ?>
+            <h5><?= t('people.functional_account') ?></h5>
+            <div class="alert signal mb-20">
+                <?= t('people.functional_account_consequences') ?>
+            </div>
+            <input type="hidden" name="values[is_functional]" value="0">
+            <div class="form-group custom-checkbox">
+                <input type="checkbox" id="is_functional" name="values[is_functional]" value="1" <?= !empty($data['is_functional']) ? 'checked' : '' ?>>
+                <label for="is_functional"><?= t('people.mark_functional_account') ?></label>
             </div>
         <?php } ?>
 
         <?php if ($Settings->hasPermission('user.roles')) { ?>
 
-            <h5><?= lang('Roles', 'Rollen') ?></h5>
+            <h5><?= t('common.roles') ?></h5>
             <!-- ensure that empty roles are saved too -->
             <input type="hidden" name="values[roles][]" value="">
             <?php
@@ -784,7 +879,7 @@ $active = function ($field) use ($data_fields) {
         <?php } ?>
 
         <h5>
-            <?= lang('Transfer the maintenance of your profile', 'Übertrage die Pflege deines Profils') ?>
+            <?= t('people.transfer_the_maintenance_of_your_profile') ?>
         </h5>
         <?php
         if (is_string($data['maintenance'] ?? null)) $data['maintenance'] = [$data['maintenance']];
@@ -796,13 +891,13 @@ $active = function ($field) use ($data_fields) {
 
             <style>
                 #maintenance-list:empty::before {
-                    content: "<?= lang('This profile is not shared with someone.', 'Dieses Profil wurde mit niemandem geteilt.') ?>";
+                    content: "<?= t('people.this_profile_is_not_shared_with_someone') ?>";
                     color: var(--muted-color);
                     font-style: italic;
                 }
 
                 #maintenance-list:not(:empty)::before {
-                    content: "<?= lang('This profile was shared with:', 'Dieses Profil wurde geteilt mit:') ?>";
+                    content: "<?= t('people.this_profile_was_shared_with') ?>";
                 }
             </style>
             <div class="author-widget">
@@ -818,7 +913,7 @@ $active = function ($field) use ($data_fields) {
                 <div class="footer">
                     <div class="input-group small d-inline-flex w-auto">
                         <select class="form-control" id="maintenance-select">
-                            <option value="" disabled selected><?= lang("Select a person to share with ...", "Wähle eine Person zum Teilen aus ...") ?></option>
+                            <option value="" disabled selected><?= t('people.select_a_person_to_share_with') ?></option>
                             <?php
                             $all_users = $osiris->persons->find(['is_active' => ['$ne' => false]], ['sort' => ['last' => 1, 'first' => 1]]);
                             foreach ($all_users as $s) { ?>
@@ -843,7 +938,7 @@ $active = function ($field) use ($data_fields) {
                     if (user.length === 0) return;
                     // check if already exists
                     if ($('#maintenance-list').find(`input[value="${user}"]`).length > 0) {
-                        toastError('<?= lang('Person already exists', 'Person existiert bereits') ?>');
+                        toastError('<?= t('people.person_already_exists') ?>');
                         return;
                     }
                     var html = `<div class='author'>${name} <input type='hidden' name='values[maintenance][]' value='${user}'> <a onclick='$(this).parent().remove()'>&times;</a></div>`;
@@ -855,7 +950,7 @@ $active = function ($field) use ($data_fields) {
             <!-- 
             <select name="values[maintenance]" id="maintenance" class="form-control">
                 <option value="">
-                    <?= lang('Profile is not shared with someone', 'Du hast dein Profil an niemanden übertragen') ?>
+                    <?= t('people.profile_is_not_shared_with_someone') ?>
                 </option>
 
                 <?php
@@ -869,10 +964,7 @@ $active = function ($field) use ($data_fields) {
 
         <p class=" text-danger">
             <i class="ph ph-warning"></i>
-            <?= lang(
-                'Warning: this person gets full access to your OSIRIS profile and can edit in your name.',
-                'Warnung: diese Person erhält vollen Zugriff auf dein OSIRIS-Profil und kann in deinem Namen editieren.'
-            ) ?>
+            <?= t('people.warning_this_person_gets_full_access_to_your_osiris_profile_and_can_edit_in') ?>
         </p>
 
     </section>
@@ -880,13 +972,13 @@ $active = function ($field) use ($data_fields) {
     <?php if ($data['username'] == $_SESSION['username'] || $Settings->hasPermission('user.settings')) { ?>
 
         <section id="preferences" style="display:none;">
-            <h2 class="title"><?= lang('Profile preferences', 'Profil-Einstellungen') ?></h2>
+            <h2 class="title"><?= t('people.profile_preferences') ?></h2>
 
 
-            <h5><?= lang('Sidebar Favourites', 'Seitenleisten-Favoriten') ?></h5>
+            <h5><?= t('people.sidebar_favourites') ?></h5>
 
             <p>
-                <?= lang('You can add your favourite pages to the sidebar for quick access. ', 'Du kannst deine Lieblingsseiten zur Seitenleiste hinzufügen, um schnell darauf zugreifen zu können. ') ?>
+                <?= t('people.you_can_add_your_favourite_pages_to_the_sidebar_for_quick_access') ?>
             </p>
 
             <?php
@@ -915,7 +1007,7 @@ $active = function ($field) use ($data_fields) {
                 <div class="footer">
                     <div class="input-group small d-inline-flex w-auto">
                         <select class="form-control" id="sidebar-select">
-                            <option value="" disabled selected><?= lang("Add favorite ...", "Füge Favorit hinzu ...") ?></option>
+                            <option value="" disabled selected><?= t('people.add_favorite') ?></option>
                             <?php
                             foreach ($options as $option) {
                                 $id = $option['id'];
@@ -939,7 +1031,7 @@ $active = function ($field) use ($data_fields) {
                     var label = $('#sidebar-select option:selected').text();
                     // check if already exists
                     if ($('#sidebar_favorites-list').find(`input[value="${sidebar}"]`).length > 0) {
-                        toastError('<?= lang('Sidebar favorite already exists', 'Favorit existiert bereits') ?>');
+                        toastError('<?= t('people.sidebar_favorite_already_exists') ?>');
                         return;
                     }
                     var html = `<div class='author'><i class="ph ph-dots-six-vertical text-muted"></i> ${label} <input type='hidden' name='values[sidebar_favorites][]' value='${sidebar}'> <a onclick='$(this).parent().remove()'>&times;</a></div>`;
@@ -951,9 +1043,30 @@ $active = function ($field) use ($data_fields) {
                 });
             </script>
 
+            <?php if ($Settings->featureEnabled('resource-hub')) {
+                $homeScreen = in_array(($data['home_screen'] ?? 'home'), ['home', 'resource-hub'], true)
+                    ? ($data['home_screen'] ?? 'home')
+                    : 'home';
+            ?>
+                <h5><?= t('people.start_screen') ?></h5>
+                <p class="text-muted">
+                    <?= t('people.choose_which_page_opens_when_you_start_osiris') ?>
+                </p>
+                <div class="form-group">
+                    <div class="custom-radio d-inline-block mr-20">
+                        <input type="radio" name="values[home_screen]" id="home-screen-home" value="home" <?= $homeScreen === 'home' ? 'checked' : '' ?>>
+                        <label for="home-screen-home"><?= t('people.osiris_home') ?></label>
+                    </div>
+                    <div class="custom-radio d-inline-block mr-20">
+                        <input type="radio" name="values[home_screen]" id="home-screen-resource-hub" value="resource-hub" <?= $homeScreen === 'resource-hub' ? 'checked' : '' ?>>
+                        <label for="home-screen-resource-hub"><?= e($Settings->resourceHubLabel()) ?></label>
+                    </div>
+                </div>
+            <?php } ?>
+
 
             <h5>
-                <?= lang('Display of Activities', 'Darstellung der Aktivitäten') ?>
+                <?= t('people.display_of_activities') ?>
                 <a href="#" onclick="$('#display_activities-info').toggleClass('hidden'); return false;">
                     <i class="ph ph-info text-muted"></i>
                 </a>
@@ -962,26 +1075,26 @@ $active = function ($field) use ($data_fields) {
             $display_activities = $data['display_activities'] ?? 'web';
             ?>
             <p class="hidden" id="display_activities-info">
-                <?= lang('You can choose how activities are displayed for you when you use OSIRIS.', 'Du kannst wählen, wie Aktivitäten für dich dargestellt werden, wenn du OSIRIS nutzt.') ?>
+                <?= t('people.you_can_choose_how_activities_are_displayed_for_you_when_you_use_osiris') ?>
             </p>
 
 
             <div class="form-group">
                 <div class="custom-radio">
                     <input type="radio" name="values[display_activities]" id="display_activities-web" value="web" <?= $display_activities == 'web' ? 'checked' : '' ?>>
-                    <label for="display_activities-web"><?= lang('Web Display', 'Web-Darstellung') ?></label>
+                    <label for="display_activities-web"><?= t('people.web_display') ?></label>
                 </div>
                 <small class="text-muted">
-                    <?= lang('Display type optimized for the web.', 'Darstellung, die für das Web optimiert ist.') ?>
+                    <?= t('people.display_type_optimized_for_the_web') ?>
                 </small>
             </div>
             <div class="form-group">
                 <div class="custom-radio">
                     <input type="radio" name="values[display_activities]" id="display_activities-print" value="print" <?= $display_activities != 'web' ? 'checked' : '' ?>>
-                    <label for="display_activities-print"><?= lang('Print Display', 'Druck-Darstellung') ?></label>
+                    <label for="display_activities-print"><?= t('people.print_display') ?></label>
                 </div>
                 <small class="text-muted">
-                    <?= lang('Display type optimized for printing and exporting activities.', 'Darstellung, die für den Druck optimiert ist und für den Export von Aktivitäten verwendet wird.') ?>
+                    <?= t('people.display_type_optimized_for_printing_and_exporting_activities') ?>
                 </small>
             </div>
 
@@ -992,7 +1105,7 @@ $active = function ($field) use ($data_fields) {
 
                 <div class="mt-10">
                     <h5>
-                        <?= lang('Coin visibility', 'Sichtbarkeit der Coins') ?>
+                        <?= t('people.coin_visibility') ?>
                         <a href="#" onclick="$('#coins-info').toggleClass('hidden'); return false;">
                             <i class="ph ph-info text-muted"></i>
                         </a>
@@ -1003,19 +1116,19 @@ $active = function ($field) use ($data_fields) {
 
                     <p class="hidden" id="coins-info">
                         <i class="ph ph-coins text-signal"></i>
-                        <?= lang('Coins are a gamification element in OSIRIS and represent points you earn for your activities. You can choose to show them to everyone, only to yourself, or to nobody. If you do not show them to everyone, they won\'t be visible to others, including admins and technical staff.', 'Coins sind ein Gamification-Element in OSIRIS und stellen Punkte dar, die du für deine Aktivitäten erhältst. Du kannst wählen, sie allen, nur dir selbst oder niemandem zu zeigen. Wenn du sie nicht allen zeigst, sind sie für andere, einschließlich Admins und technischem Personal, nicht sichtbar.') ?>
+                        <?= t('people.coins_are_a_gamification_element_in_osiris_and_represent_points_you_earn_fo') ?>
                     </p>
                     <div class="custom-radio d-inline-block mr-10">
                         <input type="radio" name="values[show_coins]" id="show_coins-true" value="none" <?= $show_coins == 'none' ? 'checked' : '' ?>>
-                        <label for="show_coins-true"><?= lang('For nobody', 'Für niemanden') ?></label>
+                        <label for="show_coins-true"><?= t('people.for_nobody') ?></label>
                     </div>
                     <div class="custom-radio d-inline-block mr-10">
                         <input type="radio" name="values[show_coins]" id="show_coins-myself" value="myself" <?= $show_coins == 'myself' ? 'checked' : '' ?>>
-                        <label for="show_coins-myself"><?= lang('For myself', 'Für mich') ?></label>
+                        <label for="show_coins-myself"><?= t('people.for_myself') ?></label>
                     </div>
                     <div class="custom-radio d-inline-block mr-10">
                         <input type="radio" name="values[show_coins]" id="show_coins-all" value="all" <?= $show_coins == 'all' ? 'checked' : '' ?>>
-                        <label for="show_coins-all"><?= lang('For everyone', 'Für jeden') ?></label>
+                        <label for="show_coins-all"><?= t('people.for_everyone') ?></label>
                     </div>
 
                 </div>
@@ -1029,7 +1142,7 @@ $active = function ($field) use ($data_fields) {
             ?>
                 <div class="mb-20">
                     <h5>
-                        <?= lang('Achievement visibility', 'Sichtbarkeit der Achievements') ?>
+                        <?= t('people.achievement_visibility') ?>
                         <a href="#" onclick="$('#achievements-info').toggleClass('hidden'); return false;">
                             <i class="ph ph-info text-muted"></i>
                         </a>
@@ -1039,16 +1152,16 @@ $active = function ($field) use ($data_fields) {
                     ?>
                     <p class="hidden" id="achievements-info">
                         <i class="ph ph-trophy text-signal"></i>
-                        <?= lang('Achievements are a gamification element in OSIRIS and represent badges you earn for your activities. You can choose to hide them from everyone or show them to everyone. If you hide them, they won\'t be visible to others, including admins and technical staff.', 'Achievements sind ein Gamification-Element in OSIRIS und stellen Abzeichen dar, die du für deine Aktivitäten erhältst. Du kannst wählen, sie vor allen zu verstecken oder allen zu zeigen. Wenn du sie versteckst, sind sie für andere, einschließlich Admins und technischem Personal, nicht sichtbar.') ?>
+                        <?= t('people.achievements_are_a_gamification_element_in_osiris_and_represent_badges_you') ?>
                     </p>
 
                     <div class="custom-radio d-inline-block mr-10">
                         <input type="radio" name="values[hide_achievements]" id="hide_achievements-true" value="true" <?= $hide_achievements ? 'checked' : '' ?>>
-                        <label for="hide_achievements-true"><?= lang('For nobody', 'Für niemanden') ?></label>
+                        <label for="hide_achievements-true"><?= t('people.for_nobody') ?></label>
                     </div>
                     <div class="custom-radio d-inline-block mr-10">
                         <input type="radio" name="values[hide_achievements]" id="hide_achievements-false" value="false" <?= $hide_achievements ? '' : 'checked' ?>>
-                        <label for="hide_achievements-false"><?= lang('For everyone', 'Für jeden') ?></label>
+                        <label for="hide_achievements-false"><?= t('people.for_everyone') ?></label>
                     </div>
                 </div>
             <?php
@@ -1091,7 +1204,7 @@ $active = function ($field) use ($data_fields) {
                 <div class="footer">
                     <div class="input-group small d-inline-flex w-auto">
                         <select class="form-control" id="keyword-select">
-                            <option value="" disabled selected><?= lang("Add $kw_name ...", "Füge $kw_name hinzu ...") ?></option>
+                            <option value="" disabled selected><?= t('people.add_kw_name', replace: ['kw_name' => $kw_name]) ?></option>
                             <?php
                             foreach ($all_kw as $kw) {
                                 // if (in_array($kw, $selected_kw)) continue;
@@ -1114,7 +1227,7 @@ $active = function ($field) use ($data_fields) {
                     if (kw.length === 0) return;
                     // check if already exists
                     if ($('#keyword-list').find(`input[value="${kw}"]`).length > 0) {
-                        toastError('<?= lang('Keyword already exists', 'Schlagwort existiert bereits') ?>');
+                        toastError('<?= t('people.keyword_already_exists') ?>');
                         return;
                     }
                     var html = `<div class='author'>${kw} <input type='hidden' name='values[keywords][]' value='${kw}'> <a onclick='$(this).parent().remove()'>&times;</a></div>`;
@@ -1130,7 +1243,7 @@ $active = function ($field) use ($data_fields) {
 
         <?php if ($active('expertise')) { ?>
             <h2 class="title">
-                <?= lang('Expertise') ?>
+                <?= t('common.expertise') ?>
             </h2>
             <!-- ensure to save empty expertise -->
             <input type="hidden" name="values[expertise]" value="">
@@ -1140,7 +1253,7 @@ $active = function ($field) use ($data_fields) {
                 <div class="input-group d-inline-flex w-auto mr-5 mb-10">
                     <input type="text" name="values[expertise][]" value="<?= $n ?>" list="expertise-list" required class="form-control">
                     <div class="input-group-append">
-                        <a class="btn" onclick="$(this).closest('.input-group').remove();">&times;</a>
+                        <a class="btn" onclick="$(this).closest('.input-group').remove(); updateContactMethods();">&times;</a>
                     </div>
                 </div>
             <?php } ?>
@@ -1180,87 +1293,89 @@ $active = function ($field) use ($data_fields) {
 
         <?php if ($active('research')) { ?>
             <h2 class="title">
-                <?= lang('Research interest', 'Forschungsinteressen') ?>
+                <?= t('common.research_interests') ?> <small class="text-muted">Max. 5</small>
             </h2>
 
-            <!-- ensure to save empty research interests -->
-            <input type="hidden" name="values[research]" value="">
-            <small class="text-muted">Max. 5</small><br>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th><label for="research" class="d-flex">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label></th>
-                        <th><label for="research_de" class="d-flex">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label></th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody id="research-interests">
-                    <?php
-                    $data['research_de'] = $data['research_de'] ?? array();
-                    foreach (($data['research'] ?? array()) as $i => $n) {
-                        $n_de = $data['research_de'][$i] ?? '';
-                    ?>
-                        <tr class="research-interest">
-                            <td>
-                                <input type="text" name="values[research][]" value="<?= $n ?>" list="research-list" required class="form-control">
-                            </td>
-                            <td>
-                                <input type="text" name="values[research_de][]" value="<?= $n_de ?>" list="research-list-de" class="form-control">
-                            </td>
-                            <td><a class="btn text-danger" onclick="$(this).closest('.research-interest').remove();"><i class="ph ph-trash"></i></a></td>
-                        </tr>
-                    <?php } ?>
-                </tbody>
-            </table>
+            <input type="hidden" name="research_submitted" value="1">
 
-            <button class="btn" type="button" onclick="addResearchInterest(event);">
+            <?php
+            $research = DB::doc2Arr($data['research'] ?? []);
+            if (!is_array($research)) $research = [];
+            $researchForm = ['research' => $research];
+            ?>
+            <div id="research-interests" data-next-index="<?= count($research) ?>">
+                <?php foreach ($research as $i => $translations) { ?>
+                    <div class="research-interest">
+                        <?php localizedField(
+                            $researchForm,
+                            "research.$i",
+                            t('common.research_interests'),
+                            [
+                                'required' => true,
+                                'group' => 'person-research',
+                                'show_tabs' => true,
+                                'hide_label' => ($i > 0),
+                                'list' => 'research-list-{language}',
+                            ]
+                        ); ?>
+                        <button type="button" class="btn text-danger research-interest-remove"
+                            title="<?= e(t('action.delete')) ?>"
+                            aria-label="<?= e(t('action.delete')) ?>"
+                            onclick="removeResearchInterest(this)">
+                            <i class="ph ph-trash" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                <?php } ?>
+            </div>
+
+            <template id="research-interest-template">
+                <div class="research-interest">
+                    <?php localizedField(
+                        ['research' => ['__INDEX__' => []]],
+                        'research.__INDEX__',
+                        t('common.research_interests'),
+                        [
+                            'required' => true,
+                            'group' => 'person-research',
+                            'show_tabs' => true,
+                            'hide_label' => true,
+                            'list' => 'research-list-{language}',
+                        ]
+                    ); ?>
+                    <button type="button" class="btn text-danger research-interest-remove"
+                        title="<?= e(t('action.delete')) ?>"
+                        aria-label="<?= e(t('action.delete')) ?>"
+                        onclick="removeResearchInterest(this)">
+                        <i class="ph ph-trash" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </template>
+
+            <button class="btn mb-20" type="button" onclick="addResearchInterest(event);">
                 <i class="ph ph-plus"></i>
             </button>
 
-            <datalist id="research-list">
-                <?php
-                foreach ($osiris->persons->distinct('research') as $d) { ?>
-                    <option><?= $d ?></option>
-                <?php } ?>
-            </datalist>
-            <datalist id="research-list-de">
-                <?php
-                foreach ($osiris->persons->distinct('research_de') as $d) { ?>
-                    <option><?= $d ?></option>
-                <?php } ?>
-            </datalist>
+            <?php foreach ($Settings->contentLanguages() as $language) {
+                if ($language === 'keys') continue;
+                $suggestions = DB::doc2Arr($osiris->persons->distinct("research.$language"));
+                $suggestions = array_values(array_unique(array_map(
+                    'strval',
+                    array_filter($suggestions, fn($suggestion) => is_string($suggestion) || is_numeric($suggestion))
+                )));
+            ?>
+                <datalist id="research-list-<?= e($language) ?>">
+                    <?php foreach ($suggestions as $suggestion) { ?>
+                        <option value="<?= e($suggestion) ?>"></option>
+                    <?php } ?>
+                </datalist>
+            <?php } ?>
 
 
         <?php } ?>
 
 
         <?php if ($active('research_profile')) { ?>
-            <h2 class="title"><?= lang('Research Profile', 'Forschungsprofil') ?></h2>
-
-            <div class="row row-eq-spacing">
-                <div class="col-md-6">
-                    <h5 class="mt-0 ">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></h5>
-                    <div class="form-group mb-0">
-                        <div id="research_profile-editor-quill"><?= $data['research_profile'] ?? '' ?></div>
-                        <textarea name="values[research_profile]" id="research_profile-editor" class="d-none" readonly><?= $data['research_profile'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('research_profile-editor');
-                        </script>
-                    </div>
-
-                </div>
-                <div class="col-md-6">
-                    <h5 class="mt-0 ">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></h5>
-                    <div class="form-group mb-0">
-                        <div id="research_profile_de-editor-quill"><?= $data['research_profile_de'] ?? '' ?></div>
-                        <textarea name="values[research_profile_de]" id="research_profile_de-editor" class="d-none" readonly><?= $data['research_profile_de'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('research_profile_de-editor');
-                        </script>
-                    </div>
-
-                </div>
-            </div>
+            <?php localizedField($data, 'research_profile', t('people.research_profile_user_editor'), ['type' => 'richtext']); ?>
         <?php } ?>
 
     </section>
@@ -1270,14 +1385,14 @@ $active = function ($field) use ($data_fields) {
     <section id="biography" style="display:none">
 
         <?php if ($active('cv')) { ?>
-            <h2 class="title"><?= lang('Curriculum Vitae') ?></h2>
+            <h2 class="title"><?= t('common.curriculum_vitae') ?></h2>
 
             <!-- ensure to save empty cv -->
             <input type="hidden" name="values[cv]" value="">
 
-            <button class="btn" type="button" onclick="addCVrow(event, '#cv-list')"><i class="ph ph-plus text-success"></i> <?= lang('Add entry', 'Eintrag hinzufügen') ?></button>
+            <button class="btn" type="button" onclick="addCVrow(event, '#cv-list')"><i class="ph ph-plus text-success"></i> <?= t('common.add_entry') ?></button>
             <br>
-            <small class="text-muted float-right"><?= lang('Sorting will be done automatically', 'Wir sortieren das automatisch für dich') ?></small>
+            <small class="text-muted float-right"><?= t('people.sorting_will_be_done_automatically') ?></small>
             <br>
             <div id="cv-list" class="w-800 mw-full">
                 <?php
@@ -1303,13 +1418,13 @@ $active = function ($field) use ($data_fields) {
                         <div class="alert mb-10">
                             <div class="input-group my-10">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text"><?= lang('From', 'Von') ?>*</span>
+                                    <span class="input-group-text"><?= t('common.from') ?>*</span>
                                 </div>
-                                <input type="month" name="values[cv][<?= $i ?>][from]" id="from-<?= $i ?>" value="<?= $con['from'] ?? '' ?>" class="form-control month-field" placeholder="<?= lang('YYYY-MM', 'JJJJ-MM') ?> *" required>
+                                <input type="month" name="values[cv][<?= $i ?>][from]" id="from-<?= $i ?>" value="<?= $con['from'] ?? '' ?>" class="form-control month-field" placeholder="<?= t('people.yyyy_mm') ?> *" required>
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text"><?= lang('to', 'bis') ?></span>
+                                    <span class="input-group-text"><?= t('common.to') ?></span>
                                 </div>
-                                <input type="month" name="values[cv][<?= $i ?>][to]" id="to-<?= $i ?>" value="<?= $con['to'] ?? '' ?>" class="form-control month-field" placeholder="<?= lang('YYYY-MM', 'JJJJ-MM') ?>">
+                                <input type="month" name="values[cv][<?= $i ?>][to]" id="to-<?= $i ?>" value="<?= $con['to'] ?? '' ?>" class="form-control month-field" placeholder="<?= t('people.yyyy_mm') ?>">
                             </div>
 
                             <div class="form-group mb-10">
@@ -1319,7 +1434,7 @@ $active = function ($field) use ($data_fields) {
                                 <input name="values[cv][<?= $i ?>][affiliation]" type="text" class="form-control" value="<?= $con['affiliation'] ?? '' ?>" placeholder="Affiliation *" list="affiliation-list" required>
                             </div>
 
-                            <small class="text-muted">* <?= lang('required', 'benötigt') ?></small><br>
+                            <small class="text-muted">* <?= t('people.required') ?></small><br>
 
                             <!-- checkbox to hide from portfolio -->
 
@@ -1327,7 +1442,7 @@ $active = function ($field) use ($data_fields) {
                                 <div class="custom-checkbox ml-10">
                                     <input type="checkbox" id="hide-<?= $i ?>" <?= ($con['hide'] ?? false) ? 'checked' : '' ?> name="values[cv][<?= $i ?>][hide]">
                                     <label for="hide-<?= $i ?>">
-                                        <?= lang('Hide in portfolio', 'Im Portfolio verstecken') ?>
+                                        <?= t('people.hide_in_portfolio') ?>
                                     </label>
                                 </div>
                             <?php } ?>
@@ -1349,13 +1464,13 @@ $active = function ($field) use ($data_fields) {
             <div class="alert mb-10">
                     <div class="input-group my-10">
                         <div class="input-group-prepend">
-                            <span class="input-group-text">${lang('From', 'Von')}*</span>
+                            <span class="input-group-text">${lang('common.from')}*</span>
                         </div>
-                        <input type="month" name="values[cv][${i}][from]" class="form-control" placeholder="<?= lang('YYYY-MM', 'JJJJ-MM') ?> *" required>
+                        <input type="month" name="values[cv][${i}][from]" class="form-control" placeholder="<?= t('people.yyyy_mm') ?> *" required>
                         <div class="input-group-prepend">
-                            <span class="input-group-text">${lang('to', 'bis')}</span>
+                            <span class="input-group-text">${<?= je(t('common.to')) ?>}</span>
                         </div>
-                        <input type="month" name="values[cv][${i}][to]" class="form-control" placeholder="<?= lang('YYYY-MM', 'JJJJ-MM') ?>">
+                        <input type="month" name="values[cv][${i}][to]" class="form-control" placeholder="<?= t('people.yyyy_mm') ?>">
                     </div>
 
                     <div class="form-group mb-10">
@@ -1366,7 +1481,7 @@ $active = function ($field) use ($data_fields) {
                         <input name="values[cv][${i}][affiliation]" type="text" class="form-control" placeholder="Affiliation *" list="affiliation-list" required>
                     </div>
 
-                    <small class="text-muted">* <?= lang('required', 'benötigt') ?></small><br>
+                    <small class="text-muted">* <?= t('people.required') ?></small><br>
 
                     <button class="btn danger my-10" type="button" onclick="$(this).closest('.alert').remove()"><i class="ph ph-trash"></i></button>
                 </div>
@@ -1417,7 +1532,7 @@ $active = function ($field) use ($data_fields) {
                             return;
                         }
                         validateFeedback(this, false);
-                        toastError('<?= lang('Please enter a valid month in the format YYYY-MM', 'Bitte gib einen gültigen Monat im Format JJJJ-MM ein') ?>');
+                        toastError('<?= t('people.please_enter_a_valid_month_in_the_format_yyyy_mm') ?>');
                     } else {
                         validateFeedback(this, true);
                     }
@@ -1436,70 +1551,20 @@ $active = function ($field) use ($data_fields) {
 
 
         <?php if ($active('biography')) { ?>
-            <h2 class="title"><?= lang('Biography', 'Biografie') ?></h2>
-
-            <div class="row row-eq-spacing my-0">
-                <div class="col-md-6">
-                    <h5 class="mt-0 ">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></h5>
-                    <div class="form-group mb-0">
-                        <div id="biography-editor-quill"><?= $data['biography'] ?? '' ?></div>
-                        <textarea name="values[biography]" id="biography-editor" class="d-none" readonly><?= $data['biography'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('biography-editor');
-                        </script>
-                    </div>
-
-                </div>
-                <div class="col-md-6">
-                    <h5 class="mt-0 ">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></h5>
-                    <div class="form-group mb-0">
-                        <div id="biography_de-editor-quill"><?= $data['biography_de'] ?? '' ?></div>
-                        <textarea name="values[biography_de]" id="biography_de-editor" class="d-none" readonly><?= $data['biography_de'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('biography_de-editor');
-                        </script>
-                    </div>
-
-                </div>
-            </div>
+            <?php localizedField($data, 'biography', t('common.biography'), ['type' => 'richtext']); ?>
         <?php } ?>
 
 
 
         <?php if ($active('education')) { ?>
-            <h2><?= lang('Education', 'Ausbildung') ?></h2>
-
-            <div class="row row-eq-spacing my-0">
-                <div class="col-md-6">
-                    <h5 class="mt-0 ">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></h5>
-                    <div class="form-group mb-0">
-                        <div id="education-editor-quill"><?= $data['education'] ?? '' ?></div>
-                        <textarea name="values[education]" id="education-editor" class="d-none" readonly><?= $data['education'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('education-editor');
-                        </script>
-                    </div>
-
-                </div>
-                <div class="col-md-6">
-                    <h5 class="mt-0 ">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></h5>
-                    <div class="form-group mb-0">
-                        <div id="education_de-editor-quill"><?= $data['education_de'] ?? '' ?></div>
-                        <textarea name="values[education_de]" id="education_de-editor" class="d-none" readonly><?= $data['education_de'] ?? '' ?></textarea>
-                        <script>
-                            quillEditor('education_de-editor');
-                        </script>
-                    </div>
-
-                </div>
-            </div>
+            <?php localizedField($data, 'education', t('common.education_profile'), ['type' => 'richtext']); ?>
         <?php } ?>
 
     </section>
 
 
     <br>
-    <button type="submit" class="btn secondary" onclick="return validateUserForm(event);">
+    <button type="submit" class="btn secondary">
         Update
     </button>
 

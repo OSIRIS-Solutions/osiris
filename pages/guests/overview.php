@@ -5,7 +5,7 @@
 
 <h1>
     <i class="ph-duotone ph-users-rectangle"></i>
-    <?=lang('Guest Overview', 'Übersicht über anstehende Gäste')?>
+    <?=t('guests.guest_overview')?>
 </h1>
 
 <svg id="gantt"></svg>
@@ -33,7 +33,7 @@
 
 
 <script>
-    var tasks = <?= json_encode($tasks) ?>;
+    var tasks = <?= je($tasks) ?>;
 var gantt = new Gantt("#gantt", tasks, {
     header_height: 50,
     column_width: 30,
@@ -45,7 +45,7 @@ var gantt = new Gantt("#gantt", tasks, {
     padding: 18,
     view_mode: 'Day',
     date_format: 'YYYY-MM-DD',
-    language: lang('en', 'de'), // or 'es', 'it', 'ru', 'ptBr', 'fr', 'tr', 'zh', 'de', 'hu'
+    language: lang('common.this_language'), // or 'es', 'it', 'ru', 'ptBr', 'fr', 'tr', 'zh', 'de', 'hu'
     popup: null,
 });
 gantt.change_view_mode('Week')

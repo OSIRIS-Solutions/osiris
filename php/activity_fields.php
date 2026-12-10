@@ -11,10 +11,10 @@ class ActivityFields extends Fields
         $DB = new DB();
         $osiris = $DB->db;
         $types = $osiris->adminCategories->find()->toArray();
-        $types = array_column($types, lang('name', 'name_de'), 'id');
+        $types = array_column($types, t('common.field_name_language'), 'id');
 
         $subtypes = $osiris->adminTypes->find()->toArray();
-        $subtypes = array_column($subtypes, lang('name', 'name_de'), 'id');
+        $subtypes = array_column($subtypes, t('common.field_name_language'), 'id');
 
 
         $adminCategories = $osiris->adminCategories->find()->toArray();
@@ -58,7 +58,7 @@ class ActivityFields extends Fields
             [
                 'id' => 'id',
                 'module_of' => ['general'],
-                'label' => lang('ID', 'ID'),
+                'label' => t('common.id'),
                 'type' => 'string',
                 'usage' => [
                     'filter',
@@ -72,7 +72,7 @@ class ActivityFields extends Fields
                     'columns',
                     'filter'
                 ],
-                'label' => lang('Print version', 'Printdarstellung'),
+                'label' => t('activities.print_version'),
                 'type' => 'string'
             ],
             [
@@ -81,7 +81,7 @@ class ActivityFields extends Fields
                 'usage' => [
                     'columns'
                 ],
-                'label' => lang('Web version', 'Webdarstellung'),
+                'label' => t('activities.web_version'),
                 'type' => 'string'
             ],
             [
@@ -90,7 +90,7 @@ class ActivityFields extends Fields
                 'usage' => [
                     'columns'
                 ],
-                'label' => lang('Icon', 'Icon'),
+                'label' => t('admin.icon'),
                 'type' => 'string'
             ],
             [
@@ -101,7 +101,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Category', 'Kategorie'),
+                'label' => t('common.category'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => $types
@@ -114,7 +114,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Type', 'Typ'),
+                'label' => t('common.type'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => $subtypes
@@ -126,7 +126,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Title', 'Titel'),
+                'label' => t('common.title'),
                 'type' => 'string'
             ],
             [
@@ -136,7 +136,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Start date', 'Startdatum'),
+                'label' => t('common.start_date'),
                 'type' => 'datetime',
                 'input' => 'date',
             ],
@@ -147,7 +147,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('End date', 'Enddatum'),
+                'label' => t('common.end_date'),
                 'type' => 'datetime',
                 'input' => 'date',
             ],
@@ -158,7 +158,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Abstract', 'Abstract'),
+                'label' => t('activities.abstract'),
                 'type' => 'string'
             ],
             [
@@ -167,7 +167,7 @@ class ActivityFields extends Fields
                 'usage' => [
                     'columns'
                 ],
-                'label' => lang('Authors', 'Autoren'),
+                'label' => t('common.authors_all_activities'),
                 'type' => 'list',
             ],
             [
@@ -177,7 +177,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Author (first name)', 'Autor (Vorname)'),
+                'label' => t('activities.author_first_name'),
                 'type' => 'string'
             ],
             [
@@ -187,7 +187,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Author (last name)', 'Autor (Nachname)'),
+                'label' => t('activities.author_last_name'),
                 'type' => 'string'
             ],
             [
@@ -197,7 +197,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Author (username)', 'Autor (Username)'),
+                'label' => t('activities.author_username'),
                 'type' => 'string'
             ],
             [
@@ -207,7 +207,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Author (position)', 'Autor (Position)'),
+                'label' => t('activities.author_position'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => ['first', 'middle', 'last', 'corresponding']
@@ -216,7 +216,7 @@ class ActivityFields extends Fields
                 'id' => 'authors.approved',
                 'module_of' => $typeModules['authors'] ?? [],
                 'usage' => [],
-                'label' => lang('Author (approved)', 'Autor (Bestätigt)'),
+                'label' => t('activities.author_approved'),
                 'type' => 'boolean',
             ],
             [
@@ -226,7 +226,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Author (affiliated)', 'Autor (Affiliated)'),
+                'label' => t('activities.author_affiliated'),
                 'type' => 'boolean',
             ],
             [
@@ -236,8 +236,22 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Author (unit)', 'Autor (Einheit)'),
+                'label' => t('activities.author_unit'),
                 'type' => 'string'
+            ],
+            [
+                'id' => 'persons',
+                'module_of' => array_values(array_unique(array_merge($typeModules['persons'] ?? [], $typeModules['persons-role'] ?? []))),
+                'usage' => ['columns'],
+                'label' => t('common.persons'),
+                'type' => 'list',
+            ],
+            [
+                'id' => 'persons.role',
+                'module_of' => $typeModules['persons-role'] ?? [],
+                'usage' => ['filter', 'aggregate'],
+                'label' => t('common.role'),
+                'type' => 'list',
             ],
             [
                 'id' => 'supervisors',
@@ -245,7 +259,7 @@ class ActivityFields extends Fields
                 'usage' => [
                     'columns'
                 ],
-                'label' => lang('Supervisors', 'Betreuende'),
+                'label' => t('teaching.supervisors'),
                 'type' => 'list',
             ],
             [
@@ -255,7 +269,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Supervisor (first name)', 'Betreuende (Vorname)'),
+                'label' => t('activities.supervisor_first_name'),
                 'type' => 'string'
             ],
             [
@@ -265,7 +279,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Supervisor (last name)', 'Betreuende (Nachname)'),
+                'label' => t('activities.supervisor_last_name'),
                 'type' => 'string'
             ],
             [
@@ -275,14 +289,14 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Supervisor (username)', 'Betreuende (Username)'),
+                'label' => t('activities.supervisor_username'),
                 'type' => 'string'
             ],
             [
                 'id' => 'supervisors.approved',
                 'module_of' => $typeModules['supervisor'] ?? $typeModules['supervisor-thesis'] ?? $typeModules['supervisor-thesis-details'] ?? [],
                 'usage' => [],
-                'label' => lang('Supervisor (approved)', 'Betreuende (Bestätigt)'),
+                'label' => t('activities.supervisor_approved'),
                 'type' => 'boolean',
             ],
             [
@@ -292,7 +306,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Supervisor (affiliated)', 'Betreuende (Affiliated)'),
+                'label' => t('activities.supervisor_affiliated'),
                 'type' => 'boolean',
             ],
             [
@@ -301,7 +315,7 @@ class ActivityFields extends Fields
                 'usage' => [
                     'filter',
                 ],
-                'label' => lang('Supervisor (unit)', 'Betreuende (Einheit)'),
+                'label' => t('activities.supervisor_unit'),
                 'type' => 'string'
             ],
             [
@@ -322,7 +336,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Supervisor (SWS)', 'Betreuende (SWS)'),
+                'label' => t('activities.supervisor_sws'),
                 'type' => 'integer'
             ],
             [
@@ -331,7 +345,7 @@ class ActivityFields extends Fields
                 'usage' => [
                     'columns'
                 ],
-                'label' => lang('Editor', 'Herausgeber'),
+                'label' => t('activities.editor'),
                 'type' => 'list',
             ],
             [
@@ -341,7 +355,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Editor (first name)', 'Herausgeber (Vorname)'),
+                'label' => t('activities.editor_first_name'),
                 'type' => 'string'
             ],
             [
@@ -351,7 +365,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Editor (last name)', 'Herausgeber (Nachname)'),
+                'label' => t('activities.editor_last_name'),
                 'type' => 'string'
             ],
             [
@@ -361,7 +375,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Editor (username)', 'Herausgeber (Username)'),
+                'label' => t('activities.editor_username'),
                 'type' => 'string'
             ],
             [
@@ -371,7 +385,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Editor (affiliated)', 'Herausgeber (Affiliated)'),
+                'label' => t('activities.editor_affiliated'),
                 'type' => 'boolean',
             ],
             [
@@ -381,7 +395,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Editor (unit)', 'Herausgeber (Einheit)'),
+                'label' => t('activities.editor_unit'),
                 'type' => 'string'
             ],
             [
@@ -392,7 +406,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Affiliated', 'Affiliiert'),
+                'label' => t('common.affiliated'),
                 'type' => 'boolean',
             ],
             [
@@ -403,24 +417,24 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Affiliated positions', 'Affiliierte Positionen'),
+                'label' => t('common.affiliated_positions'),
                 'type' => 'list',
                 'input' => 'select',
                 'values' => [
-                    'first' => lang('First author', 'Erstautor:in'),
-                    'last' => lang('Last author', 'Letztautor:in'),
-                    'first_and_last' => lang('First and last author', 'Erst- und Letztautor:in'),
-                    'first_or_last' => lang('First or last author', 'Erst- oder Letztautor:in'),
-                    'middle' => lang('Middle author', 'Mittelautor:in'),
-                    'single' => lang('One single affiliated author', 'Ein einzelner affiliierter Autor'),
-                    'none' => lang('No author affiliated', 'Kein:e Autor:in affiliiert'),
-                    'all' => lang('All authors affiliated', 'Alle Autoren affiliiert'),
-                    'corresponding' => lang('Corresponding author', 'Korrespondierender Autor:in'),
-                    'not_first' => lang('Not first author', 'Nicht Erstautor:in'),
-                    'not_last' => lang('Not last author', 'Nicht letzter Autor:in'),
-                    'not_middle' => lang('Not middle author', 'Nicht Mittelautor:in'),
-                    'not_corresponding' => lang('Not corresponding author', 'Nicht korrespondierender Autor:in'),
-                    'not_first_or_last' => lang('Not first or last author', 'Nicht Erst- oder Letztautor:in')
+                    'first' => t('common.first_author'),
+                    'last' => t('common.last_author'),
+                    'first_and_last' => t('common.first_and_last_author'),
+                    'first_or_last' => t('common.first_or_last_author'),
+                    'middle' => t('common.middle_author'),
+                    'single' => t('common.one_single_affiliated_author'),
+                    'none' => t('common.no_author_affiliated_view'),
+                    'all' => t('common.all_authors_affiliated'),
+                    'corresponding' => t('common.corresponding_author'),
+                    'not_first' => t('common.not_first_author'),
+                    'not_last' => t('common.not_last_author'),
+                    'not_middle' => t('common.not_middle_author'),
+                    'not_corresponding' => t('common.not_corresponding_author'),
+                    'not_first_or_last' => t('common.not_first_or_last_author')
                 ]
             ],
             [
@@ -431,15 +445,15 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Cooperation type', 'Kooperationsform'),
+                'label' => t('activities.cooperation_type'),
                 'type' => 'string',
                 'values' => [
-                    'individual' => lang('Individual (only one affiliated author)', 'Individuell (nur ein affiliierter Autor)'),
-                    'departmental' => lang('Departmental (cooperation within one department)', 'Abteilungsintern (Kooperation innerhalb einer Abteilung)'),
-                    'institutional' => lang('Institutional (cooperation between departments of the same institute)', 'Institutionell (Kooperation zwischen Abteilungen des gleichen Instituts)'),
-                    'contributing' => lang('Contributing (cooperation with other institutes with middle authorships)', 'Beitragend (Kooperation mit anderen Instituten mit Mittelautorenschaft)'),
-                    'leading' => lang('Leading (cooperation with other institutes with a corresponding role, first or last authorship)', 'Führend (Kooperation mit anderen Instituten mit einer korrespondierenden Rolle, Erst- oder Letztautorenschaft)'),
-                    'none' => lang('None (no author affiliated)', 'Kein:e Autor:in affiliiert')
+                    'individual' => t('activities.individual_only_one_affiliated_author'),
+                    'departmental' => t('activities.departmental_cooperation_within_one_department'),
+                    'institutional' => t('activities.institutional_cooperation_between_departments_of_the_same_institute'),
+                    'contributing' => t('activities.contributing_cooperation_with_other_institutes_with_middle_authorships'),
+                    'leading' => t('activities.leading_cooperation_with_other_institutes_with_a_corresponding_role_first_o'),
+                    'none' => t('activities.none_no_author_affiliated')
                 ],
                 'input' => 'select'
             ],
@@ -462,7 +476,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('ISSN'),
+                'label' => t('journals.issn'),
                 'type' => 'list'
             ],
             [
@@ -473,7 +487,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Magazine', 'Magazin'),
+                'label' => t('activities.magazine'),
                 'type' => 'string'
             ],
             [
@@ -484,7 +498,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Year', 'Jahr'),
+                'label' => t('common.year'),
                 'type' => 'integer',
                 'default_value' => CURRENTYEAR
             ],
@@ -492,21 +506,21 @@ class ActivityFields extends Fields
                 'id' => 'history',
                 'module_of' => [],
                 'usage' => [],
-                'label' => lang('History', 'Verlauf'),
+                'label' => t('activities.history'),
                 'type' => 'list'
             ],
             [
                 'id' => 'workflow',
                 'module_of' => [],
                 'usage' => [],
-                'label' => lang('Workflow', 'Workflow'),
+                'label' => t('workflows.workflow'),
                 'type' => 'list'
             ],
             [
                 'id' => 'rendered',
                 'module_of' => [],
                 'usage' => [],
-                'label' => lang('Rendered', 'Gerendert'),
+                'label' => t('activities.rendered'),
                 'type' => 'list'
             ],
             [
@@ -517,7 +531,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'columns'
                 ],
-                'label' => lang('License', 'Lizenz'),
+                'label' => t('common.license'),
                 'type' => 'string'
             ],
             [
@@ -528,7 +542,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Month', 'Monat'),
+                'label' => t('common.month'),
                 'type' => 'integer'
             ],
             [
@@ -540,7 +554,7 @@ class ActivityFields extends Fields
                     'columns'
                 ],
                 'type' => 'string',
-                'label' => lang('Lecture type', 'Vortragstyp'),
+                'label' => t('activities.lecture_type'),
                 'input' => 'select',
                 'values' => ['short', 'long', 'repetition']
             ],
@@ -552,7 +566,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Editor type', 'Editortyp'),
+                'label' => t('activities.editor_type'),
                 'type' => 'string'
             ],
             [
@@ -562,7 +576,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('DOI'),
+                'label' => t('activities.doi'),
                 'type' => 'string'
             ],
             [
@@ -572,7 +586,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Link'),
+                'label' => t('common.link'),
                 'type' => 'string'
             ],
             [
@@ -582,7 +596,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Pubmed-ID'),
+                'label' => t('activities.pubmed_id'),
                 'type' => 'integer'
             ],
             [
@@ -593,7 +607,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Publication type', 'Publikationstyp'),
+                'label' => t('activities.publication_type'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => ['article', 'book', 'chapter', 'preprint', 'magazine', 'dissertation', 'others']
@@ -606,7 +620,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Gender', 'Geschlecht'),
+                'label' => t('common.gender'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => ['f', 'm', 'd']
@@ -618,7 +632,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Issue'),
+                'label' => t('activities.issue'),
                 'type' => 'string'
             ],
             [
@@ -628,7 +642,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Volume'),
+                'label' => t('activities.volume'),
                 'type' => 'string'
             ],
             [
@@ -638,7 +652,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Pages', 'Seiten'),
+                'label' => t('activities.pages'),
                 'type' => 'string'
             ],
             [
@@ -659,7 +673,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Quartile'),
+                'label' => t('common.quartile'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => ['Q1', 'Q2', 'Q3', 'Q4']
@@ -671,7 +685,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Book title', 'Buchtitel'),
+                'label' => t('activities.book_title'),
                 'type' => 'string'
             ],
             [
@@ -682,7 +696,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Publisher', 'Verlag'),
+                'label' => t('journals.publisher'),
                 'type' => 'string'
             ],
             [
@@ -693,7 +707,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Location (Publisher)', 'Ort (Verlag)'),
+                'label' => t('activities.location_publisher'),
                 'type' => 'string'
             ],
             [
@@ -703,7 +717,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Edition'),
+                'label' => t('activities.edition'),
                 'type' => 'string'
             ],
             [
@@ -713,7 +727,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('ISBN'),
+                'label' => t('activities.isbn'),
                 'type' => 'string'
             ],
             [
@@ -724,7 +738,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Document type', 'Dokumententyp'),
+                'label' => t('documents.document_type'),
                 'type' => 'string'
             ],
             [
@@ -735,7 +749,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Iteration (Misc)', 'Wiederholung (misc)'),
+                'label' => t('activities.iteration_misc'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => ['once', 'annual']
@@ -748,15 +762,15 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Type of software', 'Art der Software'),
+                'label' => t('activities.type_of_software'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => [
-                    'software' => lang('Software', 'Software'),
-                    'database' => lang('Database', 'Datenbank'),
-                    'dataset' => lang('Dataset', 'Datensatz'),
-                    'webtool' => lang('Webtool', 'Webtool'),
-                    'report' => lang('Report', 'Bericht')
+                    'software' => t('activities.software'),
+                    'database' => t('admin.database'),
+                    'dataset' => t('activities.dataset'),
+                    'webtool' => t('activities.webtool'),
+                    'report' => t('reports.report')
                 ]
             ],
             [
@@ -767,7 +781,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Publication venue (Software)', 'Ort der Veröffentlichung (Software)'),
+                'label' => t('activities.publication_venue_software'),
                 'type' => 'string'
             ],
             [
@@ -777,7 +791,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Version'),
+                'label' => t('common.version'),
                 'type' => 'string'
             ],
             [
@@ -788,17 +802,17 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Category (students/guests)', 'Kategorie (Studenten/Gäste)'),
+                'label' => t('activities.category_students_guests'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => [
-                    'guest scientist' => lang('Guest Scientist', 'Gastwissenschaftler:in'),
-                    'lecture internship' => lang('Lecture Internship', 'Pflichtpraktikum im Rahmen des Studium'),
-                    'student internship' => lang('Student Internship', 'Schülerpraktikum'),
-                    'other' => lang('Other', 'Sonstiges'),
-                    'doctoral thesis' => lang('Doctoral Thesis', 'Doktorand:in'),
-                    'master thesis' => lang('Master Thesis', 'Master-Thesis'),
-                    'bachelor thesis' => lang('Bachelor Thesis', 'Bachelor-Thesis')
+                    'guest scientist' => t('common.guest_scientist'),
+                    'lecture internship' => t('common.lecture_internship'),
+                    'student internship' => t('common.student_internship'),
+                    'other' => t('common.other'),
+                    'doctoral thesis' => t('activities.doctoral_thesis'),
+                    'master thesis' => t('activities.master_thesis'),
+                    'bachelor thesis' => t('activities.bachelor_thesis')
                 ]
             ],
             [
@@ -809,7 +823,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Thesis type', 'Art der Abschlussarbeit'),
+                'label' => t('activities.thesis_type'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => $this->vocabularyValues('thesis')
@@ -822,7 +836,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Publication language', 'Publikationssprache'),
+                'label' => t('activities.publication_language'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => $this->vocabularyValues('pub-language')
@@ -835,13 +849,13 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Status (Thesis)'),
+                'label' => t('activities.thesis_status'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => [
-                    'in progress' => lang('In Progress', 'In Bearbeitung'),
-                    'completed' => lang('Completed', 'Abgeschlossen'),
-                    'aborted' => lang('Aborted', 'Abgebrochen')
+                    'in progress' => t('documents.in_progress'),
+                    'completed' => t('common.completed'),
+                    'aborted' => t('error.aborted')
                 ]
             ],
             [
@@ -851,7 +865,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Name of guest', 'Name des Gastes'),
+                'label' => t('guests.name_of_guest'),
                 'type' => 'string'
             ],
             [
@@ -861,7 +875,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Academic title of guest', 'Akad. Titel des Gastes'),
+                'label' => t('activities.academic_title_of_guest'),
                 'type' => 'string'
             ],
             [
@@ -871,7 +885,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Details', 'Details'),
+                'label' => t('common.details'),
                 'type' => 'string'
             ],
             [
@@ -882,7 +896,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Event'),
+                'label' => t('common.event'),
                 'type' => 'string'
             ],
             [
@@ -893,7 +907,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Location', 'Ort'),
+                'label' => t('common.location'),
                 'type' => 'string'
             ],
             [
@@ -904,7 +918,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Country', 'Land'),
+                'label' => t('common.country'),
                 'type' => 'string'
             ],
             [
@@ -915,7 +929,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Peer Reviewed', 'Peer Reviewed'),
+                'label' => t('activities.peer_reviewed'),
                 'type' => 'boolean',
             ],
             [
@@ -926,7 +940,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Open Access'),
+                'label' => t('journals.open_access'),
                 'type' => 'boolean',
             ],
             [
@@ -937,7 +951,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Open Access Status'),
+                'label' => t('activities.open_access_status'),
                 'type' => 'string',
                 'values' => ['gold', 'diamond', 'green', 'bronze', 'hybrid', 'open', 'closed'],
                 'input' => 'select'
@@ -950,7 +964,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Online ahead of print'),
+                'label' => t('activities.online_ahead_of_print'),
                 'type' => 'boolean',
             ],
             [
@@ -961,7 +975,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Correction'),
+                'label' => t('activities.correction'),
                 'type' => 'boolean',
             ],
             [
@@ -972,7 +986,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Contribution to political and social consulting', 'Beitrag zur Politik- und Gesellschaftsberatung'),
+                'label' => t('activities.contribution_to_political_and_social_consulting'),
                 'type' => 'string',
                 'values' => ['Gutachten', 'Positionspapier', 'Studie', 'Sonstiges', ''],
                 'input' => 'select'
@@ -985,7 +999,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Invited lecture'),
+                'label' => t('activities.invited_lecture'),
                 'type' => 'boolean',
             ],
             [
@@ -996,7 +1010,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Created by (Abbreviation)', 'Erstellt von (Kürzel)'),
+                'label' => t('activities.created_by_abbreviation'),
                 'type' => 'string'
             ],
             [
@@ -1006,7 +1020,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Created at', 'Erstellt am'),
+                'label' => t('activities.created_at_activity_fields'),
                 'type' => 'datetime',
                 'input' => 'date'
             ],
@@ -1017,7 +1031,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Imported at', 'Importiert am'),
+                'label' => t('activities.imported_at'),
                 'type' => 'datetime',
                 'input' => 'date'
             ],
@@ -1028,7 +1042,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Updated at', 'Aktualisiert am'),
+                'label' => t('activities.updated_at'),
                 'type' => 'datetime',
                 'input' => 'date'
             ],
@@ -1040,7 +1054,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Updated by (Abbreviation)', 'Aktualisiert von (Kürzel)'),
+                'label' => t('activities.updated_by_abbreviation'),
                 'type' => 'string'
             ],
             [
@@ -1051,7 +1065,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Reports: exclude', 'Berichte: ausschließen'),
+                'label' => t('activities.reports_exclude'),
                 'type' => 'boolean',
             ],
             [
@@ -1062,7 +1076,7 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('User names', 'Nutzernamen'),
+                'label' => t('activities.user_names'),
                 'type' => 'list'
             ],
             [
@@ -1072,7 +1086,7 @@ class ActivityFields extends Fields
                     'aggregate',
                     'filter'
                 ],
-                'label' => lang('Research spectrum (ID)', 'Forschungs-Spektrum (ID)'),
+                'label' => t('activities.research_spectrum_id'),
                 'type' => 'string'
             ],
             [
@@ -1081,13 +1095,20 @@ class ActivityFields extends Fields
                 'usage' => [
                     'filter',
                 ],
-                'label' => lang('Project-ID', 'Projekt-ID'),
+                'label' => t('activities.project_id'),
                 'type' => 'string'
             ]
         ];
 
-        $units = $osiris->groups->find(['inactive' => ['$ne' => true]], ['sort' => [lang('name', 'name_de') => 1], 'projection' => ['_id' => 1, 'id'=> 1, 'name' => 1, 'name_de' => 1]])->toArray();
-        $units = array_column(DB::doc2Arr($units), lang('name', 'name_de'), 'id');
+        $unitDocs = $osiris->groups->find(
+            ['inactive' => ['$ne' => true]],
+            ['projection' => ['_id' => 0, 'id' => 1, 'name' => 1]]
+        )->toArray();
+        $units = [];
+        foreach ($unitDocs as $unit) {
+            $units[$unit['id']] = localized($unit['name']);
+        }
+        asort($units, SORT_NATURAL | SORT_FLAG_CASE);
         $FIELDS[] = [
             'id' => 'units',
             'module_of' => ['general'],
@@ -1096,11 +1117,39 @@ class ActivityFields extends Fields
                 'filter',
                 'columns'
             ],
-            'label' => lang('Organizational unit', 'Organisationseinheit'),
+            'label' => t('common.organizational_unit'),
             'type' => 'list',
             'input' => 'select',
             'values' => $units
         ];
+
+        if ($Settings->featureEnabled('initiatives')) {
+            $initiativeNames = [];
+            foreach ($osiris->initiatives->find() as $initiative) {
+                $initiativeNames[(string) $initiative['_id']] = trim(strip_tags(localized($initiative['name'] ?? '')));
+            }
+            $objectiveNames = [];
+            foreach ($osiris->objectives->find() as $objective) {
+                $name = trim(strip_tags(localized($objective['name'] ?? '')));
+                $code = trim((string) ($objective['code'] ?? ''));
+                $parent = $initiativeNames[(string) ($objective['initiative'] ?? '')] ?? '';
+                $objectiveNames[(string) $objective['_id']] = ($parent === '' ? '' : $parent . ' – ')
+                    . ($code === '' ? '' : $code . ': ') . $name;
+            }
+            foreach (['initiatives' => $initiativeNames, 'objectives' => $objectiveNames] as $id => $values) {
+                asort($values, SORT_NATURAL | SORT_FLAG_CASE);
+                $FIELDS[] = [
+                    'id' => $id,
+                    'module_of' => ['general'],
+                    'usage' => ['filter', 'columns', 'aggregate'],
+                    'label' => t($id === 'initiatives' ? 'common.initiatives' : 'initiatives.objectives'),
+                    'type' => 'list',
+                    'input' => 'select',
+                    'operators' => ['equal', 'not_equal', 'in', 'not_in', 'is_null', 'is_not_null', 'exists', 'not_exists'],
+                    'values' => $values,
+                ];
+            }
+        }
 
         if ($Settings->featureEnabled('topics')) {
             $topics = $osiris->topics->find()->toArray();
@@ -1147,18 +1196,31 @@ class ActivityFields extends Fields
                     'filter',
                     'columns'
                 ],
-                'label' => lang('Workflow Status', 'Workflow-Status'),
+                'label' => t('activities.workflow_status_activity_fields'),
                 'type' => 'string',
                 'input' => 'select',
                 'values' => [
-                    'verified' => lang('Verified', 'Verifiziert'),
-                    'rejected' => lang('Rejected', 'Abgelehnt'),
-                    'in_progress' => lang('In Process', 'In Bearbeitung'),
+                    'verified' => t('activities.verified'),
+                    'rejected' => t('common.rejected'),
+                    'in_progress' => t('activities.in_process'),
                 ]
             ];
         }
 
         
+
+        $organizationNames = [];
+        foreach ($osiris->organizations->find() as $organization) {
+            $organizationNames[(string) $organization['_id']] = $organization['name'] ?? '';
+        }
+        $FIELDS[] = [
+            'id' => 'funding_organization', 
+            'module_of' => $typeModules['funding_organization'] ?? [],
+            'label' => t('common.funding_organizations'), 
+            'type' => 'list', 'input' => 'select',
+            'values' => $organizationNames, 
+            'usage' => ['filter', 'aggregate', 'columns'],
+        ];
 
         $FIELDS = parent::addCustomFields($FIELDS, $osiris, $typeModules);
         $this->fields = array_values($FIELDS);

@@ -24,12 +24,42 @@ class SidebarNav
         // -----------------------------
         $this->definition = [
             [
+                'id' => 'sidebar-home',
+                'label' => t('navigation.home_SidebarNav'),
+                'items' => [
+                    [
+                        'id' => 'home',
+                        'label' => t('navigation.home'),
+                        'icon' => 'house',
+                        'url' => '/home',
+                        'active' => ['^/home($|/)'],
+                        'feature' => null,
+                        'default' => false,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ],
+                    [
+                        'id' => 'hub',
+                        'label' => $this->settings->resourceHubLabel(),
+                        'icon' => $this->settings->resourceHubIcon(),
+                        'url' => '/hub',
+                        'active' => ['^/hub($|/)'],
+                        'feature' => 'resource-hub',
+                        'default' => false,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ]
+                ]
+            ],
+            [
                 'id' => 'sidebar-activities',
-                'label' => lang('Content', 'Inhalte'),
+                'label' => t('navigation.content'),
                 'items' => [
                     [
                         'id' => 'activities',
-                        'label' => lang('Activities', 'Aktivitäten'),
+                        'label' => t('common.activities'),
                         'icon' => 'folders',
                         'url' => '/activities',
                         'active' => ['^/activities($|/)'],
@@ -41,7 +71,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'proposals',
-                        'label' => lang('Proposals', 'Anträge'),
+                        'label' => t('common.proposals'),
                         'icon' => 'tree-structure',
                         'url' => '/proposals',
                         'active' => ['^/proposals($|/)'],
@@ -54,7 +84,7 @@ class SidebarNav
 
                     [
                         'id' => 'projects',
-                        'label' => lang('Projects', 'Projekte'),
+                        'label' => t('common.projects'),
                         'icon' => 'tree-structure',
                         'url' => '/projects',
                         'active' => ['^/projects($|/)'],
@@ -66,7 +96,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'nagoya',
-                        'label' => lang('Nagoya Dashboard', 'Nagoya-Dashboard'),
+                        'label' => t('navigation.nagoya_dashboard'),
                         'icon' => 'scales',
                         'url' => '/nagoya',
                         'active' => ['^/nagoya($|/)'],
@@ -89,37 +119,55 @@ class SidebarNav
                         'hasSearch' => true
                     ],
                     [
-                        'id' => 'events',
-                        'label' => lang('Events', 'Events'),
-                        'icon' => 'calendar-dots',
-                        'url' => '/conferences', // legacy
-                        'active' => ['^/conferences($|/)'],
-                        'feature' => 'events',
-                        'default' => true,
-                        'permission' => null,
-                        'favoritable' => true,
-                        'hasSearch' => true
-                    ],
-                    [
-                        'id' => 'calendar',
-                        'label' => lang('Calendar', 'Kalender'),
-                        'icon' => 'calendar',
-                        'url' => '/calendar',
-                        'active' => ['^/calendar($|/)'],
-                        'feature' => 'calendar',
+                        'id' => 'infrastructures',
+                        'label' => $this->settings->infrastructureLabel(),
+                        'icon' => 'cube-transparent',
+                        'url' => '/infrastructures',
+                        'active' => ['^/infrastructures($|/)'],
+                        'feature' => 'infrastructures',
                         'default' => false,
                         'permission' => null,
                         'favoritable' => true,
                         'hasSearch' => false
                     ],
                     [
-                        'id' => 'teaching-modules',
-                        'label' => lang('Teaching Modules', 'Lehrveranstaltungen'),
-                        'icon' => 'chalkboard-simple',
-                        'url' => '/teaching',
-                        'active' => ['^/teaching($|/)'],
-                        'feature' => 'teaching-modules',
-                        'default' => true,
+                        'id' => 'documents',
+                        'label' => t('common.documents'),
+                        'icon' => 'files',
+                        'url' => '/documents',
+                        'active' => ['^/documents($|/)'],
+                        'feature' => null,
+                        'default' => false,
+                        'permission' => 'documents|documents.central|documents.manage',
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ]
+                ]
+            ],
+            [
+                'id' => 'sidebar-users',
+                'label' => t('navigation.groups'),
+                'items' => [
+                    [
+                        'id' => 'users',
+                        'label' => t('common.users'),
+                        'icon' => 'users',
+                        'url' => '/user/browse',
+                        'active' => ['^/(user|profile)($|/)'],
+                        'feature' => null,
+                        'default' => false,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => true
+                    ],
+                    [
+                        'id' => 'groups',
+                        'label' => t('navigation.organisational_units'),
+                        'icon' => 'users-three',
+                        'url' => '/groups',
+                        'active' => ['^/groups($|/)'],
+                        'feature' => null,
+                        'default' => false,
                         'permission' => null,
                         'favoritable' => true,
                         'hasSearch' => false
@@ -137,74 +185,20 @@ class SidebarNav
                         'hasSearch' => false
                     ],
                     [
-                        'id' => 'infrastructures',
-                        'label' => $this->settings->infrastructureLabel(),
-                        'icon' => 'cube-transparent',
-                        'url' => '/infrastructures',
-                        'active' => ['^/infrastructures($|/)'],
-                        'feature' => 'infrastructures',
+                        'id' => 'initiatives',
+                        'label' => t('common.initiatives'),
+                        'icon' => 'compass',
+                        'url' => '/initiatives',
+                        'active' => ['^/initiatives($|/)'],
+                        'feature' => 'initiatives',
                         'default' => false,
-                        'permission' => null,
-                        'favoritable' => true,
-                        'hasSearch' => false
-                    ],
-                    [
-                        'id' => 'documents',
-                        'label' => lang('Documents', 'Dokumente'),
-                        'icon' => 'files',
-                        'url' => '/documents',
-                        'active' => ['^/documents($|/)'],
-                        'feature' => null,
-                        'default' => false,
-                        'permission' => 'documents',
-                        'favoritable' => true,
-                        'hasSearch' => false
-                    ],
-                    [
-                        'id' => 'spectrum',
-                        'label' => lang('Spectrum', 'Spektrum'),
-                        'icon' => 'lightbulb',
-                        'url' => '/spectrum',
-                        'active' => ['^/spectrum($|/)'],
-                        'feature' => 'spectrum',
-                        'default' => false,
-                        'permission' => null,
-                        'favoritable' => true,
-                        'hasSearch' => false
-                    ]
-                ]
-            ],
-            [
-                'id' => 'sidebar-users',
-                'label' => lang('Groups', 'Gruppen'),
-                'items' => [
-                    [
-                        'id' => 'users',
-                        'label' => lang('Users', 'Personen'),
-                        'icon' => 'users',
-                        'url' => '/user/browse',
-                        'active' => ['^/(user|profile)($|/)'],
-                        'feature' => null,
-                        'default' => false,
-                        'permission' => null,
-                        'favoritable' => true,
-                        'hasSearch' => true
-                    ],
-                    [
-                        'id' => 'groups',
-                        'label' => lang('Organisational Units', 'Einheiten'),
-                        'icon' => 'users-three',
-                        'url' => '/groups',
-                        'active' => ['^/groups($|/)'],
-                        'feature' => null,
-                        'default' => false,
-                        'permission' => null,
+                        'permission' => 'initiatives.view|initiatives.edit',
                         'favoritable' => true,
                         'hasSearch' => false
                     ],
                     [
                         'id' => 'organizations',
-                        'label' => lang('Organisations', 'Organisationen'),
+                        'label' => t('common.organizations'),
                         'icon' => 'building',
                         'url' => '/organizations',
                         'active' => ['^/organizations($|/)'],
@@ -217,12 +211,66 @@ class SidebarNav
                 ]
             ],
             [
+                'id' => 'news-events',
+                'label' => t('common.news_events'),
+                'items' => [
+                    [
+                        'id' => 'news',
+                        'label' => t('common.news'),
+                        'icon' => 'newspaper',
+                        'url' => '/news',
+                        'active' => ['^/news($|/)'],
+                        'feature' => 'news',
+                        'default' => true,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ],
+                    [
+                        'id' => 'events',
+                        'label' => t('common.events_home'),
+                        'icon' => 'calendar-dots',
+                        'url' => '/conferences', // legacy
+                        'active' => ['^/conferences($|/)'],
+                        'feature' => 'events',
+                        'default' => true,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => true
+                    ],
+                    [
+                        'id' => 'calendar',
+                        'label' => t('dashboard.calendar'),
+                        'icon' => 'calendar',
+                        'url' => '/calendar',
+                        'active' => ['^/calendar($|/)'],
+                        'feature' => 'calendar',
+                        'default' => false,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ],
+                    [
+                        'id' => 'teaching-modules',
+                        'label' => t('common.teaching_modules'),
+                        'icon' => 'chalkboard-simple',
+                        'url' => '/teaching',
+                        'active' => ['^/teaching($|/)'],
+                        'feature' => 'teaching-modules',
+                        'default' => true,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ],
+                ]
+            ],
+            [
                 'id' => 'sidebar-tools',
-                'label' => lang('Analysis', 'Analyse'),
+                'label' => t('navigation.analysis'),
                 'items' => [
                     [
                         'id' => 'dashboard',
-                        'label' => lang('Dashboard'),
+                        'label' => t('common.dashboard'),
                         'icon' => 'chart-line',
                         'url' => '/dashboard',
                         'active' => ['^/dashboard($|/)'],
@@ -233,8 +281,20 @@ class SidebarNav
                         'hasSearch' => false
                     ],
                     [
+                        'id' => 'spectrum',
+                        'label' => t('navigation.spectrum'),
+                        'icon' => 'lightbulb',
+                        'url' => '/spectrum',
+                        'active' => ['^/spectrum($|/)'],
+                        'feature' => 'spectrum',
+                        'default' => false,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ],
+                    [
                         'id' => 'visualize',
-                        'label' => lang('Visualisations', 'Visualisierung'),
+                        'label' => t('navigation.visualisations'),
                         'icon' => 'graph',
                         'url' => '/visualize',
                         'active' => ['^/visualize($|/)'],
@@ -246,7 +306,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'pivot',
-                        'label' => lang('Pivot Tables', 'Pivot-Tabellen'),
+                        'label' => t('navigation.pivot_tables'),
                         'icon' => 'table',
                         'url' => '/pivot',
                         'active' => ['^/pivot($|/)'],
@@ -270,7 +330,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'portal-public',
-                        'label' => lang('Go to portal', 'Zum Portal'),
+                        'label' => t('navigation.go_to_portal'),
                         'icon' => 'globe-hemisphere-west',
                         'url' => ROOTPATH . '/portal/info',
                         'active' => ['^/portal($|/)'],
@@ -282,7 +342,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'aggregate',
-                        'label' => lang('Aggregate', 'Aggregieren'),
+                        'label' => t('search.aggregate'),
                         'icon' => 'chart-bar',
                         'url' => '/aggregate',
                         'active' => ['^/aggregate($|/)'],
@@ -297,11 +357,11 @@ class SidebarNav
 
             [
                 'id' => 'sidebar-export',
-                'label' => lang('Export &amp; Import', 'Export &amp; Import'),
+                'label' => t('navigation.export_amp_import'),
                 'items' => [
                     [
                         'id' => 'download',
-                        'label' => lang('Export', 'Export'),
+                        'label' => t('navigation.export'),
                         'icon' => 'download',
                         'url' => '/download',
                         'active' => ['^/download($|/)'],
@@ -313,7 +373,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'cart',
-                        'label' => lang('Collection', 'Sammlung'),
+                        'label' => t('reports.collection'),
                         'icon' => 'basket',
                         'url' => '/cart',
                         'active' => ['^/cart($|/)'],
@@ -325,7 +385,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'import',
-                        'label' => lang('Import', 'Import'),
+                        'label' => t('navigation.import'),
                         'icon' => 'upload',
                         'url' => '/import',
                         'active' => ['^/import($|/)'],
@@ -337,7 +397,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'queue',
-                        'label' => lang('Queue', 'Warteschlange'),
+                        'label' => t('import.queue'),
                         'icon' => 'queue',
                         'url' => '/queue/editor',
                         'active' => ['^/queue($|/)'],
@@ -349,7 +409,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'reports',
-                        'label' => lang('Reports', 'Berichte'),
+                        'label' => t('common.reports'),
                         'icon' => 'printer',
                         'url' => '/reports',
                         'active' => ['^/reports($|/)'],
@@ -361,7 +421,7 @@ class SidebarNav
                     ],
                     [
                         'id' => 'ida',
-                        'label' => lang('IDA-Integration', 'IDA-Integration'),
+                        'label' => t('common.ida_integration'),
                         'icon' => 'clipboard-text',
                         'url' => '/ida/dashboard',
                         'active' => ['^/ida($|/)'],
@@ -375,17 +435,17 @@ class SidebarNav
             ],
             [
                 'id' => 'sidebar-admin',
-                'label' => lang('Admin', 'Admin'),
+                'label' => t('navigation.admin'),
                 'items' => [
                     [
                         'id' => 'settings',
-                        'label' => lang('Settings', 'Einstellungen'),
+                        'label' => t('common.settings'),
                         'icon' => 'faders',
                         'url' => '/admin',
                         'active' => ['^/admin($|/)'],
                         'feature' => null,
                         'default' => false,
-                        'permission' => 'admin.see|user.synchronize|report.templates',
+                        'permission' => 'admin.see|user.synchronize|report.templates|news.outlets',
                         'favoritable' => false,
                         'hasSearch' => false
                     ],
@@ -410,7 +470,7 @@ class SidebarNav
         if (!empty($favorites)) {
             $output[] = [
                 'id' => 'favorites',
-                'label' => '<span><i class="ph ph-star"></i> ' . lang('Favorites', 'Favoriten') . '</span>',
+                'label' => '<span><i class="ph ph-star"></i> ' . t('navigation.favorites') . '</span>',
                 'items' => $favorites
             ];
         }
@@ -556,7 +616,7 @@ class SidebarNav
             if ($item['id'] === 'users') {
                 $searchUrl = ROOTPATH . '/persons/search';
             }
-            $html .= '<a href="' . $searchUrl . '" class="inline-btn ' . $activeClass . '" title="' . lang('Advanced Search', 'Erweiterte Suche') . '">';
+            $html .= '<a href="' . $searchUrl . '" class="inline-btn ' . $activeClass . '" title="' . t('navigation.advanced_search') . '">';
             $html .= '<i class="ph-duotone ph-magnifying-glass-plus"></i>';
             $html .= '</a>';
         }

@@ -19,11 +19,12 @@ Route::get('/admin', function () {
     $adminPerm = $Settings->hasPermission('admin.see');
     $userSyncPerm = $Settings->hasPermission('user.synchronize');
     $reportPerm = $Settings->hasPermission('report.templates');
-    if (!$adminPerm && !$userSyncPerm && !$reportPerm) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+    $newsOutletsPerm = ($adminPerm || $Settings->hasPermission('news.outlets')) && $Settings->featureEnabled('news-editorial');
+    if (!$adminPerm && !$userSyncPerm && !$reportPerm && !$newsOutletsPerm) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     $breadcrumb = [
-        ['name' => lang("Settings", "Einstellungen")],
+        ['name' => t('common.settings')],
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/admin.php";
@@ -32,17 +33,18 @@ Route::get('/admin', function () {
 
 
 include_once BASEPATH . "/routes/admin.fields.php";
+include_once BASEPATH . "/routes/admin.news.php";
 
 
 Route::get('/admin/users', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Users", "Nutzer:innen")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('admin.users')]
     ];
     $page = 'users';
     include BASEPATH . "/header.php";
@@ -58,18 +60,18 @@ Route::get('/admin/users', function () {
 Route::get('/admin/guest-account', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Users", "Nutzer:innen"), 'path' => '/admin/users'],
-        ['name' => lang("Guest Account", "Gast-Account"), 'path' => '/admin/guest-account']
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('admin.users'), 'path' => '/admin/users'],
+        ['name' => t('people.guest_account'), 'path' => '/admin/guest-account']
     ];
     $page = 'users';
     include BASEPATH . "/header.php";
     if (!strtoupper(USER_MANAGEMENT) == 'LDAP') {
-        echo "<div class='alert warning mb-10'>" . lang('Guest accounts can only be added when LDAP user management is enabled.', 'Gast-Accounts können nur hinzugefügt werden, wenn die LDAP-Nutzerverwaltung aktiviert ist.') . "</div>";
+        echo "<div class='alert signal mb-10'>" . t('admin.guest_accounts_can_only_be_added_when_ldap_user_management_is_enabled') . "</div>";
     } else {
         include BASEPATH . "/pages/admin/guest-account.php";
     }
@@ -80,19 +82,19 @@ Route::get('/admin/guest-account', function () {
 Route::get('/admin/guest-account/add', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Users", "Nutzer:innen"), 'path' => '/admin/users'],
-        ['name' => lang("Guest Account", "Gast-Account"), 'path' => '/admin/guest-account'],
-        ['name' => lang("Add", "Hinzufügen")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('admin.users'), 'path' => '/admin/users'],
+        ['name' => t('people.guest_account'), 'path' => '/admin/guest-account'],
+        ['name' => t('action.add')]
     ];
     $page = 'users';
     include BASEPATH . "/header.php";
     if (!strtoupper(USER_MANAGEMENT) == 'LDAP') {
-        echo "<div class='alert warning mb-10'>" . lang('Guest accounts can only be added when LDAP user management is enabled.', 'Gast-Accounts können nur hinzugefügt werden, wenn die LDAP-Nutzerverwaltung aktiviert ist.') . "</div>";
+        echo "<div class='alert signal mb-10'>" . t('admin.guest_accounts_can_only_be_added_when_ldap_user_management_is_enabled') . "</div>";
     } else {
         include BASEPATH . "/pages/admin/guest-account-add.php";
     }
@@ -105,13 +107,13 @@ Route::get('/admin/roles/distribute', function () {
     include_once BASEPATH . "/php/init.php";
     $page = 'admin/roles';
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Roles", "Rollen"), 'path' => '/admin/roles'],
-        ['name' => lang("Distribute roles", "Rollen verteilen")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.roles'), 'path' => '/admin/roles'],
+        ['name' => t('common.distribute_roles')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/distribute-roles.php";
@@ -122,7 +124,7 @@ Route::get('/admin/roles/distribute', function () {
 Route::get('/admin/templates', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang("Activities", "Aktivitäts-Typen"), 'path' => "/admin/categories"],
+        ['name' => t('admin.activities'), 'path' => "/admin/categories"],
     ];
 
     $type = null;
@@ -137,7 +139,7 @@ Route::get('/admin/templates', function () {
             $template = $templates['print'];
         }
     }
-    $breadcrumb[] = ['name' => lang("Templates", "Vorlagen")];
+    $breadcrumb[] = ['name' => t('common.templates')];
 
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/template-builder.php";
@@ -148,9 +150,9 @@ Route::get('/admin/module-helper', function () {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Modules.php";
     $breadcrumb = [
-        ['name' => lang("Activities", "Aktivitäten"), 'path' => "/admin/categories"],
-        ['name' => lang("New", "Neu")],
-        ['name' => lang("Data fields", "Datenfelder")]
+        ['name' => t('common.activities'), 'path' => "/admin/categories"],
+        ['name' => t('common.new')],
+        ['name' => t('common.data_fields')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/module-helper.php";
@@ -161,12 +163,13 @@ Route::get('/admin/module-helper', function () {
 Route::get('/admin/types/(.*)/fields', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
+    include_once BASEPATH . "/php/FormBuilder.php";
 
     $type = $osiris->adminTypes->findOne(['id' => $id]);
     if (empty($type)) {
-        abortwith(404, lang("Type", "Typ"), "/admin/categories");
+        abortwith(404, t('common.type'), "/admin/categories");
     }
     $name = lang($type['name'], $type['name_de']);
 
@@ -174,13 +177,180 @@ Route::get('/admin/types/(.*)/fields', function ($id) {
     $parent = $osiris->adminCategories->findOne(['id' => $t]);
     $color = $parent['color'] ?? '#000000';
     $st = $type['id'];
-    $submember = $osiris->activities->count(['type' => $t, 'subtype' => $st]);
+    // $submember = $osiris->activities->count(['type' => $t, 'subtype' => $st]);
+
+    $config = new FormBuilder(
+        entityLabel: $name,
+        redirectUrl: ROOTPATH . '/crud/admin/activity-fields',
+        entity: 'activities',
+        backUrl: ROOTPATH . '/admin/types/' . ($id)
+    );
+
+    $copy = false;
+    if (!empty($_GET['copy'])) {
+        $copy = $osiris->adminTypes->findOne(['id' => $_GET['copy']]);
+        if (!$copy) return abortwith(404, t('common.type'));
+    }
+    $fields = DB::doc2Arr(($copy ?: $type)['fields'] ?? []);
+    $activityFormNeedsMigration = !is_array($fields) || !$fields;
+    if ($activityFormNeedsMigration) {
+        // Keep a valid target layout when the selected copy source is broken.
+        $fields = DB::doc2Arr($type['fields'] ?? []);
+        if (!is_array($fields)) $fields = [];
+    }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
+        ['name' => t('common.settings'), 'path' => '/admin'],
         ['name' => lang($parent['name'], $parent['name_de']), 'path' => "/admin/categories/" . $t],
         ['name' => $name, 'path' => "/admin/types/" . $id],
-        ['name' => lang("Data fields", "Datenfelder")]
+        ['name' => t('common.data_fields')]
+    ];
+
+    global $form;
+    $form = DB::doc2Arr($type);
+
+    include BASEPATH . "/header.php";
+    if ($activityFormNeedsMigration) { ?>
+        <div class="alert signal" role="alert">
+            <p>This activity form has no usable migrated configuration. Run the activity form migration or configure the form below and save it. Existing activity data is preserved.</p>
+            <a class="btn" href="<?= ROOTPATH ?>/migrate/activity-forms"><?= 'Migrate activity forms' ?></a>
+        </div>
+    <?php }
+    include BASEPATH . "/pages/admin/form-builder.php";
+    include BASEPATH . "/footer.php";
+}, 'login');
+
+
+
+Route::get('/admin/infrastructures/fields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/InfrastructureForms.php';
+    $config = InfrastructureForms::builder();
+    $fields = InfrastructureForms::fields($osiris);
+    $name = t('common.infrastructures');
+    $type = ['id' => 'infrastructure-fields', 'name' => $name];
+    $color = '#000000';
+    $copy = false;
+    $breadcrumb = [['name' => t('common.settings'), 'path' => '/admin'], ['name' => t('common.data_model'), 'path' => '/admin/data-model'], ['name' => $name]];
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/pages/admin/form-builder.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
+
+Route::post('/crud/admin/infrastructuresFields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/InfrastructureForms.php';
+    $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
+    $fields = $schema['items'] ?? null;
+    if (!is_array($fields) || !array_is_list($fields)) return abortwith(400, t('error.no_values'));
+    $config = InfrastructureForms::builder();
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+
+    $osiris->adminGeneral->updateOne(['id' => 'infrastructure-fields'], ['$set' => ['fields' => $fields]], ['upsert' => true]);
+    header('Location: ' . ROOTPATH . '/admin/data-model#infrastructures');
+}, 'login');
+
+Route::get('/admin/events/fields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/EventForms.php';
+    $config = EventForms::builder();
+    $fields = EventForms::fields($osiris);
+    $name = t('common.events');
+    $type = ['id' => 'event-fields', 'name' => $name];
+    $color = '#000000';
+    $copy = false;
+    $breadcrumb = [['name' => t('common.settings'), 'path' => '/admin'], ['name' => t('common.data_model'), 'path' => '/admin/data-model'], ['name' => $name]];
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/pages/admin/form-builder.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
+
+Route::post('/crud/admin/eventsFields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/EventForms.php';
+    $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
+    $fields = $schema['items'] ?? null;
+    if (!is_array($fields) || !array_is_list($fields)) return abortwith(400, t('error.no_values'));
+    $config = EventForms::builder();
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+
+    $osiris->adminGeneral->updateOne(['id' => 'event-fields'], ['$set' => ['fields' => $fields]], ['upsert' => true]);
+    header('Location: ' . ROOTPATH . '/admin/data-model#events');
+}, 'login');
+
+Route::get('/admin/deadlines/fields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/DeadlineForms.php';
+    $config = DeadlineForms::builder();
+    $fields = DeadlineForms::fields($osiris);
+    $name = t('common.deadlines');
+    $type = ['id' => 'deadline-fields', 'name' => $name];
+    $color = '#000000';
+    $copy = false;
+    $breadcrumb = [['name' => t('common.settings'), 'path' => '/admin'], ['name' => t('common.data_model'), 'path' => '/admin/data-model'], ['name' => $name]];
+    include BASEPATH . '/header.php';
+    include BASEPATH . '/pages/admin/form-builder.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
+
+Route::post('/crud/admin/deadlinesFields', function () {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) return abortwith(403, t('error.admin_no_permission'));
+    require_once BASEPATH . '/php/DeadlineForms.php';
+    $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
+    $fields = $schema['items'] ?? null;
+    if (!is_array($fields) || !array_is_list($fields)) return abortwith(400, t('error.no_values'));
+    $config = DeadlineForms::builder();
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+
+    $osiris->adminGeneral->updateOne(['id' => 'deadline-fields'], ['$set' => ['fields' => $fields]], ['upsert' => true]);
+    header('Location: ' . ROOTPATH . '/admin/data-model#deadlines');
+}, 'login');
+
+Route::get('/admin/initiatives/fields', function () {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+
+    require_once BASEPATH . '/php/Initiatives.php';
+    $type = $osiris->adminGeneral->findOne(['id' => 'initiative-fields']);
+    if (empty($type)) {
+        $type = [
+            'id' => 'initiative-fields',
+            'name' => 'Initiatives',
+            'name_de' => 'Initiativen',
+            'fields' => []
+        ];
+    }
+    $fields = Initiatives::fields($osiris);
+
+    $name = t('common.initiatives');
+
+    $color = '#000000';
+    $copy = false;
+
+    include_once BASEPATH . "/php/FormBuilder.php";
+    $config = new FormBuilder(
+        entityLabel: $name,
+        redirectUrl: ROOTPATH . '/crud/admin/initiativesFields',
+        entity: 'initiatives',
+        backUrl: ROOTPATH . '/admin/data-model',
+        systemFields: FormBuilder::INITIATIVE_SYSTEM_FIELDS
+    );
+
+    $breadcrumb = [
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.data_model'), 'path' => "/admin/data-model"],
+        ['name' => t('common.initiatives')]
     ];
 
     global $form;
@@ -191,17 +361,18 @@ Route::get('/admin/types/(.*)/fields', function ($id) {
     include BASEPATH . "/footer.php";
 }, 'login');
 
+
 Route::get('/admin/doi-mappings', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Activities", "Aktivitäten"), 'path' => "/admin/categories"],
-        ['name' => lang("DOI Mappings", "DOI Zuordnungen")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.activities'), 'path' => "/admin/categories"],
+        ['name' => t('admin.doi_mappings')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/doi-mappings.php";
@@ -211,13 +382,13 @@ Route::get('/admin/doi-mappings', function () {
 Route::get('/admin/categories', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Activities", "Aktivitäten")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.activities')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/categories.php";
@@ -227,14 +398,14 @@ Route::get('/admin/categories', function () {
 Route::get('/admin/categories/new', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $user = $_SESSION['username'];
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Activities", "Aktivitäten"), 'path' => "/admin/categories"],
-        ['name' => lang("New", "Neu")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.activities'), 'path' => "/admin/categories"],
+        ['name' => t('common.new')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/category.php";
@@ -245,7 +416,7 @@ Route::get('/admin/categories/new', function () {
 Route::get('/admin/categories/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $user = $_SESSION['username'];
@@ -256,12 +427,12 @@ Route::get('/admin/categories/(.*)', function ($id) {
         $category = $osiris->adminCategories->findOne(['id' => intval($id)]);
     }
     if (empty($category)) {
-        abortwith(404, lang("Category", "Kategorie"), "/admin/categories");
+        abortwith(404, t('common.category'), "/admin/categories");
     }
     $name = lang($category['name'], $category['name_de']);
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Activities", "Aktivitäten"), 'path' => "/admin/categories"],
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.activities'), 'path' => "/admin/categories"],
         ['name' => $name]
     ];
 
@@ -278,15 +449,15 @@ Route::get('/admin/categories/(.*)', function ($id) {
 Route::get('/admin/types/new', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $user = $_SESSION['username'];
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Activities", "Aktivitäten"), 'path' => "/admin/categories"],
-        ['name' => lang("New Type", "Neuer Typ")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.activities'), 'path' => "/admin/categories"],
+        ['name' => t('admin.new_type')]
     ];
     $t = $_GET['parent'] ?? '';
     $st = $t;
@@ -296,11 +467,11 @@ Route::get('/admin/types/new', function () {
         "name" => '',
         "name_de" => '',
         "new" => true,
-        "modules" => [
-            "title",
-            "authors",
-            "date"
-        ],
+        "fields" => array_map(fn($id) => [
+            'id' => $id,
+            'type' => 'field',
+            'props' => ['required' => true],
+        ], ['title', 'authors', 'date']),
         "template" => [
             "print" => "{authors} ({year}) {title}.",
             "title" => "{title}",
@@ -317,18 +488,60 @@ Route::get('/admin/types/new', function () {
 }, 'login');
 
 
+Route::get('/admin/types/(.*)/copy', function ($id) {
+    // just prefill the form
 
-Route::get('/admin/types/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $user = $_SESSION['username'];
 
     $type = $osiris->adminTypes->findOne(['id' => $id]);
     if (empty($type)) {
-        abortwith(404, lang("Type", "Typ"), "/admin/categories");
+        abortwith(404, t('common.type'), "/admin/categories");
+    }
+    $name = lang($type['name'], $type['name_de']);
+
+    $t = $type['parent'];
+    $parent = $osiris->adminCategories->findOne(['id' => $t]);
+    $color = $parent['color'] ?? '#000000';
+    $st = $type['id'] . '-copy';
+    $submember = [];
+
+    $breadcrumb = [
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.activities'), 'path' => "/admin/categories"],
+        ['name' => t('admin.copy_of_name', ['name' => lang($parent['name'], $parent['name_de'] ?? null)]), 'path' => "/admin/categories/" . $t],
+        ['name' => $name]
+    ];
+
+    global $form;
+    $form = DB::doc2Arr($type);
+    unset($form['_id']);
+    unset($type['_id']);
+    $form['id'] = $st;
+    $type['id'] = $st;
+    $copy = $id;
+
+    include BASEPATH . "/header.php";
+    include BASEPATH . "/pages/admin/category-type.php";
+    include BASEPATH . "/footer.php";
+}, 'login');
+
+
+Route::get('/admin/types/(.*)', function ($id) {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+
+    $user = $_SESSION['username'];
+
+    $type = $osiris->adminTypes->findOne(['id' => $id]);
+    if (empty($type)) {
+        abortwith(404, t('common.type'), "/admin/categories");
     }
     $name = lang($type['name'], $type['name_de']);
 
@@ -339,8 +552,8 @@ Route::get('/admin/types/(.*)', function ($id) {
     $submember = $osiris->activities->count(['type' => $t, 'subtype' => $st]);
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Activities", "Aktivitäten"), 'path' => "/admin/categories"],
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.activities'), 'path' => "/admin/categories"],
         ['name' => lang($parent['name'], $parent['name_de']), 'path' => "/admin/categories/" . $t],
         ['name' => $name]
     ];
@@ -364,7 +577,7 @@ Route::get('/settings/activities', function () {
         $type = $osiris->adminTypes->findOne(['parent' => $t]);
     }
     if (empty($type)) {
-        echo return_rest(['error' => lang('Type not found. Please select the correct type manually.', 'Typ nicht gefunden. Bitte wähle den korrekten Typ manuell aus.')]);
+        echo return_rest(['error' => t('admin.type_not_found_please_select_the_correct_type_manually')]);
         die();
     }
     $parent = $osiris->adminCategories->findone(['id' => $type['parent']]);
@@ -378,15 +591,15 @@ Route::get('/settings/activities', function () {
 Route::get('/admin/vocabulary', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     include_once BASEPATH . "/php/Vocabulary.php";
     $Vocabulary = new Vocabulary();
     $vocabularies = $Vocabulary->getVocabularies();
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Vocabulary", "Vokabular")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.vocabulary')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/vocabulary.php";
@@ -396,18 +609,18 @@ Route::get('/admin/vocabulary', function () {
 Route::get('/admin/vocabulary/([a-z\-_]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     include_once BASEPATH . "/php/Vocabulary.php";
     $Vocabulary = new Vocabulary();
     $vocab = $Vocabulary->getVocabulary($id);
     if (empty($vocab)) {
-        abortwith(404, lang("Vocabulary", "Vokabular"), "/admin/vocabulary");
+        abortwith(404, t('common.vocabulary'), "/admin/vocabulary");
     }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Vocabulary", "Vokabular"), 'path' => '/admin/vocabulary'],
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.vocabulary'), 'path' => '/admin/vocabulary'],
         ['name' => lang($vocab['name'], $vocab['name_de'] ?? null)]
     ];
     include BASEPATH . "/header.php";
@@ -434,8 +647,6 @@ Route::get('/settings/modules', function () {
     if (isset($_GET['type']) && !empty($_GET['type'])) {
         // new in 1.5.1
         $Modules->print_form($_GET['type']);
-    } else if (isset($_GET['modules'])) {
-        $Modules->print_modules($_GET['modules']);
     }
 });
 
@@ -444,44 +655,30 @@ Route::get('/settings/modules', function () {
 Route::get('/admin/persons', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Persons", "Personen")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.persons')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/persons.php";
     include BASEPATH . "/footer.php";
 }, 'login');
 
-Route::get('/admin/infrastructures', function () {
-    include_once BASEPATH . "/php/init.php";
-    if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
-    }
-
-    $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Infrastructures", "Infrastrukturen")]
-    ];
-    include BASEPATH . "/header.php";
-    include BASEPATH . "/pages/admin/infrastructures.php";
-    include BASEPATH . "/footer.php";
-}, 'login');
 
 
 Route::get('/admin/projects', function () {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Project.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Projects", "Projekte")]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.projects')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/projects.php";
@@ -489,11 +686,61 @@ Route::get('/admin/projects', function () {
 }, 'login');
 
 
+Route::get('/admin/projects/([^/]+)/fields/(draft|proposed|approved|rejected|project)', function ($id, $phase) {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) {
+        return abortwith(403, t('error.admin_no_permission'), '/');
+    }
+    include_once BASEPATH . '/php/Project.php';
+    include_once BASEPATH . '/php/ProjectForms.php';
+    $project = $osiris->adminProjects->findOne(['id' => $id]);
+    if (empty($project)) return abortwith(404, t('admin.project_type'), '/admin/projects');
+    $phaseDefinition = ProjectForms::phase($project, $phase);
+    if (!$phaseDefinition) return abortwith(404, t('admin.unknown_project_phase'), '/admin/projects/2/' . rawurlencode($id));
+    $config = ProjectForms::builder($project, $phase);
+    $fields = ProjectForms::fields($project, $phase, (new Project())->FIELDS);
+    $unavailable = ProjectForms::unavailable($fields, $config);
+    $builderUrl = ROOTPATH . '/admin/projects/' . rawurlencode($id) . '/fields/' . $phase;
+    $type = DB::doc2Arr($project);
+    $type['name'] = $config->entityLabel;
+    $type['name_de'] = $config->entityLabel;
+    $color = $project['color'] ?? '#008083';
+    $copy = false;
+    global $form;
+    $form = $type;
+    include BASEPATH . '/header.php';
+    if (isset($_GET['overview'])) include BASEPATH . '/pages/admin/project-field-overview.php';
+    else include BASEPATH . '/pages/admin/project-form.php';
+    include BASEPATH . '/footer.php';
+}, 'login');
+
+Route::post('/crud/admin/projects/fields/([^/]+)/(draft|proposed|approved|rejected|project)', function ($id, $phase) {
+    include_once BASEPATH . '/php/init.php';
+    if (!$Settings->hasPermission('admin.see')) {
+        return abortwith(403, t('error.admin_no_permission'), '/');
+    }
+    include_once BASEPATH . '/php/ProjectForms.php';
+    $project = $osiris->adminProjects->findOne(['id' => $id]);
+    if (empty($project)) return abortwith(404, t('admin.project_type'), '/admin/projects');
+    if (!ProjectForms::phase($project, $phase)) {
+        return abortwith(404, t('admin.unknown_project_phase'), '/admin/projects/2/' . rawurlencode($id));
+    }
+    $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
+    if (!is_array($schema) || !is_array($schema['items'] ?? null)) {
+        return abortwith(400, t('admin.invalid_form_schema'));
+    }
+    $errors = ProjectForms::save($osiris->adminProjects, $project, $phase, $schema['items']);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+    $_SESSION['msg'] = t('admin.form_updated');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/projects/2/' . rawurlencode($id));
+}, 'login');
+
 Route::get('/admin/projects/([123])/(.*)', function ($stage, $id) {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Project.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     if (DB::is_ObjectID($id)) {
@@ -509,8 +756,8 @@ Route::get('/admin/projects/([123])/(.*)', function ($stage, $id) {
     $type = $project['id'];
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Projects", "Projekte"), 'path' => '/admin/projects'],
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.projects'), 'path' => '/admin/projects'],
         ['name' => $type . ' - ' . $stage . '/2']
     ];
     include BASEPATH . "/header.php";
@@ -523,7 +770,7 @@ Route::get('/admin/projects/new', function () {
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Project.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $stage = 1;
@@ -531,9 +778,9 @@ Route::get('/admin/projects/new', function () {
     $type = null;
 
     $breadcrumb = [
-        ['name' => lang('Settings', 'Einstellungen'), 'path' => '/admin'],
-        ['name' => lang("Projects", "Projekte"), 'path' => '/admin/projects'],
-        ['name' => lang('New project type', 'Neuer Projekttyp') . ' - ' . $stage . '/2']
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.projects'), 'path' => '/admin/projects'],
+        ['name' => t('admin.new_project_type') . ' - ' . $stage . '/2']
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/project.php";
@@ -543,10 +790,27 @@ Route::get('/admin/projects/new', function () {
 
 
 
+Route::get('/admin/resource-hub-image-map', function () {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+
+    $breadcrumb = [
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.resource_hub'), 'path' => '/admin/resource-hub'],
+        ['name' => t('admin.arrange_image_map')],
+    ];
+    include BASEPATH . "/header.php";
+    include BASEPATH . "/pages/admin/resource-hub-image-map.php";
+    include BASEPATH . "/footer.php";
+}, 'login');
+
+
 Route::get('/admin/phpinfo', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     function getPhpinfo()
     {
@@ -562,8 +826,8 @@ Route::get('/admin/phpinfo', function () {
     }
 
     $breadcrumb = [
-        ['name' => lang("Settings", "Einstellungen"), 'path' => '/admin'],
-        ['name' => lang('PHP Info', 'PHP Info')]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('admin.php_info')]
     ];
     $phpinfo = getPhpinfo();
     include BASEPATH . "/header.php";
@@ -576,11 +840,11 @@ Route::get('/admin/phpinfo', function () {
 Route::get('/admin/osirisinfo', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     $breadcrumb = [
-        ['name' => lang("Settings", "Einstellungen"), 'path' => '/admin'],
-        ['name' => lang('OSIRIS Info', 'OSIRIS Info')]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('common.osiris_info')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/admin/osiris-info.php";
@@ -588,17 +852,87 @@ Route::get('/admin/osirisinfo', function () {
 }, 'login');
 
 
+Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+    $breadcrumb = [
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => t('admin.languages'), 'path' => '/admin/languages'],
+        ['name' => t('common.lang_' . $lang)]
+    ];
+
+    include BASEPATH . "/header.php";
+    include_once BASEPATH . '/header-editor.php';
+    include BASEPATH . "/pages/admin/language-override.php";
+    include BASEPATH . "/footer.php";
+}, 'login');
+
+Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+
+    require_once BASEPATH . '/php/LanguageOverrides.php';
+    $overrides = new LanguageOverrides($osiris, BASEPATH . '/lang');
+    $redirect = ROOTPATH . '/admin/language-override/' . $lang;
+
+    try {
+        $submittedToken = (string) ($_POST['csrf_token'] ?? '');
+        $sessionToken = (string) ($_SESSION['language_override_csrf'] ?? '');
+        if ($sessionToken === '' || !hash_equals($sessionToken, $submittedToken)) {
+            throw new InvalidArgumentException('language_override_invalid_data');
+        }
+        if (isset($_POST['delete'])) {
+            $key = (string) $_POST['delete'];
+            if (!isset($overrides->catalogue($lang)[$key])) {
+                throw new InvalidArgumentException('language_override_unknown_key');
+            }
+            $overrides->delete($lang, $key);
+            $_SESSION['msg'] = t('admin.language_override_removed');
+        } else {
+            $values = $_POST['overrides'] ?? [];
+            if (!is_array($values)) {
+                throw new InvalidArgumentException('language_override_invalid_data');
+            }
+            foreach ($values as $key => $value) {
+                if (!is_string($key) || !is_string($value)) {
+                    throw new InvalidArgumentException('language_override_invalid_data');
+                }
+                $overrides->save($lang, $key, $value, (string) ($_SESSION['username'] ?? ''));
+            }
+            $_SESSION['msg'] = t('admin.language_overrides_saved');
+        }
+        $_SESSION['msg_type'] = 'success';
+    } catch (InvalidArgumentException $exception) {
+        $_SESSION['msg'] = t('admin.' . $exception->getMessage());
+        $_SESSION['msg_type'] = 'error';
+    } catch (Throwable $exception) {
+        error_log($exception->getMessage());
+        $_SESSION['msg'] = t('admin.language_overrides_could_not_be_saved');
+        $_SESSION['msg_type'] = 'error';
+    }
+
+    header('Location: ' . $redirect);
+    die;
+}, 'login');
+
 Route::get('/admin/(.*)', function ($path) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     $breadcrumb = [
-        ['name' => lang("Settings", "Einstellungen"), 'path' => '/admin'],
-        ['name' => lang(ucfirst($path), ucfirst($path))]
+        ['name' => t('common.settings'), 'path' => '/admin'],
+        ['name' => ucfirst($path)]
     ];
     if (!file_exists(BASEPATH . "/pages/admin/$path.php")) {
-        abortwith(404, lang("Settings", "Einstellungen"), "/admin");
+        abortwith(404, t('common.settings'), "/admin");
+    }
+    if ($path === 'api-clients') {
+        header('Cache-Control: no-store');
     }
     include BASEPATH . "/header.php";
     $affiliation = $Settings->get('affiliation_details');
@@ -614,10 +948,337 @@ Route::get('/admin/(.*)', function ($path) {
  * CRUD routes
  */
 
+Route::post('/crud/admin/api-clients/create', function () {
+    include_once BASEPATH . "/php/init.php";
+    include_once BASEPATH . "/php/ApiClient.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+
+    $name = trim(strip_tags((string) ($_POST['name'] ?? '')));
+    $description = trim(strip_tags((string) ($_POST['description'] ?? '')));
+    $surfaces = ApiClient::filterSurfaces($_POST['surfaces'] ?? []);
+    $scopes = ApiClient::filterScopes($_POST['scopes'] ?? []);
+    $expiresAt = trim((string) ($_POST['expires_at'] ?? '')) ?: null;
+    if ($name === '' || mb_strlen($name) > 200 || empty($surfaces) || empty($scopes)) {
+        $_SESSION['msg'] = t('admin.please_provide_a_name_and_select_at_least_one_api_area_and_permission');
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/admin/api-clients');
+        die();
+    }
+    if ($expiresAt !== null) {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $expiresAt);
+        if ($date === false || $date->format('Y-m-d') !== $expiresAt) {
+            $_SESSION['msg'] = t('admin.the_expiration_date_is_invalid');
+            $_SESSION['msg_type'] = 'error';
+            header('Location: ' . ROOTPATH . '/admin/api-clients');
+            die();
+        }
+    }
+
+    $clients = new ApiClient($osiris);
+    $credentials = $clients->create(
+        mb_substr($name, 0, 200),
+        mb_substr($description, 0, 1000),
+        $surfaces,
+        $scopes,
+        $expiresAt,
+        $_SESSION['username'] ?? ''
+    );
+    $_SESSION['api_client_credentials'] = $credentials;
+    $_SESSION['msg'] = t('admin.api_client_created_copy_the_secret_now_it_will_not_be_shown_again');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/api-clients');
+    die();
+}, 'login');
+
+Route::post('/crud/admin/api-clients/update/([a-z0-9_]+)', function ($clientId) {
+    include_once BASEPATH . "/php/init.php";
+    include_once BASEPATH . "/php/ApiClient.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+    $name = trim(strip_tags((string) ($_POST['name'] ?? '')));
+    $surfaces = ApiClient::filterSurfaces($_POST['surfaces'] ?? []);
+    $scopes = ApiClient::filterScopes($_POST['scopes'] ?? []);
+    $expiresAt = trim((string) ($_POST['expires_at'] ?? '')) ?: null;
+    if ($name === '' || empty($surfaces) || empty($scopes)) {
+        $_SESSION['msg'] = t('admin.name_api_area_and_permissions_are_required');
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/admin/api-clients');
+        die();
+    }
+    if ($expiresAt !== null) {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $expiresAt);
+        if ($date === false || $date->format('Y-m-d') !== $expiresAt) {
+            $_SESSION['msg'] = t('admin.the_expiration_date_is_invalid');
+            $_SESSION['msg_type'] = 'error';
+            header('Location: ' . ROOTPATH . '/admin/api-clients');
+            die();
+        }
+    }
+    $osiris->apiClients->updateOne(
+        ['client_id' => $clientId],
+        ['$set' => [
+            'name' => mb_substr($name, 0, 200),
+            'description' => mb_substr(trim(strip_tags((string) ($_POST['description'] ?? ''))), 0, 1000) ?: null,
+            'surfaces' => $surfaces,
+            'scopes' => $scopes,
+            'expires_at' => $expiresAt,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_by' => $_SESSION['username'] ?? null,
+        ]]
+    );
+    $_SESSION['msg'] = t('admin.api_client_updated');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/api-clients');
+    die();
+}, 'login');
+
+Route::post('/crud/admin/api-clients/toggle/([a-z0-9_]+)', function ($clientId) {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+    $enabled = filter_var($_POST['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    $osiris->apiClients->updateOne(
+        ['client_id' => $clientId],
+        ['$set' => [
+            'enabled' => $enabled,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'updated_by' => $_SESSION['username'] ?? null,
+        ]]
+    );
+    $_SESSION['msg'] = $enabled
+        ? t('admin.api_client_enabled')
+        : t('admin.api_client_disabled');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/api-clients');
+    die();
+}, 'login');
+
+Route::post('/crud/admin/api-clients/rotate/([a-z0-9_]+)', function ($clientId) {
+    include_once BASEPATH . "/php/init.php";
+    include_once BASEPATH . "/php/ApiClient.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+    $clients = new ApiClient($osiris);
+    $secret = $clients->rotate($clientId);
+    if ($secret === null) {
+        abortwith(404, t('admin.api_client'), '/admin/api-clients');
+    }
+    $_SESSION['api_client_credentials'] = ['client_id' => $clientId, 'secret' => $secret];
+    $_SESSION['msg'] = t('admin.the_api_secret_was_rotated_the_previous_secret_is_no_longer_valid');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/api-clients');
+    die();
+}, 'login');
+
+Route::post('/crud/admin/api-clients/delete/([a-z0-9_]+)', function ($clientId) {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+    $osiris->apiClients->deleteOne(['client_id' => $clientId]);
+    $_SESSION['msg'] = t('admin.api_client_deleted');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/api-clients');
+    die();
+}, 'login');
+
+function redirectFromResourceHubImage(string $message, string $type = 'error'): void
+{
+    $_SESSION['msg'] = $message;
+    $_SESSION['msg_type'] = $type;
+    header('Location: ' . ROOTPATH . '/admin/resource-hub#image-map-configuration');
+    die;
+}
+
+Route::post('/crud/admin/resource-hub/image', function () {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('admin.you_do_not_have_permission_to_manage_the_resource_hub'), '/', t('navigation.go_back_home'));
+    }
+
+    $file = $_FILES['image'] ?? null;
+    if ($file === null || $file['error'] !== UPLOAD_ERR_OK) {
+        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        $message = match ($error) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => t('admin.the_image_is_too_large_a_maximum_of_10_mb_is_allowed'),
+            UPLOAD_ERR_PARTIAL => t('common.the_image_was_only_partially_uploaded'),
+            UPLOAD_ERR_NO_TMP_DIR => t('common.the_temporary_upload_directory_is_missing'),
+            UPLOAD_ERR_CANT_WRITE => t('common.the_image_could_not_be_written_to_disk'),
+            UPLOAD_ERR_EXTENSION => t('common.a_php_extension_stopped_the_upload'),
+            default => t('admin.please_select_an_image_to_upload'),
+        };
+        redirectFromResourceHubImage($message);
+    }
+
+    if ((int) $file['size'] > 10 * 1024 * 1024) {
+        redirectFromResourceHubImage(t('admin.the_image_is_too_large_a_maximum_of_10_mb_is_allowed'));
+    }
+
+    $allowedMimeTypes = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $dimensions = @getimagesize($file['tmp_name']);
+    if ($dimensions === false || !isset($allowedMimeTypes[$mime])) {
+        redirectFromResourceHubImage(t('common.only_jpeg_png_and_webp_images_are_allowed'));
+    }
+
+    [$width, $height] = $dimensions;
+    if ($width < 1200 || $height < 600) {
+        redirectFromResourceHubImage(t('admin.the_image_is_too_small_it_must_be_at_least_1200_x_600_pixels'));
+    }
+    if ($width > 5000 || $height > 3000 || $width * $height > 15000000) {
+        redirectFromResourceHubImage(t('admin.the_image_is_too_large_it_may_be_no_larger_than_5000_x_3000_pixels_or_15_me'));
+    }
+    if ($width <= $height) {
+        redirectFromResourceHubImage(t('admin.please_use_a_landscape_image'));
+    }
+
+    $targetDirectory = BASEPATH . '/uploads/resource-hub';
+    if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0775, true)) {
+        redirectFromResourceHubImage(t('common.the_upload_directory_could_not_be_created'));
+    }
+
+    $extension = $allowedMimeTypes[$mime];
+    $filename = bin2hex(random_bytes(12)) . '.' . $extension;
+    $targetPath = $targetDirectory . '/' . $filename;
+    if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+        redirectFromResourceHubImage(t('common.the_image_could_not_be_saved'));
+    }
+
+    $settingsDocument = $osiris->adminGeneral->findOne(['key' => 'resource-hub']);
+    $settingsValue = DB::doc2Arr($settingsDocument['value'] ?? []);
+    $imageMap = DB::doc2Arr($settingsValue['image-map'] ?? []);
+    $oldImage = DB::doc2Arr($imageMap['image'] ?? []);
+
+    $image = [
+        'file' => 'resource-hub/' . $filename,
+        'mime' => $mime,
+        'width' => (int) $width,
+        'height' => (int) $height,
+        'size' => (int) $file['size'],
+        'uploaded' => date('Y-m-d H:i:s'),
+        'uploaded_by' => $_SESSION['username'] ?? null,
+    ];
+
+    try {
+        $osiris->adminGeneral->updateOne(
+            ['key' => 'resource-hub'],
+            ['$set' => ['value.image-map.image' => $image]],
+            ['upsert' => true]
+        );
+    } catch (Throwable $exception) {
+        @unlink($targetPath);
+        redirectFromResourceHubImage(t('admin.the_image_configuration_could_not_be_saved'));
+    }
+
+    $oldFile = (string) ($oldImage['file'] ?? '');
+    if (preg_match('#^resource-hub/[a-f0-9]{24}\.(jpg|png|webp)$#', $oldFile)) {
+        $oldPath = BASEPATH . '/uploads/' . $oldFile;
+        if ($oldPath !== $targetPath && is_file($oldPath)) @unlink($oldPath);
+    }
+
+    redirectFromResourceHubImage(t('admin.the_background_image_was_uploaded_successfully'), 'success');
+}, 'login');
+
+Route::post('/crud/admin/resource-hub/image/delete', function () {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('admin.you_do_not_have_permission_to_manage_the_resource_hub'), '/', t('navigation.go_back_home'));
+    }
+
+    $settingsDocument = $osiris->adminGeneral->findOne(['key' => 'resource-hub']);
+    $settingsValue = DB::doc2Arr($settingsDocument['value'] ?? []);
+    $imageMap = DB::doc2Arr($settingsValue['image-map'] ?? []);
+    $image = DB::doc2Arr($imageMap['image'] ?? []);
+
+    try {
+        $osiris->adminGeneral->updateOne(
+            ['key' => 'resource-hub'],
+            ['$unset' => ['value.image-map.image' => true]]
+        );
+    } catch (Throwable $exception) {
+        redirectFromResourceHubImage(t('admin.the_image_configuration_could_not_be_removed'));
+    }
+
+    $file = (string) ($image['file'] ?? '');
+    if (preg_match('#^resource-hub/[a-f0-9]{24}\.(jpg|png|webp)$#', $file)) {
+        $path = BASEPATH . '/uploads/' . $file;
+        if (is_file($path)) @unlink($path);
+    }
+
+    redirectFromResourceHubImage(t('admin.the_background_image_was_removed'), 'success');
+}, 'login');
+
+Route::post('/crud/admin/resource-hub/image-map', function () {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('admin.you_do_not_have_permission_to_manage_the_resource_hub'), '/', t('navigation.go_back_home'));
+    }
+
+    $settingsDocument = $osiris->adminGeneral->findOne(['key' => 'resource-hub']);
+    $settingsValue = DB::doc2Arr($settingsDocument['value'] ?? []);
+    $cards = DB::doc2Arr($settingsValue['cards'] ?? []);
+    $imageMap = DB::doc2Arr($settingsValue['image-map'] ?? []);
+    $image = DB::doc2Arr($imageMap['image'] ?? []);
+
+    if (empty($cards) || empty($image['file'])) {
+        $_SESSION['msg'] = t('admin.upload_a_background_image_and_create_at_least_one_card_first');
+        $_SESSION['msg_type'] = 'warning';
+        header('Location: ' . ROOTPATH . '/admin/resource-hub#image-map-configuration');
+        die;
+    }
+
+    $validCardIds = [];
+    foreach ($cards as $card) {
+        $card = DB::doc2Arr($card);
+        $cardId = (string) ($card['id'] ?? '');
+        if ($cardId !== '') $validCardIds[$cardId] = true;
+    }
+
+    $placements = [];
+    foreach (DB::doc2Arr($_POST['placements'] ?? []) as $cardId => $placement) {
+        if (!isset($validCardIds[$cardId])) continue;
+        $placement = DB::doc2Arr($placement);
+        if (!isset($placement['x'], $placement['y']) || !is_numeric($placement['x']) || !is_numeric($placement['y'])) continue;
+
+        $x = round((float) $placement['x'], 2);
+        $y = round((float) $placement['y'], 2);
+        if ($x < 0 || $x > 100 || $y < 0 || $y > 100) continue;
+
+        $placements[$cardId] = ['x' => $x, 'y' => $y];
+    }
+
+    try {
+        $osiris->adminGeneral->updateOne(
+            ['key' => 'resource-hub'],
+            ['$set' => ['value.image-map.placements' => $placements]],
+            ['upsert' => true]
+        );
+    } catch (Throwable $exception) {
+        $_SESSION['msg'] = t('admin.the_card_positions_could_not_be_saved');
+        $_SESSION['msg_type'] = 'error';
+        header('Location: ' . ROOTPATH . '/admin/resource-hub-image-map');
+        die;
+    }
+
+    $_SESSION['msg'] = t('admin.the_card_positions_were_saved');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/resource-hub-image-map');
+    die;
+}, 'login');
+
 Route::post('/crud/admin/general', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $msg = 'settings-saved';
@@ -660,7 +1321,7 @@ Route::post('/crud/admin/general', function () {
                     $value['image-map'] = $imageMap;
                 }
             }
-            if ($key === 'orcid' && is_array($value) && array_key_exists('client_secret', $value) && str_starts_with($value['client_secret'], '****')){
+            if ($key === 'orcid' && is_array($value) && array_key_exists('client_secret', $value) && str_starts_with($value['client_secret'], '****')) {
                 $current = $osiris->adminGeneral->findOne(['key' => 'orcid']);
                 $currentValue = DB::doc2Arr($current['value'] ?? []);
                 if (isset($currentValue['client_secret']) && !empty($currentValue['client_secret'])) {
@@ -726,15 +1387,23 @@ Route::post('/crud/admin/general', function () {
             $staff['free'] = boolval($_POST['staff']['free']);
         }
         if (isset($_POST['staff']['positions']) && !empty($_POST['staff']['positions'])) {
-            $en = $_POST['staff']['positions'];
-            $de = $_POST['staff']['positions_de'] ?? $en;
-
             $staff['positions'] = [];
-            foreach ($en as $i => $e) {
-                $staff['positions'][] = [
-                    $e,
-                    $de[$i] ?? $e
-                ];
+            $languages = array_values(array_unique(array_merge(
+                [OSIRIS_BASE_LANGUAGE],
+                $Settings->contentLanguages()
+            )));
+            foreach ($_POST['staff']['positions'] as $position) {
+                if (!is_array($position)) continue;
+                $translations = [];
+                foreach ($languages as $language) {
+                    $value = $position[$language] ?? null;
+                    if (!is_string($value) && !is_numeric($value)) continue;
+                    $value = trim((string) $value);
+                    if ($value !== '') $translations[$language] = $value;
+                }
+                if (!empty($translations[OSIRIS_BASE_LANGUAGE])) {
+                    $staff['positions'][] = $translations;
+                }
             }
         }
         $osiris->adminGeneral->deleteOne(['key' => 'staff']);
@@ -752,17 +1421,17 @@ Route::post('/crud/admin/general', function () {
 
         if ($_FILES['logo']['error'] != UPLOAD_ERR_OK) {
             $msg = match ($_FILES['logo']['error']) {
-                1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-                2 => lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt."),
-                3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-                4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-                6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-                7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-                8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-                default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+                1 => t('error.file_upload_exceeds_limit'),
+                2 => t('error.file_upload_too_large', replace: ['max' => '16 MB']),
+                3 => t('error.file_partially_uploaded'),
+                4 => t('error.no_file_uploaded'),
+                6 => t('error.file_upload_missing_temp'),
+                7 => t('error.file_upload_write_failed'),
+                8 => t('error.file_upload_stopped'),
+                default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
             };
         } else if ($filesize > 2000000) {
-            $msg = lang("File is too big: max 2 MB is allowed.", "Die Datei ist zu groß: maximal 2 MB sind erlaubt.");
+            $msg = t('error.file_too_big_max_2MB');
         } else {
             $val = new MongoDB\BSON\Binary(file_get_contents($_FILES["logo"]["tmp_name"]), MongoDB\BSON\Binary::TYPE_GENERIC);
             // first: delete logo, then: insert new one
@@ -778,7 +1447,7 @@ Route::post('/crud/admin/general', function () {
         $_SESSION['msg'] = $msg;
         $_SESSION['msg_type'] = 'error';
     } else {
-        $_SESSION['msg'] = lang('Settings saved successfully.', 'Einstellungen erfolgreich gespeichert.');
+        $_SESSION['msg'] = t('admin.settings_saved_successfully');
         $_SESSION['msg_type'] = 'success';
     }
 
@@ -794,7 +1463,7 @@ Route::post('/crud/admin/general', function () {
 Route::post('/crud/admin/roles', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     if (isset($_POST['values'])) {
@@ -829,7 +1498,7 @@ Route::post('/crud/admin/roles', function () {
         ]);
     }
 
-    $_SESSION['msg'] = lang('Settings saved successfully.', 'Einstellungen erfolgreich gespeichert.');
+    $_SESSION['msg'] = t('admin.settings_saved_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/admin/roles");
 }, 'login');
@@ -838,12 +1507,12 @@ Route::post('/crud/admin/roles', function () {
 Route::post('/crud/admin/update-user-roles', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $roles = $_POST['roles'] ?? [];
     if (empty($roles) || !is_array($roles)) {
-        $_SESSION['msg'] = lang('No roles provided.', 'Keine Rollen angegeben.');
+        $_SESSION['msg'] = t('admin.no_roles_provided');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/admin/roles/distribute");
         die;
@@ -862,7 +1531,7 @@ Route::post('/crud/admin/update-user-roles', function () {
             ['$set' => ['roles' => array_map('strtolower', $r)]]
         );
     }
-    $_SESSION['msg'] = lang('Roles updated successfully.', 'Rollen erfolgreich aktualisiert.');
+    $_SESSION['msg'] = t('admin.roles_updated_successfully');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/admin/roles/distribute");
     die;
@@ -872,7 +1541,7 @@ Route::post('/crud/admin/update-user-roles', function () {
 // Route::post('/crud/admin/features', function () {
 //     include_once BASEPATH . "/php/init.php";
 //     if (!$Settings->hasPermission('admin.see')) {
-//         abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+//         abortwith(403, lang('error.admin_no_permission'), "/", lang('navigation.go_back_home'));
 //     }
 
 
@@ -901,7 +1570,7 @@ Route::post('/crud/admin/update-user-roles', function () {
 //         }
 //     }
 
-//     $_SESSION['msg'] = lang('Settings saved successfully.', 'Einstellungen erfolgreich gespeichert.');
+//     $_SESSION['msg'] = lang('admin.settings_saved_successfully');
 //     $_SESSION['msg_type'] = 'success';
 //     header("Location: " . ROOTPATH . "/admin/general#features");
 // }, 'login');
@@ -910,10 +1579,10 @@ Route::post('/crud/admin/update-user-roles', function () {
 Route::post('/crud/(categories|types)/create', function ($col) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
     $values = validateValues($_POST['values'], $DB);
 
@@ -924,7 +1593,7 @@ Route::post('/crud/(categories|types)/create', function ($col) {
     } else {
         $collection = $osiris->adminTypes;
         if (!isset($values['parent'])) {
-            $_SESSION['msg'] = lang('Type must have a parent category.', 'Typ muss eine übergeordnete Kategorie haben.');
+            $_SESSION['msg'] = t('admin.type_must_have_a_parent_category');
             $_SESSION['msg_type'] = 'error';
             header("Location: " . ROOTPATH . "/types/new");
             die();
@@ -934,18 +1603,25 @@ Route::post('/crud/(categories|types)/create', function ($col) {
     // check if category ID already exists:
     $category_exist = $collection->findOne(['id' => $values['id']]);
     if (!empty($category_exist)) {
-        $_SESSION['msg'] = lang('Category ID does already exist.', 'Kategorie-ID existiert bereits.');
+        $_SESSION['msg'] = t('admin.category_id_does_already_exist');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/$col/new");
         die();
     }
 
-    // add fields
-    $values['modules'] = [
-        "title*",
-        "authors*",
-        "date*"
-    ];
+    if ($col === 'types') {
+        $values['fields'] = array_map(fn($id) => [
+            'id' => $id,
+            'type' => 'field',
+            'props' => ['required' => true],
+        ], ['title', 'authors', 'date']);
+        if (!empty($_POST['copy'])) {
+            $copy = $collection->findOne(['id' => $_POST['copy']]);
+            if (empty($copy['fields'])) return abortwith(409, 'This activity form has no usable migrated configuration. Run the activity form migration or configure the form below and save it. Existing activity data is preserved.');
+            $values['fields'] = DB::doc2Arr($copy['fields']);
+        }
+    }
+    unset($values['modules']);
 
     $insertOneResult  = $collection->insertOne($values);
     // $id = $insertOneResult->getInsertedId();
@@ -953,7 +1629,7 @@ Route::post('/crud/(categories|types)/create', function ($col) {
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
         $red = str_replace("*", $id, $_POST['redirect']);
-        $_SESSION['msg'] = lang('Category created successfully.', 'Kategorie erfolgreich erstellt.');
+        $_SESSION['msg'] = t('admin.category_created_successfully');
         $_SESSION['msg_type'] = 'success';
         header("Location: " . $red);
         die();
@@ -968,10 +1644,10 @@ Route::post('/crud/(categories|types)/create', function ($col) {
 Route::post('/crud/(categories|types)/update/([A-Za-z0-9]*)', function ($col, $id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     $values = validateValues($_POST['values'], $DB);
 
     // if (isset($values['upload'])) $values
@@ -1032,7 +1708,7 @@ Route::post('/crud/(categories|types)/update/([A-Za-z0-9]*)', function ($col, $i
     );
 
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang('Category updated successfully.', 'Kategorie erfolgreich aktualisiert.');
+        $_SESSION['msg'] = t('admin.category_updated_successfully');
         $_SESSION['msg_type'] = 'success';
         header("Location: " . $_POST['redirect']);
         die();
@@ -1047,7 +1723,7 @@ Route::post('/crud/(categories|types)/update/([A-Za-z0-9]*)', function ($col, $i
 Route::post('/crud/(categories|types)/delete/(.*)', function ($col, $id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     // select the right collection
@@ -1075,7 +1751,7 @@ Route::post('/crud/(categories|types)/delete/(.*)', function ($col, $id) {
 
     // addUserActivity('delete');
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
-        $_SESSION['msg'] = lang('Category deleted successfully.', 'Kategorie erfolgreich gelöscht.');
+        $_SESSION['msg'] = t('admin.category_deleted_successfully');
         $_SESSION['msg_type'] = 'success';
         header("Location: " . $_POST['redirect']);
         die();
@@ -1102,13 +1778,53 @@ Route::post('/crud/(categories|types)/update-order', function ($col) {
         );
     }
 
-    $_SESSION['msg'] = lang("Order updated", "Reihenfolge aktualisiert");
+    $_SESSION['msg'] = t('common.order_updated');
     $_SESSION['msg_type'] = 'success';
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
         header("Location: " . $_POST['redirect']);
         die();
     }
 });
+
+Route::post('/crud/admin/initiativesFields', function () {
+    include_once BASEPATH . "/php/init.php";
+    if (!$Settings->hasPermission('admin.see')) {
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
+    }
+    include_once BASEPATH . "/php/FormBuilder.php";
+
+    $schema = is_string($_POST['schema'] ?? null) ? json_decode($_POST['schema'], true) : null;
+    if (
+        !is_array($schema) || !isset($schema['items']) || !is_array($schema['items'])
+        || !array_is_list($schema['items'])
+    ) {
+        abortwith(400, t('admin.invalid_form_schema'));
+    }
+    $fields = $schema['items'];
+    foreach ($fields as $field) {
+        if (
+            !is_array($field) || !is_string($field['type'] ?? null)
+            || (isset($field['props']) && !is_array($field['props']))
+        ) {
+            abortwith(400, t('admin.invalid_form_schema'));
+        }
+    }
+    $config = new FormBuilder(t('common.initiatives'), '', entity: 'initiatives', systemFields: FormBuilder::INITIATIVE_SYSTEM_FIELDS);
+    $errors = $config->validateSchema($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
+    $osiris->adminGeneral->updateOne(
+        ['id' => 'initiative-fields'],
+        ['$set' => ['fields' => $fields], '$setOnInsert' => [
+            'name' => 'Initiatives',
+            'name_de' => 'Initiativen',
+        ]],
+        ['upsert' => true]
+    );
+    $_SESSION['msg'] = t('admin.form_updated');
+    $_SESSION['msg_type'] = 'success';
+    header('Location: ' . ROOTPATH . '/admin/initiatives/fields');
+    die();
+}, 'login');
 
 Route::post('/crud/admin/activity-fields', function () {
     include_once BASEPATH . "/php/init.php";
@@ -1127,28 +1843,15 @@ Route::post('/crud/admin/activity-fields', function () {
     if (empty($fields)) {
         die("No fields given.");
     }
-    $modules = [];
-    foreach ($fields as $field) {
-        if ($field['type'] != 'field' && $field['type'] != 'custom') {
-            // skip non-field types
-            continue;
-        }
-        $f = $field['id'];
-        if (isset($field['overrides']) && isset($field['overrides']['required']) && $field['overrides']['required']) {
-            $f .= '*';
-        }
-        $modules[] = $f;
-    }
-
+    include_once BASEPATH . '/php/FormBuilder.php';
+    $errors = FormBuilder::validateFields($fields);
+    if ($errors) return abortwith(400, e(implode(' ', $errors)));
     $osiris->adminTypes->updateOne(
         ['id' => $type],
-        ['$set' => [
-            'modules' => $modules,
-            'fields' => $fields
-        ]]
+        ['$set' => ['fields' => $fields], '$unset' => ['modules' => '']]
     );
     // redirect back
-    $_SESSION['msg'] = lang("Activity form has been updated", "Aktivitätsformular wurde aktualisiert");
+    $_SESSION['msg'] = t('admin.activity_form_has_been_updated');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/admin/types/$type/fields");
     die();
@@ -1163,14 +1866,14 @@ Route::post('/crud/admin/mail-test', function () {
 
     // include_once BASEPATH . "/php/mail.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $to = $_POST['email'];
 
     $msg = sendMail($to, 'OSIRIS Test Mail', 'This is a test mail from the OSIRIS system. If you received this mail, everything is set up correctly.');
     if ($msg === null) {
-        $msg = lang('Test mail sent successfully.', 'Testmail erfolgreich versendet.');
+        $msg = t('admin.test_mail_sent_successfully');
     }
     $_SESSION['msg'] = $msg;
     header("Location: " . ROOTPATH . "/admin/mail");
@@ -1182,11 +1885,11 @@ Route::post('/crud/admin/mail-test', function () {
 Route::post('/crud/admin/add-user', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     if ($osiris->persons->count(['username' => $_POST['username']]) > 0) {
-        $_SESSION['msg'] = lang("The username is already taken. Please try again.", "Der Nutzername ist bereits vergeben. Versuche es erneut.");
+        $_SESSION['msg'] = t('error.username_already_taken');
         $_SESSION['msg_type'] = 'error';
         include BASEPATH . "/header.php";
         $form = $_POST;
@@ -1196,6 +1899,29 @@ Route::post('/crud/admin/add-user', function () {
     }
 
     $person = $_POST['values'];
+    if (isset($person['position']) && is_array($person['position'])) {
+        $allowedLanguages = array_values(array_unique(array_merge(
+            [OSIRIS_BASE_LANGUAGE],
+            $Settings->contentLanguages()
+        )));
+        $person['position'] = array_filter(
+            $person['position'],
+            fn($value, $language) => in_array($language, $allowedLanguages, true)
+                && (is_string($value) || is_numeric($value))
+                && trim((string) $value) !== '',
+            ARRAY_FILTER_USE_BOTH
+        );
+    }
+    if (array_key_exists('position_vocabulary', $_POST)) {
+        $person['position'] = [];
+        $positionIndex = filter_var($_POST['position_vocabulary'], FILTER_VALIDATE_INT);
+        $staff = $Settings->get('staff');
+        $positions = DB::doc2Arr($staff['positions'] ?? []);
+        if ($positionIndex !== false && isset($positions[$positionIndex])) {
+            $position = DB::doc2Arr($positions[$positionIndex]);
+            if (is_array($position)) $person['position'] = $position;
+        }
+    }
     $person['username'] = $_POST['username'];
 
     $username = $person['username'];
@@ -1248,13 +1974,23 @@ Route::post('/crud/admin/add-user', function () {
     $person['is_active'] = true;
 
     $osiris->persons->insertOne($person);
+    include_once BASEPATH . "/php/Render.php";
+    renderCurrentUnits(['username' => $username]);
 
     if (isset($_POST['guestaccount'])) {
-        $_SESSION['msg'] = lang("Guest account <a href=\"" . ROOTPATH . "/profile/$username\">$person[displayname]</a> successfully created.", "Gastkonto <a href=\"" . ROOTPATH . "/profile/$username\">$person[displayname]</a> erfolgreich erstellt.");
+        $_SESSION['msg'] = t('admin.guest_account_created_successfully', replace: [
+            'rootpath' => ROOTPATH,
+            'username' => rawurlencode($username),
+            'displayname' => e($person['displayname']),
+        ]);
         $_SESSION['msg_type'] = 'success';
         header("Location: " . ROOTPATH . "/admin/guest-account");
     } else {
-        $_SESSION['msg'] = lang("User <a href=\"" . ROOTPATH . "/profile/$username\">$person[displayname]</a> successfully created.", "Benutzer <a href=\"" . ROOTPATH . "/profile/$username\">$person[displayname]</a> erfolgreich erstellt.");
+        $_SESSION['msg'] = t('admin.user_created_successfully', replace: [
+            'rootpath' => ROOTPATH,
+            'username' => rawurlencode($username),
+            'displayname' => e($person['displayname']),
+        ]);
         $_SESSION['msg_type'] = 'success';
         header("Location: " . ROOTPATH . "/admin/users");
     }
@@ -1264,10 +2000,10 @@ Route::post('/crud/admin/add-user', function () {
 Route::post('/crud/admin/projects/create', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
     $values = validateValues($_POST['values'], $DB);
 
@@ -1276,7 +2012,7 @@ Route::post('/crud/admin/projects/create', function () {
     // check if category ID already exists:
     $category_exist = $collection->findOne(['id' => $values['id']]);
     if (!empty($category_exist)) {
-        $_SESSION['msg'] = lang('Project ID does already exist.', 'Projekt-ID existiert bereits.');
+        $_SESSION['msg'] = t('admin.project_id_does_already_exist');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/admin/projects");
         die();
@@ -1286,7 +2022,7 @@ Route::post('/crud/admin/projects/create', function () {
     // $id = $insertOneResult->getInsertedId();
     $id = $values['id'];
 
-    $_SESSION['msg'] = lang("Project <q>$id</q> successfully created.", "Projekt <q>$id</q> erfolgreich erstellt.");
+    $_SESSION['msg'] = t('admin.project_id_successfully_created', replace: ['id' => $id]);
     header("Location: " . ROOTPATH . "/admin/projects/2/$id");
     die();
 });
@@ -1295,7 +2031,7 @@ Route::post('/crud/admin/projects/create', function () {
 Route::post('/crud/admin/guest-account/update', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     if (!isset($_POST['username'])) die("no username given");
     $valid_until = $_POST['valid_until'] ?? null;
@@ -1306,7 +2042,11 @@ Route::post('/crud/admin/guest-account/update', function () {
         ]]
     );
 
-    $_SESSION['msg'] = lang("Guest account <a href=\"" . ROOTPATH . "/profile/" . e($_POST['username']) . "\">" . e($_POST['username']) . "</a> successfully updated.", "Gastkonto <a href=\"" . ROOTPATH . "/profile/" . e($_POST['username']) . "\">" . e($_POST['username']) . "</a> erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('admin.guest_account_updated_successfully', replace: [
+        'rootpath' => ROOTPATH,
+        'username' => rawurlencode($_POST['username']),
+        'displayname' => e($_POST['username']),
+    ]);
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/admin/guest-account");
     die();
@@ -1315,7 +2055,7 @@ Route::post('/crud/admin/guest-account/update', function () {
 Route::post('/crud/admin/guest-account/delete', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     if (!isset($_POST['username'])) die("no username given");
     $osiris->guestAccounts->deleteOne(
@@ -1327,7 +2067,11 @@ Route::post('/crud/admin/guest-account/delete', function () {
         ['$unset' => ['is_guest' => "", 'valid_until' => ""]],
         ['$pull' => ['roles' => 'guest']]
     );
-    $_SESSION['msg'] = lang("Guest account <a href=\"" . ROOTPATH . "/profile/" . e($_POST['username']) . "\">" . e($_POST['username']) . "</a> successfully deleted. Please note that the profile has not been deleted or inactivated automatically!", "Gastkonto <a href=\"" . ROOTPATH . "/profile/" . e($_POST['username']) . "\">" . e($_POST['username']) . "</a> erfolgreich gelöscht. Bitte beachte, dass das Profil nicht automatisch gelöscht oder inaktiv gesetzt wurde!");
+    $_SESSION['msg'] = t('admin.guest_account_deleted_successfully', replace: [
+        'rootpath' => ROOTPATH,
+        'username' => rawurlencode($_POST['username']),
+        'displayname' => e($_POST['username']),
+    ]);
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/admin/guest-account");
     die();
@@ -1341,7 +2085,7 @@ Route::post('/crud/admin/guest-account/delete', function () {
 Route::post('/crud/admin/guest-account/generate-link', function () {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('user.synchronize')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
     if (!isset($_POST['username'])) die("no username given");
     $token = bin2hex(random_bytes(16));
@@ -1350,7 +2094,12 @@ Route::post('/crud/admin/guest-account/generate-link', function () {
         ['$set' => ['reset_token' => $token, 'reset_token_valid_until' => date('Y-m-d H:i:s', time() + 24 * 60 * 60)]]
     );
     $link = ($_SERVER['REQUEST_SCHEME'] ?? 'http') . "://" . ($_SERVER['SERVER_NAME'] ?? 'localhost') . ROOTPATH . "/reset-guest-password?token=$token";
-    $_SESSION['msg'] = lang("Password reset link for <a href=\"" . ROOTPATH . "/profile/" . e($_POST['username']) . "\">" . e($_POST['username']) . "</a>: <a href=\"$link\">$link</a>", "Passwort-Zurücksetzen Link für <a href=\"" . ROOTPATH . "/profile/" . e($_POST['username']) . "\">" . e($_POST['username']) . "</a>: <a href=\"$link\">$link</a>");
+    $_SESSION['msg'] = t('admin.password_reset_link_for_user', replace: [
+        'rootpath' => ROOTPATH,
+        'username' => rawurlencode($_POST['username']),
+        'displayname' => e($_POST['username']),
+        'link' => e($link),
+    ]);
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/admin/guest-account");
     die();
@@ -1359,7 +2108,7 @@ Route::post('/crud/admin/guest-account/generate-link', function () {
 Route::post('/crud/admin/projects/update/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     include_once BASEPATH . "/php/Project.php";
@@ -1370,7 +2119,7 @@ Route::post('/crud/admin/projects/update/([A-Za-z0-9]*)', function ($id) {
 
     $original = $collection->findOne(['_id' => $mongo_id]);
     if (empty($original)) {
-        abortwith(404, lang("Project type", "Projektart"), "/admin/projects");
+        abortwith(404, t('admin.project_type'), "/admin/projects");
     }
     $name = lang($original['name'] ?? $original['id'], $original['name_de'] ?? null);
 
@@ -1401,7 +2150,7 @@ Route::post('/crud/admin/projects/update/([A-Za-z0-9]*)', function ($id) {
         );
 
         if (isset($values['disabled']) && $values['disabled']) {
-            $_SESSION['msg'] = lang("Deactivated project <q>$name</q> successfully saved.", "Deaktiviertes projekt <q>$name</q> erfolgreich gespeichert.");
+            $_SESSION['msg'] = t('admin.deactivated_project_name_successfully_saved', replace: ['name' => $name]);
             header("Location: " . ROOTPATH . "/admin/projects");
             die;
         }
@@ -1409,70 +2158,10 @@ Route::post('/crud/admin/projects/update/([A-Za-z0-9]*)', function ($id) {
         header("Location: " . ROOTPATH . "/admin/projects/2/$id");
         die;
     } elseif ($stage == 2) {
-
-        if (!isset($_POST['phase'])) {
-            // save empty phases
-            $values['phases'] = [];
-            $updateResult = $collection->updateOne(
-                ['_id' => $mongo_id],
-                ['$set' => $values]
-            );
-            $_SESSION['msg'] = lang("Project <q>$name</q> successfully saved.", "Projekt <q>$name</q> erfolgreich gespeichert.");
-            header("Location: " . ROOTPATH . "/admin/projects");
-            die;
-        }
-
-        $phases = $_POST['phase'];
-
-        $values['phases'] = [];
-        foreach ($Project::PHASES as $phase) {
-            $phase_id = $phase['id'];
-            // if projects are created directly, skip proposal phase
-            if ($original['process'] == 'project' && $phase['type'] == 'proposal') {
-                continue;
-            }
-            // check if pahse was not selected, if so create it with empty modules
-            if (!isset($phases[$phase_id])) {
-                $phases[$phase_id] = [
-                    'modules' => [],
-                ];
-            }
-            // add modules to phase
-            $modules = [];
-            foreach ($phases[$phase_id]['modules'] ?? [] as $m) {
-                if (str_ends_with($m, '*')) {
-                    $m = substr($m, 0, -1);
-                    $modules[] = [
-                        'module' => $m,
-                        'required' => true
-                    ];
-                } else {
-                    $modules[] = [
-                        'module' => $m,
-                        'required' => false
-                    ];
-                }
-            }
-            // add phase to values
-            $values['phases'][] = [
-                'id' => $phase_id,
-                'name' => $phase['name'],
-                'name_de' => $phase['name_de'],
-                'color' => $phase['color'] ?? 'muted',
-                'modules' => $modules
-            ];
-        }
-
-        $updateResult = $collection->updateOne(
-            ['_id' => $mongo_id],
-            ['$set' => $values]
-        );
-
-
-        $_SESSION['msg'] = lang("Project <q>$name</q> successfully saved.", "Projekt <q>$name</q> erfolgreich gespeichert.");
-        header("Location: " . ROOTPATH . "/admin/projects");
-        // header("Location: " . ROOTPATH . "/admin/projects/3/$id");
-        die;
+        // Phase forms are saved independently by their Form Builder. Never
+        // replace phases with an empty legacy checkbox submission.
+        header('Location: ' . ROOTPATH . '/admin/projects/2/' . rawurlencode($original['id']));
+        return;
     }
     dump($values, true);
     die;
@@ -1483,7 +2172,7 @@ Route::post('/crud/admin/projects/update/([A-Za-z0-9]*)', function ($id) {
 Route::post('/crud/admin/projects/delete/([A-Za-z0-9]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
     $collection = $osiris->adminProjects;
@@ -1492,26 +2181,26 @@ Route::post('/crud/admin/projects/delete/([A-Za-z0-9]*)', function ($id) {
     // check if ID is in use
     $project = $collection->findOne(['_id' => $mongo_id]);
     if (empty($project)) {
-        $_SESSION['msg'] = lang("Project <q>$id</q> could not be deleted as it does not exist.", "Projekt <q>$id</q> konnte nicht gelöscht werden, da es nicht existiert.");
+        $_SESSION['msg'] = t('admin.project_id_could_not_be_deleted_as_it_does_not_exist', replace: ['id' => $id]);
         header("Location: " . ROOTPATH . "/admin/projects");
         die();
     }
     $project_id = $project['id'];
 
     if ($osiris->projects->count(['type' => $project_id]) > 0) {
-        $_SESSION['msg'] = lang("Project <q>$project_id</q> could not be deleted, projects are still associated to this type.", "Projekt <q>$project_id</q> konnte nicht gelöscht werden, da Projekte noch mit diesem Typ verbunden sind.");
+        $_SESSION['msg'] = t('admin.project_project_id_could_not_be_deleted_projects_are_still_associated_to_th', replace: ['project_id' => $project_id]);
         header("Location: " . ROOTPATH . "/admin/projects");
         die();
     }
 
     $deleted = $collection->deleteOne(['_id' => $mongo_id]);
     if ($deleted->getDeletedCount() == 0) {
-        $_SESSION['msg'] = lang("Project <q>$project_id</q> could not be deleted.", "Projekt <q>$project_id</q> konnte nicht gelöscht werden.");
+        $_SESSION['msg'] = t('admin.project_project_id_could_not_be_deleted', replace: ['project_id' => $project_id]);
         header("Location: " . ROOTPATH . "/admin/projects");
         die();
     }
 
-    $_SESSION['msg'] = lang("Project <q>$project_id</q> successfully deleted.", "Projekt <q>$project_id</q> erfolgreich gelöscht.");
+    $_SESSION['msg'] = t('admin.project_project_id_successfully_deleted', replace: ['project_id' => $project_id]);
     header("Location: " . ROOTPATH . "/admin/projects");
     die();
 });
@@ -1519,10 +2208,10 @@ Route::post('/crud/admin/projects/delete/([A-Za-z0-9]*)', function ($id) {
 Route::post('/crud/admin/vocabularies/([a-z\-_]*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     if (!$Settings->hasPermission('admin.see')) {
-        abortwith(403, lang('You do not have permission to access the admin area.', 'Du hast keine Berechtigung, auf den Admin-Bereich zuzugreifen.'), "/", lang('Go back to homepage', 'Zurück zur Startseite'));
+        abortwith(403, t('error.admin_no_permission'), "/", t('navigation.go_back_home'));
     }
 
-    if (!isset($_POST['values'])) abortwith(500, lang('No values provided.', 'Keine Werte angegeben.'));
+    if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     $doc = [
         'id' => $id,
         'values' => $_POST['values']
@@ -1533,10 +2222,7 @@ Route::post('/crud/admin/vocabularies/([a-z\-_]*)', function ($id) {
     // insert new vocabulary
     $osiris->adminVocabularies->insertOne($doc);
 
-    $_SESSION['msg'] = lang(
-        "Vocabulary <q>$id</q> successfully saved.",
-        "Vokabular <q>$id</q> erfolgreich gespeichert."
-    );
+    $_SESSION['msg'] = t('admin.vocabulary_id_successfully_saved', replace: ['id' => $id]);
 
     $red = ROOTPATH . "/admin/vocabulary/$id";
     header("Location: " . $red);

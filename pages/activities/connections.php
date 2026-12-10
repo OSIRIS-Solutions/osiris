@@ -1,3 +1,4 @@
+<?php require_once BASEPATH . '/php/RichText.php'; ?>
 <style>
     .bottom-buttons {
         z-index: 90;
@@ -88,23 +89,23 @@
 
 
 <div class="container" style="margin-bottom: 6rem;max-width: 80rem;">
-    <a href="<?= ROOTPATH ?>/activities/view/<?= $id ?>" class="">
+    <a href="<?= ROOTPATH ?>/activities/view/<?= e($id) ?>" class="">
         <i class="ph ph-arrow-left"></i>
-        <?= lang('Back to activity', 'Zurück zur Aktivität') ?>
+        <?= t('activities.back_to_activity') ?>
     </a>
 
     <h1>
         <i class="ph-duotone ph-link" aria-hidden="true"></i>
-        <?= lang('Edit Connections', 'Verknüpfungen bearbeiten') ?>
+        <?= t('activities.edit_connections') ?>
     </h1>
 
-    <form action="<?= ROOTPATH ?>/crud/activities/connections/<?= $id ?>" method="post">
-        <input type="hidden" name="redirect" value="<?= ROOTPATH . "/activities/edit-connections/" . $id ?>">
+    <form action="<?= ROOTPATH ?>/crud/activities/connections/<?= e($id) ?>" method="post">
+        <input type="hidden" name="redirect" value="<?= e(ROOTPATH . "/activities/edit-connections/" . $id) ?>">
 
         <?php if ($Settings->featureEnabled('projects')) { ?>
             <details class="collapse-panel project-panel" open>
                 <summary class="collapse-header">
-                    <?= lang('Projects', 'Projekte') ?>
+                    <?= t('common.projects') ?>
                 </summary>
                 <div class="collapse-content">
                     <?php
@@ -116,37 +117,37 @@
                     }
                     $project_list = $osiris->projects->find($filter, [
                         'projection' => ['_id' => 1, 'name' => 1, 'acronym' => 1, 'title' => 1, 'title_de' => 1, 'internal_number' => 1],
-                        'sort' => ['name' => 1]
+                        'sort' => ['name.en' => 1]
                     ])->toArray();
                     ?>
                     <div class="d-flex gap-10 mb-20">
-                        <select id="project-select" class="form-control" placeholder="<?= lang('Please select a project', 'Bitte wähle ein Projekt aus') ?>">
-                            <option value=""><?= lang('Please select a project', 'Bitte wähle ein Projekt aus') ?></option>
+                        <select id="project-select" class="form-control" placeholder="<?= e(t('forms.project_select')) ?>">
+                            <option value=""><?= t('forms.project_select') ?></option>
                             <?php
                             foreach ($project_list as $s) { ?>
-                                <option value="<?= $s['_id'] ?>"><?= isset($s['acronym']) ? $s['acronym'] . ' – ' : '' ?><?= $s['name'] ?> <?= lang($s['title'], $s['title_de'] ?? null) ?> <?= isset($s['internal_number']) ? ('(ID ' . $s['internal_number'] . ')') : '' ?></option>
+                                <option value="<?= e($s['_id']) ?>"><?= isset($s['acronym']) ? e($s['acronym']) . ' – ' : '' ?><?= e(localized($s['name'])) ?> <?= e(strip_tags(localized($s['title'] ?? ''))) ?> <?= isset($s['internal_number']) ? ('(ID ' . e($s['internal_number']) . ')') : '' ?></option>
                             <?php } ?>
                         </select>
-                        <button class="btn primary" type="button" onclick="addProjectRow()"><i class="ph ph-plus-circle"></i> <?= lang('Add', 'Hinzufügen') ?></button>
+                        <button class="btn primary" type="button" onclick="addProjectRow()"><i class="ph ph-plus-circle"></i> <?= t('action.add') ?></button>
                     </div>
                     <!-- make sure that empty projects are also submitted -->
                     <input type="hidden" name="projects[]" value="">
                     <table class="table">
                         <thead>
                             <tr>
-                                <th><?= lang('Connected projects', 'Verknüpfte Projekte') ?>:</th>
+                                <th><?= t('common.connected_projects') ?>:</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody id="project-list"><?php
                                                     foreach ($projects as $p) { ?>
-                                <tr id="project-<?= $p['_id'] ?>">
+                                <tr id="project-<?= e($p['_id']) ?>">
                                     <td class="w-full">
-                                        <input type="hidden" name="projects[]" value="<?= $p['_id'] ?>">
-                                        <b><?= isset($p['acronym']) ? $p['acronym'] . ' – ' : '' ?><?= $p['name'] ?></b>
+                                        <input type="hidden" name="projects[]" value="<?= e($p['_id']) ?>">
+                                        <b><?= isset($p['acronym']) ? e($p['acronym']) . ' – ' : '' ?><?= e(localized($p['name'] ?? '')) ?></b>
                                         <br>
                                         <span class="text-muted">
-                                            <?= $p['title'] ?? '' ?>
+                                            <?= RichText::sanitize(localized($p['title'] ?? '')) ?>
                                         </span>
                                     </td>
                                     <td class="w-50">
@@ -162,12 +163,12 @@
                     <?php if ($full_permission) { ?>
                         <p class="text-muted font-size-12 mb-0">
                             <i class="ph ph-info"></i>
-                            <?= lang('Note: only projects are shown here. You cannot connect proposals.', 'Bemerkung: nur Projekte werden hier gezeigt. Du kannst keine Anträge verknüpfen.') ?>
+                            <?= t('common.note_only_projects_are_shown_here_you_cannot_connect_proposals') ?>
                         </p>
                     <?php } else { ?>
                         <p class="text-muted font-size-12 mb-0">
                             <i class="ph ph-info"></i>
-                            <?= lang('Note: only <b>your own</b> projects are shown here. You cannot connect proposals.', 'Bemerkung: nur <b>deine eigenen</b> Projekte werden hier gezeigt. Du kannst keine Anträge verknüpfen.') ?>
+                            <?= t('common.note_only_your_own_projects_are_shown_here_you_cannot_connect_proposals') ?>
                         </p>
                     <?php } ?>
 
@@ -179,19 +180,18 @@
                             const projectId = $('#project-select').val();
                             const projectName = $('#project-select option:selected').text();
                             if (!projectId) {
-                                alert('<?= lang('Please select a project', 'Bitte wähle ein Projekt aus') ?>');
+                                alert(<?= je(t('forms.project_select')) ?>);
                                 return;
                             }
                             // check if project already exists
-                            if ($('#project-list').find(`#project-${projectId}`).length > 0) {
-                                toastError('<?= lang('This project is already connected', 'Dieses Projekt ist bereits verbunden') ?>');
+                            if (document.getElementById(`project-${projectId}`)) {
+                                toastError(<?= je(t('common.this_project_is_already_connected')) ?>);
                                 return;
                             }
-                            row.append(`<td class="w-full">
-                                <input type="hidden" name="projects[]" value="${projectId}">
-                                <b>${projectName}</b>
-                                </td>
-                                `);
+                            const cell = $('<td>', {class: 'w-full'});
+                            cell.append($('<input>', {type: 'hidden', name: 'projects[]', value: projectId}));
+                            cell.append($('<b>').text(projectName));
+                            row.append(cell);
                             row.append(`<td class="w-50">
                                 <button class="btn link text-danger" type="button" onclick="$(this).closest('tr').remove()"><i class="ph ph-trash"></i></button>
                                 </td>`);
@@ -210,7 +210,7 @@
         <?php if ($Settings->featureEnabled('infrastructures')) { ?>
             <details class="collapse-panel infrastructure-panel" open>
                 <summary class="collapse-header">
-                    <?= $Settings->infrastructureLabel() ?>
+                    <?= e($Settings->infrastructureLabel()) ?>
                 </summary>
                 <div class="collapse-content">
                     <?php
@@ -221,14 +221,14 @@
                     )->toArray();
                     ?>
                     <div class="d-flex gap-10 mb-20">
-                        <select id="infrastructure-select" class="form-control" placeholder="<?= lang('Please select an infrastructure', 'Bitte wähle eine Infrastruktur aus') ?>">
-                            <option value=""><?= lang('Please select an infrastructure', 'Bitte wähle eine Infrastruktur aus') ?></option>
+                        <select id="infrastructure-select" class="form-control" placeholder="<?= e(t('forms.select_infrastructure')) ?>">
+                            <option value=""><?= t('forms.select_infrastructure') ?></option>
                             <?php
                             foreach ($all_infrastructures as $s) { ?>
-                                <option value="<?= $s['id'] ?>"><?= $s['name'] ?></option>
+                                <option value="<?= e($s['id']) ?>"><?= e(localized($s['name'])) ?></option>
                             <?php } ?>
                         </select>
-                        <button class="btn primary" type="button" onclick="addInfrastructureRow()"><i class="ph ph-plus-circle"></i> <?= lang('Add', 'Hinzufügen') ?></button>
+                        <button class="btn primary" type="button" onclick="addInfrastructureRow()"><i class="ph ph-plus-circle"></i> <?= t('action.add') ?></button>
                     </div>
 
                     <!-- make sure that empty infrastructures are also submitted -->
@@ -237,7 +237,7 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th><?= lang('Connected', 'Verknüpfte') ?> <?= $Settings->infrastructureLabel() ?>:</th>
+                                <th><?= t('common.connected') ?> <?= e($Settings->infrastructureLabel()) ?>:</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -245,11 +245,11 @@
                                                         foreach ($infrastructures as $infra) { ?>
                                 <tr>
                                     <td class="w-full">
-                                        <input type="hidden" name="infrastructures[]" value="<?= $infra['id'] ?>">
-                                        <b><?= $infra['name'] ?></b>
+                                        <input type="hidden" name="infrastructures[]" value="<?= e($infra['id']) ?>">
+                                        <b><?= e(localized($infra['name'])) ?></b>
                                         <br>
                                         <span class="text-muted">
-                                            <?= $infra['subtitle'] ?? '' ?>
+                                            <?= e(localized($infra['subtitle'] ?? '')) ?>
                                         </span>
                                     </td>
 
@@ -270,19 +270,18 @@
                         const infraId = $('#infrastructure-select').val();
                         const infraName = $('#infrastructure-select option:selected').text();
                         if (!infraId) {
-                            alert('<?= lang('Please select an infrastructure', 'Bitte wähle eine Infrastruktur aus') ?>');
+                            alert(<?= je(t('forms.select_infrastructure')) ?>);
                             return;
                         }
                         // check if infrastructure already exists
-                        if ($('#infrastructure-list').find(`input[value="${infraId}"]`).length > 0) {
-                            toastError('<?= lang('This infrastructure is already connected', 'Diese Infrastruktur ist bereits verbunden') ?>');
+                        if ($('#infrastructure-list input').filter(function() { return this.value === infraId; }).length > 0) {
+                            toastError(<?= je(t('common.this_infrastructure_is_already_connected')) ?>);
                             return;
                         }
-                        row.append(`<td class="w-full">
-                            <input type="hidden" name="infrastructures[]" value="${infraId}">
-                            <b>${infraName}</b>
-                            </td>
-                            `);
+                        const cell = $('<td>', {class: 'w-full'});
+                        cell.append($('<input>', {type: 'hidden', name: 'infrastructures[]', value: infraId}));
+                        cell.append($('<b>').text(infraName));
+                        row.append(cell);
                         row.append(`<td class="w-50">
                             <button class="btn link text-danger" type="button" onclick="$(this).closest('tr').remove()"><i class="ph ph-trash"></i></button>
                         </td>`);
@@ -299,19 +298,19 @@
 
         <details class="collapse-panel activity-panel" open>
             <summary class="collapse-header">
-                <?= lang('Activities', 'Aktivitäten') ?>
+                <?= t('common.activities') ?>
             </summary>
             <div class="collapse-content">
 
                 <a class="btn primary mb-20" href="#connect-activities">
                     <i class="ph ph-plus-circle"></i>
-                    <?= lang('Connect activity', 'Aktivität verknüpfen') ?>
+                    <?= t('activities.connect_activity') ?>
                 </a>
 
                 <table class="table">
                     <thead>
                         <tr>
-                            <th><?= lang('Connected activities', 'Verknüpfte Aktivitäten') ?>:</th>
+                            <th><?= t('common.connected_activities') ?>:</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -323,17 +322,18 @@
                             $activity = $osiris->activities->findOne(['_id' => $reverse ? $con['source_id'] : $con['target_id']], ['projection' => [
                                 'rendered' => 1,
                             ]]);
+                            if (!$activity) continue;
                             $conLabel = $Format->getRelationshipLabel($con['relationship'], $reverse);
                             ?>
-                            <tr id="activity-<?= $activity['_id'] ?>">
+                            <tr id="activity-<?= e($con['_id']) ?>">
                                 <td>
                                     <h5 class="m-0">
-                                        <?= lang($conLabel['en'], $conLabel['de']) ?>
+                                        <?= e(lang($conLabel['en'], $conLabel['de'])) ?>
                                     </h5>
-                                    <div><?= $activity['rendered']['web'] ?? '' ?></div>
+                                    <div><?= RichText::sanitize($activity['rendered']['web'] ?? '') ?></div>
                                 </td>
                                 <td class="w-50">
-                                    <button type="button" class="btn link text-danger" data-toggle="tooltip" data-title="<?= lang('Disconnect activity', 'Aktivität trennen') ?>" onclick="removeActivity('<?= $con['_id'] ?>')">
+                                    <button type="button" class="btn link text-danger" data-toggle="tooltip" data-title="<?= e(t('common.disconnect_activity')) ?>" onclick="removeActivity(<?= e(je((string) $con['_id'])) ?>)">
                                         <i class="ph ph-trash"></i>
                                     </button>
                                 </td>
@@ -350,7 +350,7 @@
         <?php if ($Settings->featureEnabled('news', true)) { ?>
             <p class="text-muted font-size-12">
                 <i class="ph ph-info"></i>
-                <?= lang('Note: news cannot be connected here. To connect news, please go to the news section and connect the activity there.', 'Bemerkung: News können hier nicht verknüpft werden. Um News zu verknüpfen, gehe bitte in den News-Bereich und verbinde die Aktivität dort.') ?>
+                <?= t('activities.note_news_cannot_be_connected_here_to_connect_news_please_go_to_the_news_se') ?>
             </p>
         <?php } ?>
         
@@ -358,11 +358,11 @@
         <div class="bottom-buttons">
             <button id="save-button" type="submit" class="btn large success">
                 <i class="ph ph-floppy-disk"></i>
-                <?= lang('Save', 'Speichern') ?>
+                <?= t('action.save') ?>
             </button>
-            <a id="cancel-button" type="button" class="btn large light ml-5" href="<?= ROOTPATH ?>/activities/view/<?= $id ?>#edit-activities">
+            <a id="cancel-button" type="button" class="btn large light ml-5" href="<?= ROOTPATH ?>/activities/view/<?= e($id) ?>#edit-activities">
                 <i class="ph ph-x"></i>
-                <?= lang('Cancel', 'Abbrechen') ?>
+                <?= t('action.cancel') ?>
             </a>
         </div>
 
@@ -377,12 +377,12 @@
                     <span aria-hidden="true">&times;</span>
                 </a>
                 <h5 class="title">
-                    <?= lang('Connect activities', 'Aktivitäten verknüpfen') ?>
+                    <?= t('common.connect_activities') ?>
                 </h5>
-                <input type="hidden" name="source_id" value="<?= $id ?>">
+                <input type="hidden" name="source_id" value="<?= e($id) ?>">
                 <!-- relationship type -->
                 <div class="form-group">
-                    <label for="relationship-type"><?= lang('Relationship type', 'Beziehungsart') ?></label>
+                    <label for="relationship-type"><?= t('common.relationship_type') ?></label>
                     <div class="form-group">
                         <div class="input-group">
                             <select name="relationship" id="relationship-type" class="form-control">
@@ -393,7 +393,7 @@
                                     $label = lang($rel['label']['en'], $rel['label']['de'] ?? null);
                                     $rev = lang($rel['reverse_label']['en'], $rel['reverse_label']['de'] ?? null);
                                 ?>
-                                    <option data-label="<?= $label ?>" data-reverse-label="<?= $rev ?>" value="<?= $key ?>"><?= $label ?></option>
+                                    <option data-label="<?= e($label) ?>" data-reverse-label="<?= e($rev) ?>" value="<?= e($key) ?>"><?= e($label) ?></option>
                                 <?php } ?>
                             </select>
                             <div class="input-group-append">
@@ -401,7 +401,7 @@
                                     <div class="custom-switch">
                                         <input type="checkbox" id="swap-relationship-dir" name="reverse" value="1" onchange="swapRelationshipDirection()">
                                         <label for="swap-relationship-dir">
-                                            <?= lang('Swap direction', 'Richtung umdrehen') ?>
+                                            <?= t('common.swap_direction') ?>
                                         </label>
                                     </div>
                                 </div>
@@ -412,21 +412,21 @@
                 </div>
                 <!-- input field with suggesting activities -->
                 <div class="form-group" id="activity-suggest">
-                    <label for="activity-suggested"><?= lang('Select an activity to connect', 'Wähle eine Aktivität zum Verknüpfen') ?></label>
-                    <input type="text" name="activity-suggested" id="activity-suggested" class="form-control" placeholder="<?= lang('Start typing to search for activities', 'Beginne zu tippen, um Aktivitäten zu suchen') ?>">
+                    <label for="activity-suggested"><?= t('common.select_an_activity_to_connect') ?></label>
+                    <input type="text" name="activity-suggested" id="activity-suggested" class="form-control" placeholder="<?= e(t('common.start_typing_to_search_for_activities')) ?>">
 
                     <div class="form-group font-size-12">
                         <div class="custom-radio d-inline-block mr-20">
                             <input type="radio" name="activity-search-limit" id="activity-suggest-author" value="user" checked="checked">
-                            <label for="activity-suggest-author"><?= lang('Only show my activities', 'Nur meine Aktivitäten anzeigen') ?></label>
+                            <label for="activity-suggest-author"><?= t('common.only_show_my_activities') ?></label>
                         </div>
                         <div class="custom-radio d-inline-block mr-20">
                             <input type="radio" name="activity-search-limit" id="activity-suggest-unit" value="unit">
-                            <label for="activity-suggest-unit"><?= lang('Show activities from my unit(s)', 'Aktivitäten meiner Einheit(en) anzeigen') ?></label>
+                            <label for="activity-suggest-unit"><?= t('common.show_activities_from_my_unit_s') ?></label>
                         </div>
                         <div class="custom-radio d-inline-block mr-20">
                             <input type="radio" name="activity-search-limit" id="activity-suggest-all" value="all">
-                            <label for="activity-suggest-all"><?= lang('Show all activities', 'Alle Aktivitäten anzeigen') ?></label>
+                            <label for="activity-suggest-all"><?= t('common.show_all_activities') ?></label>
                         </div>
                     </div>
                     <div class="suggestions on-focus"></div>
@@ -434,7 +434,7 @@
                 <input type="hidden" name="target_id" id="activity-selected" value="">
 
                 <button type="button" class="btn primary" onclick="connectActivity()">
-                    <?= lang('Connect', 'Verknüpfen') ?>
+                    <?= t('common.connect') ?>
                 </button>
 
             </div>
@@ -449,26 +449,27 @@
             let filter = ''
             let limit = $('input[name="activity-search-limit"]:checked').val();
             if (limit == 'user') {
-                filter = '?user=<?= urlencode($_SESSION['username']) ?>';
+                filter = '?' + new URLSearchParams({user: <?= je($_SESSION['username']) ?>});
             } else if (limit == 'unit') {
-                filter = '?unit=<?= implode(',', $user_units) ?>';
+                filter = '?' + new URLSearchParams({unit: <?= je(implode(',', $user_units)) ?>});
             } else {
                 filter = '';
             }
-            $.get('<?= ROOTPATH ?>/api/activities-suggest/' + val + filter, function(data) {
+            $.get(<?= je(ROOTPATH . '/api/activities-suggest/') ?> + encodeURIComponent(val) + filter, function(data) {
                 $('#activity-suggest .suggestions').empty();
                 console.log(data);
                 data.data.forEach(function(d) {
-                    if (d.id.toString() == '<?= $id ?>') return; // prevent selecting itself
+                    if (d.id.toString() == <?= je((string) $id) ?>) return; // prevent selecting itself
                     $('#activity-suggest .suggestions').append(
-                        `<a data-id="${d.id.toString()}">${d.details.icon} ${d.details.plain}</a>`
-                    )
+                        $('<a>', {href: '#', 'data-id': String(d.id)}).text(d.details.plain || '')
+                    );
                 })
 
                 // $('#activity-suggest .suggest').html(data);
             })
         })
-        $('#activity-suggest .suggestions').on('click', 'a', function() {
+        $('#activity-suggest .suggestions').on('click', 'a', function(event) {
+            event.preventDefault();
             const activity_id = $(this).data('id');
             const activity_text = $(this).text();
             $('#activity-selected').val(activity_id);
@@ -491,12 +492,12 @@
             const relationship = $('#relationship-type').val();
             const reverse = $('#swap-relationship-dir').is(':checked');
             if (!target_id) {
-                alert('<?= lang('Please select an activity to connect', 'Bitte wähle eine Aktivität zum Verknüpfen aus') ?>');
+                alert(<?= je(t('activities.please_select_an_activity_to_connect')) ?>);
                 return;
             }
             console.log({
                 target_id: target_id,
-                source_id: '<?= $id ?>',
+                source_id: <?= je((string) $id) ?>,
                 relationship: relationship,
                 reverse: reverse
             });
@@ -506,30 +507,26 @@
                 url: '<?= ROOTPATH ?>/crud/activities/connect',
                 data: {
                     target_id: target_id,
-                    source_id: '<?= $id ?>',
+                    source_id: <?= je((string) $id) ?>,
                     relationship: relationship,
                     reverse: reverse ? 1 : 0
                 },
                 dataType: 'json',
                 success: function(data) {
                     if (data.inserted > 0) {
-                        toastSuccess('<?= lang('Activity connected successfully', 'Aktivität erfolgreich verknüpft') ?>');
+                        toastSuccess(<?= je(t('activities.activity_connected_successfully')) ?>);
                         // add the new connection to the list of connected activities
                         // add connection to the list of connected activities
                         const label = $('#relationship-type option:selected').text();
-                        $('#activity-list').append(`<tr>
-                    <td>
-                    <h5 class="m-0">
-                    ${label}
-                        </h5>
-                        <div>${$('#activity-suggested').val()}</div>
-                        </td>
-                        <td class="w-50">
-                        <button type="button" class="btn link text-danger" data-toggle="tooltip" data-title="<?= lang('Disconnect activity', 'Aktivität trennen') ?>">
-                        <i class="ph ph-trash"></i>
-                        </button>
-                        </td>
-                        </tr>`);
+                        const row = $('<tr>', {id: 'activity-' + data.id});
+                        const cell = $('<td>');
+                        cell.append($('<h5>', {class: 'm-0'}).text(label));
+                        cell.append($('<div>').text($('#activity-suggested').val()));
+                        const remove = $('<button>', {type: 'button', class: 'btn link text-danger', title: <?= je(t('common.disconnect_activity')) ?>});
+                        remove.append($('<i>', {class: 'ph ph-trash', 'aria-hidden': 'true'}));
+                        remove.on('click', () => removeActivity(data.id));
+                        row.append(cell, $('<td>', {class: 'w-50'}).append(remove));
+                        $('#activity-list').append(row);
                         // clear the input field and hidden field
                         $('#activity-selected').val('');
                         $('#activity-suggested').val('');
@@ -542,12 +539,12 @@
                             toastError(data.message);
                             return;
                         }
-                        toastError('<?= lang('An error occurred while connecting the activity', 'Beim Verknüpfen der Aktivität ist ein Fehler aufgetreten') ?>');
+                        toastError(<?= je(t('activities.an_error_occurred_while_connecting_the_activity')) ?>);
                     }
                 },
                 error: function(xhr, status, error) {
                     console.log(xhr, status, error);
-                    toastError('<?= lang('An error occurred while connecting the activity', 'Beim Verknüpfen der Aktivität ist ein Fehler aufgetreten') ?>');
+                    toastError(<?= je(t('activities.an_error_occurred_while_connecting_the_activity')) ?>);
                 }
             });
 
@@ -555,7 +552,7 @@
         }
 
         function removeActivity(connection_id) {
-            if (!confirm('<?= lang('Are you sure you want to disconnect this activity?', 'Bist du sicher, dass du diese Aktivität trennen möchtest?') ?>')) {
+            if (!confirm(<?= je(t('activities.are_you_sure_you_want_to_disconnect_this_activity')) ?>)) {
                 return;
             }
             // submit the form via ajax
@@ -568,17 +565,17 @@
                 dataType: 'json',
                 success: function(data) {
                     if (data.deleted > 0) {
-                        toastSuccess('<?= lang('Activity disconnected successfully', 'Aktivität erfolgreich getrennt') ?>');
+                        toastSuccess(<?= je(t('activities.activity_disconnected_successfully')) ?>);
                         // remove the connection from the list of connected activities
-                        $(`#activity-${connection_id}`).remove();
+                        document.getElementById(`activity-${connection_id}`)?.remove();
                     } else {
                         console.log(data);
-                        toastError('<?= lang('An error occurred while disconnecting the activity', 'Beim Trennen der Aktivität ist ein Fehler aufgetreten') ?>');
+                        toastError(<?= je(t('activities.an_error_occurred_while_disconnecting_the_activity')) ?>);
                     }
                 },
                 error: function(xhr, status, error) {
                     console.log(xhr, status, error);
-                    toastError('<?= lang('An error occurred while disconnecting the activity', 'Beim Trennen der Aktivität ist ein Fehler aufgetreten') ?>');
+                    toastError(<?= je(t('activities.an_error_occurred_while_disconnecting_the_activity')) ?>);
                 }
             });
         }

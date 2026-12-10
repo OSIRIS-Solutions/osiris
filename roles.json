@@ -64,6 +64,13 @@
                 "en": "Add and edit events"
             },
             {
+                "id": "conferences.invite",
+                "de": "Personen zu Events einladen",
+                "en": "Invite people to events",
+                "comment_de": "Versendet eine Inbox-Nachricht, ohne die Personen als Teilnehmende hinzuzufügen.",
+                "comment_en": "Sends an inbox message without adding people as participants."
+            },
+            {
                 "id": "conferences.delete",
                 "de": "Events löschen",
                 "en": "Delete events",
@@ -211,13 +218,32 @@
                 "id": "raw-data",
                 "de": "Die Rohdaten in der Aktivität sehen",
                 "en": "See raw data for activities"
+            }            
+        ]
+    },
+    {
+        "de": "Dokumente",
+        "en": "Documents",
+        "icon": "file-text",
+        "fields": [
+            {
+                "id": "documents.central",
+                "de": "Zentrale Dokumente sehen",
+                "en": "See central documents",
+                "comment_de": "Nutzende können alle zentralen Dokumente sehen, wenn sie diese Berechtigung haben.",
+                "comment_en": "Users can see all central documents if they have this permission."
+            },
+            {
+                "id": "documents.manage",
+                "de": "Zentrale Dokumente hochladen, bearbeiten und löschen",
+                "en": "Manage central documents"
             },
             {
                 "id": "documents",
                 "de": "Dokumentenbrowser sehen",
                 "en": "See document browser",
-                "comment_de": "Nutzende können alle Dokumente in einer Übersicht sehen, wenn sie diese Berechtigung haben.",
-                "comment_en": "Users can see all documents in an overview if they have this permission."
+                "comment_de": "Nutzende können <b>alle</b> Dokumente, inkl. der mit Aktivitäten und Projekten verknüpften, in einer Übersicht sehen.",
+                "comment_en": "Users can see <b>all</b> documents, including those linked to activities and projects, in an overview."
             }
         ]
     },
@@ -245,6 +271,11 @@
                 "id": "proposals.edit-own",
                 "de": "Eigene Anträge editieren (nur aktueller Status)",
                 "en": "Edit own proposals (only current status)"
+            },
+            {
+                "id": "proposals.edit-past-phases",
+                "de": "Frühere Antragsphasen korrigieren (zusätzlich zum Bearbeitungsrecht)",
+                "en": "Correct past proposal phases (in addition to edit permission)"
             },
             {
                 "id": "proposals.status-own",
@@ -457,13 +488,43 @@
         "icon": "newspaper",
         "fields": [
             {
+                "id": "news.add",
+                "de": "News anlegen und Kanäle beantragen",
+                "en": "Create news and request outlets"
+            },
+            {
+                "id": "news.see-future",
+                "de": "In der Zukunft geplante News sehen",
+                "en": "See news planned for the future"
+            },
+            {
+                "id": "news.edit-own",
+                "de": "Eigene News und offene Kanalanfragen bearbeiten",
+                "en": "Edit own news and open outlet requests"
+            },
+            {
+                "id": "news.editorial",
+                "de": "News redaktionell bearbeiten und Kanalanfragen in der Inbox erhalten",
+                "en": "Edit editorial news contributions and receive outlet requests in the inbox"
+            },
+            {
                 "id": "news.edit",
-                "de": "Nachrichten hinzufügen und bearbeiten",
+                "de": "Neuigkeiten hinzufügen und bearbeiten",
                 "en": "Add and edit news"
             },
             {
+                "id": "news.export",
+                "de": "News-Berichte als HTML oder Word exportieren",
+                "en": "Export news reports as HTML or Word"
+            },
+            {
+                "id": "news.outlets",
+                "de": "Kanäle und deren Portfolio-Ausgabe verwalten",
+                "en": "Manage news outlets and their Portfolio output"
+            },
+            {
                 "id": "news.delete",
-                "de": "Nachrichten löschen",
+                "de": "Neuigkeiten löschen",
                 "en": "Delete news"
             }
         ]
@@ -492,6 +553,32 @@
                 "id": "guests.edit.documents",
                 "de": "Gastdokumente bearbeiten",
                 "en": "Edit guest documents"
+            }
+        ]
+    },
+    {
+        "label": "common.initiatives",
+        "de": "Initiativen",
+        "en": "Initiatives",
+        "icon": "compass",
+        "fields": [
+            {
+                "id": "initiatives.view",
+                "label": "initiatives.permission_view",
+                "de": "Initiativen sehen",
+                "en": "See initiatives"
+            },
+            {
+                "id": "initiatives.edit",
+                "label": "initiatives.permission_edit",
+                "de": "Initiativen bearbeiten",
+                "en": "Edit initiatives"
+            },
+            {
+                "id": "initiatives.select-outside-period",
+                "label": "initiatives.permission_outside_period",
+                "de": "Initiativen und Objectives außerhalb der Laufzeit zuordnen",
+                "en": "Assign initiatives and objectives outside their period"
             }
         ]
     },

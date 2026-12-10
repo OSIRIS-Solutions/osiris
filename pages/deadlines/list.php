@@ -23,24 +23,24 @@ foreach ($deadlineTypes as $v) {
 
 <h1>
     <i class="ph-duotone ph-calendar"></i>
-    <?= lang('Schedule', 'Termine') ?>
+    <?= t('common.schedule') ?>
 </h1>
 
 <div class="pills d-inline-block font-size-16">
     <a href="<?= ROOTPATH ?>/conferences" class="btn">
         <i class="ph-duotone ph-calendar-dots"></i>
-        <?= lang('Events', 'Events') ?>
+        <?= t('common.events_home') ?>
     </a>
     <a href="#" class="btn active font-weight-bold">
         <i class="ph-duotone ph-flag-checkered"></i>
-        <?= lang('Deadlines', 'Deadlines') ?>
+        <?= t('common.deadlines') ?>
     </a>
 </div>
 
 <?php if ($Settings->hasPermission('deadlines.edit')) { ?>
     <a href="<?= ROOTPATH ?>/deadlines/new" class="ml-20">
         <i class="ph ph-plus"></i>
-        <?= lang('New deadline', 'Neue Deadline') ?>
+        <?= t('deadlines.new_deadline') ?>
     </a>
 <?php } ?>
 
@@ -63,7 +63,7 @@ $deadlines = $osiris->deadlines->find(
                     <div class="input-group-prepend">
                         <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) - 1).change()"><i class="ph ph-caret-left"></i></button>
                     </div>
-                    <input type="number" class="form-control" id="activity-year" placeholder="<?= lang('Year', 'Jahr') ?>" value="<?= date('Y') ?>" onchange="eventTimeline()">
+                    <input type="number" class="form-control" id="activity-year" placeholder="<?= t('common.year') ?>" value="<?= date('Y') ?>" onchange="eventTimeline()">
                     <div class="input-group-append">
                         <button class="btn" onclick="$('#activity-year').val(parseInt($('#activity-year').val()) + 1).change()"><i class="ph ph-caret-right"></i></button>
                     </div>
@@ -79,10 +79,10 @@ $deadlines = $osiris->deadlines->find(
         <table class="table" id="result-table">
             <thead>
                 <tr>
-                    <th><?= lang('Title', 'Titel') ?></th>
-                    <th><?= lang('Date', 'Datum') ?></th>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Relevance', 'Relevanz') ?></th>
+                    <th><?= t('common.title') ?></th>
+                    <th><?= t('common.date') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('deadlines.relevance') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -99,7 +99,7 @@ $deadlines = $osiris->deadlines->find(
 
 
             <h6>
-                <?= lang('By relevance', 'Nach Relevanz') ?>
+                <?= t('deadlines.by_relevance') ?>
                 <a class="float-right" onclick="filterEvents('#filter-relevance .active', null, 3)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -108,7 +108,7 @@ $deadlines = $osiris->deadlines->find(
                         <td>
                             <a data-type="relevant" onclick="filterEvents(this, 'relevant', 3)" class="item" id="relevant-btn">
                                 <span>
-                                    <?= lang('Only relevant to your roles', 'Nur relevant für deine Rollen') ?>
+                                    <?= t('deadlines.only_relevant_to_your_roles') ?>
                                 </span>
                             </a>
                         </td>
@@ -117,7 +117,7 @@ $deadlines = $osiris->deadlines->find(
             </div>
 
             <h6>
-                <?= lang('By type', 'Nach Typ') ?>
+                <?= t('common.by_type_list') ?>
                 <a class="float-right" onclick="filterEvents('#filter-type .active', null, 2)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -141,7 +141,7 @@ $deadlines = $osiris->deadlines->find(
 
             <!-- filter by year -->
             <h6>
-                <?= lang('By year', 'Nach Jahr') ?>
+                <?= t('common.by_year') ?>
                 <a class="float-right" onclick="filterEvents('#filter-year .active', null, 1)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -185,24 +185,24 @@ $deadlines = $osiris->deadlines->find(
 
     let headers = [{
             'key': 'title',
-            'title': lang('Title', 'Titel')
+            'title': lang('common.title')
         },
         {
             'key': 'date',
-            'title': lang('Date', 'Datum')
+            'title': lang('common.date')
         },
         {
             'key': 'type',
-            'title': lang('Type', 'Typ')
+            'title': lang('common.type')
         },
         {
             'key': 'relevance',
-            'title': lang('Relevance', 'Relevanz')
+            'title': <?= je(t('deadlines.relevance')) ?>
         },
     ]
 
 
-    var typeInfo = <?= json_encode($Vocabulary->getValues('deadline-type')) ?>;
+    var typeInfo = <?= je($Vocabulary->getValues('deadline-type')) ?>;
     // in case it is an object convert it to array
     if (typeof typeInfo === 'object' && !Array.isArray(typeInfo)) {
         typeInfo = Object.values(typeInfo);
@@ -405,10 +405,10 @@ $deadlines = $osiris->deadlines->find(
             success: function(response) {
                 let events = response.data.events;
                 if (events.length === 0) {
-                    $(selector).html('<div class="content text-muted text-center">' + lang('No deadlines found for this year.', 'Keine Fristen für dieses Jahr gefunden.') + '</div>');
+                    $(selector).html('<div class="content text-muted text-center">' + <?= je(t('deadlines.no_deadlines_found_for_this_year')) ?> + '</div>');
                     return;
                 }
-                let typeInfo = JSON.parse(JSON.stringify(<?= json_encode($typeInfo) ?>));
+                let typeInfo = JSON.parse(JSON.stringify(<?= je($typeInfo) ?>));
                 console.log(typeInfo);
                 timeline(year, 0, typeInfo, events, clickEvent = function(data) {
                     location.href = ROOTPATH + '/deadlines/view/' + data.id;

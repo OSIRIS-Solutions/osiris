@@ -14,7 +14,10 @@
  * @license     MIT
  */
 
-function apikey_check($key = null)
+include_once BASEPATH . '/php/ApiClient.php';
+require_once BASEPATH . '/php/CustomFields.php';
+
+function apikey_check($key = null, $scope = null)
 {
     $Settings = new Settings();
     $APIKEY = $Settings->get('apikey');
@@ -37,28 +40,24 @@ function apikey_check($key = null)
         }
     }
 
-    // 2) If no API key is configured, nothing to check
-    if (empty($APIKEY)) {
+    // 2) Keep the configured global API key as an unrestricted legacy key.
+    $provided = ApiClient::requestSecret($key);
+    if (!empty($APIKEY) && $provided !== '' && hash_equals((string) $APIKEY, $provided)) {
         return true;
     }
 
-    // 3) Check query param ?apikey=...
-    if ($APIKEY === $key) {
-        return true;
-    }
-
-    // 4) Optional: allow header X-API-Key
-    if (isset($_SERVER['HTTP_X_API_KEY']) && $_SERVER['HTTP_X_API_KEY'] === $APIKEY) {
-        return true;
-    }
-
-    // 5) Everything else: no access
-    return false;
+    // 3) A missing global key means external access is closed unless a
+    // specifically authorized API client is supplied.
+    $requiredScopes = $scope === null ? [] : [(string) $scope];
+    $clients = new ApiClient();
+    return $clients->authenticate('api', $requiredScopes);
 }
 
 function return_permission_denied()
 {
+    http_response_code(403);
     header("Content-Type: application/json");
+    header("Cache-Control: no-store");
     header("Pragma: no-cache");
     header("Expires: 0");
     return json_encode(array(
@@ -69,20 +68,19 @@ function return_permission_denied()
     ), JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 }
 
-function return_rest($data, $count = 0, $status = 200)
+function return_rest($data, $count = 0, $status = 200, $jsonFlags = JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES)
 {
+    http_response_code($status);
     $result = array();
-    $limit = intval($_GET['limit'] ?? 0);
-
-    if (!empty($limit) && $count > $limit && is_array($data)) {
-        $offset = intval($_GET['offset'] ?? 0) || 0;
-        $data = array_slice($data, $offset, min($limit, $count - $offset));
-        $result += array(
-            'limit' => $limit,
-            'offset' => $offset
-        );
+    // Paginate lists only; detail documents must retain all their fields.
+    $offset = max(0, (int) ($_GET['offset'] ?? 0));
+    $limit = max(0, (int) ($_GET['limit'] ?? 0));
+    if ($status == 200 && is_array($data) && array_is_list($data) && ($offset || $limit)) {
+        $data = array_slice($data, $offset, $limit ?: null);
+        $result += ['limit' => $limit, 'offset' => $offset];
     }
-    header("Content-Type: application/json");
+    header("Content-Type: application/json; charset=utf-8");
+    header("Cache-Control: no-store");
     header("Pragma: no-cache");
     header("Expires: 0");
     if ($status == 200) {
@@ -102,11 +100,11 @@ function return_rest($data, $count = 0, $status = 200)
         $result += array(
             'status' => $status,
             'count' => 0,
-            'error' => 'DataNotFound',
+            'error' => $status == 403 ? 'PermissionDenied' : 'DataNotFound',
             'msg' => $data
         );
     }
-    return json_encode($result, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+    return json_encode($result, $jsonFlags);
 }
 
 function return_rest_stream($data)
@@ -130,11 +128,217 @@ function return_rest_stream($data)
     echo '],"count":' . $i . '}';
 }
 
+Route::get('/api/(initiatives|objectives)', function ($entity) {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/Initiatives.php';
+    if (!apikey_check($_GET['apikey'] ?? null, 'initiatives.read')
+        || (!empty($_SESSION['loggedin']) && !empty($_SESSION['username']) && !Initiatives::canView($Settings))) {
+        echo return_rest('You do not have permission to access these initiatives.', 0, 403);
+        return;
+    }
+    if (!$Settings->featureEnabled('initiatives')) {
+        echo return_rest('Initiatives are not enabled.', 0, 404);
+        return;
+    }
+    try {
+        if (isset($_GET['json']) && !is_string($_GET['json'])) throw new InvalidArgumentException('Invalid JSON filter.');
+        $filter = $_GET['filter'] ?? (isset($_GET['json']) ? json_decode($_GET['json'], true, 512, JSON_THROW_ON_ERROR) : []);
+        if (!is_array($filter)) throw new InvalidArgumentException('Invalid filter.');
+        // Only the primary key uses BSON; relationship filters remain strings.
+        $groups = [&$filter];
+        for ($i = 0; $i < count($groups); $i++) {
+            foreach ($groups[$i] as $field => &$value) {
+                if (in_array($field, ['$and', '$or', '$nor'], true)) {
+                    if (!is_array($value) || !array_is_list($value)) throw new InvalidArgumentException('Invalid logical filter.');
+                    foreach ($value as &$group) {
+                        if (!is_array($group)) throw new InvalidArgumentException('Invalid logical filter.');
+                        $groups[] = &$group;
+                    }
+                    unset($group);
+                } elseif ($field === '_id') {
+                    if (!is_array($value)) {
+                        if (is_string($value) && DB::is_ObjectID($value)) $value = DB::to_ObjectID($value);
+                    } else {
+                        foreach ($value as $operator => &$operand) {
+                            if (in_array($operator, ['$eq', '$ne'], true) && is_string($operand) && DB::is_ObjectID($operand)) $operand = DB::to_ObjectID($operand);
+                            elseif (in_array($operator, ['$in', '$nin', '$all'], true) && is_array($operand)) {
+                                foreach ($operand as &$reference) if (is_string($reference) && DB::is_ObjectID($reference)) $reference = DB::to_ObjectID($reference);
+                                unset($reference);
+                            }
+                        }
+                        unset($operand);
+                    }
+                }
+            }
+            unset($value);
+        }
+        unset($groups);
+        $parent = null;
+        if (isset($_GET['initiative']) && $entity === 'objectives') {
+            if (!is_string($_GET['initiative']) || !DB::is_ObjectID($_GET['initiative'])) throw new InvalidArgumentException('Invalid initiative ID.');
+            $parent = strtolower($_GET['initiative']);
+        }
+        if ($parent !== null) $filter = $filter ? ['$and' => [$filter, ['initiative' => $parent]]] : ['initiative' => $parent];
+        $records = $osiris->$entity->find($filter)->toArray();
+        $status = $_GET['status'] ?? 'all';
+        if (!is_string($status) || !in_array($status, ['current', 'past', 'all'], true)) throw new InvalidArgumentException('Invalid status. Use current, past or all.');
+        $search = $_GET['search'] ?? '';
+        if (!is_string($search)) throw new InvalidArgumentException('Invalid search.');
+        $result = [];
+        foreach (Initiatives::sortCurrentFirst($records) as $record) {
+            $record = DB::doc2Arr($record);
+            $past = !empty($record['inactive']) || Initiatives::isExpired($record);
+            if (($status === 'current' && $past) || ($status === 'past' && !$past)) continue;
+            $output = $record;
+            $output['id'] = (string) $output['_id'];
+            unset($output['_id']);
+            if (isset($output['initiative'])) $output['initiative'] = (string) $output['initiative'];
+            $output = apiLocalizedFields($output, ['name', 'title', 'description']);
+            $text = [];
+            array_walk_recursive($output, function ($value) use (&$text) { if (is_scalar($value)) $text[] = (string) $value; });
+            if ($search !== '' && mb_stripos(strip_tags(implode(' ', $text)), trim($search)) === false) continue;
+            $result[] = $output;
+        }
+        echo return_rest($result, count($result), 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    } catch (InvalidArgumentException | JsonException $error) {
+        echo return_rest($error->getMessage(), 0, 400);
+    }
+});
+
+Route::get('/api/(initiatives|objectives)/([^/]+)', function ($entity, $id) {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/Initiatives.php';
+    if (!apikey_check($_GET['apikey'] ?? null, 'initiatives.read')
+        || (!empty($_SESSION['loggedin']) && !empty($_SESSION['username']) && !Initiatives::canView($Settings))) {
+        echo return_rest('You do not have permission to access these initiatives.', 0, 403);
+        return;
+    }
+    if (!$Settings->featureEnabled('initiatives')) {
+        echo return_rest('Initiatives are not enabled.', 0, 404);
+        return;
+    }
+    $document = DB::is_ObjectID($id) ? $osiris->$entity->findOne(['_id' => DB::to_ObjectID($id)]) : null;
+    if (!$document) { echo return_rest('Record not found.', 0, 404); return; }
+    $document = DB::doc2Arr($document);
+    $document['id'] = (string) $document['_id'];
+    unset($document['_id']);
+    if (isset($document['initiative'])) $document['initiative'] = (string) $document['initiative'];
+    echo return_rest(apiLocalizedFields($document, ['name', 'title', 'description']), 1, 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+});
+
+Route::get('/api/(initiatives|objectives)/([^/]+)/(objectives|activities|projects|proposals|events|infrastructures|deadlines)', function ($entity, $id, $relation) {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/Initiatives.php';
+    if (!apikey_check($_GET['apikey'] ?? null, 'initiatives.read')
+        || (!empty($_SESSION['loggedin']) && !empty($_SESSION['username']) && !Initiatives::canView($Settings))) {
+        echo return_rest('You do not have permission to access these initiatives.', 0, 403);
+        return;
+    }
+    if (!$Settings->featureEnabled('initiatives')) {
+        echo return_rest('Initiatives are not enabled.', 0, 404);
+        return;
+    }
+    $contentScopes = ['activities' => 'activities.read', 'projects' => 'projects.read', 'proposals' => 'projects.read', 'events' => 'events.read', 'infrastructures' => 'infrastructures.read', 'deadlines' => 'events.read'];
+    if ($relation !== 'objectives' && !apikey_check($_GET['apikey'] ?? null, $contentScopes[$relation])) {
+        echo return_rest('The API client does not have the content read scope.', 0, 403);
+        return;
+    }
+    $document = DB::is_ObjectID($id) ? $osiris->$entity->findOne(['_id' => DB::to_ObjectID($id)]) : null;
+    if (!$document) { echo return_rest('Record not found.', 0, 404); return; }
+    $document = DB::doc2Arr($document);
+    try {
+        if ($relation === 'objectives') {
+            if ($entity !== 'initiatives') { echo return_rest('Relation not found.', 0, 404); return; }
+            if (isset($_GET['json']) && !is_string($_GET['json'])) throw new InvalidArgumentException('Invalid JSON filter.');
+            $filter = $_GET['filter'] ?? (isset($_GET['json']) ? json_decode($_GET['json'], true, 512, JSON_THROW_ON_ERROR) : []);
+            if (!is_array($filter)) throw new InvalidArgumentException('Invalid filter.');
+            // Only the primary key uses BSON; relationship filters remain strings.
+            $groups = [&$filter];
+            for ($i = 0; $i < count($groups); $i++) {
+                foreach ($groups[$i] as $field => &$value) {
+                    if (in_array($field, ['$and', '$or', '$nor'], true)) {
+                        if (!is_array($value) || !array_is_list($value)) throw new InvalidArgumentException('Invalid logical filter.');
+                        foreach ($value as &$group) {
+                            if (!is_array($group)) throw new InvalidArgumentException('Invalid logical filter.');
+                            $groups[] = &$group;
+                        }
+                        unset($group);
+                    } elseif ($field === '_id') {
+                        if (!is_array($value)) {
+                            if (is_string($value) && DB::is_ObjectID($value)) $value = DB::to_ObjectID($value);
+                        } else {
+                            foreach ($value as $operator => &$operand) {
+                                if (in_array($operator, ['$eq', '$ne'], true) && is_string($operand) && DB::is_ObjectID($operand)) $operand = DB::to_ObjectID($operand);
+                                elseif (in_array($operator, ['$in', '$nin', '$all'], true) && is_array($operand)) {
+                                    foreach ($operand as &$reference) if (is_string($reference) && DB::is_ObjectID($reference)) $reference = DB::to_ObjectID($reference);
+                                    unset($reference);
+                                }
+                            }
+                            unset($operand);
+                        }
+                    }
+                }
+                unset($value);
+            }
+            unset($groups);
+            $parent = null;
+            if (isset($_GET['initiative'])) {
+                if (!is_string($_GET['initiative']) || !DB::is_ObjectID($_GET['initiative'])) throw new InvalidArgumentException('Invalid initiative ID.');
+                $parent = strtolower($_GET['initiative']);
+            }
+            $constraint = ['initiative' => (string) $document['_id']];
+            $filter = $filter ? ['$and' => [$filter, $constraint]] : $constraint;
+            $records = $parent !== null && (string) $parent !== $id ? [] : $osiris->objectives->find($filter)->toArray();
+            $status = $_GET['status'] ?? 'all';
+            if (!is_string($status) || !in_array($status, ['current', 'past', 'all'], true)) throw new InvalidArgumentException('Invalid status. Use current, past or all.');
+            $search = $_GET['search'] ?? '';
+            if (!is_string($search)) throw new InvalidArgumentException('Invalid search.');
+            $result = [];
+            foreach (Initiatives::sortCurrentFirst($records) as $record) {
+                $record = DB::doc2Arr($record);
+                $past = !empty($record['inactive']) || Initiatives::isExpired($record);
+                if (($status === 'current' && $past) || ($status === 'past' && !$past)) continue;
+                $output = $record;
+                $output['id'] = (string) $output['_id'];
+                unset($output['_id']);
+                if (isset($output['initiative'])) $output['initiative'] = (string) $output['initiative'];
+                $output = apiLocalizedFields($output, ['name', 'title', 'description']);
+                $text = [];
+                array_walk_recursive($output, function ($value) use (&$text) { if (is_scalar($value)) $text[] = (string) $value; });
+                if ($search !== '' && mb_stripos(strip_tags(implode(' ', $text)), trim($search)) === false) continue;
+                $result[] = $output;
+            }
+            echo return_rest($result, count($result), 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            return;
+        }
+        $collection = $relation === 'events' ? 'conferences' : $relation;
+        $feature = match ($relation) { 'projects', 'proposals' => 'projects', 'infrastructures' => 'infrastructures', 'deadlines' => 'deadlines', default => null };
+        if ($feature !== null && !$Settings->featureEnabled($feature)) { echo return_rest([], 0, 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); return; }
+        $filter = [$entity => (string) $document['_id']];
+        if (!empty($_SESSION['loggedin']) && !empty($_SESSION['username'])) {
+            if ($relation === 'activities') $filter = $Settings->getActivityFilter($filter);
+            if (in_array($relation, ['projects', 'proposals'], true) && !$Settings->hasPermission($relation . '.view')) $filter['$or'] = [['persons.user' => $_SESSION['username']], ['created_by' => $_SESSION['username']]];
+            if ($relation === 'infrastructures' && !$Settings->hasPermission('infrastructures.view')) $filter['persons.user'] = $_SESSION['username'];
+        }
+        $result = [];
+        foreach ($osiris->$collection->find($filter, ['sort' => ['year' => -1, 'start_date' => -1, 'start' => -1]]) as $record) {
+            $record = DB::doc2Arr($record);
+            $record['id'] = (string) ($record['id'] ?? $record['_id']);
+            unset($record['_id']);
+            $result[] = apiLocalizedFields($record, ['name', 'title', 'subtitle', 'abstract', 'description']);
+        }
+        echo return_rest($result, count($result), 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    } catch (InvalidArgumentException | JsonException $error) {
+        echo return_rest($error->getMessage(), 0, 400);
+    }
+});
+
 Route::get('/api/activities', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
+    $customPaths = CustomFields::queryPaths($osiris);
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
         echo return_permission_denied();
         die;
     }
@@ -153,13 +357,17 @@ Route::get('/api/activities', function () {
         $filter = $Settings->getActivityFilter($filter);
     }
 
+    $filter = CustomFields::filterPaths($filter, $customPaths);
+
     if (isset($_GET['aggregate'])) {
         // aggregate by one column
-        $group = $_GET['aggregate'];
+        $group = $customPaths[$_GET['aggregate']] ?? $_GET['aggregate'];
         $aggregate = [
             ['$match' => $filter],
         ];
-        if (strpos($group, 'authors') !== false) {
+        if ($group === 'funding_organization') {
+            $aggregate[] = ['$unwind' => '$funding_organization'];
+        } elseif (strpos($group, 'authors') !== false) {
             $aggregate[] = ['$unwind' => '$authors'];
         }
         $aggregate[] =
@@ -223,6 +431,11 @@ Route::get('/api/activities', function () {
         ];
     }
 
+    foreach ($projection as $key => &$expression) {
+        if (isset($customPaths[$key]) && ($expression === 1 || $expression === '$' . $key)) $expression = '$' . $customPaths[$key];
+    }
+    unset($expression);
+
     $pipeline = [];
     // Nur `$match` hinzufügen, wenn `$filter` nicht leer ist
     if (!empty($filter)) {
@@ -245,7 +458,7 @@ Route::get('/api/html', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
         echo return_permission_denied();
         die;
     }
@@ -300,7 +513,7 @@ Route::get('/api/all-activities', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
         echo return_permission_denied();
         die;
     }
@@ -345,14 +558,6 @@ Route::get('/api/all-activities', function () {
             $filter['$and'][] = $perm_filter;
         }
     }
-    // stream output
-    header("Content-Type: application/json; charset=utf-8");
-    header("Pragma: no-cache");
-    header("Expires: 0");
-    echo '{"status":200,"data":[';
-    $i = 0;
-    $first = true;
-
     $display = $USER['display_activities'] ?? 'web';
     $activityField = $display === 'web'
         ? '$rendered.web'
@@ -388,6 +593,32 @@ Route::get('/api/all-activities', function () {
         'tags' => '$tags'
     ]];
 
+    // Opt-in only: the central All Activities table requests paged results.
+    // Missing render data has already been repaired above, before either response mode.
+    if (($_GET['server_side'] ?? '') === '1' && $page === 'activities') {
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        require_once BASEPATH . '/php/activity_table.php';
+        try {
+            $response = activityTableResponse($osiris->activities, $filter, $pipeline[count($pipeline) - 1]['$project'], $_GET);
+        } catch (InvalidArgumentException $exception) {
+            http_response_code(400);
+            $response = ['draw' => max(0, (int) ($_GET['draw'] ?? 0)), 'recordsTotal' => 0,
+                'recordsFiltered' => 0, 'data' => [], 'error' => $exception->getMessage()];
+        }
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+        echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        return;
+    }
+
+    // stream output
+    header("Content-Type: application/json; charset=utf-8");
+    header("Pragma: no-cache");
+    header("Expires: 0");
+    echo '{"status":200,"data":[';
+    $i = 0;
+    $first = true;
+
     $cursor = $osiris->activities->aggregate($pipeline);
 
     foreach ($cursor as $doc) {
@@ -421,7 +652,7 @@ Route::get('/api/spectrum-activities', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
         echo return_permission_denied();
         die;
     }
@@ -455,8 +686,9 @@ Route::get('/api/spectrum-activities', function () {
 Route::get('/api/(conferences|events|deadlines)', function ($type) {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
+    $customPaths = CustomFields::queryPaths($osiris);
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'events.read')) {
         echo return_permission_denied();
         die;
     }
@@ -466,6 +698,7 @@ Route::get('/api/(conferences|events|deadlines)', function ($type) {
     if ($type === 'deadlines') {
         $collection = 'deadlines';
     }
+    $filter = CustomFields::filterPaths($filter, $customPaths);
     $events = $osiris->$collection->find(
         $filter,
         ['sort' => ['start' => -1]]
@@ -489,8 +722,9 @@ Route::get('/api/users', function () {
         ini_set('display_errors', 0);
     }
     include_once BASEPATH . "/php/init.php";
+    $customPaths = CustomFields::queryPaths($osiris);
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'persons.read')) {
         echo return_permission_denied();
         die;
     }
@@ -517,38 +751,54 @@ Route::get('/api/users', function () {
         $filter = json_decode($_GET['json'], true);
     }
     if (isset($filter['units'])) {
-        $filter['units'] = [
-            '$elemMatch' => [
-                'unit' => ['$in' => $filter['units']],
-                '$and' => [
-                    ['$or' => [
-                        ['start' => null],
-                        ['start' => ['$lte' => date('Y-m-d')]]
-                    ]],
-                    ['$or' => [
-                        ['end' => null],
-                        ['end' => ['$gte' => date('Y-m-d')]]
-                    ]]
-                ]
-            ]
-        ];
+        $filter['current_units'] = ['$in' => (array) $filter['units']];
+        unset($filter['units']);
+    }
+    $filter = CustomFields::filterPaths($filter, $customPaths);
+    if (!filter_var($_GET['include_functional'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+        $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
     }
     $result = $osiris->persons->find($filter)->toArray();
 
     if (isset($_GET['full'])) {
+        foreach ($result as &$person) {
+            $person = apiLocalizedFields(DB::doc2Arr($person), ['position', 'research_profile', 'biography', 'education']);
+            if (array_key_exists('research', $person)) {
+                $person['research'] = apiLocalizedList($person['research']);
+            }
+        }
+        unset($person);
         echo return_rest($result, count($result));
         die;
+    }
+
+    // Only the person browser opts into thumbnails. Fetch image versions once,
+    // without loading the image binaries or querying once per person.
+    $listImages = filter_var($_GET['list_images'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    $imageVersions = [];
+    $dbPictures = $listImages && $Settings->featureEnabled('db_pictures');
+    if ($dbPictures && !empty($result)) {
+        foreach ($osiris->userImages->find(
+            ['user' => ['$in' => array_column($result, 'username')]],
+            ['projection' => ['user' => 1, '_id' => 1]]
+        ) as $image) {
+            $imageVersions[$image['user']] = (string) $image['_id'];
+        }
     }
 
     $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count() > 0;
     $table = [];
     foreach ($result as $user) {
+        $localizedPosition = apiLocalized($user['position'] ?? '');
+        $positionText = is_array($localizedPosition)
+            ? localized($localizedPosition)
+            : $localizedPosition;
         $subtitle = "";
         if (isset($user['is_active']) && !$user['is_active']) {
-            $subtitle = '<span class="badge text-danger">' . lang('Former employee', 'Ehemalige Beschäftigte') . '</span>';
+            $subtitle = '<span class="badge text-danger">' . t('common.former_employee') . '</span>';
         } elseif (isset($_GET['subtitle'])) {
             if ($_GET['subtitle'] == 'position') {
-                $subtitle = lang($user['position'] ?? '', $user['position_de'] ?? null);
+                $subtitle = e($positionText);
             } else {
                 $subtitle = $user[$_GET['subtitle']] ?? '';
             }
@@ -558,9 +808,12 @@ Route::get('/api/users', function () {
                     ' . $dept . '
                 </a>';
         }
+        if (!empty($user['is_functional'])) {
+            $subtitle .= ' <span class="badge signal">' . t('people.functional_account') . '</span>';
+        }
         $guest = '';
         if (isset($user['is_guest']) && $user['is_guest']) {
-            $guest = ' <i class="ph ph-user-plus float-right text-signal" title="' . lang('Guest Account', 'Gast-Account') . '"></i>';
+            $guest = ' <i class="ph ph-user-plus float-right text-signal" title="' . t('people.guest_account') . '"></i>';
         }
         $topics = '';
         if ($topicsEnabled && $user['topics'] ?? false) {
@@ -571,7 +824,7 @@ Route::get('/api/users', function () {
             $topics .= '</span>';
         }
         // dump($Groups->deptHierarchy($user['units'] ?? [], 1)['id'], true);
-        $units = $Groups->getPersonDept($user['units'] ?? []);
+        $units = $Groups->getPersonDept($user['current_units'] ?? []);
         if (empty(trim($user['last'])) && empty(trim($user['first']))) {
             if (empty($user['username'])) {
                 // this should not happen, but if it does, we set a default name
@@ -587,18 +840,31 @@ Route::get('/api/users', function () {
                 'name' => $user['first'] . " " . $user['last'],
                 'first' => $user['first'],
                 'last' => $user['last'],
-                'position' => lang($user['position'] ?? '', $user['position_de'] ?? null),
+                'position' => $localizedPosition,
                 'mail' => $user['mail'] ?? '',
             ];
             foreach ($columns as $col) {
-                $entry[$col] = $user[$col] ?? null;
+                $entry[$col] = isset($customPaths[$col]) ? localized($user[$col] ?? '', 'en') : ($user[$col] ?? null);
             }
             $table[] = $entry;
         } else {
+            if ($listImages) {
+                $username = (string) $user['username'];
+                $version = $imageVersions[$username] ?? null;
+                if (!$dbPictures && basename($username) === $username && !str_contains($username, '\\')) {
+                    $imageFile = BASEPATH . '/img/users/' . $username . '.jpg';
+                    if (is_file($imageFile)) $version = filemtime($imageFile) . '-' . filesize($imageFile);
+                }
+                $imageUrl = $version === null ? ROOTPATH . '/img/no-photo.png'
+                    : ROOTPATH . '/image/person-list/' . rawurlencode($username) . '?v=' . rawurlencode($version);
+                $profileImage = '<img src="' . e($imageUrl) . '" alt="" class="profile-img" width="40" height="60" loading="lazy" decoding="async">';
+            } else {
+                $profileImage = $Settings->printProfilePicture($user['username'], 'profile-img');
+            }
             $table[] = [
                 'id' => strval($user['_id']),
                 'username' => $user['username'],
-                'img' => $Settings->printProfilePicture($user['username'], 'profile-img'),
+                'img' => $profileImage,
                 'html' =>  "<div class='w-full'>
                     <div style='display: none;'>" . $user['first'] . " " . $user['last'] . "</div>$guest
                     $topics
@@ -616,13 +882,14 @@ Route::get('/api/users', function () {
                 'names' => !empty($user['names'] ?? null) ? implode(', ', DB::doc2Arr($user['names'])) : '',
                 'first' => $user['first'],
                 'last' => $user['last'],
-                'position' => lang($user['position'] ?? '', $user['position_de'] ?? null),
+                'position' => $localizedPosition,
                 'mail' => $user['mail'] ?? '',
                 'telephone' => $user['telephone'] ?? '',
                 'orcid' => $user['orcid'] ?? '',
                 'academic_title' => $user['academic_title'],
                 'dept' => $units,
                 'active' => ($user['is_active'] ?? true) ? 'yes' : 'no',
+                'is_functional' => (bool) ($user['is_functional'] ?? false),
                 'public_image' => $user['public_image'] ?? true,
                 'topics' => $user['topics'] ?? array(),
                 'keywords' => $user['keywords'] ?? array(),
@@ -639,7 +906,7 @@ Route::get('/api/users/(.*)', function ($id) {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'persons.read')) {
         echo return_permission_denied();
         die;
     }
@@ -665,6 +932,10 @@ Route::get('/api/users/(.*)', function ($id) {
         die;
     }
 
+    $user = apiLocalizedFields(DB::doc2Arr($user), ['position', 'research_profile', 'biography', 'education']);
+    if (array_key_exists('research', $user)) {
+        $user['research'] = apiLocalizedList($user['research']);
+    }
     echo return_rest($user, 1);
 });
 
@@ -672,7 +943,7 @@ Route::get('/api/user-units/(.*)', function ($id) {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'persons.read')) {
         echo return_permission_denied();
         die;
     }
@@ -683,7 +954,7 @@ Route::get('/api/user-units/(.*)', function ($id) {
     }
     $person = $osiris->persons->findOne($filter, ['units' => 1, 'last' => 1, 'first' => 1]);
     if (empty($person)) {
-        echo return_rest(lang('User not found', 'Nutzer nicht gefunden'), 0, 404);
+        echo return_rest(t('common.user_not_found'), 0, 404);
         die;
     }
     if (empty($person['units'] ?? null)) {
@@ -702,7 +973,7 @@ Route::get('/api/user-units/(.*)', function ($id) {
         if (in_array($unit['unit'], $used_unit_ids)) continue; // skip duplicates
         $unit['in_past'] =  isset($unit['end']) && date('Y-m-d') > $unit['end'];
         $group = $Groups->getGroup($unit['unit']);
-        $unit['name'] = lang($group['name'] ?? 'Unit not found', $group['name_de'] ?? null);
+        $unit['name'] = apiLocalized($group['name'] ?? 'Unit not found');
         $used_unit_ids[] = $unit['unit'];
         $units[] = $unit;
     }
@@ -713,87 +984,12 @@ Route::get('/api/user-units/(.*)', function ($id) {
     ], 1);
 });
 
-Route::get('/api/reviews', function () {
-    error_reporting(E_ERROR | E_PARSE);
-    include_once BASEPATH . "/php/init.php";
-
-    if (!apikey_check($_GET['apikey'] ?? null)) {
-        echo return_permission_denied();
-        die;
-    }
-
-    $filter = [];
-    if (isset($_GET['filter'])) {
-        $filter = $_GET['filter'];
-    }
-    $filter['type'] = 'review';
-    $result = $osiris->activities->find($filter)->toArray();
-
-    $reviews = [];
-    foreach ($result as $doc) {
-        $authors = DB::doc2Arr($doc['authors'] ?? []);
-        $user = $authors[0]['user'] ?? null;
-        if (empty($user) && isset($doc['user'])) {
-            $user = $doc['user'];
-        }
-        if (!array_key_exists($user, $reviews)) {
-            $u = $DB->getNameFromId($user);
-            $reviews[$user] = [
-                'User' => $user,
-                'Name' => $u,
-                'Editor' => 0,
-                'Editorials' => [],
-                'Reviewer' => 0,
-                "Reviews" => []
-            ];
-        }
-        switch (strtolower($doc['subtype'] ?? $doc['role'] ?? 'review')) {
-            case 'editor':
-            case 'editorial':
-                $reviews[$user]['Editor']++;
-                $date = format_date($doc['start'] ?? $doc);
-                if (isset($doc['end']) && !empty($doc['end'])) {
-                    $date .= " - " . format_date($doc['end']);
-                } else {
-                    $date .= " - today";
-                }
-
-                $reviews[$user]['Editorials'][] = [
-                    'id' => strval($doc['_id']),
-                    'date' => $date,
-                    'details' => $doc['editor_type'] ?? ''
-                ];
-                break;
-
-            case 'reviewer':
-            case 'review':
-                $reviews[$user]['Reviewer']++;
-                $reviews[$user]['Reviews'][] = [
-                    'id' => strval($doc['_id']),
-                    'date' => format_date($doc)
-                ];
-                break;
-            default:
-                $reviews[$user]['Reviewer']++;
-                $reviews[$user]['Reviews'][] = [
-                    'id' => strval($doc['_id']),
-                    'date' => format_date($doc)
-                ];
-                break;
-        }
-    }
-
-    $table = array_values($reviews);
-
-    echo return_rest($table, count($result));
-});
-
 
 Route::get('/api/teaching', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'teaching.read')) {
         echo return_permission_denied();
         die;
     }
@@ -832,10 +1028,12 @@ Route::get('/api/(projects|proposals)', function ($type) {
 
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
+    $customPaths = CustomFields::queryPaths($osiris);
     include_once BASEPATH . "/php/Project.php";
+    include_once BASEPATH . "/php/project_fields.php";
     $Project = new Project();
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'projects.read')) {
         echo return_permission_denied();
         die;
     }
@@ -863,14 +1061,18 @@ Route::get('/api/(projects|proposals)', function ($type) {
         ];
     }
 
+    $filter = CustomFields::filterPaths(ProjectFields::filterPaths($filter), $customPaths);
+
     if (isset($_GET['aggregate'])) {
         // aggregate by one column
-        $group = $_GET['aggregate'];
+        $group = $customPaths[$_GET['aggregate']] ?? ProjectFields::fieldPath($_GET['aggregate']);
         $aggregate = [
             ['$match' => $filter],
         ];
         if (strpos($group, 'persons') !== false) {
             $aggregate[] = ['$unwind' => '$persons'];
+        } elseif ($group === 'funding_organization') {
+            $aggregate[] = ['$unwind' => '$funding_organization'];
         } elseif (strpos($group, 'collaborators') !== false) {
             $aggregate[] = ['$unwind' => '$collaborators'];
         }
@@ -910,20 +1112,21 @@ Route::get('/api/(projects|proposals)', function ($type) {
         $result = $collection->find($filter)->toArray();
         $data = [];
         foreach ($result as $project) {
+
             $Project->setProject($project);
             $data[] = [
                 'id' => strval($project['_id']),
-                'name' => $project['name'],
-                'title' => $project['title'],
+                'name' => localized($project['name'] ?? '', 'en'),
+                'title' => localized($project['title'] ?? '', 'en'),
                 'type' => $project['type'],
                 'status' => $project['status'],
                 'date_range' => $Project->getDateRange(),
                 'start' => $project['start_date'] ?? '',
                 'funder' => $project['funder'] ?? '-',
-                'funding_organization' => ($project['funding_organization'] ?? '-'),
+                'funding_organization' => $Project->printField('funding_organization', $project['funding_organization'] ?? [], true),
                 'funding_numbers' => $Project->getFundingNumbers('; '),
                 'applicant' => $DB->getNameFromId($project['contact'] ?? $project['supervisor'] ?? ''),
-                'activities' => $osiris->activities->count(['projects' => strval($project['name'])]),
+                'activities' => $osiris->activities->count(['projects' => strval(localized($project['name'] ?? '', 'en'))]),
                 'role' => $project['role'] ?? '',
                 'topics' => $project['topics'] ?? array(),
                 'units' => $Project->getUnits(true),
@@ -991,6 +1194,16 @@ Route::get('/api/(projects|proposals)', function ($type) {
         ];
     }
 
+    foreach ($projection as $key => &$expression) {
+        if (is_string($expression) && $expression === '$' . $key) $expression = '$' . ProjectFields::fieldPath($key);
+    }
+    unset($expression);
+
+    foreach ($projection as $key => &$expression) {
+        if (isset($customPaths[$key]) && ($expression === 1 || $expression === '$' . $key)) $expression = '$' . $customPaths[$key];
+    }
+    unset($expression);
+
     $pipeline = [];
     // Nur `$match` hinzufügen, wenn `$filter` nicht leer ist
     if (!empty($filter)) {
@@ -1023,8 +1236,17 @@ Route::get('/api/search/(projects|proposals|activities|conferences|journals|pers
 
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
+    $customPaths = CustomFields::queryPaths($osiris);
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    $scopeByType = [
+        'projects' => 'projects.read',
+        'proposals' => 'projects.read',
+        'activities' => 'activities.read',
+        'conferences' => 'events.read',
+        'journals' => 'journals.read',
+        'persons' => 'persons.read',
+    ];
+    if (!apikey_check($_GET['apikey'] ?? null, $scopeByType[$type])) {
         echo return_permission_denied();
         die;
     }
@@ -1075,10 +1297,14 @@ Route::get('/api/search/(projects|proposals|activities|conferences|journals|pers
         }
     }
 
-    $unwinds = ['authors', 'editors', 'supervisors', 'persons', 'collaborators', 'topics', 'metrics', 'impact', 'units'];
+    $filter = CustomFields::filterPaths($filter, $customPaths);
+
+    if ($type === 'persons') $filter = ['$and' => [$filter, ['is_functional' => ['$ne' => true]]]];
+
+    $unwinds = ['funding_organization', 'authors', 'editors', 'supervisors', 'persons', 'collaborators', 'topics', 'metrics', 'impact', 'units'];
 
     if (!empty($_GET['aggregate'])) {
-        $group = $_GET['aggregate'];
+        $group = $customPaths[$_GET['aggregate']] ?? $_GET['aggregate'];
         $function = $_GET['aggregate_function'] ?? 'count';
         $value_field = $_GET['aggregate_value'] ?? null;
         $allowed_functions = ['count', 'sum', 'mean', 'median'];
@@ -1224,6 +1450,11 @@ Route::get('/api/search/(projects|proposals|activities|conferences|journals|pers
             if (in_array(explode('.', $c)[0], $unwinds)) {
                 $unwind[] = ['$unwind' => '$' . explode('.', $c)[0]];
             }
+            if ($type === 'persons' && in_array(explode('.', $c)[0], ['position', 'research', 'research_profile', 'biography', 'education'], true)) {
+                $rootField = explode('.', $c)[0];
+                $projection[$rootField] = '$' . $rootField;
+                continue;
+            }
             $projection[$c] = '$' . $c;
         }
     } else {
@@ -1281,6 +1512,11 @@ Route::get('/api/search/(projects|proposals|activities|conferences|journals|pers
         };
     }
 
+    foreach ($projection as $key => &$expression) {
+        if (isset($customPaths[$key]) && ($expression === 1 || $expression === '$' . $key)) $expression = '$' . $customPaths[$key];
+    }
+    unset($expression);
+
     $pipeline = [];
     if (!empty($unwind)) {
         $pipeline = array_merge($pipeline, $unwind);
@@ -1302,9 +1538,21 @@ Route::get('/api/search/(projects|proposals|activities|conferences|journals|pers
         foreach ($result as &$row) {
             $Project->setProject($row);
             foreach ($row as $key => $value) {
+                if (in_array($key, ['initiatives', 'objectives'], true)) continue;
                 $row[$key] = $Project->printField($key, $value);
             }
         }
+    }
+
+    $linkColumns = array_intersect(['initiatives', 'objectives'], $_GET['columns'] ?? []);
+    if (!isset($_GET['raw']) && $linkColumns !== []) {
+        include_once BASEPATH . '/php/Document.php';
+        $format = new Document(false, 'list');
+        foreach ($result as &$row) {
+            $format->doc = DB::doc2Arr($row);
+            foreach ($linkColumns as $field) $row[$field] = $format->get_field($field) ?: '-';
+        }
+        unset($row);
     }
 
     echo return_rest($result, count($result));
@@ -1317,7 +1565,7 @@ Route::get('/api/projects-by-funding-number', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'projects.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1335,6 +1583,7 @@ Route::get('/api/projects-by-funding-number', function () {
         $filter,
         ['projection' => ['name' => 1, 'title' => 1, '_id' => 1]]
     )->toArray();
+    $result = array_map(fn($project) => apiLocalizedFields(DB::doc2Arr($project), ['name', 'title']), $result);
     echo return_rest($result, count($result));
 });
 
@@ -1342,7 +1591,7 @@ Route::get('/api/journal', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'journals.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1361,8 +1610,9 @@ Route::get('/api/journal', function () {
 Route::get('/api/journals', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
+    $customPaths = CustomFields::queryPaths($osiris);
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'journals.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1457,7 +1707,7 @@ Route::get('/api/journals', function () {
         // Add all custom fields configured for journals.
         foreach ($fields as $field) {
             if (array_key_exists($field, $document)) {
-                $journal[$field] = DB::doc2Arr($document[$field]);
+                $journal[$field] = isset($customPaths[$field]) ? localized($document[$field], 'en') : DB::doc2Arr($document[$field]);
             }
         }
 
@@ -1483,35 +1733,46 @@ Route::get('/api/journals', function () {
 
 
 
-Route::get('/api/google', function () {
-    error_reporting(E_ERROR | E_PARSE);
-    header("Content-Type: application/json");
-    header("Pragma: no-cache");
-    header("Expires: 0");
-    if (!isset($_GET["user"]))
-        exit - 1;
+// Route::get('/api/google', function () {
+//     error_reporting(E_ERROR | E_PARSE);
+//     include_once BASEPATH . "/php/init.php";
+//     if (!apikey_check($_GET['apikey'] ?? null, 'activities.read')) {
+//         echo return_permission_denied();
+//         die;
+//     }
+//     header("Content-Type: application/json");
+//     header("Pragma: no-cache");
+//     header("Expires: 0");
+//     if (!isset($_GET["user"]))
+//         exit - 1;
 
-    include(BASEPATH . '/php/GoogleScholar.php');
-    $user = $_GET["user"];
-    $google = new GoogleScholar($user);
-    # create and load the HTML
+//     include(BASEPATH . '/php/GoogleScholar.php');
+//     $user = $_GET["user"];
+//     $google = new GoogleScholar($user);
+//     # create and load the HTML
 
-    if (!isset($_GET['doc'])) {
-        $result = $google->getAllUserEntries();
-    } else {
-        $doc = $_GET["doc"];
-        $result = $google->getDocumentDetails($doc);
-    }
+//     try {
+//         if (!isset($_GET['doc'])) {
+//             $result = $google->getAllUserEntries();
+//         } else {
+//             $doc = $_GET["doc"];
+//             $result = $google->getDocumentDetails($doc);
+//         }
+//     } catch (GoogleScholarException $e) {
+//         http_response_code(502);
+//         echo json_encode($e->toArray(), JSON_INVALID_UTF8_SUBSTITUTE);
+//         return;
+//     }
 
-    echo json_encode($result);
-});
+//     echo json_encode($result);
+// });
 
 
 Route::get('/api/levenshtein', function () {
     error_reporting(E_ERROR | E_PARSE);
     include(BASEPATH . '/php/init.php');
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'persons.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1529,7 +1790,7 @@ Route::get('/api/levenshtein', function () {
             $result = [
                 'similarity' => 100,
                 'id' => strval($test['_id']),
-                'title' => $test['title']
+                'title' => localized($test['title'] ?? '')
             ];
         }
     }
@@ -1540,7 +1801,7 @@ Route::get('/api/levenshtein', function () {
             $result = [
                 'similarity' => 100,
                 'id' => strval($test['_id']),
-                'title' => $test['title']
+                'title' => localized($test['title'] ?? '')
             ];
         }
     }
@@ -1568,7 +1829,7 @@ Route::get('/api/infrastructures', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'infrastructures.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1587,8 +1848,9 @@ Route::get('/api/infrastructures', function () {
 Route::get('/api/organizations', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
+    $customPaths = CustomFields::queryPaths($osiris);
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    if (!apikey_check($_GET['apikey'] ?? null, 'organizations.read')) {
         echo return_permission_denied();
         die;
     }
@@ -1629,6 +1891,7 @@ Route::get('/api/organizations', function () {
         $j = new \MongoDB\BSON\Regex(trim($_GET['search']), 'i');
         $filter = ['$or' => [['name' => ['$regex' => $j]], ['synonyms' => ['$regex' => $j]]]];
     }
+    $filter = CustomFields::filterPaths($filter, $customPaths);
     $result = $osiris->organizations->find($filter, $options)->toArray();
     echo return_rest($result, count($result));
 });
@@ -1637,6 +1900,11 @@ Route::get('/api/organizations', function () {
 Route::post('/api/openalex/enrich', function () {
     include_once BASEPATH . "/php/init.php";
     header('Content-Type: application/json; charset=utf-8');
+
+    if (!apikey_check($_GET['apikey'] ?? null, 'activities.write')) {
+        echo return_permission_denied();
+        die;
+    }
 
     if (empty($_POST['doi'])) {
         http_response_code(400);
@@ -1747,10 +2015,10 @@ Route::get('/api/openalex/topics', function () {
     error_reporting(E_ERROR | E_PARSE);
     include_once BASEPATH . "/php/init.php";
 
-    // if (!apikey_check($_GET['apikey'] ?? null)) {
-    //     echo return_permission_denied();
-    //     die;
-    // }
+    if (!apikey_check($_GET['apikey'] ?? null, 'catalogs.read')) {
+        echo return_permission_denied();
+        die;
+    }
     if (!file_exists(BASEPATH . '/data/openalex-topics.json')) {
         echo return_rest('OpenAlex topics data not found', 0, 404);
         die;

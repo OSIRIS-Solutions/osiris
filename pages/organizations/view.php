@@ -26,6 +26,33 @@ $mongo_id = $organization['_id'];
 $str_id = strval($mongo_id);
 
 
+$linkedInitiatives = [];
+$initiativeRelationships = [];
+$initiativeFields = [];
+if ($Settings->featureEnabled('initiatives')) {
+    if (!class_exists('Initiatives')) require_once BASEPATH . '/php/Initiatives.php';
+    if (Initiatives::canView($Settings)) {
+        $viewer = $osiris->persons->findOne(['username' => $_SESSION['username']]);
+        $visibleInitiativeFields = Initiatives::visibleFields(Initiatives::fields($osiris), DB::doc2Arr($viewer['roles'] ?? []));
+        $initiativeFields = array_column($visibleInitiativeFields, 'id');
+        $organizationFields = array_intersect(['organization', 'organizations', 'funding_organization'], $initiativeFields);
+        if ($organizationFields) {
+            $filter = ['$or' => array_values(array_map(fn($field) => [$field => $str_id], $organizationFields))];
+            $linkedInitiatives = Initiatives::sortCurrentFirst($osiris->initiatives->find($filter)->toArray());
+            if (!class_exists('Modules')) require_once BASEPATH . '/php/Modules.php';
+            $initiativeModules = new Modules(entity: 'initiatives');
+            $initiativeModules->setFields($visibleInitiativeFields);
+            foreach ($linkedInitiatives as $linkedInitiative) {
+                foreach ($organizationFields as $field) {
+                    if (in_array($str_id, (array) DB::doc2Arr($linkedInitiative[$field] ?? []), true)) {
+                        $initiativeRelationships[(string) $linkedInitiative['_id']][] = $initiativeModules->get_name($field);
+                    }
+                }
+            }
+        }
+    }
+}
+
 $activities = $osiris->activities->find([
     '$or' => [
         ['organization' => $str_id],
@@ -39,9 +66,9 @@ $projects = [];
 if ($Settings->featureEnabled('projects')) {
     $projects = $osiris->projects->find([
         '$or' => [
-            ['collaborators.organization' => $mongo_id],
-            ['funding_organization' => $mongo_id],
-            ['university' => $mongo_id],
+            ['collaborators.organization' => $str_id],
+            ['funding_organization' => $str_id],
+            ['university' => $str_id],
         ]
     ])->toArray();
 }
@@ -63,7 +90,7 @@ if ($Settings->featureEnabled('spectrum')) {
 }
 $infrastructures = [];
 if ($Settings->featureEnabled('infrastructures')) {
-    $infrastructures = $osiris->infrastructures->find(['collaborators' => $mongo_id])->toArray();
+    $infrastructures = $osiris->infrastructures->find(['collaborators' => $str_id])->toArray();
 }
 $teaching_modules = [];
 if ($Settings->featureEnabled('teaching-modules', true)) {
@@ -118,14 +145,14 @@ if ($edit_perm) { ?>
                 </a>
 
                 <h2 class="title">
-                    <?= lang('Change organization logo', 'Organisations-Logo ändern') ?>
+                    <?= t('organizations.change_organization_logo') ?>
                 </h2>
 
                 <form action="<?= ROOTPATH ?>/crud/organizations/upload-picture/<?= $mongo_id ?>" method="post" enctype="multipart/form-data">
                     <input type="hidden" class="hidden" name="redirect" value="<?= $_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?>">
                     <div class="custom-file mb-20" id="file-input-div">
-                        <input type="file" id="profile-input" name="file" data-default-value="<?= lang("No file chosen", "Keine Datei ausgewählt") ?>" accept="image/*" required>
-                        <label for="profile-input"><?= lang('Select new logo', 'Wähle ein neues Logo') ?></label>
+                        <input type="file" id="profile-input" name="file" data-default-value="<?= t('common.no_file_chosen') ?>" accept="image/*" required>
+                        <label for="profile-input"><?= t('common.select_new_logo') ?></label>
                         <br><small class="text-danger">Max. 2 MB.</small>
                     </div>
 
@@ -134,14 +161,14 @@ if ($edit_perm) { ?>
 
                         uploadField.onchange = function() {
                             if (this.files[0].size > 2097152) {
-                                toastError(lang("File is too large! Max. 2MB is supported!", "Die Datei ist zu groß! Max. 2MB werden unterstützt."));
+                                toastError(<?= je(t('common.file_is_too_large_max_2mb_is_supported')) ?>);
                                 this.value = "";
                             };
                         };
                     </script>
                     <button class="btn primary">
                         <i class="ph ph-upload"></i>
-                        <?= lang('Upload', 'Hochladen') ?>
+                        <?= t('action.upload') ?>
                     </button>
                 </form>
 
@@ -150,7 +177,7 @@ if ($edit_perm) { ?>
                     <input type="hidden" name="delete" value="true">
                     <button class="btn danger">
                         <i class="ph ph-trash"></i>
-                        <?= lang('Delete current picture', 'Aktuelles Bild löschen') ?>
+                        <?= t('common.delete_current_picture') ?>
                     </button>
                 </form>
             </div>
@@ -164,7 +191,7 @@ if ($edit_perm) { ?>
     <div class="d-flex align-items-center mb-20">
         <div class="position-relative mr-20">
             <?php
-            Organization::printLogo($organization, 'org-logo', lang('Logo of', 'Logo von ') . ' ' . $organization['name'], $organization['type'] ?? '');
+            Organization::printLogo($organization, 'org-logo', t('common.logo_of') . ' ' . $organization['name'], $organization['type'] ?? '');
             ?>
 
             <?php if ($edit_perm) { ?>
@@ -179,7 +206,7 @@ if ($edit_perm) { ?>
         <?php if ($Settings->hasPermission('organizations.edit')) { ?>
             <a href="<?= ROOTPATH ?>/organizations/edit/<?= $mongo_id ?>" class="btn primary">
                 <i class="ph ph-edit"></i>
-                <?= lang('Edit organization', 'Organisation bearbeiten') ?>
+                <?= t('organizations.edit_organization') ?>
             </a>
         <?php } ?>
     </div>
@@ -191,7 +218,7 @@ if ($edit_perm) { ?>
                 <tbody>
                     <tr>
                         <td colspan="2">
-                            <span class="key"><?= lang('Type', 'Typ') ?></span>
+                            <span class="key"><?= t('common.type') ?></span>
                             <div class="d-flex justify-content-between align-items-center">
                                 <?= ucfirst($organization['type']) ?>
                                 <?= Organization::getIcon($organization['type'], 'ph-fw ph-2x m-0') ?>
@@ -200,25 +227,25 @@ if ($edit_perm) { ?>
                     </tr>
                     <tr>
                         <td colspan="2">
-                            <span class="key"><?= lang('Name', 'Name') ?></span>
+                            <span class="key"><?= t('common.name') ?></span>
                             <?= $organization['name'] ?>
                         </td>
                     </tr>
                     <tr>
                         <td colspan="2">
-                            <span class="key"><?= lang('Synonyms / Alternative Names / Acronyms', 'Synonyme / alternative Namen / Akronyme') ?></span>
+                            <span class="key"><?= t('common.synonyms_alternative_names_acronyms') ?></span>
                             <?= !empty($organization['synonyms']) ? implode(', ', DB::doc2Arr($organization['synonyms'])) : '-' ?>
                         </td>
                     </tr>
                     <tr>
                         <td>
-                            <span class="key"><?= lang('Location', 'Ort') ?></span>
+                            <span class="key"><?= t('common.location') ?></span>
                             <?= $organization['location'] ?? '-' ?>
                         </td>
                         <td>
-                            <span class="key"><?= lang('Country', 'Land') ?></span>
+                            <span class="key"><?= t('common.country') ?></span>
                             <?php if (!empty($organization['country'] ?? '')) { ?>
-                                <?= $DB->getCountry($organization['country'], lang('name', 'name_de')) ?>
+                                <?= $DB->getCountry($organization['country'], t('common.field_name_language')) ?>
                             <?php } else { ?>
                                 -
                             <?php } ?>
@@ -227,17 +254,17 @@ if ($edit_perm) { ?>
                     </tr>
                     <tr>
                         <td>
-                            <span class="key"><?= lang('Latitude', 'Breitengrad') ?></span>
+                            <span class="key"><?= t('common.latitude') ?></span>
                             <?= $organization['lat'] ?? '-' ?>
                         </td>
                         <td>
-                            <span class="key"><?= lang('Longitude', 'Längengrad') ?></span>
+                            <span class="key"><?= t('common.longitude') ?></span>
                             <?= $organization['lng'] ?? '-' ?>
                         </td>
                     </tr>
                     <tr>
                         <td>
-                            <span class="key"><?= lang('ROR') ?></span>
+                            <span class="key"><?= t('organizations.ror') ?></span>
                             <?php if (!empty($organization['ror'] ?? '')) { ?>
                                 <a href="<?= $organization['ror'] ?>" target="_blank" rel="noopener noreferrer">
                                     <i class="ph ph-arrow-square-out"></i>
@@ -249,7 +276,7 @@ if ($edit_perm) { ?>
                         </td>
 
                         <td>
-                            <span class="key"><?= lang('URL') ?></span>
+                            <span class="key"><?= t('common.url') ?></span>
                             <?php if (!empty($organization['url'] ?? '')) {
                                 $url = $organization['url'];
                                 if (isset($url['value'])) {
@@ -271,11 +298,11 @@ if ($edit_perm) { ?>
                     <tr>
                         <!-- is_collaborator -->
                         <td>
-                            <span class="key"><?= lang('Collaborator', 'Kooperationspartner') ?></span>
-                            <?= isset($organization['is_collaborator']) && $organization['is_collaborator'] ? lang('Yes', 'Ja') : lang('No', 'Nein') ?>
+                            <span class="key"><?= t('organizations.collaborator') ?></span>
+                            <?= isset($organization['is_collaborator']) && $organization['is_collaborator'] ? t('common.yes') : t('common.no') ?>
                         </td>
                         <td>
-                            <span class="key"><?= lang('Collaboration timeframe', 'Kooperationszeitraum') ?></span>
+                            <span class="key"><?= t('organizations.collaboration_timeframe') ?></span>
                             <?= fromToYear($organization['collaboration_start_date'] ?? null, $organization['collaboration_end_date'] ?? null, true) ?>
                         </td>
                     </tr>
@@ -358,16 +385,17 @@ if ($edit_perm) { ?>
     </div>
 </div>
 
+<?php include BASEPATH . '/components/initiative-cards.php'; ?>
 
 <style>
-    .module {
+    .module:not(.initiative-card) {
         border: none;
         box-shadow: none;
         padding: 0;
         margin: 0;
     }
 
-    a.module:hover {
+    a.module:not(.initiative-card):hover {
         box-shadow: none;
         transform: none;
         color: var(--primary-color);
@@ -411,15 +439,18 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
 ?>
     <div id="spectrum-container">
         <h2>
-            <?= lang('Associated Research Spectrum', 'Assoziiertes Forschungs-Spektrum') ?>
+            <?= t('organizations.associated_research_spectrum') ?>
         </h2>
+        <p>
+            <?= t('common.research_spectrum_connected_description') ?>
+        </p>
         <?php
         if (!empty($spectrum)) :
             include_once BASEPATH . "/php/Spectrum.php";
             Spectrum::render($spectrum, $count_spectrum);
         else : ?>
             <p>
-                <?= lang('No Research Spectrum is assigned to this organization.', 'Zu dieser Organisation ist kein Forschungs-Spektrum zugewiesen.') ?>
+                <?= t('organizations.no_research_spectrum_is_assigned_to_this_organization') ?>
             </p>
         <?php endif; ?>
     </div>
@@ -429,14 +460,14 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
 <?php if (!empty($activities)) { ?>
 
     <h2>
-        <?= lang('Connected activities', 'Verknüpfte Aktivitäten') ?>
+        <?= t('common.connected_activities') ?>
     </h2>
     <div class="mt-20 w-full">
         <table class="table dataTable responsive" id="activities-table">
             <thead>
                 <tr>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Activity', 'Aktivität') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('common.activity') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -472,15 +503,15 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
 
 <?php if ($Settings->featureEnabled('projects') && !empty($projects)) { ?>
     <h2>
-        <?= lang('Connected projects', 'Verknüpfte Projekte') ?>
+        <?= t('common.connected_projects') ?>
     </h2>
 
     <div class="mt-20 w-full">
         <table class="table dataTable responsive" id="projects-table">
             <thead>
                 <tr>
-                    <th class="w-100"><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Project', 'Projekt') ?></th>
+                    <th class="w-100"><?= t('common.type') ?></th>
+                    <th><?= t('common.project') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -509,7 +540,7 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
 
 <?php if ($Settings->featureEnabled('infrastructures') && !empty($infrastructures)) { ?>
     <h2>
-        <?= lang('Connected infrastructures', 'Verknüpfte Infrastrukturen') ?>
+        <?= t('organizations.connected_infrastructures') ?>
     </h2>
 
     <div class="mt-20 w-full">
@@ -527,16 +558,16 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
                         <td>
                             <h6 class="m-0">
                                 <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infra['_id'] ?>" class="link">
-                                    <?= lang($infra['name'], $infra['name_de'] ?? null) ?>
+                                    <?= e(localized($infra['name'])) ?>
                                 </a>
                                 <br>
                             </h6>
 
                             <div class="text-muted mb-5">
-                                <?php if (!empty($infra['subtitle'])) { ?>
-                                    <?= lang($infra['subtitle'], $infra['subtitle_de'] ?? null) ?>
+                                <?php if (!empty(localized($infra['subtitle'] ?? ''))) { ?>
+                                    <?= e(localized($infra['subtitle'])) ?>
                                 <?php } else { ?>
-                                    <?= get_preview(lang($infra['description'], $infra['description_de'] ?? null), 300) ?>
+                                    <?= get_preview(localized($infra['description'] ?? ''), 300) ?>
                                 <?php } ?>
                             </div>
                             <div>
@@ -555,15 +586,15 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
 
 <?php if ($Settings->featureEnabled('teaching-modules', true) && !empty($teaching_modules)) { ?>
     <h2>
-        <?= lang('Connected teaching modules', 'Verknüpfte Lehrveranstaltungen') ?>
+        <?= t('organizations.connected_teaching_modules') ?>
     </h2>
 
     <div class="mt-20 w-full">
         <table class="table dataTable responsive" id="teaching-modules-table">
             <thead>
                 <tr>
-                    <th><?= lang('Module No.', 'Modulnummer') ?></th>
-                    <th><?= lang('Title', 'Titel') ?></th>
+                    <th><?= t('common.module_no') ?></th>
+                    <th><?= t('common.title') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -594,19 +625,19 @@ if ($Settings->featureEnabled('spectrum') && $count_spectrum > 0) {
 <?php if ($Settings->hasPermission('organizations.delete')) { ?>
     <button type="button" class="btn danger mt-20" id="delete-organization" onclick="$('#delete-organization-confirm').toggle();$(this).toggle();">
         <i class="ph ph-trash"></i>
-        <?= lang('Delete organization', 'Organisation löschen') ?>
+        <?= t('organizations.delete_organization') ?>
     </button>
 
     <div class="mt-20 alert danger" style="display: none;" id="delete-organization-confirm">
         <form action="<?= ROOTPATH ?>/crud/organizations/delete/<?= $str_id ?>" method="post">
             <h4 class="title">
-                <?= lang('Delete organization', 'Organisation löschen') ?>
+                <?= t('organizations.delete_organization') ?>
             </h4>
             <p>
-                <?= lang('Are you sure you want to delete this organization?', 'Sind Sie sicher, dass Sie diese Organisation löschen möchten?') ?>
+                <?= t('organizations.are_you_sure_you_want_to_delete_this_organization') ?>
             </p>
             <button type="submit" class="btn danger">
-                <?= lang('Delete', 'Löschen') ?>
+                <?= t('action.delete') ?>
             </button>
         </form>
     </div>
