@@ -74,14 +74,14 @@
                             <i class="ph ph-dots-six-vertical text-muted handle"></i>
                         </td>
                         <td class="w-50">
-                            <input type="hidden" name="values[<?= $i ?>][id]" value="<?= $v['id'] ?>">
-                            <code class="code"><?= $v['id'] ?></code>
+                            <input type="hidden" name="values[<?= $i ?>][id]" value="<?= e($v['id']) ?>">
+                            <code class="code"><?= e($v['id']) ?></code>
                         </td>
                         <td>
-                            <input type="text" name="values[<?= $i ?>][en]" value="<?= $v['en'] ?>" class="form-control">
+                            <input type="text" name="values[<?= $i ?>][en]" value="<?= e($v['en'] ?? '') ?>" class="form-control">
                         </td>
                         <td>
-                            <input type="text" name="values[<?= $i ?>][de]" value="<?= $v['de'] ?>" class="form-control">
+                            <input type="text" name="values[<?= $i ?>][de]" value="<?= e($v['de'] ?? '') ?>" class="form-control">
                         </td>
                         <td>
                             <!-- checkbox to inactivate, because deleting is dangerous -->
@@ -124,12 +124,12 @@
         let tbody = table.querySelector('tbody');
         let tr = document.createElement('tr');
 
-        // generate random id for the checkbox
-        let random_id = Math.random().toString(36).substring(7);
-
-        // get the index of the last row, make sure to consider meanwhile deleted rows
-        let last_row = tbody.querySelector('tr:last-child');
-        let i = last_row ? parseInt(last_row.querySelector('input').name.match(/\[(\d+)\]/)[1]) + 1 : 0;
+        // Rows can be reordered, so the last row may not have the highest index.
+        let i = 0;
+        for (const input of tbody.querySelectorAll('input[name$="[id]"]')) {
+            const index = Number(input.name.match(/\[(\d+)\]/)[1]);
+            i = Math.max(i, index + 1);
+        }
 
         tr.innerHTML = `
         <td class="w-50">

@@ -960,6 +960,46 @@
     ]
   },
   {
+    "id": "academic-title",
+    "category": "General",
+    "name": "Academic titles",
+    "name_de": "Akademische Titel",
+    "description": "Academic titles for person profiles. Enter the title as the ID (e.g. Dr.); the ID is stored and displayed in profiles, and the EN and DE labels are used in the dropdown.",
+    "description_de": "Akademische Titel für Personenprofile. Trage den Titel als ID ein (z. B. Dr.). Die ID wird gespeichert und in Profilen angezeigt, die Werte für EN und DE erscheinen im Auswahlfeld.",
+    "values": [
+      {
+        "id": "Dr.",
+        "en": "Dr.",
+        "de": "Dr."
+      },
+      {
+        "id": "Prof. Dr.",
+        "en": "Prof. Dr.",
+        "de": "Prof. Dr."
+      },
+      {
+        "id": "PD Dr.",
+        "en": "PD Dr.",
+        "de": "PD Dr."
+      },
+      {
+        "id": "Prof.",
+        "en": "Prof.",
+        "de": "Prof."
+      },
+      {
+        "id": "PD",
+        "en": "PD",
+        "de": "PD"
+      },
+      {
+        "id": "Dipl.-Ing.",
+        "en": "Dipl.-Ing.",
+        "de": "Dipl.-Ing."
+      }
+    ]
+  },
+  {
     "id": "objective-type",
     "category": "General",
     "name": "Objective types",

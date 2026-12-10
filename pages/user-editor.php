@@ -167,17 +167,15 @@ $contactSettings = DB::doc2Arr($Settings->get('contact-button', []));
 
         <div class="form-row row-eq-spacing">
             <div class="col-sm-2">
-                <label for="academic_title">Title</label>
-                <select name="values[academic_title]" id="academic_title" class="form-control" <?= in_array('academic_title', $ldap_fields) ? 'disabled' : '' ?>>
-                    <option value="" <?= $data['academic_title'] == '' ? 'selected' : '' ?>></option>
-                    <option value="Dr." <?= $data['academic_title'] == 'Dr.' ? 'selected' : '' ?>>Dr.</option>
-                    <option value="Prof. Dr." <?= $data['academic_title'] == 'Prof. Dr.' ? 'selected' : '' ?>>Prof. Dr.</option>
-                    <option value="PD Dr." <?= $data['academic_title'] == 'PD Dr.' ? 'selected' : '' ?>>PD Dr.</option>
-                    <option value="Prof." <?= $data['academic_title'] == 'Prof.' ? 'selected' : '' ?>>Prof.</option>
-                    <option value="PD" <?= $data['academic_title'] == 'PD' ? 'selected' : '' ?>>PD</option>
-                    <option value="Dipl.-Ing." <?= $data['academic_title'] == 'Dipl.-Ing.' ? 'selected' : '' ?>>Dipl.-Ing.</option>
+                <?php
+                $academicTitle = $data['academic_title'] ?? '';
+                $academicTitleManagedByLdap = in_array('academic_title', $ldap_fields, true);
+                ?>
+                <label for="academic_title"><?= t('people.academic_title_profile') ?></label>
+                <select name="values[academic_title]" id="academic_title" class="form-control" <?= $academicTitleManagedByLdap ? 'disabled' : '' ?>>
+                    <?php include BASEPATH . '/components/academic-title-options.php'; ?>
                 </select>
-                <?php if (in_array('title', $ldap_fields)) {
+                <?php if ($academicTitleManagedByLdap) {
                     echo $ldap_msg;
                 } ?>
             </div>

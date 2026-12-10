@@ -63,12 +63,10 @@
 
         <div class="form-grid form-grid--name">
             <div class="form-group">
-                <label for="academic-title"><?= t('common.title') ?></label>
+                <label for="academic-title"><?= t('people.academic_title_profile') ?></label>
                 <?php $academicTitle = $registrationData['academic_title'] ?? ''; ?>
                 <select class="form-control" name="values[academic_title]" id="academic-title">
-                    <?php foreach (['', 'Dr.', 'Prof. Dr.', 'PD Dr.', 'Prof.', 'PD'] as $titleOption) { ?>
-                        <option value="<?= e($titleOption) ?>" <?= $academicTitle === $titleOption ? 'selected' : '' ?>><?= e($titleOption) ?></option>
-                    <?php } ?>
+                    <?php include BASEPATH . '/components/academic-title-options.php'; ?>
                 </select>
             </div>
             <div class="form-group">
