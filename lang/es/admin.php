@@ -378,7 +378,6 @@ return [
     'manage_data_of_people_and_login' => 'Gestionar datos de personas e inicio de sesión',
     'helper_tools' => 'Herramientas de ayuda',
     'new_field' => 'Nuevo campo',
-    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'El ID se utiliza internamente para guardar los datos de este campo en la base de datos. Además, se utilizará en las plantillas para mostrar los datos. Por lo tanto, debe ser único y solo puede contener letras minúsculas (a-z), números (0-9) y guiones (-). No se permiten espacios ni caracteres especiales.',
     'osiris_fields' => 'OSIRIS Campos',
     'keywords' => 'Palabras clave',
     'normal_text' => 'Texto normal',

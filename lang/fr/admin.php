@@ -366,7 +366,6 @@ return [
     'manage_data_of_people_and_login' => 'Gérer les données des utilisateurs et la connexion',
     'helper_tools' => 'Outils d\'aide',
     'new_field' => 'Nouveau champ',
-    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'L\'ID est utilisé en interne pour enregistrer les données de ce champ dans la base de données. De plus, il sera utilisé dans les modèles pour afficher les données. Il doit donc être unique et ne peut contenir que des lettres minuscules (a-z), des chiffres (0-9) et des tirets (-). Les espaces et les caractères spéciaux ne sont pas autorisés.',
     'osiris_fields' => 'OSIRIS Champs',
     'keywords' => 'Mots-clés',
     'normal_text' => 'Texte normal',

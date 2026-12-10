@@ -419,7 +419,7 @@ $fields = $config->availableFields($fields);
     <?php endif; ?>
     <li>
         <a href="<?= $config->backUrl ?>" class="colorless">
-            <?= lang($type['name'], $type['name_de'] ?? null) ?>
+            <?= lang($type['name'] ?? '', $type['name_de'] ?? null) ?>
         </a>
     </li>
 </ul>

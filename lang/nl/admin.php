@@ -368,7 +368,6 @@ return [
     'manage_data_of_people_and_login' => 'Gegevens van personen en inloggegevens beheren',
     'helper_tools' => 'Hulpmiddelen',
     'new_field' => 'Nieuw veld',
-    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'Het ID wordt intern gebruikt om gegevens voor dit gegevensveld in de database op te slaan. Bovendien wordt het in sjablonen gebruikt om de gegevens weer te geven. Daarom moet het uniek zijn en mag het alleen kleine letters (a-z), cijfers (0-9) en koppeltekens (-) bevatten. Spaties en speciale tekens zijn niet toegestaan.',
     'osiris_fields' => 'OSIRIS Velden',
     'keywords' => 'Trefwoorden',
     'normal_text' => 'Normale tekst',

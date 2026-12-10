@@ -151,7 +151,6 @@ Route::post('/crud/fields/update/(.*)', function ($id) {
         abortwith(400, lang('The suffix --confirmed is reserved for Yes/No answers. Please choose another field ID.', 'Der Zusatz --confirmed ist für Ja/Nein-Antworten reserviert. Bitte wähle eine andere Feld-ID.'));
     }
 
-
     
     if (isset($values['values']) && !empty($values['values'])) {
         $en = $values['values'];
@@ -166,10 +165,8 @@ Route::post('/crud/fields/update/(.*)', function ($id) {
         }
     }
 
-<<<<<<< HEAD
     $old = $osiris->adminFields->findOne(['id' => $id]);
     ConditionalFields::initializeAnswers($values, $old, $osiris);
-=======
     require_once BASEPATH . '/php/CustomFields.php';
     try {
         $values = CustomFields::definitionValues($values, $osiris->adminFields->findOne(['id' => $id]) ?? []);
@@ -180,7 +177,6 @@ Route::post('/crud/fields/update/(.*)', function ($id) {
         die();
     }
 
->>>>>>> missions
     $updateResult = $osiris->adminFields->updateOne(
         ['id' => $id],
         ['$set' => $values]

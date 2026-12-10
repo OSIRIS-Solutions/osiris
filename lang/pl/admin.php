@@ -369,7 +369,6 @@ return [
     'manage_data_of_people_and_login' => 'Zarządzaj danymi osób i logowaniem',
     'helper_tools' => 'Narzędzia pomocnicze',
     'new_field' => 'Nowe pole',
-    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'Identyfikator (ID) służy wewnętrznie do zapisywania danych dla tego pola w bazie danych. Ponadto będzie on wykorzystywany w szablonach do wyświetlania danych. Dlatego musi być unikalny i może zawierać wyłącznie małe litery (a–z), cyfry (0–9) oraz myślniki (-). Spacje i znaki specjalne są niedozwolone.',
     'osiris_fields' => 'OSIRIS Pola',
     'keywords' => 'Słowa kluczowe',
     'normal_text' => 'Tekst zwykły',

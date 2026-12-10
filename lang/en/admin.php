@@ -356,7 +356,7 @@ return [
     'manage_data_of_people_and_login' => 'Manage data of people and login',
     'helper_tools' => 'Helper tools',
     'new_field' => 'New field',
-    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'The ID is used internally to save data for this data field in the database. Furthermore, it will be used in templates to display the data. Therefore, it must be unique and may only contain lowercase letters (a-z), numbers (0-9), and hyphens (-). Spaces and special characters are not allowed.',
+    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'The ID is used internally to save data for this data field in the database. Furthermore, it will be used in templates to display the data. Therefore, it must be unique and may only contain lowercase letters (a-z), numbers (0-9), and hyphens (-). Spaces and special characters are not allowed. The suffix --confirmed is reserved for Yes/No answers.',
     'osiris_fields' => 'OSIRIS Fields',
     'keywords' => 'Keywords',
     'normal_text' => 'Normal Text',

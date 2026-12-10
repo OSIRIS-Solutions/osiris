@@ -378,7 +378,6 @@ return [
     'manage_data_of_people_and_login' => 'ユーザーデータとログインの管理',
     'helper_tools' => '補助ツール',
     'new_field' => '新しいフィールド',
-    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'IDはデータベースにこのデータフィールドのデータを保存するために内部で使用されます。さらに、テンプレートでデータを表示する際にも使用されます。そのため、IDは一意である必要があり、小文字（a-z）、数字（0-9）、ハイフン（-）のみを含めることができます。スペースや特殊文字は使用できません。',
     'osiris_fields' => 'OSIRIS フィールド',
     'keywords' => 'キーワード',
     'normal_text' => 'プレーンテキスト',
