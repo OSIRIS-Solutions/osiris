@@ -1088,7 +1088,7 @@ Route::get('/api/dashboard/department-network', function () {
     }
 
     if ($hideSoloActivities){
-       for ($i = 0; $i < min(count($matrix), count($matrix[0])); $i++) {
+        for ($i = 0; $i < count($matrix); $i++) {
             $matrix[$i][$i] = 0;
         }
     }
