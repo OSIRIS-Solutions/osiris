@@ -113,8 +113,8 @@ $hideSoloActivities = $_GET['hideSoloActivities'] ?? 0;
                 </select>
             </div>
             <div class="form-group">
-                <input type="checkbox" id="hideSoloActivities" name="hideSoloActivities" <?= ($hideSoloActivities) ? 'checked' : '' ?>>
-                <label for="hideSoloActivities"> <?= lang("Hide solo activities", "Solo-Aktivitäten ausblenden") ?> </label>
+                <input type="checkbox" id="hideSoloActivitiesTopics" name="hideSoloActivities" <?= ($hideSoloActivities) ? 'checked' : '' ?>>
+                <label for="hideSoloActivitiesTopics"> <?= lang("Hide solo activities", "Solo-Aktivitäten ausblenden") ?> </label>
             </div>
             <button type="submit" class="btn primary">
                 <?= lang('Update', 'Aktualisieren') ?>
