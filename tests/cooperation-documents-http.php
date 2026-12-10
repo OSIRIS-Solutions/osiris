@@ -39,7 +39,7 @@ if (PHP_SAPI === 'cli-server') {
     }
     $state = unserialize(file_get_contents(BASEPATH . '/state'), ['allowed_classes' => [MongoDB\BSON\ObjectId::class]]);
     register_shutdown_function(function () { file_put_contents(BASEPATH . '/state', serialize($GLOBALS['state'])); });
-    $osiris = (object) ['cooperations' => new DocumentHttpCollection('cooperations'), 'uploads' => new DocumentHttpCollection('uploads')];
+    $osiris = (object) ['cooperations' => new DocumentHttpCollection('cooperations'), 'uploads' => new DocumentHttpCollection('uploads'), 'guests' => new DocumentHttpCollection('guests')];
     $Settings = new Settings(); $_SESSION = ['username' => 'document-user'];
     require dirname(__DIR__) . '/php/UploadedDocuments.php';
     $cooperationSource = file_get_contents(dirname(__DIR__) . '/php/Cooperations.php');
@@ -64,6 +64,7 @@ if (PHP_SAPI === 'cli-server') {
 require dirname(__DIR__) . '/vendor/autoload.php';
 $fixture = sys_get_temp_dir() . '/osiris-document-http-' . bin2hex(random_bytes(6));
 mkdir($fixture, 0700); mkdir($fixture . '/uploads', 0700);
+mkdir($fixture . '/uploads/resource-hub', 0700);
 $id = str_repeat('a', 24); $other = str_repeat('b', 24);
 file_put_contents($fixture . '/state', serialize(['cooperations' => [$id => ['_id' => new MongoDB\BSON\ObjectId($id)], $other => ['_id' => new MongoDB\BSON\ObjectId($other)]], 'uploads' => []]));
 $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -112,6 +113,15 @@ try {
     $check($code === 403 && $bytes === '', 'Path normalization cannot bypass direct-file permissions.');
     [$code, $bytes] = $request('/uploads/' . $documentId . '.pdf' . $rights);
     $check($code === 200 && $bytes === $payload, 'Authorized users can access existing upload URLs.');
+    $imageName = 'ba978041a82e315a6afee7b8.png';
+    $imageBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=');
+    file_put_contents($fixture . '/uploads/resource-hub/' . $imageName, $imageBytes);
+    [$code, $bytes] = $request('/uploads/resource-hub/' . $imageName . '?v=1791550461&rights=');
+    $check($code === 200 && $bytes === $imageBytes, 'Resource-hub images with document-like names need no uploads collection entry or document rights.');
+    [$code, $bytes] = $request('/uploads/resource-hub/' . $imageName . '?login=0');
+    $check($code === 403 && $bytes === '', 'Subfolder images still require login.');
+    [$code, $bytes] = $request('/uploads/resource-hub/../' . $documentId . '.pdf?rights=cooperations.view,cooperations.edit');
+    $check($code === 403 && $bytes === '', 'A path through an image subfolder cannot bypass document permissions.');
     foreach (['/data/delete', '/data/document/update'] as $generic) {
         [$code] = $request($generic . '?rights=documents.manage,cooperations.edit', 'POST', 'id=' . $documentId . '&name=Forged', 'Content-Type: application/x-www-form-urlencoded');
         $check($code === 403, 'Generic metadata and delete routes cannot bypass cooperation document rights.');
@@ -127,6 +137,8 @@ try {
     echo "Cooperation document HTTP checks passed.\n";
 } finally {
     proc_terminate($server); proc_close($server);
+    foreach (glob($fixture . '/uploads/resource-hub/*') as $file) unlink($file);
+    rmdir($fixture . '/uploads/resource-hub');
     foreach (glob($fixture . '/uploads/*') as $file) unlink($file);
     foreach (glob($fixture . '/*') as $file) if (is_file($file)) unlink($file);
     rmdir($fixture . '/uploads'); rmdir($fixture);

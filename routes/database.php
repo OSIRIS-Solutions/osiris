@@ -39,9 +39,9 @@ Route::get('/uploads/(.*)', function ($requestedPath) {
     }
     $downloadFilename = basename($filePath);
 
-    // Files created by the generic upload are named after their MongoDB ID.
-    // Apply the same permissions that are used in the corresponding views.
-    if (preg_match('/^([a-f0-9]{24})\.[a-z0-9]+$/i', basename($filePath), $matches)) {
+    // Collection-backed documents are stored directly in /uploads; subfolders
+    // also contain unrelated images with the same filename pattern.
+    if (dirname($filePath) === $uploadsDirectory && preg_match('/^([a-f0-9]{24})\.[a-z0-9]+$/i', basename($filePath), $matches)) {
         $document = $osiris->uploads->findOne(['_id' => DB::to_ObjectID($matches[1])]);
         if (empty($document)) {
             return abortwith(404, t('common.file'));
