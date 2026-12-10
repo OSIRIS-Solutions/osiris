@@ -97,7 +97,7 @@ final class DeadlineForms
         }
         // Keep the existing date and text keys; normalize custom fields and associations separately.
         $plain = array_intersect_key($values, array_flip(self::TEXT_FIELDS));
-        $values = validateValues(array_diff_key($values, $plain, ['date' => true]), new DB(), 'deadlines');
+        $values = validateValues(array_diff_key($values, $plain, ['date' => true]), new DB(), entity:'deadlines');
         $roles = $input['roles'] ?? [];
         if (!is_array($roles)) throw new InvalidArgumentException(t('error.no_values'));
         $definition = $database->adminGeneral->findOne(['key' => 'roles']);

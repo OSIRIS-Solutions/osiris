@@ -135,7 +135,7 @@ final class Cooperations
         }
         // Keep ISO dates and vocabulary IDs out of activity-specific date/numeric normalization.
         $unitValues = array_intersect_key($raw, ['units' => true]);
-        $values = validateValues(array_diff_key($raw, $core, $unitValues), new DB(), 'cooperations');
+        $values = validateValues(array_diff_key($raw, $core, $unitValues), new DB(), entity:'cooperations');
         $values = array_replace($values, $unitValues);
         return array_replace($values, $core);
     }

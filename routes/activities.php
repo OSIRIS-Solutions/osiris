@@ -660,7 +660,7 @@ Route::post('/crud/activities/create', function () {
         require_once BASEPATH . '/php/Initiatives.php';
         Initiatives::validateActivitySelection($_POST['values'], [], $osiris, $Settings);
     }
-    $values = validateValues($_POST['values'], $DB, 'activities');
+    $values = validateValues($_POST['values'], $DB, entity:'activities');
 
     // add information on creating process
     $values['created'] = date('Y-m-d');
@@ -776,7 +776,7 @@ Route::post('/crud/activities/save-draft', function () {
     if (!$Settings->featureEnabled('drafts')) die("Drafts are disabled.");
     $collection = $osiris->activitiesDrafts;
 
-    $values = validateValues($_POST['values'], $DB, 'activities');
+    $values = validateValues($_POST['values'], $DB, entity:'activities');
 
     $values['created'] = date('Y-m-d');
     $values['created_by'] = ($_SESSION['username']);
@@ -880,7 +880,7 @@ Route::post('/crud/activities/update-tags/([A-Za-z0-9]*)', function ($id) {
         $_SESSION['msg'] = t('activities.tags_deleted');
         $_SESSION['msg_type'] = "success";
     } else {
-        $values = validateValues($_POST['values'], $DB, 'activities');
+        $values = validateValues($_POST['values'], $DB, entity:'activities');
         $collection->updateOne(
             ['_id' => $id],
             ['$set' => ['tags' => $values['tags']]]
@@ -903,7 +903,7 @@ Route::post('/crud/activities/update/([A-Za-z0-9]*)', function ($id) {
         require_once BASEPATH . '/php/Initiatives.php';
         Initiatives::validateActivitySelection($_POST['values'], $collection->findOne(['_id' => $DB->to_ObjectID($id)]) ?? [], $osiris, $Settings);
     }
-    $values = validateValues($_POST['values'], $DB, 'activities');
+    $values = validateValues($_POST['values'], $DB, entity:'activities');
 
     if (isset($_POST['minor']) && $_POST['minor'] == 1) {
         unset($values['authors']);

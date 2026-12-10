@@ -191,7 +191,7 @@ function validateValues($values, $DB, ?string $entity = null)
             }
             $values[$key] = $countries;
         } else if (is_array($value)) {
-            $values[$key] = validateValues($value, $DB, $entity);
+            $values[$key] = validateValues($value, $DB, entity:$entity);
         } else if ($key == 'issn') {
             if (empty($value)) {
                 $values[$key] = array();

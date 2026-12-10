@@ -19,7 +19,7 @@ foreach (['projects', 'proposals'] as $entity) {
 }
 $persons = [['user' => 'reviewer', 'name' => 'Outdated', 'role' => 'applicant', 'start' => '2026-01-01', 'end' => '2027-12-31', 'units' => ['SCI', '', 'SCI']]];
 foreach (['projects', 'proposals'] as $entity) {
-    $values = validateValues(['persons' => $persons, 'role' => 'associated', 'start' => '2026-01-01', 'end' => '2027-12-31', 'website' => 'https://example.org'], $DB, $entity);
+    $values = validateValues(['persons' => $persons, 'role' => 'associated', 'start' => '2026-01-01', 'end' => '2027-12-31', 'website' => 'https://example.org'], $DB, entity:$entity);
     check($values['persons'][0]['name'] === 'Rae Reviewer', 'Project person names are resolved from accounts.');
     check($values['persons'][0]['units'] === ['SCI'], 'Unit selections are normalized.');
     check($values['persons'][0]['start'] === '2026-01-01' && $values['persons'][0]['end'] === '2027-12-31', 'Membership dates stay strings, compatible with the existing project person editor.');

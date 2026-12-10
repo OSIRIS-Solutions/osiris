@@ -76,12 +76,12 @@ $normalized = validateValues([
     'tags' => ['', 'Old'], 'countries' => ['', 'DE'],
     'acronym' => '001', 'internal_number' => '1e10', 'funding_number' => '12345678901234567890',
     'grant_sum' => '1234.56', 'public' => 'false', 'joint_project' => 'true',
-], $DB, 'projects');
+], $DB, entity:'projects');
 check($normalized['research-countries'] === [['iso' => 'DE', 'role' => 'in'], ['iso' => 'FR', 'role' => 'both']], 'Legacy and structured research-country inputs normalize identically.');
 check($normalized['topics'] === ['climate'] && $normalized['kdsf-ffk'] === ['139'] && $normalized['nagoya_countries'] === ['DE'], 'Empty sentinels are removed and identifiers remain strings.');
 check($normalized['internal_number'] === '1e10' && $normalized['funding_number'] === '12345678901234567890', 'Identifier-like text is not converted into numbers.');
 check($normalized['grant_sum'] === 1234.56 && $normalized['public'] === false && $normalized['joint_project'] === true, 'Amounts and boolean fields retain their expected types.');
-foreach (['topics', 'kdsf-ffk', 'nagoya_countries', 'research-countries', 'tags', 'countries'] as $id) check(validateValues([$id => ['']], $DB, 'projects')[$id] === [], "Clearing $id saves an empty array.");
+foreach (['topics', 'kdsf-ffk', 'nagoya_countries', 'research-countries', 'tags', 'countries'] as $id) check(validateValues([$id => ['']], $DB, entity:'projects')[$id] === [], "Clearing $id saves an empty array.");
 // Every migrated built-in field now has an available project module.
 $definitions = array_column(json_decode(file_get_contents(BASEPATH . '/data/project-fields.json'), true), null, 'id');
 $migration = new ProjectFormMigration($definitions, $language);

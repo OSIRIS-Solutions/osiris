@@ -14,7 +14,7 @@ $osiris->initiatives->insertOne(['_id' => $second, 'name' => 'Archived initiativ
 foreach (['activities', 'projects', 'proposals', 'events'] as $entity) {
     $config = new FormBuilder('Test', '', entity: $entity);
     check(isset($config->modules['initiatives']), "Initiative links are available for $entity.");
-    $saved = validateValues(['initiatives' => [(string) $first, (string) $second, (string) $first, 'bad', ['nested']]], $DB, $entity);
+    $saved = validateValues(['initiatives' => [(string) $first, (string) $second, (string) $first, 'bad', ['nested']]], $DB, entity:$entity);
     check(array_map('strval', $saved['initiatives']) === [(string) $first, (string) $second], 'Valid references survive normalization without numeric conversion or duplicates.');
     check(is_string($saved['initiatives'][0]), 'References are stored as strings.');
 }
@@ -60,21 +60,21 @@ $osiris->objectives->documents = [];
 $osiris->objectives->insertOne(['_id' => $objectiveId, 'initiative' => (string) $first, 'code' => '26-01', 'name' => 'Climate & water', 'description' => '<b>Evaluate</b> "results"', 'inactive' => true]);
 foreach (['activities', 'projects', 'proposals'] as $entity) {
     $config = new FormBuilder('Test', '', entity: $entity);
-    $saved = validateValues(['objectives' => [(string) $objectiveId, (string) $objectiveId, 'bad']], $DB, $entity);
+    $saved = validateValues(['objectives' => [(string) $objectiveId, (string) $objectiveId, 'bad']], $DB, entity:$entity);
     check(isset($config->modules['objectives']) && count($saved['objectives']) === 1 && is_string($saved['objectives'][0]) && array_map('strval', $saved['initiatives']) === [(string) $first], "Objective links are normalized and their parent initiative is stored for $entity.");
 }
 check(validateValues(['objectives' => ''], $DB)['objectives'] === [], 'Clearing objectives saves an empty array.');
-$cleared = validateValues(['objectives' => ''], $DB, 'activities');
+$cleared = validateValues(['objectives' => ''], $DB, entity:'activities');
 check($cleared['objectives'] === [] && $cleared['initiatives'] === [], 'Clearing the last objective also clears implicit initiative links.');
-$merged = validateValues(['initiatives' => [(string) $second, (string) $first], 'objectives' => [(string) $objectiveId]], $DB, 'projects');
+$merged = validateValues(['initiatives' => [(string) $second, (string) $first], 'objectives' => [(string) $objectiveId]], $DB, entity:'projects');
 check(array_map('strval', $merged['initiatives']) === [(string) $second, (string) $first], 'Explicit and implicit initiatives form one deduplicated list.');
 $otherObjective = new MongoDB\BSON\ObjectId();
 $osiris->objectives->insertOne(['_id' => $otherObjective, 'initiative' => (string) $second, 'name' => 'Another objective']);
-$switched = validateValues(['objectives' => [(string) $otherObjective]], $DB, 'projects');
+$switched = validateValues(['objectives' => [(string) $otherObjective]], $DB, entity:'projects');
 check(array_map('strval', $switched['initiatives']) === [(string) $second], 'A changed objective selection replaces derived initiatives instead of retaining old parents.');
-$both = validateValues(['objectives' => [(string) $objectiveId, (string) $otherObjective]], $DB, 'activities');
+$both = validateValues(['objectives' => [(string) $objectiveId, (string) $otherObjective]], $DB, entity:'activities');
 check(count($both['initiatives']) === 2, 'Objectives from different initiatives contribute all their parents.');
-check(!array_key_exists('initiatives', validateValues(['comment' => 'Only a comment'], $DB, 'activities')), 'Partial updates without association fields leave stored links untouched.');
+check(!array_key_exists('initiatives', validateValues(['comment' => 'Only a comment'], $DB, entity:'activities')), 'Partial updates without association fields leave stored links untouched.');
 $objectiveRenderer = new Modules(['objectives' => [(string) $objectiveId]]);
 ob_start(); $objectiveRenderer->print_module('objectives', true, ['help' => 'Objective help']); $html = ob_get_clean();
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);

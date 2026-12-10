@@ -43,9 +43,9 @@ foreach (['initiatives', 'objectives', 'initiatives-objectives'] as $module) {
     FormBuilder::validateFields([['id' => $module, 'type' => 'field']]);
     check(true, "The $module field is valid on its own.");
 }
-$values = validateValues(['initiatives' => [(string) $parent], 'objectives' => [(string) $goal, (string) $goal2]], $DB, 'activities');
+$values = validateValues(['initiatives' => [(string) $parent], 'objectives' => [(string) $goal, (string) $goal2]], $DB, entity:'activities');
 check($values['initiatives'] === [(string) $parent] && count($values['objectives']) === 2, 'Multiple objectives of one initiative retain one deduplicated parent.');
-$cleared = validateValues(['initiatives' => '', 'objectives' => ''], $DB, 'activities');
+$cleared = validateValues(['initiatives' => '', 'objectives' => ''], $DB, entity:'activities');
 check($cleared['initiatives'] === [] && $cleared['objectives'] === [], 'Clearing the optional selection removes both relationships.');
 $format = new Document(false, 'web'); $format->doc = $values;
 check(str_contains($format->get_field('initiatives-objectives'), 'Climate') && str_contains($format->get_field('initiatives-objectives'), 'Goal'), 'Combined metadata renders both initiative and objective links.');

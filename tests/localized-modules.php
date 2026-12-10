@@ -24,7 +24,7 @@ $form = [
     'abstract' => ['en' => '<p>English abstract</p>', 'de' => '<p>Deutsche Zusammenfassung</p>'],
     'description' => ['en' => '<p>English description</p>', 'de' => '<p>Deutsche Beschreibung</p>'],
 ];
-$normalized = validateValues($form, $DB, 'initiatives');
+$normalized = validateValues($form, $DB, entity:'initiatives');
 check($normalized['name'] === $form['name'], 'Translations remain strings, including numeric and boolean-looking text.');
 check($normalized['title']['en'] === 'English <em>title</em>', 'Localized titles retain scientific formatting and use ordinary title paragraph normalization.');
 check(validateValues(['description' => ['en' => '<p><br></p>']], $DB)['description']['en'] === '', 'Empty rich text is normalized to an empty translation.');

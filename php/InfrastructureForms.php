@@ -125,7 +125,7 @@ final class InfrastructureForms
         }
         $plainKeys = ['id', 'name', 'subtitle', 'description', 'link', 'contact_email', 'type', 'infrastructure_type', 'access', 'start_date', 'end_date', 'collaborative', 'collaborators', 'coordinator'];
         $plain = array_intersect_key($values, array_flip($plainKeys));
-        $values = array_replace(validateValues(array_diff_key($values, $plain), new DB(), 'infrastructures'), $plain);
+        $values = array_replace(validateValues(array_diff_key($values, $plain), new DB(), entity:'infrastructures'), $plain);
         $values['start_date'] = $start;
         $values['end_date'] = $end;
         if (array_key_exists('collaborative', $values)) {
