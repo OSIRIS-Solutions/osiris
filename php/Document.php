@@ -1759,7 +1759,7 @@ class Document extends Settings
                         return implode(", ", $values);
                     } else {
                         foreach ($this->custom_field_values[$module] as $field) {
-                            if (in_array($val, DB::doc2Arr($field))) return $this->lang(...$field);
+                            if (in_array($val, DB::doc2Arr($field), true)) return $this->lang(...$field);
                         }
                     }
                 }
