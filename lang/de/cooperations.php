@@ -1,5 +1,7 @@
 <?php
 return [
+    'back_to_cooperations' => 'Zurück zu den Kooperationen',
+    'statistics_basis' => 'Diese Auswertung zeigt die zum gewählten Stichtag laufenden Kooperationen aus allen aktivierten Quellen. Beginn und Ende zählen einschließlich; ein leeres Ende gilt als unbefristet. Einträge mit unbekannter oder ungültiger Laufzeit werden nicht berücksichtigt.',
     'no_permission' => 'Du hast keine Berechtigung für diese Kooperationsfunktion.',
     'not_implemented' => 'Diese Kooperationsfunktion ist noch nicht verfügbar.',
     'follow_up' => 'Folgekooperation erstellen',

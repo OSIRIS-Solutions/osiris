@@ -214,7 +214,7 @@ final class Cooperations
     }
 
     /** Read-only overview adapter; partner lists remain authoritative in their source modules. */
-    public static function overviewRows($database, $settings, ?string $organizationFilter = null): iterable
+    public static function overviewRows($database, $settings, ?string $organizationFilter = null, ?string $referenceDate = null): iterable
     {
         require_once __DIR__ . '/Organization.php';
         $organizations = [];
@@ -267,7 +267,7 @@ final class Cooperations
                 } catch (InvalidArgumentException $error) {
                     $datesKnown = false;
                 }
-                $status = $datesKnown ? self::status(['start' => $start, 'end' => $end]) : 'unknown';
+                $status = $datesKnown ? self::status(['start' => $start, 'end' => $end], $referenceDate) : 'unknown';
                 $type = $origin === 'cooperation' ? ($source['type'] ?? '') : null;
                 $typeLabel = $type === null ? '' : $vocabulary->getValue('cooperation-type', $type, $type);
                 $context = trim((string) ($source['acronym'] ?? '')) ?: localized($source['name'] ?? $source['title'] ?? '');

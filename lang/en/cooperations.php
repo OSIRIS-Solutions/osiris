@@ -1,5 +1,7 @@
 <?php
 return [
+    'back_to_cooperations' => 'Back to cooperations',
+    'statistics_basis' => 'This view shows cooperations active on the selected reporting date from all enabled sources. Start and end dates are inclusive; an empty end date means open-ended. Entries with unknown or invalid periods are excluded.',
     'no_permission' => 'You do not have permission to access this cooperation function.',
     'not_implemented' => 'This cooperation function is not yet available.',
     'follow_up' => 'Create follow-up cooperation',

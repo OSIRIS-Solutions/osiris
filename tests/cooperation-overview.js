@@ -85,4 +85,12 @@ assert.equal(visible.length, 3, 'Reset clears the status filter too');
 organization.type = 'hidden'; organization.defaultValue = 'A'; organization.value = 'A';
 reset.handlers.click();
 assert.equal(organization.value, 'A', 'Reset preserves a server-scoped organization');
+// Reporting-date pages reuse the same filters without overlap-period inputs.
+delete controls['#filter-from']; delete controls['#filter-to'];
+delete controls['[data-period-error]']; delete controls['[data-reset-period]'];
+initialize();
+typeLink.handlers.click({preventDefault() {}});
+assert.equal(visible.length, 1, 'Kind filters work on reporting-date pages');
+reset.handlers.click();
+assert.equal(visible.length, 3, 'Reset works without changing the server-selected snapshot');
 console.log('Cooperation filter and table binding checks passed.');

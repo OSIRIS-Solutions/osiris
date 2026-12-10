@@ -79,6 +79,14 @@ Route::get('/cooperations/statistics', function () {
         return abortwith(403, t('cooperations.no_permission'), '/');
     }
 
+    require_once BASEPATH . '/php/Cooperations.php';
+    try {
+        $reportdate = Initiatives::dateInput($_GET['reportdate'] ?? date('Y-m-d')) ?? date('Y-m-d');
+    } catch (InvalidArgumentException $error) {
+        http_response_code(400);
+        return abortwith(400, e($error->getMessage()), '/cooperations/statistics');
+    }
+
     $breadcrumb = [
         ['name' => t('admin.cooperations'), 'path' => '/cooperations'],
         ['name' => t('common.statistics')],

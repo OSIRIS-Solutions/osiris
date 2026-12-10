@@ -40,6 +40,7 @@ $filterTypes = $filterOrganizations = [];
     <aside class="col-lg-3 filter-wrapper">
         <div class="filters content">
             <div class="title"><?= t('search.filter') ?></div>
+            <?php if (!isset($cooperationReportDate)): ?>
             <h6><?= t('common.status') ?></h6>
             <div class="filter">
                 <table class="table small simple"><tbody>
@@ -48,6 +49,7 @@ $filterTypes = $filterOrganizations = [];
                     <?php endforeach; ?>
                 </tbody></table>
             </div>
+            <?php endif; ?>
             <h6><?= t('cooperations.kind') ?></h6>
             <div class="filter">
                 <table class="table small simple"><tbody>
@@ -67,6 +69,7 @@ $filterTypes = $filterOrganizations = [];
             <?php else: ?>
                 <input type="hidden" id="cooperation-organization" value="<?= e($cooperationOrganizationId) ?>">
             <?php endif; ?>
+            <?php if (!isset($cooperationReportDate)): ?>
             <h6>
                 <?= t('activities.time') ?>
                 <button class="btn small link float-right" type="button" data-reset-period aria-label="<?= e(t('action.reset') . ': ' . t('activities.time')) ?>"><i class="ph ph-x"></i></button>
@@ -84,6 +87,7 @@ $filterTypes = $filterOrganizations = [];
             </div>
             <p class="text-danger" data-period-error role="status" hidden><?= t('initiatives.invalid_date_range') ?></p>
             <p class="text-muted font-size-12"><?= t('cooperations.period_filter_hint') ?></p>
+            <?php endif; ?>
             <button type="button" class="btn small mt-10" data-reset-cooperation-filters><?= t('action.reset') ?></button>
         </div>
     </aside>

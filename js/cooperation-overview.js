@@ -34,9 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     function applyFilters() {
         selected.organization = organization.value;
-        selected.from = from.value;
-        selected.to = to.value;
-        periodError.hidden = !(selected.from && selected.to && selected.from > selected.to);
+        selected.from = from?.value || '';
+        selected.to = to?.value || '';
+        if (periodError) periodError.hidden = !(selected.from && selected.to && selected.from > selected.to);
         root.querySelectorAll('[data-cooperation-filter]').forEach(link => {
             const active = selected[link.dataset.cooperationFilter] === link.dataset.value;
             link.closest('tr').classList.toggle('active', active);
@@ -53,15 +53,16 @@ document.addEventListener('DOMContentLoaded', () => {
             applyFilters();
         });
     });
-    [organization, from, to].forEach(input => input.addEventListener('change', applyFilters));
-    root.querySelector('[data-reset-period]').addEventListener('click', () => {
+    [organization, from, to].filter(Boolean).forEach(input => input.addEventListener('change', applyFilters));
+    root.querySelector('[data-reset-period]')?.addEventListener('click', () => {
         from.value = to.value = '';
         applyFilters();
     });
     root.querySelector('[data-reset-cooperation-filters]').addEventListener('click', () => {
         selected.type = selected.status = '';
         organization.value = organization.type === 'hidden' ? organization.defaultValue : '';
-        from.value = to.value = '';
+        if (from) from.value = '';
+        if (to) to.value = '';
         table.search('');
         applyFilters();
     });
