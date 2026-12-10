@@ -1,18 +1,15 @@
-<time datetime="2026-12-02">02.12.2026</time>
+<time datetime="2026-12-10">10.12.2026</time>
 <a class="anchor" href="#version-2.1.6" id="version-2.1.6"></a>
 
 ## Version 2.1.6
 
-### Mini Feature:
-- New option to hide solo-activities (done by only one department) in departments visualization
-
+### Feature Verbesserungen:
+- Neue Option in Visualisierungen -> Aktivitäten-Netzwerk um Aktivitäten ohne Beteiligung anderer Abteilungen (Solo-Aktivitäten) in der Grafik auszublenden
 
 ### Bug fixes:
-- Regex validation problems in user profile socials improved
-- Custom drop downs values are always stored as text now
-- Values entered in custom fields of any text-like type are now stored correctly as text
-- Updated some Links to the OSIRIS Wiki
-- Custom fields for persons are now shown in person advanced search
+- Verbesserungen bei der Validierung von Social Media Profilen im User-Editor
+- In allen Custom Feldern, die nicht von Typ Zahl sind, werden Zahlenwerte nun nicht mehr automatisch als Zahl interpretiert, z.B. wird 1.0 nicht mehr automatisch zu 1
+- Custom Felder für Personen werden nun korrekt in der Advanced-Search angezeigt
 
 
 <time datetime="2026-11-12">12.11.2026</time>
