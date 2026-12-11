@@ -269,7 +269,7 @@ $saveInitiative = function ($id = null) {
         if (!is_array($input)) throw new InvalidArgumentException(t('error.no_values'));
         $raw = Initiatives::formValues($input, $fields, $config->modules);
         // Activity normalization derives publication years from dates; keep initiative dates separate.
-        $values = validateValues(array_diff_key($raw, ['start' => true, 'end' => true]), $DB, 'initiatives');
+        $values = validateValues(array_diff_key($raw, ['start' => true, 'end' => true]), $DB, entity:'initiatives');
         if ($Settings->featureEnabled('portal') && isset($input['public'])) $values['public'] = filter_var($input['public'], FILTER_VALIDATE_BOOLEAN);
         if (is_string($raw['name'])) $values['name'] = $raw['name'];
         foreach (['start', 'end'] as $key) {

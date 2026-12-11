@@ -11,9 +11,9 @@ function safeRichFragment(string $html, string $where): void {
     check($xpath->query('//script[contains(., "osiris_xss_probe")] | //*[@onerror or @onclick or @onload] | //a[starts-with(@href, "javascript:")]')->length === 0, "$where removes executable markup.");
     check($xpath->query('//i[text()="E. coli"]')->length > 0 && $xpath->query('//sub[text()="2"]')->length > 0, "$where preserves scientific formatting.");
 }
-$normalized = validateValues(['title' => $payload, 'description' => $payload, 'abstract' => $payload], $DB, 'projects');
+$normalized = validateValues(['title' => $payload, 'description' => $payload, 'abstract' => $payload], $DB, entity:'projects');
 foreach ($normalized as $key => $value) safeRichFragment($value, "Saving $key");
-$normalized = validateValues(['title' => ['en' => $payload, 'de' => '<i>Deutscher Titel</i>']], $DB, 'projects');
+$normalized = validateValues(['title' => ['en' => $payload, 'de' => '<i>Deutscher Titel</i>']], $DB, entity:'projects');
 safeRichFragment($normalized['title']['en'], 'Saving localized titles');
 check($normalized['title']['de'] === '<i>Deutscher Titel</i>', 'Saving translations retains their formatting.');
 
@@ -49,7 +49,7 @@ safeRichFragment($html, 'Localized Quill prefill');
 $osiris->adminFields->insertOne(['id' => 'security-rich', 'name' => 'Rich field', 'format' => 'text-format', 'values' => []]);
 ob_start(); $renderer->custom_field('security-rich'); $html = ob_get_clean();
 safeRichFragment($html, 'Custom Quill prefill');
-$normalized = validateValues(['security-rich' => $payload], $DB, 'projects');
+$normalized = validateValues(['security-rich' => $payload], $DB, entity:'projects');
 safeRichFragment($normalized['security-rich'], 'Saving formatted custom fields');
 
 foreach (['header.php', 'header-portal.php'] as $header) {

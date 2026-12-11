@@ -12,11 +12,11 @@ $osiris->organizations->insertOne(['_id' => $second, 'name' => 'Funder <Two>']);
 $input = new MongoDB\Model\BSONArray([$first, (string) $second, ['$oid' => (string) $first], 'bad', '']);
 check(array_map('strval', Organization::normalizeLinks($input)) === [(string) $first, (string) $second], 'Single, BSON and Extended JSON references normalize and deduplicate.');
 foreach (['activities', 'projects', 'proposals', 'initiatives'] as $entity) {
-    $values = validateValues(['funding_organization' => [(string) $first, (string) $second]], $DB, $entity);
+    $values = validateValues(['funding_organization' => [(string) $first, (string) $second]], $DB, entity:$entity);
     check($values['funding_organization'] === [(string) $first, (string) $second], "$entity saves both funders as string IDs.");
-    check(validateValues(['funding_organization' => ''], $DB, $entity)['funding_organization'] === [], "$entity can clear all funders.");
+    check(validateValues(['funding_organization' => ''], $DB, entity:$entity)['funding_organization'] === [], "$entity can clear all funders.");
 }
-$links = validateValues(['organization' => $first, 'university' => $second, 'organizations' => new MongoDB\Model\BSONArray([$first, $second])], $DB, 'activities');
+$links = validateValues(['organization' => $first, 'university' => $second, 'organizations' => new MongoDB\Model\BSONArray([$first, $second])], $DB, entity:'activities');
 check($links['organization'] === (string) $first && $links['university'] === (string) $second && $links['organizations'] === [(string) $first, (string) $second], 'All shared organization fields normalize references to strings while retaining cardinality.');
 $html = Organization::formatLinks($osiris, [$first, $second]);
 check(substr_count($html, '<a ') === 2 && str_contains($html, 'Funder &lt;Two&gt;'), 'All organization links are rendered and escaped.');

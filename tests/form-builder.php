@@ -59,6 +59,7 @@ check(FormBuilder::prepareFields($moved, []) === $moved, 'Activities without sys
 FormBuilder::validateSystemFields([], []);
 
 // Render both variants with small stand-ins for unrelated application services.
+class DB { public static function doc2Arr($value) { return $value instanceof Traversable ? iterator_to_array($value) : ($value ?? []); } }
 require_once __DIR__ . '/fixtures/interface-language.php';
 function localized($value) { return is_array($value) ? $value['en'] : $value; }
 function e($value) { return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'); }

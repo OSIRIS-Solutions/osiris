@@ -22,12 +22,12 @@ $input = [
     ['user' => 'colleague', 'role' => 'co-lead', 'aoi' => 'false'],
     ['user' => '', 'last' => 'External', 'first' => 'Eve', 'role' => 'member', 'aoi' => '0'],
 ];
-$people = validateValues(['persons' => $input], $DB, 'activities')['persons'];
+$people = validateValues(['persons' => $input], $DB, entity:'activities')['persons'];
 check($people[0]['first'] === 'Rae' && $people[0]['last'] === 'Reviewer', 'Linked accounts supply canonical names.');
 check($people[0]['role'] === 'lead' && !isset($people[0]['position']), 'Persons have roles rather than bibliographic positions.');
 check($people[0]['approved'] === true && $people[1]['approved'] === false, 'Approval is not spoofed by the submitted person.');
 check($people[1]['aoi'] === false && $people[2]['user'] === null, 'Boolean flags and external persons normalize correctly.');
-check(validateValues(['persons' => ''], $DB, 'activities')['persons'] === [], 'An explicit empty person field clears the list.');
+check(validateValues(['persons' => ''], $DB, entity:'activities')['persons'] === [], 'An explicit empty person field clears the list.');
 check(PersonField::normalize([[], ['last' => []]], $DB) === [], 'Blank or malformed rows do not create phantom people.');
 $legacy = validateValues(['persons' => [['name' => 'Existing project member', 'role' => 'applicant', 'allocation' => '50']]], $DB);
 check($legacy['persons'][0]['name'] === 'Existing project member' && $legacy['persons'][0]['role'] === 'applicant' && $legacy['persons'][0]['allocation'] === 50, 'Existing project-person metadata remains outside the new module normalizer.');

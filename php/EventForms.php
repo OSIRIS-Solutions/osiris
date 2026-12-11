@@ -115,7 +115,7 @@ final class EventForms
         }
         // Preserve legacy text and date storage; normalize new associations and custom fields.
         $plain = array_intersect_key($values, array_flip(self::TEXT_FIELDS));
-        $values = validateValues(array_diff_key($values, $plain, ['start' => true, 'end' => true]), new DB(), 'conferences');
+        $values = validateValues(array_diff_key($values, $plain, ['start' => true, 'end' => true]), new DB(), entity:'conferences');
         return array_replace($values, $plain, [
             'start' => $start,
             'end' => $end,

@@ -151,13 +151,9 @@ class Project extends Vocabulary
         // check if topics are enabled
         $topics = $this->db->adminFeatures->findOne(['feature' => 'topics']);
         if ($topics['enabled'] ?? false) {
-            $label = $this->db->adminGeneral->findOne(['key' => 'topics_label']);
-            if (empty($label) || empty($label['value'])) $label = ['en' => 'Research topics', 'de' => 'Forschungsbereiche'];
-            else $label = $label['value'];
             $this->FIELDS['topics'] = [
                 'id' => 'topics',
-                'en' => $label['en'],
-                'de' => $label['de'],
+                'label' => 'common.research_topics',
                 'required' => false,
                 'kdsf' => null,
                 'scope' => ["project" => false, "proposed" => false, "approved" => false],

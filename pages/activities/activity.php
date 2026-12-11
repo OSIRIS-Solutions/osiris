@@ -18,6 +18,17 @@
 
 use chillerlan\QRCode\{QRCode, QROptions};
 
+require_once BASEPATH . '/php/RichText.php';
+
+// Use the current form fields for metadata and the separate person sections.
+$viewerRoles = DB::doc2Arr($USER['roles'] ?? []);
+$typeFields = array_filter($typeFields, fn($props) => empty($props['roles']) || in_array($props['roles'], $viewerRoles, true));
+$fields = array_keys($typeFields);
+
+$showCooperations = $Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view');
+$legacyCooperations = $showCooperations ? ($cooperations ?? []) : [];
+$legacyNews = $Settings->featureEnabled('news', true) ? ($connected_news ?? []) : [];
+
 // User context
 $user_units = DB::doc2Arr($USER['units'] ?? []);
 if (!empty($user_units)) {
@@ -583,6 +594,20 @@ if ($edit_perm) {
             <span class="index"><?= count($connected_activities) ?></span>
         </a>
 
+        <?php if ($showCooperations): ?>
+            <a onclick="navigate('cooperations')" id="btn-cooperations" class="btn">
+                <i class="ph ph-handshake" aria-hidden="true"></i> <?= t('admin.cooperations') ?>
+                <span class="index"><?= count($legacyCooperations) ?></span>
+            </a>
+        <?php endif; ?>
+
+        <?php if ($legacyNews): ?>
+            <a onclick="navigate('connections')" id="btn-connections" class="btn">
+                <i class="ph ph-link" aria-hidden="true"></i> <?= t('activities.connections') ?>
+                <span class="index"><?= count($legacyNews) ?></span>
+            </a>
+        <?php endif; ?>
+
         <?php if ($Settings->featureEnabled('projects')) { ?>
             <?php
             $count_projects = count($projects);
@@ -806,13 +831,14 @@ if ($edit_perm) {
 
                     $emptyModules = [];
 
-                    foreach ($typeModules as $module) {
-                        if (str_ends_with($module, '*')) $module = str_replace('*', '', $module);
-                        if (in_array($module, ["semester-select", "event-select", "projects"])) continue;
+                    foreach ($fields as $module) {
+                        // Persons and connections have their own sections; comments stay private.
+                        if (Document::author_role_from_field($module) !== null || in_array($module, ['semester-select', 'event-select', 'projects', 'comment'], true)) continue;
+                        if ($module === 'tags' && $Settings->featureEnabled('tags') && $edit_perm) continue;
                     ?>
                         <?php if ($module == 'teaching-course' && isset($doc['module_id'])) :
-                            $module = $DB->getConnected('teaching', $doc['module_id']);
-                            if (empty($module)) {
+                            $course = $DB->getConnected('teaching', $doc['module_id']);
+                            if (empty($course)) {
                                 $emptyModules[] = 'teaching-course';
                                 continue;
                             }
@@ -822,8 +848,8 @@ if ($edit_perm) {
                                     <span class="key"><?= t('common.teaching_module') ?></span>
 
                                     <a class="module " href="<?= ROOTPATH ?>/teaching#<?= $doc['module_id'] ?>">
-                                        <h5 class="m-0"><span class="highlight-text"><?= $module['module'] ?></span> <?= $module['title'] ?></h5>
-                                        <span class="text-muted-"><?= $module['affiliation'] ?></span>
+                                        <h5 class="m-0"><span class="highlight-text"><?= e($course['module'] ?? '') ?></span> <?= RichText::sanitize(localized($course['title'] ?? '')) ?></h5>
+                                        <span class="text-muted-"><?= e(localized($course['affiliation'] ?? '')) ?></span>
                                     </a>
                                 </td>
                             </tr>
@@ -841,13 +867,13 @@ if ($edit_perm) {
                                     <span class="key"><?= $Settings->journalLabel() ?></span>
 
                                     <a class="module " href="<?= ROOTPATH ?>/journal/view/<?= $doc['journal_id'] ?>">
-                                        <h6 class="m-0"><?= $journal['journal'] ?></h6>
-                                        <span class="float-right text-muted-"><?= $journal['publisher'] ?></span>
+                                        <h6 class="m-0"><?= e(localized($journal['journal'] ?? '')) ?></h6>
+                                        <span class="float-right text-muted-"><?= e(localized($journal['publisher'] ?? '')) ?></span>
                                         <span class="text-muted-">
-                                            ISSN: <?= print_list($journal['issn']) ?>
+                                            ISSN: <?= e(print_list($journal['issn'] ?? [])) ?>
                                             <br>
                                             <?= $Settings->impactLabel() ?>:
-                                            <?= $doc['impact'] ?? 'unknown' ?>
+                                            <?= e($doc['impact'] ?? 'unknown') ?>
                                         </span>
                                     </a>
                                 </td>
@@ -860,7 +886,7 @@ if ($edit_perm) {
                                 <td>
                                     <span class="key">Event</span>
                                     <?php if (empty($conference)) { ?>
-                                        <div><?= $doc['conference'] ?? '' ?></div>
+                                        <div><?= e(localized($doc['conference'] ?? '')) ?></div>
                                         <span class="text-danger">
                                             <?= t('common.this_event_has_been_deleted') ?>
                                         </span>
@@ -869,19 +895,19 @@ if ($edit_perm) {
                                         <div class="module ">
                                             <h6 class="m-0">
                                                 <a href="<?= ROOTPATH ?>/conferences/view/<?= $doc['conference_id'] ?>">
-                                                    <?= $conference['title'] ?>
+                                                    <?= e(localized($conference['title'] ?? '')) ?>
                                                 </a>
                                             </h6>
-                                            <div class="text-muted mb-10"><?= $conference['title_full'] ?></div>
+                                            <div class="text-muted mb-10"><?= e(localized($conference['title_full'] ?? '')) ?></div>
                                             <ul class="horizontal mb-0">
                                                 <li>
-                                                    <b><?= t('common.location') ?></b>: <?= $conference['location'] ?>
+                                                    <b><?= t('common.location') ?></b>: <?= e(localized($conference['location'] ?? '')) ?>
                                                 </li>
                                                 <li>
                                                     <b><?= t('common.date') ?></b>: <?= fromToDate($conference['start'], $conference['end']) ?>
                                                 </li>
                                                 <li>
-                                                    <a href="<?= $conference['url'] ?>" target="_blank">
+                                                    <a href="<?= e(preg_match('~^https?://~i', $conference['url'] ?? '') ? $conference['url'] : '#') ?>" target="_blank" rel="noopener noreferrer">
                                                         <i class="ph ph-link"></i>
                                                         <?= t('common.website') ?>
                                                     </a>
@@ -893,16 +919,24 @@ if ($edit_perm) {
                             </tr>
                         <?php else :
                             $val = $Format->get_field($module);
-                            if (empty($val) || $val == '-') {
+                            if ($val === null || $val === '' || $val === '-') {
                                 $emptyModules[] = $module;
                                 continue;
+                            }
+                            $customFormat = $Format->custom_fields[$module]['format'] ?? null;
+                            if (in_array($module, ['abstract', 'abstract-loc', 'description', 'description-loc'], true) || $customFormat === 'text-format') {
+                                $val = RichText::render($val);
+                            } elseif ($customFormat === 'url') {
+                                $val = RichText::sanitize($val);
+                            } elseif ($customFormat !== null || in_array($module, ['name', 'name-loc', 'subtitle', 'subtitle-loc'], true)) {
+                                $val = nl2br(e($val));
                             }
                         ?>
 
                             <tr>
                                 <td>
-                                    <span class="key"><?= $Modules->get_name($module) ?></span>
-                                    <?= $Format->get_field($module) ?>
+                                    <span class="key"><?= e($Modules->get_name($module)) ?></span>
+                                    <?= $val ?>
                                 </td>
                             </tr>
 
@@ -950,7 +984,7 @@ if ($edit_perm) {
                             <td>
                                 <span class="key text-danger"><?= t('common.the_following_fields_are_not_filled_in') ?>:</span>
                                 <?php foreach ($emptyModules as $key) { ?>
-                                    <span class="badge mr-5 mb-5"><?= $Modules->get_name($key) ?></span>
+                                    <span class="badge mr-5 mb-5"><?= e($Modules->get_name($key)) ?></span>
                                 <?php } ?>
 
                             </td>
@@ -966,7 +1000,7 @@ if ($edit_perm) {
                                     <?= t('common.comment') ?>:
                                 </span>
 
-                                <?= $doc['comment'] ?>
+                                <?= nl2br(e($doc['comment'])) ?>
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -1143,7 +1177,7 @@ if ($edit_perm) {
                 ?>
 
                     <div class="d-flex align-items-start justify-content-between gap-10 mb-10">
-                        <h2 class="mt-0 mb-0"><?= $Modules->get_name($field_id) ?></h2>
+                        <h2 class="mt-0 mb-0"><?= e($Modules->get_name($field_id)) ?></h2>
 
                         <?php if ($canEdit): ?>
                             <a href="<?= ROOTPATH ?>/activities/edit/<?= $id ?>/<?= $role ?>" class="btn secondary">
@@ -1376,6 +1410,43 @@ if ($edit_perm) {
             </div>
         </div>
     <?php } ?>
+
+    <?php if ($showCooperations): ?>
+        <section id="cooperations" style="display: none;">
+            <?php if ($canEdit): ?>
+                <div class="btn-toolbar float-sm-right">
+                    <a href="<?= ROOTPATH ?>/activities/edit-connections/<?= e($id) ?>" class="btn secondary mr-5">
+                        <i class="ph ph-link"></i> <?= t('activities.edit_connections') ?>
+                    </a>
+                </div>
+            <?php endif; ?>
+            <h2 class="title"><?= t('admin.cooperations') ?></h2>
+            <?php foreach ($legacyCooperations as $linkedCooperation): ?>
+                <div class="module">
+                    <span class="badge cooperation-badge"><i class="ph ph-handshake"></i> <?= t('admin.cooperations') ?></span>
+                    <h5><a href="<?= ROOTPATH ?>/cooperations/view/<?= e($linkedCooperation['_id']) ?>"><?= e(Cooperations::title(DB::doc2Arr($linkedCooperation), $osiris)) ?></a></h5>
+                    <p class="text-muted"><?= e(format_date(valueFromDateArray($linkedCooperation['start']))) ?> – <?= empty($linkedCooperation['end']) ? e(t('cooperations.unlimited')) : e(format_date(valueFromDateArray($linkedCooperation['end']))) ?></p>
+                </div>
+            <?php endforeach; ?>
+            <?php if (!$legacyCooperations): ?>
+                <p class="text-muted"><?= t('cooperations.no_cooperations') ?></p>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($legacyNews): ?>
+        <section id="connections" style="display: none;">
+            <h2 class="title"><?= t('activities.connections') ?></h2>
+            <?php foreach ($legacyNews as $news): ?>
+                <div class="module">
+                    <span class="badge news-badge"><i class="ph ph-newspaper"></i> <?= t('common.news') ?></span>
+                    <h5><a href="<?= ROOTPATH ?>/news/view/<?= e($news['_id']) ?>"><?= e(localized($news['title'] ?? '')) ?></a></h5>
+                    <p class="text-muted"><?= e(format_date($news['published'] ?? $news['created'] ?? '')) ?></p>
+                    <p><?= e(localized($news['teaser'] ?? '')) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </section>
+    <?php endif; ?>
 
     <section id="activities" style="display: none;">
         <h2 class="title">

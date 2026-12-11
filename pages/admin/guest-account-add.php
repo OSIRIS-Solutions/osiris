@@ -41,18 +41,13 @@ include_once BASEPATH . '/header-editor.php';
     <div class="form-row row-eq-spacing">
         <div class="col-sm-2 floating-form">
             <?php
-            $title = $data['academic_title'] ?? '';
+            $academicTitle = $data['academic_title'] ?? '';
+            $academicTitleEmptyLabel = t('common.none_guest_account_add');
             ?>
             <select name="values[academic_title]" id="academic_title" class="form-control">
-                <option value="" <?= $title == '' ? 'selected' : '' ?>><?= t('common.none_guest_account_add') ?></option>
-                <option value="Dr." <?= $title == 'Dr.' ? 'selected' : '' ?>>Dr.</option>
-                <option value="Prof. Dr." <?= $title == 'Prof. Dr.' ? 'selected' : '' ?>>Prof. Dr.</option>
-                <option value="PD Dr." <?= $title == 'PD Dr.' ? 'selected' : '' ?>>PD Dr.</option>
-                <option value="Prof." <?= $title == 'Prof.' ? 'selected' : '' ?>>Prof.</option>
-                <option value="PD" <?= $title == 'PD' ? 'selected' : '' ?>>PD</option>
-                <!-- <option value="Prof. Dr." <?= $title == 'Prof. Dr.' ? 'selected' : '' ?>>Prof. Dr.</option> -->
+                <?php include BASEPATH . '/components/academic-title-options.php'; ?>
             </select>
-            <label for="academic_title"><?= t('common.title') ?></label>
+            <label for="academic_title"><?= t('people.academic_title_profile') ?></label>
         </div>
         <div class="col-sm floating-form">
             <input type="text" name="values[first]" id="first" class="form-control" value="<?= $data['first'] ?? '' ?>" required placeholder="first name">

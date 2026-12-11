@@ -84,4 +84,5 @@ return [
     'infrastructures_collaborative_infrastructures' => 'Infrastrukturen - Verbundinfrastrukturen',
     'infrastructures_collaborative_partners' => 'Infrastrukturen - Kooperationspartner',
     'reporter_required' => 'Berichterstatter*',
+    'invalid_connection' => 'Bitte wähle gültige Infrastrukturen aus, die du verknüpfen darfst.',
 ];

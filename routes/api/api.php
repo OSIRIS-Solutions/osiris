@@ -128,6 +128,78 @@ function return_rest_stream($data)
     echo '],"count":' . $i . '}';
 }
 
+Route::get('/api/cooperations', function () {
+    include_once BASEPATH . '/php/init.php';
+    require_once BASEPATH . '/php/Cooperations.php';
+    if (!apikey_check($_GET['apikey'] ?? null, 'cooperations.read')
+        || (!empty($_SESSION['loggedin']) && !empty($_SESSION['username']) && !$Settings->hasPermission('cooperations.view'))) {
+        echo return_rest('You do not have permission to access cooperations.', 0, 403);
+        return;
+    }
+    if (!$Settings->featureEnabled('cooperations')) {
+        echo return_rest('Cooperations are not enabled.', 0, 404);
+        return;
+    }
+    try {
+        if (isset($_GET['json']) && !is_string($_GET['json'])) throw new InvalidArgumentException('Invalid JSON filter.');
+        $filter = $_GET['filter'] ?? (isset($_GET['json']) ? json_decode($_GET['json'], true, 512, JSON_THROW_ON_ERROR) : []);
+        if (!is_array($filter) || ($filter !== [] && array_is_list($filter))) throw new InvalidArgumentException('Invalid filter.');
+        $privateFields = ['documents', 'legacy_cooperation', 'legacy_organization_id'];
+        $operators = ['$and', '$or', '$nor', '$eq', '$ne', '$in', '$nin', '$all', '$gt', '$gte', '$lt', '$lte', '$exists', '$regex', '$options', '$not', '$elemMatch', '$size', '$type'];
+        $normalize = static function (array $node) use (&$normalize, $privateFields, $operators): array {
+            foreach ($node as $field => &$value) {
+                if (is_string($field)) {
+                    if (in_array(explode('.', $field)[0], $privateFields, true)) throw new InvalidArgumentException('This field is not available through the cooperation API.');
+                    if (str_starts_with($field, '$') && !in_array($field, $operators, true)) throw new InvalidArgumentException('Unsupported filter operator.');
+                }
+                if ($field === '_id') {
+                    if (is_string($value) && DB::is_ObjectID($value)) $value = DB::to_ObjectID($value);
+                    elseif (is_array($value)) {
+                        foreach ($value as $operator => &$operand) {
+                            if (in_array($operator, ['$eq', '$ne'], true) && is_string($operand) && DB::is_ObjectID($operand)) $operand = DB::to_ObjectID($operand);
+                            elseif (in_array($operator, ['$in', '$nin', '$all'], true) && is_array($operand)) {
+                                $operand = array_map(static fn($id) => is_string($id) && DB::is_ObjectID($id) ? DB::to_ObjectID($id) : $id, $operand);
+                            }
+                        }
+                        unset($operand);
+                    }
+                }
+                if (is_array($value)) $value = $normalize($value);
+            }
+            unset($value);
+            return $node;
+        };
+        $filter = $normalize($filter);
+        $status = $_GET['status'] ?? 'all';
+        if (!is_string($status) || !in_array($status, ['all', 'active', 'future', 'expired', 'unknown'], true)) throw new InvalidArgumentException('Invalid cooperation status.');
+        $search = $_GET['search'] ?? '';
+        if (!is_string($search)) throw new InvalidArgumentException('Invalid search.');
+        $result = [];
+        foreach ($osiris->cooperations->find($filter, ['projection' => array_fill_keys($privateFields, 0), 'sort' => ['start' => -1, '_id' => 1]]) as $record) {
+            $output = DB::doc2Arr($record);
+            $output['id'] = (string) $output['_id'];
+            unset($output['_id']);
+            foreach ($privateFields as $field) unset($output[$field]);
+            try { $output['status'] = Cooperations::status($output); }
+            catch (InvalidArgumentException $error) { $output['status'] = 'unknown'; }
+            if ($status !== 'all' && $output['status'] !== $status) continue;
+            $output['title'] = Cooperations::title($output, $osiris);
+            $output = apiLocalizedFields($output, ['description']);
+            if (trim($search) !== '') {
+                $plain = [];
+                array_walk_recursive($output, static function ($value) use (&$plain) { if (is_scalar($value)) $plain[] = (string) $value; });
+                if (mb_stripos(strip_tags(implode(' ', $plain)), trim($search)) === false) continue;
+            }
+            $result[] = $output;
+        }
+        echo return_rest($result, count($result), 200, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    } catch (InvalidArgumentException | JsonException $error) {
+        echo return_rest($error->getMessage(), 0, 400);
+    } catch (MongoDB\Driver\Exception\Exception $error) {
+        echo return_rest('Invalid cooperation filter.', 0, 400);
+    }
+});
+
 Route::get('/api/(initiatives|objectives)', function ($entity) {
     include_once BASEPATH . '/php/init.php';
     require_once BASEPATH . '/php/Initiatives.php';
@@ -2080,7 +2152,13 @@ Route::post('/api/aggregate', function () {
     $collectionName = $body['collection'] ?? '';
     $pipeline = $body['pipeline'] ?? [];
 
-    if (!apikey_check($_GET['apikey'] ?? null)) {
+    // Sessions require the tool permission; external clients require an explicit scope.
+    $sessionAllowed = ($_SESSION['loggedin'] ?? false) === true
+        && !empty($_SESSION['username'])
+        && $Settings->hasPermission('aggregate.see')
+        && apikey_check();
+    $clientKey = is_string($_GET['apikey'] ?? null) ? $_GET['apikey'] : null;
+    if (!$sessionAllowed && !(new ApiClient())->authenticate('api', ['aggregate.execute'], $clientKey)) {
         echo return_permission_denied();
         die;
     }
@@ -2136,6 +2214,23 @@ Route::post('/api/aggregate', function () {
 
             if (in_array($operator, $forbiddenStages, true)) {
                 throw new Exception("Stage '{$operator}' is not allowed.");
+            }
+        }
+
+        // Validate nested collection reads too: the root whitelist alone does not cover joins.
+        $nodesToCheck = [$pipeline];
+        while ($nodesToCheck) {
+            foreach (array_pop($nodesToCheck) as $operator => $value) {
+                if (in_array($operator, $forbiddenStages, true)) {
+                    throw new InvalidArgumentException('Write stages are not allowed.');
+                }
+                $referencedCollection = null;
+                if (in_array($operator, ['$lookup', '$graphLookup'], true)) $referencedCollection = $value['from'] ?? null;
+                if ($operator === '$unionWith') $referencedCollection = is_string($value) ? $value : ($value['coll'] ?? null);
+                if ($referencedCollection !== null && (!is_string($referencedCollection) || !in_array($referencedCollection, $allowedCollections, true))) {
+                    throw new InvalidArgumentException('The referenced collection is not available through this API.');
+                }
+                if (is_array($value)) $nodesToCheck[] = $value;
             }
         }
 

@@ -84,7 +84,7 @@ class LanguageOverrides
         return is_string($override) && $override !== '' ? $override : null;
     }
 
-    public function save(string $language, string $key, string $value, string $username): void
+    public function save(string $language, string $key, string $value, string $username, ?string $defaultValue = null): void
     {
         $catalogue = $this->catalogue($language);
         if (!isset($catalogue[$key])) {
@@ -97,7 +97,7 @@ class LanguageOverrides
         }
 
         $value = trim($value);
-        if ($value === '' || $value === $entry['default']) {
+        if ($value === '' || $value === trim($defaultValue ?? $entry['default'])) {
             $this->delete($language, $key);
             return;
         }

@@ -171,6 +171,10 @@ final class FormBuilder
             }
             $type = $field['type'] ?? 'field';
             $id = $field['id'] ?? '';
+            // Older definitions may still mark an existing custom field as a system field.
+            if ($type === 'field' && ($this->modules[$id]['type'] ?? null) === 'custom') {
+                $type = $field['type'] = 'custom';
+            }
             if (in_array($type, ['field', 'custom'], true)
                 && (!isset($this->modules[$id]) || $this->modules[$id]['type'] !== $type)) {
                 $this->errors[] = t('admin.form_field_unavailable', ['field' => $id]);

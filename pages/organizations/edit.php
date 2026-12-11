@@ -201,39 +201,6 @@ if (empty($form) || !isset($form['_id'])) {
         <br><br>
 
 
-        <h5>
-            <?= t('organizations.collaboration_information') ?>
-        </h5>
-
-        <!-- is this organisation a collaborator of the institution that should appear as such in maps and on portfoli -->
-        <div class="form-group">
-            <label for="is_collaborator">
-                <?= t('organizations.is_this_organisation_a_collaborator_of_the_institution') ?>
-            </label>
-            <select name="values[is_collaborator]" id="is_collaborator" class="form-control" onchange="$('#collaborator-details').toggle(this.value === 'true')">
-                <option value="" disabled <?= sel('is_collaborator', '') ?>><?= t('organizations.select_option') ?></option>
-                <option value="true" <?= sel('is_collaborator', true) ?>><?= t('common.yes') ?></option>
-                <option value="false" <?= sel('is_collaborator', false) ?>><?= t('common.no') ?></option>
-            </select>
-        </div>
-
-        <!-- if yes, possible start and end dates for the collaboration -->
-        <div class="row row-eq-spacing" id="collaborator-details" style="display: <?= sel('is_collaborator', true) ? 'flex' : 'none' ?>;">
-            <div class="col-sm">
-                <label for="collaboration_start_date">
-                    <?= t('organizations.collaboration_start_date') ?>
-                </label>
-                <input type="date" class="form-control" name="values[collaboration_start_date]" id="collaboration_start_date" value="<?= $form['collaboration_start_date'] ?? '' ?>">
-            </div>
-            <div class="col-sm">
-                <label for="collaboration_end_date">
-                    <?= t('organizations.collaboration_end_date') ?>
-                </label>
-                <input type="date" class="form-control" name="values[collaboration_end_date]" id="collaboration_end_date" value="<?= $form['collaboration_end_date'] ?? '' ?>">
-            </div>
-        </div>
-
-
         <script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>"></script>
         <script>
             $(function() {

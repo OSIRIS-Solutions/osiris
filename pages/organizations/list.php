@@ -32,6 +32,11 @@ $organizations  = $osiris->organizations->find(
         <i class="ph ph-map-pin"></i>
         <?= t('common.organization_map') ?>
     </a>
+    <?php if ($Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view')): ?>
+        <a href="<?= ROOTPATH ?>/cooperations" class="btn">
+            <i class="ph ph-handshake"></i> <?= t('admin.cooperations') ?>
+        </a>
+    <?php endif; ?>
     <?php if ($Settings->hasPermission('organizations.edit')) { ?>
         <a href="<?= ROOTPATH ?>/organizations/new">
             <i class="ph ph-plus"></i>

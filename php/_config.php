@@ -90,7 +90,7 @@ function validateValues($values, $DB, ?string $entity = null, $old = [], $nested
         } else if ($key === 'persons' && in_array($entity, ['projects', 'proposals'], true)) {
             require_once __DIR__ . '/ProjectPersons.php';
             $values[$key] = ProjectPersons::normalize($value, $DB);
-        } else if ($key === 'persons' && in_array($entity, ['activities', 'initiatives', 'conferences', 'events', 'deadlines'], true)) {
+        } else if ($key === 'persons' && in_array($entity, ['activities', 'initiatives', 'conferences', 'events', 'deadlines', 'cooperations'], true)) {
             require_once __DIR__ . '/PersonField.php';
             $values[$key] = PersonField::normalize($value, $DB);
         } else if (in_array($entity, ['projects', 'proposals'], true) && in_array($key, ['topics', 'kdsf-ffk', 'nagoya_countries', 'tags', 'countries'], true)) {
@@ -109,6 +109,8 @@ function validateValues($values, $DB, ?string $entity = null, $old = [], $nested
                 if (!is_string($iso) || !preg_match('/^[A-Z]{2}$/', $iso)) continue;
                 $values[$key][] = ['iso' => $iso, 'role' => is_string($role) ? $role : 'both'];
             }
+        } else if ($entity === 'cooperations' && $key === 'internal_number' && is_string($value)) {
+            $values[$key] = trim($value);
         } else if (in_array($entity, ['projects', 'proposals'], true) && in_array($key, ['acronym', 'internal_number', 'funding_number'], true) && is_string($value)) {
             $values[$key] = trim($value);
         } else if ($key == 'id') {

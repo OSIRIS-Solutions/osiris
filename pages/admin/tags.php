@@ -30,26 +30,8 @@
     <form action="<?= ROOTPATH ?>/crud/admin/general" method="post">
         <input type="hidden" name="redirect" value="<?= ROOTPATH ?>/admin/tags">
 
-        <!-- input for name of this keyword -->
         <div class="form-group">
-            <label for="position">
-                <h5><?= t('common.label') ?></h5>
-            </label>
-
-            <?php
-            $label = $Settings->get('tags_label');
-            ?>
-
-            <div class="row row-eq-spacing my-0">
-                <div class="col-md-6">
-                    <label for="tags_label" class="d-flex">English <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                    <input name="general[tags_label][en]" id="tags_label" type="text" class="form-control" value="<?= e($label['en'] ?? 'Tags') ?>">
-                </div>
-                <div class="col-md-6">
-                    <label for="tags_label_de" class="d-flex">Deutsch <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                    <input name="general[tags_label][de]" id="tags_label_de" type="text" class="form-control" value="<?= e($label['de'] ?? 'Schlagwörter') ?>">
-                </div>
-            </div>
+            <a href="<?= ROOTPATH ?>/admin/languages"><?= t('admin.language_override') ?></a>
         </div>
 
         <?php

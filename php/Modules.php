@@ -175,7 +175,7 @@ class Modules
             "portfolio" => "always",
             "tags" => ['date', 'important'],
             "section" => "dates",
-            "entities" => ['activities', 'initiatives']
+            "entities" => ['activities', 'initiatives', 'cooperations']
         ],
         "date" => [
             "fields" => ["year" => 2023, "month" => 5, "day" => 4],
@@ -507,7 +507,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['software', 'publication'],
             "section" => "key",
-            "entities" => ['activities']
+            "entities" => ['activities', 'initiatives']
         ],
         "link" => [
             "fields" => ["link" => 'https://osiris-app.de'],
@@ -712,7 +712,7 @@ class Modules
             "description" => "A description for this record.",
             "width" => 12, "portfolio" => true,
             "tags" => ['general'], "section" => "summary",
-            "entities" => ['activities', 'initiatives', 'projects'],
+            "entities" => ['activities', 'initiatives', 'projects', 'cooperations'],
         ],
         "description-loc" => [
             "fields" => ["description" => ['en' => '', 'de' => '']],
@@ -722,7 +722,7 @@ class Modules
             "description_de" => "Mehrsprachiges Feld für Beschreibung in den konfigurierten Inhaltssprachen.",
             "width" => 12, "portfolio" => true,
             "tags" => ['general'], "section" => "summary",
-            "entities" => ['activities', 'initiatives', 'projects', 'infrastructures'],
+            "entities" => ['activities', 'initiatives', 'projects', 'infrastructures', 'cooperations'],
         ],
         'acronym' => [
             "fields" => ['acronym' => ''],
@@ -902,7 +902,7 @@ class Modules
             "description" => 'Project field: Internal ID.',
             "width" => 12, "portfolio" => true,
             "tags" => ['general'], "section" => 'general',
-            "entities" => ['projects'],
+            "entities" => ['projects', 'cooperations'],
         ],
         'coordinator' => [
             "fields" => ['coordinator' => ''],
@@ -938,7 +938,7 @@ class Modules
             "description" => 'Project field: Comment.',
             "width" => 12, "portfolio" => false,
             "tags" => ['general'], "section" => 'summary',
-            "entities" => ['projects'],
+            "entities" => ['projects', 'cooperations'],
         ],
         'nagoya' => [
             "fields" => ['nagoya' => ['enabled' => false, 'countries' => []], 'nagoya_countries' => []],
@@ -974,7 +974,7 @@ class Modules
             "description" => 'Project field: Purpose.',
             "width" => 12, "portfolio" => true,
             "tags" => ['general'], "section" => 'general',
-            "entities" => ['projects'],
+            "entities" => ['projects', 'cooperations'],
         ],
         'personnel' => [
             "fields" => ['personnel' => ''],
@@ -1010,7 +1010,7 @@ class Modules
             'description' => 'Explicit selection of level 1 organisational units.',
             'width' => 12, 'portfolio' => false,
             'tags' => ['organization'],
-            'entities' => ['initiatives', 'infrastructures'],
+            'entities' => ['initiatives', 'infrastructures', 'cooperations'],
         ],
         'units' => [
             'fields' => ['units' => []],
@@ -1019,7 +1019,7 @@ class Modules
             'description' => 'Explicit selection from the full organisational hierarchy.',
             'width' => 12, 'portfolio' => false,
             'tags' => ['organization'],
-            'entities' => ['initiatives', 'infrastructures'],
+            'entities' => ['initiatives', 'infrastructures', 'cooperations'],
         ],
         'topics' => [
             "fields" => ['topics' => []],
@@ -1028,7 +1028,7 @@ class Modules
             "description" => 'Project field: Research topics.',
             "width" => 12, "portfolio" => "always",
             "tags" => ['general'], "section" => 'general',
-            "entities" => ['projects', 'events', 'infrastructures', 'initiatives'],
+            "entities" => ['projects', 'events', 'infrastructures', 'initiatives', 'cooperations'],
         ],
         "persons-project" => [
             "fields" => ["persons" => []],
@@ -1064,7 +1064,7 @@ class Modules
             "description" => "A website associated with this record.",
             "width" => 12, "portfolio" => true,
             "tags" => ['general'], "section" => "links",
-            "entities" => ['activities', 'initiatives', 'projects', 'proposals'],
+            "entities" => ['activities', 'initiatives', 'projects', 'proposals', 'cooperations'],
         ],
         "persons" => [
             "fields" => ["persons" => []],
@@ -1073,7 +1073,7 @@ class Modules
             "description" => "Persons associated with this record.",
             "width" => 12, "portfolio" => true,
             "tags" => ['authors', 'people'], "section" => "people",
-            "entities" => ['activities', 'initiatives', 'events', 'deadlines'],
+            "entities" => ['activities', 'initiatives', 'events', 'deadlines', 'cooperations'],
         ],
         "persons-role" => [
             "fields" => ["persons" => []],
@@ -1082,7 +1082,7 @@ class Modules
             "description" => "Persons associated with this record, with configurable roles.",
             "width" => 12, "portfolio" => true,
             "tags" => ['authors', 'people'], "section" => "people",
-            "entities" => ['activities', 'initiatives', 'events', 'deadlines'],
+            "entities" => ['activities', 'initiatives', 'events', 'deadlines', 'cooperations'],
         ],
         "infrastructure-id" => [
             "fields" => ['id' => ''],
@@ -1124,7 +1124,7 @@ class Modules
             "fields" => ['contact_email' => ''],
             "name" => "Contact email", "name_de" => "Kontakt-E-Mail", 'label' => 'common.contact_email',
             "description" => "Contact email.",
-            "width" => 12, "portfolio" => true, "tags" => ['general'], "section" => "general", "entities" => ['infrastructures'],
+            "width" => 12, "portfolio" => true, "tags" => ['general'], "section" => "general", "entities" => ['infrastructures', 'cooperations'],
         ],
         "infrastructure-collaborative" => [
             "fields" => ['collaborative' => false, 'collaborators' => [], 'coordinator' => ''],
@@ -1173,6 +1173,13 @@ class Modules
             "name" => "Event portfolio visibility", "name_de" => "Event-Sichtbarkeit im Portfolio", 'label' => 'events.show_this_event_in_the_public_portfolio',
             "description" => "Whether the event appears in the public portfolio. Enabled by default for new events.",
             "width" => 12, "portfolio" => true, "tags" => ['event'], "section" => "general", "entities" => ['events'],
+        ],
+        "cooperation-type" => [
+            "fields" => ["type" => 'cooperation'],
+            "name" => "Cooperation type", "name_de" => "Kooperationstyp", 'label' => 'cooperations.type',
+            "description" => "Cooperation type from the cooperation-type vocabulary.",
+            "description_de" => "Kooperationstyp aus dem Vokabular für Kooperationstypen.",
+            "width" => 12, "portfolio" => false, "tags" => ['general'], "section" => "general", "entities" => ['cooperations'],
         ],
         "event-type" => [
             "fields" => ["type" => 'conference'],
@@ -1357,7 +1364,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['event'],
             "section" => "events",
-            "entities" => ['activities', 'initiatives']
+            "entities" => ['activities', 'initiatives', 'cooperations']
         ],
         "software-link" => [
             "fields" => ["link" => "https://osiris-app.de"],
@@ -1435,7 +1442,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['general'],
             "section" => "key",
-            "entities" => ['activities', 'projects', 'events']
+            "entities" => ['activities', 'projects', 'events', 'cooperations']
         ],
         "thesis" => [
             "fields" => ["category" => 'doctor'],
@@ -1571,7 +1578,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['software'],
             "section" => "software",
-            "entities" => ['activities']
+            "entities" => ['activities', 'infrastructures']
         ],
         "venue" => [
             "fields" => ["venue"],
@@ -1623,7 +1630,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['organizations', 'people'],
             "section" => "people",
-            "entities" => ['activities', 'initiatives']
+            "entities" => ['activities', 'initiatives', 'cooperations']
         ],
         "organizations" => [
             "fields" => ["organizations" => ['Technische Universität Braunschweig', 'Deutsche Forschungsgemeinschaft']],
@@ -2385,6 +2392,10 @@ class Modules
             case 'contact-email':
             case 'infrastructure-collaborative':
                 include BASEPATH . '/components/modules/infrastructure-fields.php';
+                break;
+
+            case 'cooperation-type':
+                include BASEPATH . '/components/modules/cooperation-type.php';
                 break;
 
             case 'deadline-title':
@@ -4374,7 +4385,7 @@ class Modules
                         'field' => $module, 'multiple' => $module === 'organizations',
                         'value' => $this->form[$module] ?? null, 'label' => $label,
                         'required' => $req || !empty($props['required']), 'database' => $this->DB->db,
-                        'suggestions' => $this->getSuggestedOrgs($module),
+                        'suggestions' => $this->entity === 'cooperations' ? [] : $this->getSuggestedOrgs($module),
                     ];
                     include BASEPATH . '/components/organization-field.php';
                     ?>

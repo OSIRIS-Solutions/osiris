@@ -1,5 +1,7 @@
 {
   "id": "infrastructure-fields",
+  "name": "Infrastructures",
+  "name_de": "Infrastrukturen",
   "fields": [
     {
       "id": "infrastructure-id",

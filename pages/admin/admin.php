@@ -170,7 +170,7 @@
             }
             ?>
             <a class="card" href="<?= ROOTPATH ?>/admin/users">
-                <i class="ph-duotone ph-users"></i>
+                <i class="ph-duotone ph-user-plus"></i>
                 <b><?= t('admin.add_users') ?></b>
                 <p><?= t('admin.add_users_description') ?></p>
             </a>

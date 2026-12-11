@@ -328,6 +328,9 @@ Route::get('/activities/view/([a-zA-Z0-9]*)', function ($id) {
         )->toArray();
     }
 
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperations = Cooperations::activityConnections(DB::doc2Arr($activity), $osiris, $Settings);
+
     $connected_activities = $osiris->activitiesConnections->find(
         ['$or' => [['source_id' => $id], ['target_id' => $id]]]
     )->toArray();
@@ -419,6 +422,8 @@ Route::get('/activities/edit-connections/([a-zA-Z0-9]*)', function ($id) {
         abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
+    if (!empty($doc['locked']) && !$Settings->hasPermission('activities.edit-locked')) return abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'));
+
     $Format = new Document;
     $Format->setDocument($doc);
 
@@ -440,6 +445,9 @@ Route::get('/activities/edit-connections/([a-zA-Z0-9]*)', function ($id) {
             ['projection' => ['_id' => 1, 'id' => 1, 'name' => 1, 'subtitle' => 1, 'start_date' => 1, 'end_date' => 1]]
         )->toArray();
     }
+
+    require_once BASEPATH . '/php/Cooperations.php';
+    $cooperations = Cooperations::activityConnections(DB::doc2Arr($doc), $osiris, $Settings);
 
     $connected_activities = $osiris->activitiesConnections->find(
         ['$or' => [['source_id' => $id], ['target_id' => $id]]]
@@ -657,7 +665,7 @@ Route::post('/crud/activities/create', function () {
         require_once BASEPATH . '/php/Initiatives.php';
         Initiatives::validateActivitySelection($_POST['values'], [], $osiris, $Settings);
     }
-    $values = validateValues($_POST['values'], $DB, 'activities');
+    $values = validateValues($_POST['values'], $DB, entity:'activities');
 
     // add information on creating process
     $values['created'] = date('Y-m-d');
@@ -774,7 +782,7 @@ Route::post('/crud/activities/save-draft', function () {
     $collection = $osiris->activitiesDrafts;
 
     $old = empty($_POST['values']['draft_id']) ? [] : $collection->findOne(['_id' => $DB->to_ObjectID($_POST['values']['draft_id'])]);
-    $values = validateValues($_POST['values'], $DB, 'activities', old:$old);
+    $values = validateValues($_POST['values'], $DB, entity:'activities', old:$old);
 
     $values['created'] = date('Y-m-d');
     $values['created_by'] = ($_SESSION['username']);
@@ -878,7 +886,7 @@ Route::post('/crud/activities/update-tags/([A-Za-z0-9]*)', function ($id) {
         $_SESSION['msg'] = t('activities.tags_deleted');
         $_SESSION['msg_type'] = "success";
     } else {
-        $values = validateValues($_POST['values'], $DB, 'activities');
+        $values = validateValues($_POST['values'], $DB, entity:'activities');
         $collection->updateOne(
             ['_id' => $id],
             ['$set' => ['tags' => $values['tags']]]
@@ -902,7 +910,7 @@ Route::post('/crud/activities/update/([A-Za-z0-9]*)', function ($id) {
         Initiatives::validateActivitySelection($_POST['values'], $collection->findOne(['_id' => $DB->to_ObjectID($id)]) ?? [], $osiris, $Settings);
     }
     $old = $collection->findOne(['_id' => $DB->to_ObjectID($id)]);
-    $values = validateValues($_POST['values'], $DB, 'activities', old:$old);
+    $values = validateValues($_POST['values'], $DB, entity:'activities', old:$old);
 
     if (isset($_POST['minor']) && $_POST['minor'] == 1) {
         unset($values['authors']);
@@ -1017,6 +1025,13 @@ Route::post('/crud/activities/delete/([A-Za-z0-9]*)', function ($id) {
 
 Route::post('/crud/activities/connections/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
+    require_once BASEPATH . '/php/Infrastructure.php';
+    $activity = $osiris->activities->findOne(['_id' => $DB->to_ObjectID($id)]);
+    if (!$activity) return abortwith(404, t('common.activity'));
+    if (!$DB->isUserActivity($activity, $_SESSION['username']) && !$Settings->hasPermission('activities.edit')) {
+        return abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'));
+    }
+    if (!empty($activity['locked']) && !$Settings->hasPermission('activities.edit-locked')) return abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'));
     $mongoid = $DB->to_ObjectID($id);
     $update = [];
     if (isset($_POST['projects'])) {
@@ -1029,10 +1044,21 @@ Route::post('/crud/activities/connections/(.*)', function ($id) {
         }
     }
     if (isset($_POST['infrastructures'])) {
-        if (empty($_POST['infrastructures'])) {
-            $update['infrastructures'] = [];
-        } else {
-            $update['infrastructures'] = $_POST['infrastructures'];
+        if (!$Settings->featureEnabled('infrastructures')) return abortwith(404, t('common.infrastructures'));
+        try {
+            $update['infrastructures'] = Infrastructure::connectionValues($_POST['infrastructures'], $activity['infrastructures'] ?? [], $osiris, $Settings);
+        } catch (InvalidArgumentException $error) {
+            return abortwith(400, e($error->getMessage()));
+        }
+    }
+    if (isset($_POST['cooperations'])) {
+        if (!$Settings->featureEnabled('cooperations')) return abortwith(404, t('admin.cooperations'));
+        if (!$Settings->hasPermission('cooperations.view')) return abortwith(403, t('cooperations.no_permission'));
+        require_once BASEPATH . '/php/Cooperations.php';
+        try {
+            $update['cooperations'] = Cooperations::activityConnectionValues($_POST['cooperations'], $osiris);
+        } catch (InvalidArgumentException $error) {
+            return abortwith(400, e($error->getMessage()));
         }
     }
     if (!empty($update)) {
@@ -1050,7 +1076,7 @@ Route::post('/crud/activities/connections/(.*)', function ($id) {
     echo json_encode([
         'updated' => $update
     ]);
-});
+}, 'login');
 
 // DEPERCATED: use /upload endpoint instead
 // we keep this for backward compatibility and for deleting legacy files
@@ -1203,20 +1229,21 @@ Route::post('/crud/activities/update-project-data/(.*)', function ($id) {
 
 Route::post('/crud/activities/update-infrastructure-data/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
-    if (!isset($_POST['infrastructures'])) {
-        $update = $osiris->activities->updateOne(
-            ['_id' => $DB::to_ObjectID($id)],
-            ['$unset' => ["infrastructures" => '']]
-        );
-    } else {
-        $values = $_POST['infrastructures'];
-        $values = array_values($values);
-
-        $update = $osiris->activities->updateOne(
-            ['_id' => $DB::to_ObjectID($id)],
-            ['$set' => ["infrastructures" => $values]]
-        );
+    require_once BASEPATH . '/php/Infrastructure.php';
+    $activity = $osiris->activities->findOne(['_id' => $DB->to_ObjectID($id)]);
+    if (!$activity) return abortwith(404, t('common.activity'));
+    if (!$DB->isUserActivity($activity, $_SESSION['username']) && !$Settings->hasPermission('activities.edit')) {
+        return abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'));
     }
+    if (!$Settings->featureEnabled('infrastructures')) return abortwith(404, t('common.infrastructures'));
+    try {
+        $values = Infrastructure::connectionValues($_POST['infrastructures'] ?? [], $activity['infrastructures'] ?? [], $osiris, $Settings);
+    } catch (InvalidArgumentException $error) {
+        return abortwith(400, e($error->getMessage()));
+    }
+    $update = $osiris->activities->updateOne(
+        ['_id' => $activity['_id']], ['$set' => ['infrastructures' => $values]]
+    );
     if ($update->getModifiedCount() > 0) {
         $_SESSION['msg'] = t('activities.infrastructures_updated');
         $_SESSION['msg_type'] = "success";
@@ -1226,7 +1253,7 @@ Route::post('/crud/activities/update-infrastructure-data/(.*)', function ($id) {
     }
 
     header("Location: " . ROOTPATH . "/activities/view/$id");
-});
+}, 'login');
 
 
 Route::post('/crud/activities/update-(authors|editors|supervisors|persons)/([A-Za-z0-9]*)', function ($type, $id) {

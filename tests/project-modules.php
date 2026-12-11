@@ -19,7 +19,7 @@ foreach (['projects', 'proposals'] as $entity) {
 }
 $persons = [['user' => 'reviewer', 'name' => 'Outdated', 'role' => 'applicant', 'start' => '2026-01-01', 'end' => '2027-12-31', 'units' => ['SCI', '', 'SCI']]];
 foreach (['projects', 'proposals'] as $entity) {
-    $values = validateValues(['persons' => $persons, 'role' => 'associated', 'start' => '2026-01-01', 'end' => '2027-12-31', 'website' => 'https://example.org'], $DB, $entity);
+    $values = validateValues(['persons' => $persons, 'role' => 'associated', 'start' => '2026-01-01', 'end' => '2027-12-31', 'website' => 'https://example.org'], $DB, entity:$entity);
     check($values['persons'][0]['name'] === 'Rae Reviewer', 'Project person names are resolved from accounts.');
     check($values['persons'][0]['units'] === ['SCI'], 'Unit selections are normalized.');
     check($values['persons'][0]['start'] === '2026-01-01' && $values['persons'][0]['end'] === '2027-12-31', 'Membership dates stay strings, compatible with the existing project person editor.');
@@ -78,6 +78,17 @@ check($rendered['persons'][0]['units'] === ['SCI'] && in_array('ROOT', $rendered
 $personsWithoutUnits = $values['persons']; $personsWithoutUnits[0]['units'] = [];
 $rendered = renderProject(['start' => ['year' => 2026, 'month' => 1, 'day' => 1], 'persons' => $personsWithoutUnits]);
 check($rendered['persons'][0]['units'] === [], 'Explicitly clearing membership units is respected.');
+$bsonPersons = new MongoDB\Model\BSONArray([new MongoDB\Model\BSONDocument([
+    'user' => 'reviewer', 'units' => new MongoDB\Model\BSONArray(['SCI']),
+])]);
+$rendered = renderProject(['start_date' => '2026-01-01', 'persons' => $bsonPersons]);
+check($rendered['persons'][0]['units'] === ['SCI'] && $rendered['units'] === ['SCI', 'ROOT'], 'BSON persons and unit lists are supported when creating a project.');
+$rendered = renderProject(['persons' => $bsonPersons]);
+check($rendered['units'] === ['SCI', 'ROOT'], 'BSON lists also work in the existing-membership branch without a start date.');
+$rendered = renderProject(['start_date' => '2026-01-01', 'persons' => new MongoDB\Model\BSONArray([
+    new MongoDB\Model\BSONDocument(['user' => 'reviewer', 'units' => new MongoDB\Model\BSONArray([])]),
+])]);
+check($rendered['persons'][0]['units'] === [] && $rendered['units'] === [], 'Explicitly empty BSON membership units remain empty.');
 ob_end_clean();
 echo $baselineOutput;
 echo 'Project module tests passed (' . ($checks - $baselineChecks) . " checks).\n";

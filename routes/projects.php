@@ -389,7 +389,7 @@ Route::post('/crud/(projects|proposals)/create', function ($collection) {
     if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
 
 
-    $values = validateValues($_POST['values'], $DB, $collection);
+    $values = validateValues($_POST['values'], $DB, entity:$collection);
     foreach (['name', 'title', 'abstract'] as $field) {
         if (!array_key_exists($field, $values)) continue;
         if (!is_array($values[$field])) $values[$field] = ['en' => $values[$field]];
@@ -734,7 +734,7 @@ Route::post('/crud/(projects|proposals)/update/([A-Za-z0-9]*)', function ($colle
             $pastPhase = $phase;
         }
     }
-    $values = validateValues($input, $DB, $collection, old:$project);
+    $values = validateValues($input, $DB, entity:$collection, old:$project);
     foreach (['name', 'title', 'abstract'] as $field) {
         if (!array_key_exists($field, $values)) continue;
         $translations = is_array($values[$field]) ? $values[$field] : ['en' => $values[$field]];

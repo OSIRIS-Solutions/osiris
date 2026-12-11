@@ -94,7 +94,7 @@
                 <?= t('news.here_you_can_find_the_latest_news_and_updates_about_osiris') ?>
             </p>
         </div>
-        <img src="<?= ROOTPATH ?>/img/sophie/sophie-announcement.png" alt="OSIRIS Announcement" style="max-width: 30rem; margin: 0 0 -1rem auto; display: block;">
+        <img src="<?= ROOTPATH ?>/img/sophie/sophie-announcement.png" alt="OSIRIS Announcement" style="max-width: 20rem; margin: 0 0 -1rem auto; display: block;">
     </div>
     <?php
     $text = file_get_contents(BASEPATH . "/news.md");

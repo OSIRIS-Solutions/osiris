@@ -23,9 +23,11 @@ $surfaceLabels = [
     'mcp' => t('admin.mcp_api'),
 ];
 $scopeLabels = [
+    'aggregate.execute' => t('admin.execute_aggregations'),
     'activities.read' => t('admin.read_activities'),
     // 'activities.write' => lang('Modify activities', 'Aktivitäten verändern'), // only to enrich openalex data, so for now not for general use
     'catalogs.read' => t('admin.read_catalogs_e_g_organizational_groups'),
+    'cooperations.read' => t('admin.read_cooperations'),
     'dashboards.read' => t('admin.read_dashboard_data'),
     'events.read' => t('admin.read_events_and_calendar_data'),
     'initiatives.read' => t('initiatives.api_read'),

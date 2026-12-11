@@ -1,5 +1,7 @@
 {
   "id": "deadline-fields",
+  "name": "Deadlines",
+  "name_de": "Fristen",
   "fields": [
     {"id": "deadline-title", "type": "field", "props": {"required": true}},
     {"id": "deadline-date", "type": "field", "props": {"required": true}},

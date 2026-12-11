@@ -14,7 +14,9 @@ class ApiClient
     public const SCOPES = [
         'activities.read',
         'activities.write',
+        'aggregate.execute',
         'catalogs.read',
+        'cooperations.read',
         'dashboards.read',
         'events.read',
         'infrastructures.read',

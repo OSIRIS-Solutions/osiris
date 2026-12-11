@@ -396,6 +396,12 @@ function renderProject($doc, $col = 'projects', $id = null)
         $doc['end_date'] = $project['end_proposed'];
     }
     if (isset($doc['persons'])) {
+        // MongoDB wraps both the list and its nested person/unit records in BSON containers.
+        $doc['persons'] = array_map(static function ($person) {
+            $person = DB::doc2Arr($person);
+            if (array_key_exists('units', $person)) $person['units'] = DB::doc2Arr($person['units']);
+            return $person;
+        }, DB::doc2Arr($doc['persons']));
         if (isset($doc['start_date']) && $id == null) {
             $units = [];
             $startdate = strtotime($doc['start_date']);

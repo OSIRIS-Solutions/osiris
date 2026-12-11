@@ -129,7 +129,8 @@ Route::post('/crud/organizations/create', function () {
     if (!isset($_POST['values']) || empty($_POST['values'])) abortwith(500, t('error.no_values'));
     $collection = $osiris->organizations;
 
-    $values = validateValues($_POST['values'], $DB);
+    require_once BASEPATH . '/php/Organization.php';
+    $values = validateValues(array_diff_key($_POST['values'], array_flip(Organization::LEGACY_COOPERATION_FIELDS)), $DB);
     if (empty($values['name'])) {
         echo json_encode([
             'msg' => t('organizations.organization_name_is_required'),
@@ -213,8 +214,9 @@ Route::post('/crud/organizations/update/([A-Za-z0-9]*)', function ($id) {
     if (!isset($_POST['values'])) abortwith(500, t('error.no_values'));
     $collection = $osiris->organizations;
 
+    require_once BASEPATH . '/php/Organization.php';
     $old = $osiris->organizations->findOne(['_id' => $DB->to_ObjectID($id)]);
-    $values = validateValues($_POST['values'], $DB, old:$old);
+    $values = validateValues(array_diff_key($_POST['values'], array_flip(Organization::LEGACY_COOPERATION_FIELDS)), $DB, old:$old);
     // add information on creating process
     $values['updated'] = date('Y-m-d');
     $values['updated_by'] = $_SESSION['username'];

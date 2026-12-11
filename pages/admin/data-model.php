@@ -18,6 +18,7 @@
 require_once BASEPATH . '/php/Initiatives.php';
 require_once BASEPATH . '/php/EventForms.php';
 require_once BASEPATH . '/php/DeadlineForms.php';
+require_once BASEPATH . '/php/Cooperations.php';
 $config = new FormBuilder(
     entityLabel: t('common.initiatives'),
     redirectUrl: ROOTPATH . '/crud/admin/initiativesFields',
@@ -93,7 +94,7 @@ $fields = $config->availableFields($fields);
     </div>
 
     <?php
-    foreach (['events' => [EventForms::class, 'ph-calendar-dots'], 'deadlines' => [DeadlineForms::class, 'ph-flag-pennant']] as $entity => [$forms, $entityIcon]):
+    foreach (['events' => [EventForms::class, 'ph-calendar-dots'], 'deadlines' => [DeadlineForms::class, 'ph-flag-pennant'], 'cooperations' => [Cooperations::class, 'ph-handshake']] as $entity => [$forms, $entityIcon]):
         $config = $forms::builder();
         $fields = $forms::fields($osiris);
         $systemFields = FormBuilder::systemFieldsFor($fields, $config->systemFields);
@@ -101,7 +102,13 @@ $fields = $config->availableFields($fields);
     ?>
         <div class="box" id="<?= e($entity) ?>">
             <div class="content">
-                <h2 class="title"><i class="ph-duotone <?= e($entityIcon) ?>"></i> <?= t('common.' . $entity) ?></h2>
+                <h2 class="title"><i class="ph-duotone <?= e($entityIcon) ?>"></i> <?= e($config->entityLabel) ?></h2>
+                <?php if ($entity === 'cooperations'): ?>
+                    <?php if (!$Settings->featureEnabled('cooperations')): ?>
+                        <div class="alert signal"><?= t('cooperations.feature_disabled') ?></div>
+                    <?php endif; ?>
+                    <p><a href="<?= ROOTPATH ?>/admin/vocabulary/cooperation-type"><?= t('cooperations.configure_types') ?></a></p>
+                <?php endif; ?>
                 <h2 class="font-size-18"><?= t('common.data_fields') ?>:</h2>
                 <div class="my-10">
                     <?php include BASEPATH . '/components/form-builder-errors.php'; foreach ($fields as $field):

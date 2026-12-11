@@ -23,7 +23,7 @@ final class Language
         $this->overrideLookupFailed = false;
     }
 
-    public function resolve(string $key, string $language, string $baseLanguage): string
+    public function resolve(string $key, string $language, string $baseLanguage, bool $useOverride = true): string
     {
         if ($language === 'keys') {
             return $key;
@@ -37,7 +37,7 @@ final class Language
         $messageKey = substr($key, $separator + 1);
 
         foreach (array_unique([$language, $baseLanguage]) as $candidate) {
-            $override = $this->override($candidate, $key);
+            $override = ($useOverride || $candidate !== $language) ? $this->override($candidate, $key) : null;
             if ($override !== null) {
                 return $override;
             }

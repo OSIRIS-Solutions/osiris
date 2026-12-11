@@ -388,6 +388,13 @@
                 "en": "Edit all infrastructures"
             },
             {
+                "id": "infrastructures.connect",
+                "de": "Alle Infrastrukturen verknüpfen",
+                "en": "Link all infrastructures",
+                "comment_de": "Erlaubt die Verknüpfung aller Infrastrukturen. Ohne dieses Recht oder das Recht zum Bearbeiten aller Infrastrukturen sind nur eigene Beteiligungen auswählbar.",
+                "comment_en": "Allows linking all infrastructures. Without this permission or permission to edit all infrastructures, only infrastructures in which the user participates can be selected."
+            },
+            {
                 "id": "infrastructures.edit-own",
                 "de": "Eigene Infrastrukturen bearbeiten",
                 "en": "Edit own infrastructures"
@@ -401,6 +408,32 @@
                 "id": "infrastructures.delete",
                 "de": "Infrastrukturen löschen",
                 "en": "Delete infrastructures"
+            }
+        ]
+    },
+    {
+        "de": "Kooperationen",
+        "en": "Cooperations",
+        "icon": "handshake",
+        "fields": [
+            {
+                "id": "cooperations.view",
+                "de": "Alle Kooperationen sehen",
+                "en": "See all cooperations",
+                "comment_de": "Erlaubt den Zugriff auf die Kooperationsübersicht, Detailansichten und Statistiken. Kooperationsdokumente benötigen ein separates Recht.",
+                "comment_en": "Allows access to the cooperation overview, detail views and statistics. Cooperation documents require a separate permission."
+            },
+            {
+                "id": "cooperations.edit",
+                "de": "Kooperationen hinzufügen und bearbeiten",
+                "en": "Add and edit cooperations"
+            },
+            {
+                "id": "cooperations.documents",
+                "de": "Kooperationsdokumente sehen und verwalten",
+                "en": "View and manage cooperation documents",
+                "comment_de": "Erlaubt das Anzeigen, Herunterladen, Hochladen und Löschen vertraulicher Kooperationsdokumente. Zusätzlich ist das Recht zum Sehen der Kooperationen erforderlich.",
+                "comment_en": "Allows viewing, downloading, uploading and deleting confidential cooperation documents. Permission to view cooperations is also required."
             }
         ]
     },

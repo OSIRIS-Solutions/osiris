@@ -3,7 +3,7 @@
 
 ## Version 3.0.0 (Beta)
 
-OSIRIS 3.0 erweitert die **Mehrsprachigkeit** und vereinheitlicht die **konfigurierbaren Erfassungsformulare**. Mit **Initiativen und Objectives** lassen sich gemeinsame Vorhaben und Ziele abbilden. Ein **redaktioneller News-Workflow**, die **parallele Anmeldung über Single Sign-On**, der **Ressourcen-Hub** und eine **zentrale Dokumentenbibliothek** ergänzen die Zusammenarbeit im Institut.
+OSIRIS 3.0 erweitert die **Mehrsprachigkeit** und vereinheitlicht die **konfigurierbaren Erfassungsformulare**. Mit **Initiativen und Objectives** lassen sich gemeinsame Vorhaben und Ziele abbilden. Das neue **Kooperationsmodul** bündelt eigenständige Kooperationen sowie Projekt- und Infrastrukturpartnerschaften. Ein **redaktioneller News-Workflow**, die **parallele Anmeldung über Single Sign-On**, der **Ressourcen-Hub** und eine **zentrale Dokumentenbibliothek** ergänzen die Zusammenarbeit im Institut.
 
 ### Mehrsprachigkeit und konfigurierbare Formulare
 
@@ -27,7 +27,7 @@ Die Felder „Förderorganisationen“ und „Förderorganisationen (Stipendium)
 
 #### Gemeinsamer Formular-Builder
 
-Neben Aktivitäten und Initiativen verwenden jetzt auch Projekte, Anträge, Events, Deadlines und Infrastrukturen den Formular-Builder. Unter „Administration → Weitere Datenmodelle“ werden die gemeinsamen Einstellungen für Initiativen, Events, Deadlines und Infrastrukturen gebündelt; Projektformulare bleiben nach Projekttyp und Phase konfigurierbar.
+Neben Aktivitäten und Initiativen verwenden jetzt auch Projekte, Anträge, Events, Deadlines, Infrastrukturen und Kooperationen den Formular-Builder. Unter „Administration → Weitere Datenmodelle“ werden die gemeinsamen Einstellungen für Initiativen, Events, Deadlines, Infrastrukturen und Kooperationen gebündelt; Projektformulare bleiben nach Projekttyp und Phase konfigurierbar.
 
 Systemfelder können innerhalb des Formulars verschoben, aber nicht entfernt oder für einzelne Rollen ausgeblendet werden. Wo das System einen Wert benötigt, bleibt die Pflichtangabe erhalten. Andere Felder lassen sich als Pflicht- oder Kann-Feld konfigurieren. Einsprachige und mehrsprachige Varianten desselben Datenfelds können nicht gleichzeitig verwendet werden.
 
@@ -77,6 +77,25 @@ Die **Statistikseite** bietet Auswertungen für ein Jahr, einen frei gewählten 
 Gezählt werden Inhalte, deren Datum oder Laufzeit den gewählten Zeitraum überschneidet. Mehrfachzuordnungen werden je Initiative beziehungsweise Objective gezählt; Summen über mehrere Zeilen sind daher keine eindeutigen Gesamtzahlen. Nicht datierbare Inhalte werden mit einem Hinweis ausgelassen. Die Auswertung verwendet die aktuell gespeicherten Daten und Beziehungen und rekonstruiert keine früheren Datenstände.
 
 Initiativen und Objectives sind außerdem über die **OSIRIS-Suche** erreichbar. Die Übersichten und tabellarischen Inhaltslisten auf den Detailseiten bieten Excel-Exporte.
+
+### Kooperationen
+
+Mit dem neuen **Kooperationsmodul** lassen sich institutionelle Partnerschaften eigenständig erfassen und gemeinsam mit bestehenden **Projekt- und Infrastrukturpartnerschaften** betrachten. Das Modul wird unter „Administration → Features“ aktiviert und ist anschließend abhängig vom Ansichtsrecht über die Seitennavigation und die OSIRIS-Suche erreichbar.
+
+**Eigenständige Kooperationen** gehören jeweils zu genau einer bestehenden Organisation. Kooperationstyp und Startdatum sind Pflichtangaben; ohne Enddatum gilt die Kooperation als unbefristet. Der Titel wird automatisch aus Typ und Organisation gebildet, der Status als laufend, zukünftig oder abgelaufen aus der Laufzeit abgeleitet. Mehrere Kooperationen mit derselben Organisation sind möglich. Kooperationstypen werden über ein Vokabular verwaltet; ein gemeinsames Formular lässt sich im Form-Builder um Beschreibungen, eigene Datenfelder, Personen und Organisationseinheiten ergänzen.
+
+Die **gemeinsame Übersicht** führt alle drei Kooperationsformen zusammen, ohne Projekt- und Infrastrukturpartnerschaften zusätzlich zu speichern. Laufende Beziehungen stehen standardmäßig oben; auch vergangene und zukünftige Einträge bleiben zugänglich. Filter nach Kooperationsart, Organisation, Status und Zeitraum helfen bei der Auswahl. Abgeleitete Partnerschaften verlinken direkt auf den Partnerbereich des jeweiligen Projekts beziehungsweise der Infrastruktur.
+
+Die **Detailseiten** bieten Tabs für Details, verknüpfte Aktivitäten, Infrastrukturen und berechtigten Personen zugängliche Dokumente. Aktivitäten können mehreren Kooperationen zugeordnet werden. Die ebenfalls auf Tabs umgestellten **Organisationsseiten** zeigen die zugehörigen Kooperationen mit Anzahl und ermöglichen berechtigten Personen das direkte Anlegen mit vorausgewählter Organisation. Beim Anlegen werden bereits bestehende Kooperationen der gewählten Organisation als Orientierung angezeigt.
+
+**Verlängerungen und Folgekooperationen:** Eine Verlängerung aktualisiert das Enddatum des bestehenden Eintrags und erhält Dokumente und Verknüpfungen. Für eine Folgekooperation werden die Stammdaten in ein neues Formular übernommen; der Zeitraum wird neu erfasst. Dokumente sowie Aktivitäts- und Infrastrukturverknüpfungen werden nicht kopiert. Vorgänger und Nachfolger sind auf den Detailseiten gegenseitig verlinkt; der ursprüngliche Eintrag bleibt unverändert.
+
+**Kooperationsdokumente sind grundsätzlich vertraulich.** Ein separates Dokumentenrecht regelt Upload, Anzeige, Download und Löschen unabhängig vom Bearbeitungsrecht. Ohne dieses Recht bleiben auch Dateinamen und Dokumentenmetadaten verborgen. Ansichts-, Bearbeitungs- und Dokumentenrechte können getrennt vergeben werden.
+
+Die **Statistikseite** wertet laufende Kooperationen zu einem frei gewählten Stichtag aus. Sie unterscheidet die Anzahl einzelner Kooperationen von der Anzahl unterschiedlicher Partnerorganisationen, sodass mehrfach verbundene Organisationen in der Partnerzahl nur einmal zählen. Tabellen und Diagramme zeigen Kooperationsarten, die geografische Verteilung der Partner sowie die zeitliche Entwicklung.
+
+**Migration bestehender Daten:** Die bisherigen Kooperationsangaben an Organisationen werden beim Upgrade auf Version 3.0 unabhängig vom Modulstatus in eigenständige, unbefristete Kooperationen des Standardtyps „Kooperation“ überführt. Organisation und gültiges Startdatum bleiben erhalten; alte Eingabefelder entfallen. Einträge ohne gültiges vollständiges Startdatum bleiben zur Korrektur an der Organisation erhalten und werden im Migrationsbericht als nicht migriert ausgewiesen. Eine erneute Migration erzeugt keine Dubletten. Das Modul muss anschließend manuell aktiviert und mit passenden Rechten freigegeben werden.
+
 
 ### Redaktioneller Workflow für Neuigkeiten
 
@@ -226,6 +245,10 @@ Die Personenübersicht **merkt sich Suche, Filter, Sortierung, Seitengröße und
 
 **Profilbilder** werden in der Personenübersicht als kleine, bei Bedarf geladene **Vorschaubilder** angezeigt und im Browser zwischengespeichert. Bei Datenbankbildern wird das Thumbnail zusammen mit dem Original gespeichert: bei neuen Uploads sofort, bei bestehenden Bildern beim ersten Abruf. Neue Uploads erhalten eine neue Bildversion, sodass aktualisierte Bilder trotz Zwischenspeicherung erscheinen.
 
+#### Akademische Titel im Vokabular
+
+Unter „Administration → Vokabular → Allgemein → Akademische Titel“ lässt sich die Auswahlliste für Personenprofile, Kontoanlage und Registrierung erweitern, sortieren und bearbeiten. Bereits zugewiesene Titel bleiben auch nach einer Deaktivierung erhalten.
+
 ### Darstellung und Dokumentation
 
 #### Formatierte Beschreibungstexte
@@ -249,6 +272,8 @@ Die **OSIRIS-API** bietet Listen-, Detail- und Beziehungsendpunkte für **Initia
 Auch die **Portfolio-API** stellt freigegebene Initiativen und Objectives sowie deren öffentliche Inhalte bereit. Die Detailantwort einer Initiative enthält die freigegebenen Objectives und Anzahlen der verknüpften öffentlichen Inhalte. Sichtbarkeitsregeln der Formularfelder werden berücksichtigt; interne Personenzuordnungen und Bearbeitungsinformationen werden nicht als rohe Metadaten veröffentlicht. Ein Objective wird nur ausgegeben, wenn auch seine Initiative öffentlich freigegeben ist. Öffentliche Portfolio-Seiten selbst sind eine getrennte Erweiterung.
 
 Forschungsbereiche werden aus den expliziten Zuordnungen der Initiative übernommen. Das optionale Forschungsspektrum wird dagegen aus den zugehörigen öffentlichen Publikationen abgeleitet.
+
+**Kooperationen** können über `GET /api/cooperations` mit Filtern und Pagination abgefragt werden. API-Clients benötigen den neuen Scope `cooperations.read`; bei Sitzungszugriffen gilt das Ansichtsrecht des aktivierten Moduls. Vertrauliche Dokumente und geschützte Migrationsmetadaten werden nicht ausgegeben. Die Portfolio-Karte (`/portfolio/collaborators-map`) berücksichtigt alle drei zum aktuellen Zeitpunkt laufenden Kooperationsformen und gibt jede Partnerorganisation einmal aus. Die Antwortstruktur bleibt erhalten; beide Zähler berücksichtigen alle drei Formen. `public_count` zählt eigenständige Kooperationen sowie Partnerschaften öffentlicher Projekte und Infrastrukturen.
 
 **Lokalisierte API-Felder** berücksichtigen die angefragte Sprache; `lang=all` ermöglicht bei den entsprechend umgestellten Ausgaben die vollständigen Sprachwerte. Die Portfolio-API für Aktivitäten liefert auch Typ und Subtyp in der angeforderten Sprache. **Aktivitätslisten** lassen sich zusätzlich nach Aktivitätskategorie filtern. Über **`/portfolio/activities/details`** können Aktivitätsdetails gebündelt mit Cursor-Paginierung abgerufen werden; pro Anfrage sind bis zu 500 Einträge möglich.
 

@@ -624,6 +624,7 @@
                                 if ($Settings->featureEnabled('infrastructures')) {
                                     $connections['infrastructures'] = count($infrastructures);
                                 }
+                                if ($Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view')) $connections['cooperations'] = count($cooperations ?? []);
                                 $connections['activities'] = count($connected_activities);
                                 $connections['news'] = count($connected_news ?? []);
                                 $count_connections = array_sum($connections);
@@ -651,6 +652,9 @@
                                                 <?php if (isset($connections['infrastructures'])) { ?>
                                                     <li><?= t('common.infrastructures') ?></li>
                                                 <?php } ?>
+                                                <?php if (isset($connections['cooperations'])) { ?>
+                                                    <li><?= t('admin.cooperations') ?></li>
+                                                <?php } ?>
                                                 <li><?= t('common.other_activities') ?></li>
                                             </ul>
                                             <a href="<?= ROOTPATH ?>/activities/edit-connections/<?= $activity['_id']; ?>" class="btn small">
@@ -666,6 +670,9 @@
                                         <?php } ?>
                                         <?php if (isset($connections['infrastructures'])) { ?>
                                             <span class="badge infrastructure-badge"><i class="ph ph-cube-transparent"></i> <?= t('common.infrastructures') ?> <b><?= $connections['infrastructures'] ?></b></span>
+                                        <?php } ?>
+                                        <?php if (isset($connections['cooperations'])) { ?>
+                                            <span class="badge cooperation-badge"><i class="ph ph-handshake"></i> <?= t('admin.cooperations') ?> <b><?= $connections['cooperations'] ?></b></span>
                                         <?php } ?>
                                         <span class="badge activity-badge"><i class="ph ph-folder"></i> <?= t('common.activities') ?> <b><?= $connections['activities'] ?></b></span>
                                         <?php if (isset($connections['news'])) { ?>
@@ -703,6 +710,14 @@
                                             </div>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
+
+                                    <?php foreach ($cooperations ?? [] as $linkedCooperation): ?>
+                                        <div class="connection">
+                                            <span class="badge cooperation-badge"><i class="ph ph-handshake"></i> <?= t('admin.cooperations') ?></span>
+                                            <h5><a href="<?= ROOTPATH ?>/cooperations/view/<?= e($linkedCooperation['_id']) ?>"><?= e(Cooperations::title(DB::doc2Arr($linkedCooperation), $osiris)) ?></a></h5>
+                                            <p class="text-muted"><?= e(format_date(valueFromDateArray($linkedCooperation['start']))) ?> – <?= empty($linkedCooperation['end']) ? e(t('cooperations.unlimited')) : e(format_date(valueFromDateArray($linkedCooperation['end']))) ?></p>
+                                        </div>
+                                    <?php endforeach; ?>
 
                                     <?php if (!empty($connected_activities)) : ?>
                                         <?php foreach ($connected_activities as $con) { ?>

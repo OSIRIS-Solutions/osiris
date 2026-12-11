@@ -19,7 +19,7 @@ CustomFields::convertToLocalized($ordinary, $osiris);
 check($osiris->adminFields->findOne(['id' => 'local-notes'])['localized'] && $osiris->projects->findOne([])['local-notes'] === ['en' => 'Original project text'] && $osiris->journals->findOne([])['local-notes'] === ['en' => '0123'], 'Explicit conversion updates data and then the stored definition.');
 CustomFields::convertToLocalized($ordinary, $osiris);
 check($osiris->projects->findOne([])['local-notes'] === ['en' => 'Original project text'], 'Retried conversion does not wrap existing language maps again.');
-$values = validateValues(['local-notes' => ['en' => '0123', 'de' => 'Deutsch', 'bad-key' => 'Ignored']], $DB, 'projects');
+$values = validateValues(['local-notes' => ['en' => '0123', 'de' => 'Deutsch', 'bad-key' => 'Ignored']], $DB, entity:'projects');
 check($values['local-notes'] === ['en' => '0123', 'de' => 'Deutsch'], 'Custom values preserve textual numbers and normalize translation keys.');
 $paths = CustomFields::queryPaths($osiris);
 $filter = ['$and' => [['local-notes' => ['$ne' => 'excluded']], ['$or' => [['local-notes' => ['$regex' => 'Original']], ['status' => 'project']]]]];

@@ -14,23 +14,11 @@
 
     <form action="<?= ROOTPATH ?>/crud/admin/general" method="post">
 
-        <?php
-        $label = $Settings->get('journals_label');
-        ?>
         <div class="box padded">
             <h2 class="title">
                 <?= t('admin.label_for_journals') ?>
             </h2>
-            <div class="row row-eq-spacing">
-                <div class="col-md-6 mt-10 mt-md-0">
-                    <label for="journals_label" class="d-flex"><?= t('common.label') ?> (English) <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                    <input name="general[journals_label][en]" id="journals_label" type="text" class="form-control" value="<?= e($label['en'] ?? 'Journals') ?>">
-                </div>
-                <div class="col-md-6 mt-10 mt-md-0">
-                    <label for="journals_label_de" class="d-flex"><?= t('common.label') ?> (Deutsch) <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                    <input name="general[journals_label][de]" id="journals_label_de" type="text" class="form-control" value="<?= e($label['de'] ?? 'Journale') ?>">
-                </div>
-            </div>
+            <a href="<?= ROOTPATH ?>/admin/languages"><?= t('admin.language_override') ?></a>
         </div>
 
         <div class="box padded">
@@ -64,20 +52,7 @@
                 <?=t('admin.name_of_the_main_metrics_field') ?>
             </h3>
 
-            
-        <?php
-        $impact_label = $Settings->get('impact_label');
-        ?>
-            <div class="row row-eq-spacing">
-                <div class="col-md-6 mt-10 mt-md-0">
-                    <label for="impact_label" class="d-flex"><?= t('common.label') ?> (English) <img src="<?= ROOTPATH ?>/img/gb.svg" alt="EN" class="flag"></label>
-                    <input name="general[impact_label][en]" id="impact_label" type="text" class="form-control" value="<?= e($impact_label['en'] ?? 'Cite factor') ?>">
-                </div>
-                <div class="col-md-6 mt-10 mt-md-0">
-                    <label for="impact_label_de" class="d-flex"><?= t('common.label') ?> (Deutsch) <img src="<?= ROOTPATH ?>/img/de.svg" alt="DE" class="flag"></label>
-                    <input name="general[impact_label][de]" id="impact_label_de" type="text" class="form-control" value="<?= e($impact_label['de'] ?? 'Cite Factor') ?>">
-                </div>
-            </div>
+            <a href="<?= ROOTPATH ?>/admin/languages"><?= t('admin.language_override') ?></a>
 
 
         </div>

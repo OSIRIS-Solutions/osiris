@@ -447,6 +447,7 @@ function mcp_strings($value): array
 Route::get('/api/mcp/instance', function () {
     mcp_begin_request('instance.get');
     include_once BASEPATH . '/php/init.php';
+    global $Translations;
 
     if (!mcp_api_key_check('catalogs.read')) {
         mcp_return_json([
@@ -464,9 +465,6 @@ Route::get('/api/mcp/instance', function () {
     );
     $topicsAvailable = $Settings->featureEnabled('topics') &&
         $osiris->topics->count(['inactive' => ['$ne' => true]]) > 0;
-
-    $topicLabel = $Settings->get('topics_label', []);
-    $topicLabel = is_array($topicLabel) ? $topicLabel : DB::doc2Arr($topicLabel);
 
     mcp_return_json([
         'status' => 200,
@@ -498,8 +496,8 @@ Route::get('/api/mcp/instance', function () {
                         ? $osiris->topics->count(['inactive' => ['$ne' => true]])
                         : 0,
                     'label' => [
-                        'en' => $topicLabel['en'] ?? 'Research Topics',
-                        'de' => $topicLabel['de'] ?? 'Forschungsbereiche',
+                        'en' => $Translations->resolve('common.research_topics', 'en', OSIRIS_BASE_LANGUAGE),
+                        'de' => $Translations->resolve('common.research_topics', 'de', OSIRIS_BASE_LANGUAGE),
                     ],
                 ],
                 'units' => [
