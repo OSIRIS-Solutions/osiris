@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'select_organization' => 'Seleziona l’organizzazione',
+    'searching' => 'Ricerca in corso…',
+    'already_selected' => 'Questa organizzazione è già selezionata.',
     'location_coordinates_updated' => 'Coordinate della località aggiornate in base a <b>{{name}}</b>.',
     'external_organisations' => 'Organizzazioni esterne',
     'add_new_organisation' => 'Aggiungi una nuova organizzazione',

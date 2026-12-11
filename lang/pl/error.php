@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'spectrum_topic_unavailable' => 'Wybrany temat badawczy nie jest już dostępny. Odśwież stronę i wybierz go ponownie.',
+    'request_failed' => 'OSIRIS nie udało się zrealizować tego żądania.',
+    'request_failed_help' => 'Proszę powrócić do poprzedniej strony. Jeśli problem nadal występuje, skontaktuj się z administratorem i podaj poniższy numer referencyjny.',
+    'check_before_retrying' => 'Przed ponowną próbą sprawdź, czy zmiany zostały zapisane.',
+    'request_reference' => 'Odniesienie do błędu',
     'admin_no_permission' => 'Nie masz uprawnień dostępu do obszaru administracyjnego.',
     'file_partially_uploaded' => 'Przesłany plik został przesłany tylko częściowo.',
     'file_too_big_max_2MB' => 'Plik jest zbyt duży: dopuszczalny maksymalny rozmiar to 2 MB.',

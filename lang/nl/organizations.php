@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'select_organization' => 'Kies een organisatie',
+    'searching' => 'Zoeken…',
+    'already_selected' => 'Deze organisatie is al geselecteerd.',
     'location_coordinates_updated' => 'Locatiecoördinaten bijgewerkt op basis van <b> {{name}} </b>.',
     'external_organisations' => 'Externe organisaties',
     'add_new_organisation' => 'Nieuwe organisatie toevoegen',

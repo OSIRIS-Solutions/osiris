@@ -465,6 +465,12 @@ return [
     'please_try_again_later' => 'Будь ласка, спробуйте пізніше.',
     'resource_hub_image_map' => 'Карта зображень ресурсного центру',
     'open_resource' => 'Відкритий ресурс',
+    'search_resources' => 'Пошук ресурсів…',
+    'clear_resource_search' => 'Очистити пошук ресурсів',
+    'no_matching_resources' => 'Відповідних ресурсів не знайдено.',
+    'one_matching_resource' => '1 збіг',
+    'matching_resources_count' => 'Відповідає {{count}}',
+    'resource_matches_in_card_view' => 'Перейдіть у режим «Картки», щоб переглянути збіги без активних зон.',
     'lock' => 'Заблокувати',
     'unlock' => 'Розблокувати',
     'approve' => 'Затвердити',
@@ -819,4 +825,5 @@ return [
     'trademark_register_entry' => 'Запис у реєстрі торговельних марок',
     'show_more' => 'Показати більше',
     'show_less' => 'Показати менше',
+    'research_spectrum_connected_description' => 'Цей спектр досліджень базується на тематичних напрямках пов’язаних публікацій.',
 ];

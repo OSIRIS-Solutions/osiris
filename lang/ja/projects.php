@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'phase_configuration_warning' => 'このプロジェクトタイプでは「{{phase}}」という構文は使用できません。既存のデータは保存されたフォームまたは標準フィールドを使用して表示されます。',
+    'check_type_configuration' => 'プロジェクトタイプの設定を確認してください',
+    'ask_admin_to_check_type' => 'プロジェクトの種類とそのフェーズについては、管理者に確認してください。',
     'approved' => '承認済み',
     'applied' => '申請済み',
     'finished' => '完了',

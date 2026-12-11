@@ -465,6 +465,12 @@ return [
     'please_try_again_later' => 'Probeer het later nog eens.',
     'resource_hub_image_map' => 'Afbeeldingskaart van de Resource Hub',
     'open_resource' => 'Open bron',
+    'search_resources' => 'Zoek bronnen…',
+    'clear_resource_search' => 'Zoekresultaten wissen',
+    'no_matching_resources' => 'Geen overeenkomende bronnen.',
+    'one_matching_resource' => '1-overeenkomst',
+    'matching_resources_count' => '{{count}} komt overeen met',
+    'resource_matches_in_card_view' => 'Schakel over naar Kaarten om overeenkomsten zonder hotspot te bekijken.',
     'lock' => 'Vergrendelen',
     'unlock' => 'Ontgrendelen',
     'approve' => 'Goedkeuren',
@@ -819,4 +825,5 @@ return [
     'trademark_register_entry' => 'Vermelding in het merkenregister',
     'show_more' => 'Meer weergeven',
     'show_less' => 'Minder weergeven',
+    'research_spectrum_connected_description' => 'Dit onderzoeksspectrum is gebaseerd op de thematische onderwerpen van de gekoppelde publicaties.',
 ];

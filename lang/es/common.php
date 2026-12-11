@@ -465,6 +465,12 @@ return [
     'please_try_again_later' => 'Inténtalo de nuevo más tarde.',
     'resource_hub_image_map' => 'Mapa de imágenes del Centro de recursos',
     'open_resource' => 'Recurso abierto',
+    'search_resources' => 'Buscar recursos…',
+    'clear_resource_search' => 'Búsqueda de recursos: borrar',
+    'no_matching_resources' => 'No hay recursos coincidentes.',
+    'one_matching_resource' => '1 coincidencia',
+    'matching_resources_count' => '{{count}} coincide con',
+    'resource_matches_in_card_view' => 'Cambia al modo Tarjetas para ver las coincidencias sin zona interactiva.',
     'lock' => 'Bloquear',
     'unlock' => 'Desbloquear',
     'approve' => 'Aprobar',
@@ -821,4 +827,5 @@ return [
     'trademark_register_entry' => 'Inscripción en el registro de marcas',
     'show_more' => 'Mostrar más',
     'show_less' => 'Mostrar menos',
+    'research_spectrum_connected_description' => 'Este espectro de investigación se basa en los temas de las publicaciones relacionadas.',
 ];

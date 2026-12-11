@@ -465,6 +465,12 @@ return [
     'please_try_again_later' => 'Veuillez réessayer plus tard.',
     'resource_hub_image_map' => 'Carte interactive du Centre de ressources',
     'open_resource' => 'Ressource libre',
+    'search_resources' => 'Rechercher des ressources…',
+    'clear_resource_search' => 'Effacer la recherche de ressources',
+    'no_matching_resources' => 'Aucune ressource correspondante.',
+    'one_matching_resource' => '1 correspond',
+    'matching_resources_count' => '{{count}} correspond à',
+    'resource_matches_in_card_view' => 'Passez en mode Cartes pour voir les correspondances sans zone interactive.',
     'lock' => 'Verrouiller',
     'unlock' => 'Déverrouiller',
     'approve' => 'Valider',
@@ -819,4 +825,5 @@ return [
     'trademark_register_entry' => 'Inscription au registre des marques',
     'show_more' => 'Afficher plus',
     'show_less' => 'Afficher moins',
+    'research_spectrum_connected_description' => 'Ce champ de recherche s\'appuie sur les thèmes abordés dans les publications associées.',
 ];

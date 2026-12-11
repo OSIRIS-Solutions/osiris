@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'spectrum_topic_unavailable' => 'Een geselecteerd onderzoeksonderwerp is niet langer beschikbaar. Laad de pagina opnieuw en selecteer het opnieuw.',
+    'request_failed' => 'OSIRIS kon dit verzoek niet voltooien.',
+    'request_failed_help' => 'Ga terug naar de vorige pagina. Neem bij aanhoudende problemen contact op met uw beheerder en vermeld daarbij de onderstaande referentie.',
+    'check_before_retrying' => 'Controleer, voordat u het opnieuw probeert, of er al wijzigingen zijn opgeslagen.',
+    'request_reference' => 'Foutverwijzing',
     'admin_no_permission' => 'Je hebt geen toestemming om toegang te krijgen tot het beheerdersgedeelte.',
     'file_partially_uploaded' => 'Het geüploade bestand is slechts gedeeltelijk geüpload.',
     'file_too_big_max_2MB' => 'Het bestand is te groot: maximaal 2 MB is toegestaan.',

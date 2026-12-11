@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'spectrum_topic_unavailable' => 'El tema de investigación seleccionado ya no está disponible. Actualiza la página y vuelve a seleccionarlo.',
+    'request_failed' => 'OSIRIS no ha podido completar esta solicitud.',
+    'request_failed_help' => 'Vuelve a la página anterior. Si el problema persiste, ponte en contacto con tu administrador e incluye la referencia que figura a continuación.',
+    'check_before_retrying' => 'Antes de volver a intentarlo, comprueba si ya se ha guardado algún cambio.',
+    'request_reference' => 'Referencia de error',
     'admin_no_permission' => 'No tienes permiso para acceder al área de administración.',
     'file_partially_uploaded' => 'El archivo subido solo se ha cargado parcialmente.',
     'file_too_big_max_2MB' => 'El archivo es demasiado grande: el tamaño máximo permitido es de 2 MB.',

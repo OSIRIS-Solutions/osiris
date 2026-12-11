@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'phase_configuration_warning' => 'Faza „{{phase}}” nie jest dostępna dla tego typu projektu. Istniejące dane są wyświetlane przy użyciu zapisanego formularza lub standardowych pól.',
+    'check_type_configuration' => 'Sprawdź konfigurację typu projektu',
+    'ask_admin_to_check_type' => 'Poproś administratora o sprawdzenie typu projektu i jego faz.',
     'approved' => 'Zatwierdzono',
     'applied' => 'Zastosowano',
     'finished' => 'Gotowe',

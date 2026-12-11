@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'spectrum_topic_unavailable' => 'Le sujet de recherche sélectionné n\'est plus disponible. Actualisez la page et sélectionnez-le à nouveau.',
+    'request_failed' => 'OSIRIS n\'a pas pu traiter cette requête.',
+    'request_failed_help' => 'Veuillez revenir à la page précédente. Si le problème persiste, contactez votre administrateur en lui indiquant la référence ci-dessous.',
+    'check_before_retrying' => 'Avant de réessayer, vérifiez si des modifications ont déjà été enregistrées.',
+    'request_reference' => 'Référence d\'erreur',
     'admin_no_permission' => 'Vous n\'avez pas l\'autorisation d\'accéder à la zone d\'administration.',
     'file_partially_uploaded' => 'Le fichier téléchargé n\'a été téléchargé que partiellement.',
     'file_too_big_max_2MB' => 'Le fichier est trop volumineux : la taille maximale autorisée est de 2 Mo.',

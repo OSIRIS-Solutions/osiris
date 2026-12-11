@@ -358,6 +358,7 @@ return [
     'manage_data_of_people_and_login' => 'Verwalte Personendaten und Login-Informationen',
     'helper_tools' => 'Hilfswerkzeuge',
     'new_field' => 'Neues Feld',
+    'the_id_is_used_internally_to_save_data_for_this_data_field_in_the_database' => 'Die ID wird intern verwendet, um Daten für dieses Datenfeld in der Datenbank zu speichern. Außerdem wird sie in Vorlagen zur Anzeige der Daten verwendet. Daher muss sie eindeutig sein und darf nur Kleinbuchstaben (a–z), Zahlen (0–9) und Bindestriche (-) enthalten. Leerzeichen und Sonderzeichen sind nicht erlaubt. Das Suffix --confirmed ist für Ja/Nein-Antworten reserviert.',
     'osiris_fields' => 'OSIRIS-Felder',
     'keywords' => 'Schlüsselwörter',
     'normal_text' => 'Normaler Text',

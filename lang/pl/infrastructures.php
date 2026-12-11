@@ -85,4 +85,5 @@ return [
     'infrastructures_collaborative_infrastructures' => 'Infrastruktury – Infrastruktury oparte na współpracy',
     'infrastructures_collaborative_partners' => 'Infrastruktury – partnerzy współpracujący',
     'reporter_required' => 'Autor*',
+    'invalid_connection' => 'Proszę wybrać prawidłowe infrastruktury, do których mają Państwo uprawnienia do tworzenia linków.',
 ];

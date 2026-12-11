@@ -85,4 +85,5 @@ return [
     'infrastructures_collaborative_infrastructures' => 'インフラストラクチャ - 共同インフラストラクチャ',
     'infrastructures_collaborative_partners' => 'インフラストラクチャ - 共同パートナー',
     'reporter_required' => 'レポーター*',
+    'invalid_connection' => 'リンクが許可されている有効なインフラストラクチャを選択してください。',
 ];

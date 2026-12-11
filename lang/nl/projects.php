@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'phase_configuration_warning' => 'De fase „{{phase}}“ is niet ingeschakeld voor dit projecttype. Bestaande gegevens worden weergegeven via het opgeslagen formulier of de standaardvelden.',
+    'check_type_configuration' => 'Controleer de configuratie van het projecttype',
+    'ask_admin_to_check_type' => 'Vraag je beheerder om het projecttype en de fasen ervan te controleren.',
     'approved' => 'Goedgekeurd',
     'applied' => 'Toegepast',
     'finished' => 'Klaar',

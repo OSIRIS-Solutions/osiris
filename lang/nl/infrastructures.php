@@ -85,4 +85,5 @@ return [
     'infrastructures_collaborative_infrastructures' => 'Infrastructuren - Samenwerkingsinfrastructuren',
     'infrastructures_collaborative_partners' => 'Infrastructuren - Samenwerkingspartners',
     'reporter_required' => 'Verslaggever*',
+    'invalid_connection' => 'Selecteer geldige infrastructuren waaraan u een koppeling mag maken.',
 ];

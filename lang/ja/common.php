@@ -465,6 +465,12 @@ return [
     'please_try_again_later' => 'しばらくしてから再度お試しください。',
     'resource_hub_image_map' => 'リソースハブのイメージマップ',
     'open_resource' => 'リソースを開く',
+    'search_resources' => 'リソースを検索…',
+    'clear_resource_search' => 'リソース検索をクリア',
+    'no_matching_resources' => '一致するリソースはありません。',
+    'one_matching_resource' => '1 一致',
+    'matching_resources_count' => '{{count}}に一致する',
+    'resource_matches_in_card_view' => '「カード」表示に切り替えると、ホットスポットのない一致結果を確認できます。',
     'lock' => 'ロック',
     'unlock' => 'ロック解除',
     'approve' => '承認',
@@ -821,4 +827,5 @@ return [
     'trademark_register_entry' => '商標登録簿の記載事項',
     'show_more' => 'さらに表示',
     'show_less' => '表示を減らす',
+    'research_spectrum_connected_description' => 'この研究分野は関連する出版物のテーマに基づいています。',
 ];

@@ -85,4 +85,5 @@ return [
     'infrastructures_collaborative_infrastructures' => 'Інфраструктури — Спільні інфраструктури',
     'infrastructures_collaborative_partners' => 'Інфраструктури — партнери по співпраці',
     'reporter_required' => 'Репортер*',
+    'invalid_connection' => 'Будь ласка, виберіть дійсні інфраструктури, на які вам дозволено посилатися.',
 ];

@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'spectrum_topic_unavailable' => '選択した研究トピックは利用できなくなりました。ページを再読み込みして、再度選択してください。',
+    'request_failed' => 'OSIRISはこのリクエストを完了できませんでした。',
+    'request_failed_help' => '前のページに戻ってください。問題が解決しない場合は、管理者に連絡し、以下の参照情報を記載してください。',
+    'check_before_retrying' => '再試行する前に、変更内容がすでに保存されていないか確認してください。',
+    'request_reference' => 'エラーリファレンス',
     'admin_no_permission' => '管理画面にアクセスする権限がありません。',
     'file_partially_uploaded' => 'アップロードされたファイルは一部のみアップロードされました。',
     'file_too_big_max_2MB' => 'ファイルが大きすぎます：最大2 MBまでです。',

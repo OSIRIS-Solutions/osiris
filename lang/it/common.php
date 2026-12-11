@@ -465,6 +465,12 @@ return [
     'please_try_again_later' => 'Riprova più tardi.',
     'resource_hub_image_map' => 'Mappa delle immagini dell’Hub delle risorse',
     'open_resource' => 'Apri risorsa',
+    'search_resources' => 'Cerca risorse…',
+    'clear_resource_search' => 'Cancella la ricerca delle risorse',
+    'no_matching_resources' => 'Nessuna risorsa corrispondente.',
+    'one_matching_resource' => '1 corrispondenza',
+    'matching_resources_count' => '{{count}} corrisponde a',
+    'resource_matches_in_card_view' => 'Passa alla modalità Schede per visualizzare i risultati corrispondenti senza hotspot.',
     'lock' => 'Blocca',
     'unlock' => 'Sblocca',
     'approve' => 'Approva',
@@ -821,4 +827,5 @@ return [
     'trademark_register_entry' => 'Iscrizione nel registro dei marchi',
     'show_more' => 'Mostra altro',
     'show_less' => 'Mostra meno',
+    'research_spectrum_connected_description' => 'Questo spettro di ricerca si basa sugli argomenti tematici delle pubblicazioni collegate.',
 ];

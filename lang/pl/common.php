@@ -465,6 +465,12 @@ return [
     'please_try_again_later' => 'Spróbuj ponownie później.',
     'resource_hub_image_map' => 'Mapa obrazkowa centrum zasobów',
     'open_resource' => 'Otwarty zasób',
+    'search_resources' => 'Wyszukaj zasoby…',
+    'clear_resource_search' => 'Wyczyść wyniki wyszukiwania zasobów',
+    'no_matching_resources' => 'Brak pasujących zasobów.',
+    'one_matching_resource' => '1 dopasowanie',
+    'matching_resources_count' => '{{count}} pasuje do',
+    'resource_matches_in_card_view' => 'Przejdź do widoku kart, aby wyświetlić dopasowania bez obszaru aktywnego.',
     'lock' => 'Zablokuj',
     'unlock' => 'Odblokuj',
     'approve' => 'Zatwierdź',
@@ -819,4 +825,5 @@ return [
     'trademark_register_entry' => 'Wpis do rejestru znaków towarowych',
     'show_more' => 'Pokaż więcej',
     'show_less' => 'Pokaż mniej',
+    'research_spectrum_connected_description' => 'Ten zakres badań opiera się na tematach poruszanych w powiązanych publikacjach.',
 ];
