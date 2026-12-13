@@ -15,6 +15,7 @@ return [
     'has_been_created_successfully' => 'has been created successfully.',
     'has_been_updated_successfully' => 'has been updated successfully.',
     'you_do_not_have_permission_to_delete_topics' => 'You do not have permission to delete topics.',
+    'research_topic_delete_failed' => 'The research topic could not be deleted.',
     'research_topic_has_been_deleted_successfully' => 'Research topic has been deleted successfully.',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'No Research Spectrum is assigned to this {{topicLabel}}.',
     'new_topiclabel' => 'New {{topicLabel}}',

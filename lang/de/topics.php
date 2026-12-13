@@ -15,6 +15,7 @@ return [
     'has_been_created_successfully' => 'wurde erfolgreich erstellt.',
     'has_been_updated_successfully' => 'wurde erfolgreich aktualisiert.',
     'you_do_not_have_permission_to_delete_topics' => 'Du hast keine Berechtigung, Themen zu löschen.',
+    'research_topic_delete_failed' => 'Der Forschungsbereich konnte nicht gelöscht werden.',
     'research_topic_has_been_deleted_successfully' => 'Forschungsbereich wurde erfolgreich gelöscht.',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Zu diesem {{topicLabel}} ist kein Forschungs-Spektrum zugewiesen.',
     'new_topiclabel' => 'Neuer {{topicLabel}}',

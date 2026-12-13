@@ -16,6 +16,7 @@ return [
     'has_been_created_successfully' => 'が正常に作成されました。',
     'has_been_updated_successfully' => 'が正常に更新されました。',
     'you_do_not_have_permission_to_delete_topics' => 'トピックを削除する権限がありません。',
+    'research_topic_delete_failed' => '研究トピックを削除できませんでした。',
     'research_topic_has_been_deleted_successfully' => '研究トピックが正常に削除されました。',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'この{{topicLabel}}には、Research Spectrumが割り当てられていません。',
     'new_topiclabel' => '新しい{{topicLabel}}',

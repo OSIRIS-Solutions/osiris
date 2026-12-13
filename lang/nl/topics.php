@@ -16,6 +16,7 @@ return [
     'has_been_created_successfully' => 'is succesvol aangemaakt.',
     'has_been_updated_successfully' => 'is succesvol bijgewerkt.',
     'you_do_not_have_permission_to_delete_topics' => 'Je hebt geen toestemming om onderwerpen te verwijderen.',
+    'research_topic_delete_failed' => 'Het onderzoeksthema kon niet worden verwijderd.',
     'research_topic_has_been_deleted_successfully' => 'Het onderzoeksthema is succesvol verwijderd.',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Aan deze {{topicLabel}} is geen onderzoeksspectrum toegewezen.',
     'new_topiclabel' => 'Nieuw {{topicLabel}}',

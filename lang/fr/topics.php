@@ -16,6 +16,7 @@ return [
     'has_been_created_successfully' => 'a été créé avec succès.',
     'has_been_updated_successfully' => 'a été mis à jour avec succès.',
     'you_do_not_have_permission_to_delete_topics' => 'Vous n\'êtes pas autorisé à supprimer des rubriques.',
+    'research_topic_delete_failed' => 'Impossible de supprimer le sujet de recherche.',
     'research_topic_has_been_deleted_successfully' => 'Le sujet de recherche a été supprimé avec succès.',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Aucun Research Spectrum n\'est attribué à cette {{topicLabel}}.',
     'new_topiclabel' => 'Nouveau {{topicLabel}}',

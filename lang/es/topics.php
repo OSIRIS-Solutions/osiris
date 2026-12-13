@@ -16,6 +16,7 @@ return [
     'has_been_created_successfully' => 'Se ha creado correctamente.',
     'has_been_updated_successfully' => 'Se ha actualizado correctamente.',
     'you_do_not_have_permission_to_delete_topics' => 'No tienes permiso para eliminar temas.',
+    'research_topic_delete_failed' => 'No se pudo eliminar el tema de investigación.',
     'research_topic_has_been_deleted_successfully' => 'El tema de investigación se ha eliminado correctamente.',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'A este {{topicLabel}} no se le ha asignado ningún Research Spectrum.',
     'new_topiclabel' => 'Nuevo {{topicLabel}}',

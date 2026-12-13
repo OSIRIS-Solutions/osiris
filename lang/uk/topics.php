@@ -16,6 +16,7 @@ return [
     'has_been_created_successfully' => 'було успішно створено.',
     'has_been_updated_successfully' => 'Оновлення виконано успішно.',
     'you_do_not_have_permission_to_delete_topics' => 'Ви не маєте дозволу на видалення тем.',
+    'research_topic_delete_failed' => 'Не вдалося видалити тему дослідження.',
     'research_topic_has_been_deleted_successfully' => 'Тема дослідження успішно видалена.',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Цьому {{topicLabel}} не призначено жодного спектру досліджень.',
     'new_topiclabel' => 'Новий {{topicLabel}}',

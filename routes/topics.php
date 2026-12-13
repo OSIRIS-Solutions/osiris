@@ -246,46 +246,52 @@ Route::post('/crud/topics/update/([A-Za-z0-9]*)', function ($id) {
 });
 
 
-Route::post('/crud/topics/delete/([A-Za-z0-9]*)', function ($id) {
+Route::post('/crud/topics/delete(?:/(.*))?', function ($id = '') {
     include_once BASEPATH . "/php/init.php";
 
-    if (!$Settings->hasPermission('topics.delete')) {
-        abortwith(403, t('topics.you_do_not_have_permission_to_delete_topics'), "/topics", t('topics.go_back_to_topics'));
-    }
+    $_SESSION['msg_type'] = 'error';
+    $_SESSION['msg'] = t('topics.research_topic_delete_failed');
 
-    $topic = $osiris->topics->findOne(['_id' => $DB->to_ObjectID($id)]);
-
-    // remove topic name from activities
-    $osiris->activities->updateMany(
-        ['topics' => $topic['id']],
-        ['$pull' => ['topics' => $topic['id']]]
-    );
-    // remove topic name from persons
-    $osiris->persons->updateMany(
-        ['topics' => $topic['id']],
-        ['$pull' => ['topics' => $topic['id']]]
-    );
-    // remove topic name from projects
-    $osiris->projects->updateMany(
-        ['topics' => $topic['id']],
-        ['$pull' => ['topics' => $topic['id']]]
-    );
-
-    // delete files if exist
-    if (isset($topic['image'])) {
-        $target_dir = BASEPATH . "/uploads/";
-        $filename = $topic['image'];
-        if (file_exists($target_dir . $filename)) {
-            unlink($target_dir . $filename);
+    try {
+        if (!$Settings->hasPermission('topics.delete')) {
+            $_SESSION['msg'] = t('topics.you_do_not_have_permission_to_delete_topics');
+            return;
         }
+
+        $mongoId = DB::to_ObjectID($id);
+        if ($mongoId === null) {
+            return;
+        }
+
+        $topic = $osiris->topics->findOne(['_id' => $mongoId]);
+        if (!isset($topic['id'])) {
+            return;
+        }
+
+        $result = $osiris->topics->deleteOne(['_id' => $mongoId]);
+        if (!$result->isAcknowledged() || $result->getDeletedCount() !== 1) {
+            return;
+        }
+
+        foreach (['activities', 'persons', 'projects'] as $collection) {
+            $osiris->{$collection}->updateMany(
+                ['topics' => $topic['id']],
+                ['$pull' => ['topics' => $topic['id']]]
+            );
+        }
+
+        if (isset($topic['image'])) {
+            $filename = BASEPATH . "/uploads/" . $topic['image'];
+            if (is_file($filename)) {
+                unlink($filename);
+            }
+        }
+
+        $_SESSION['msg'] = t('topics.research_topic_has_been_deleted_successfully');
+        $_SESSION['msg_type'] = 'success';
+    } catch (Throwable $e) {
+        error_log('Topic deletion failed: ' . $e->getMessage());
+    } finally {
+        header("Location: " . ROOTPATH . "/topics");
     }
-
-    // remove topic
-    $osiris->topics->deleteOne(
-        ['_id' => $DB::to_ObjectID($id)]
-    );
-
-    $_SESSION['msg'] = t('topics.research_topic_has_been_deleted_successfully');
-    $_SESSION['msg_type'] = "success";
-    header("Location: " . ROOTPATH . "/topics");
 });

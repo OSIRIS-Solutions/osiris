@@ -179,7 +179,7 @@ $topicLabel = $Settings->topicLabel();
         </a>
 
         <div id="delete" style="display: none;">
-            <form action="<?= ROOTPATH ?>/crud/topics/delete/<?= $topic['_id'] ?>" method="post">
+            <form action="<?= ROOTPATH ?>/crud/topics/delete/<?= $form['_id'] ?>" method="post">
                 <p>
                     <?= t('topics.do_you_really_want_to_delete_this_topiclabel_if_you_delete_it_will_be_remov', replace: ['topicLabel' => $topicLabel]) ?>
                 </p>

@@ -16,6 +16,7 @@ return [
     'has_been_created_successfully' => 'È stato creato con successo.',
     'has_been_updated_successfully' => 'è stato aggiornato con successo.',
     'you_do_not_have_permission_to_delete_topics' => 'Non disponi dei permessi necessari per eliminare gli argomenti.',
+    'research_topic_delete_failed' => 'Impossibile eliminare l’argomento di ricerca.',
     'research_topic_has_been_deleted_successfully' => 'L’argomento di ricerca è stato eliminato con successo.',
     'no_research_spectrum_is_assigned_to_this_topiclabel' => 'A questo {{topicLabel}} non è assegnato alcuno spettro di ricerca.',
     'new_topiclabel' => 'Nuovo {{topicLabel}}',
