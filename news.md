@@ -1,4 +1,4 @@
-<time datetime="2026-12-XX">XX.12.2026</time>
+<time datetime="2026-12-15">15.12.2026</time>
 <a class="anchor" href="#version-3.0.0" id="version-3.0.0"></a>
 
 ## Version 3.0.0 (Beta)
@@ -389,7 +389,11 @@ Bei **Events** werden zugeordnete, teilnehmende und interessierte Personen in ei
 - Projektdetails können auch dann fehlerfrei angezeigt werden, wenn kein Startdatum hinterlegt ist.
 - Forschungsprofil und Ausbildung werden auch bei unerwarteten oder leeren Werten zuverlässig im Nutzerprofil dargestellt.
 - Die ORCID-Validierung wurde gegen fehlende Werte abgesichert.
-- Weitere kleinere Robustheitskorrekturen verhindern Fehlermeldungen bei unvollständigen Einheiten- und Baumzuordnungen.<time datetime="2026-12-10">10.12.2026</time>
+- Weitere kleinere Robustheitskorrekturen verhindern Fehlermeldungen bei unvollständigen Einheiten- und Baumzuordnungen.
+
+
+
+<time datetime="2026-12-10">10.12.2026</time>
 <a class="anchor" href="#version-2.1.6" id="version-2.1.6"></a>
 
 ## Version 2.1.6
