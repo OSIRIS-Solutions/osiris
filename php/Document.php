@@ -253,6 +253,14 @@ class Document extends Settings
         return ['en' => $rel_id, 'de' => $rel_id];
     }
 
+    /** Translate a key in the selected document language, including institutional overrides. */
+    private function t(string $key): string
+    {
+        global $Translations;
+        $Translations ??= new Language(BASEPATH . '/lang');
+        return $Translations->resolve($key, $this->lang, OSIRIS_BASE_LANGUAGE);
+    }
+
     private function lang($en, $de = null)
     {
         if ($de === null) return $en;
@@ -511,7 +519,7 @@ class Document extends Settings
 
     function activity_subtype()
     {
-        $name = $this->lang('common.other');
+        $name = $this->t('common.other');
         if (!empty($this->subtypeArr) && isset($this->subtypeArr['name'])) {
             $name = $this->lang(
                 $this->subtypeArr['name'],
@@ -529,7 +537,7 @@ class Document extends Settings
     }
     function activity_type()
     {
-        $name = $this->lang('common.other');
+        $name = $this->t('common.other');
         if (!empty($this->typeArr) && isset($this->typeArr['name'])) {
             $name = $this->lang(
                 $this->typeArr['name'],
@@ -1268,7 +1276,7 @@ class Document extends Settings
             case 'seminar':
                 return $this->lang('Seminar');
             case 'other':
-                return $this->lang('common.other');
+                return $this->t('common.other');
             case "doctoral student":
                 return $this->lang('Doctoral Student', 'Doktorand:in');
             case "master student":
@@ -1292,7 +1300,7 @@ class Document extends Settings
             'committee-member' => $this->lang('Committee member', 'Ausschussmitglied'),
             'chair' => $this->lang('Chair', 'Vorsitzender'),
             'mentor' => $this->lang('Mentor', 'Mentor'),
-            'other' => $this->lang('common.other')
+            'other' => $this->t('common.other')
         ];
         if (isset($roles[$role])) {
             return $roles[$role];
@@ -1323,7 +1331,7 @@ class Document extends Settings
         }
         if ($module === 'infrastructure-id') return e($infrastructure['id'] ?? '');
         if ($module === 'infrastructure-date') return fromToDate($infrastructure['start_date'] ?? null, $infrastructure['end_date'] ?? null, true);
-        if ($module === 'infrastructure-collaborative') return '<span class="badge">' . e(t(!empty($infrastructure['collaborative']) ? 'common.yes' : 'common.no')) . '</span>';
+        if ($module === 'infrastructure-collaborative') return '<span class="badge">' . e($this->t(!empty($infrastructure['collaborative']) ? 'common.yes' : 'common.no')) . '</span>';
         if ($module === 'infrastructure-link') {
             $url = $infrastructure['link'] ?? '';
             return preg_match('~^https?://~i', $url) ? '<a href="' . e($url) . '" target="_blank" rel="noopener noreferrer">' . e($url) . '</a>' : e($url);
@@ -1519,7 +1527,7 @@ class Document extends Settings
             case 'event-description':
                 return $this->getVal('description');
             case 'event-public':
-                return '<span class="badge ' . (!empty($this->doc['public']) ? 'success' : 'signal') . '">' . e(t(!empty($this->doc['public']) ? 'common.shown' : 'common.not_shown')) . '</span>';
+                return '<span class="badge ' . (!empty($this->doc['public']) ? 'success' : 'signal') . '">' . e($this->t(!empty($this->doc['public']) ? 'common.shown' : 'common.not_shown')) . '</span>';
             case 'deadline-date':
                 return empty($this->doc['date']) ? '' : self::format_date($this->doc['date']);
             case 'deadline-type':
@@ -1950,7 +1958,7 @@ class Document extends Settings
                 $topics = DB::doc2Arr($this->getVal('topics', []));
                 if (empty($topics)) return '';
                 $topics = $this->osiris->topics->find(['id' => ['$in' => $topics]]);
-                $topics_arr = array_column(DB::doc2Arr($topics), $this->lang('common.field_name_language'));
+                $topics_arr = array_column(DB::doc2Arr($topics), $this->lang('name', 'name_de'));
                 return implode(', ', $topics_arr);
             case "university": // ["publisher"],
                 return $this->getVal('publisher');
@@ -1963,24 +1971,24 @@ class Document extends Settings
             case "country":
             case "nationality":
                 $code = $this->getVal('country');
-                return $this->DB->getCountry($code, $this->lang('common.field_name_language'));
+                return $this->DB->getCountry($code, $this->lang('name', 'name_de'));
             case 'countries':
                 $countries = DB::doc2Arr($this->getVal('countries', []));
                 if (empty($countries)) return '';
                 $country_names = array_map(function ($code) {
-                    return $this->DB->getCountry($code, $this->lang('common.field_name_language'));
+                    return $this->DB->getCountry($code, $this->lang('name', 'name_de'));
                 }, $countries);
                 return implode(', ', $country_names);
             case "gender":
                 switch ($this->getVal('gender')) {
                     case 'f':
-                        return $this->lang('common.gender_female');
+                        return $this->t('common.gender_female');
                     case 'm':
-                        return $this->lang('common.gender_male');
+                        return $this->t('common.gender_male');
                     case 'd':
-                        return $this->lang('common.gender_non_binary');
+                        return $this->t('common.gender_non_binary');
                     case '-':
-                        return $this->lang('common.gender_not_specified');
+                        return $this->t('common.gender_not_specified');
                     default:
                         return '';
                 }
