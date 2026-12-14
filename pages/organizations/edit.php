@@ -201,6 +201,7 @@ if (empty($form) || !isset($form['_id'])) {
         <br><br>
 
 
+        <script src="<?= ROOTPATH ?>/js/list-widget.js?v=<?= OSIRIS_BUILD ?>"></script>
         <script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>"></script>
         <script>
             $(function() {
