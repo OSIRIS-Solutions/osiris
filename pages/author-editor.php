@@ -61,6 +61,7 @@ if ($role === 'persons') {
 
 
 
+$supervisorRoles = $supervisorThesis ? (new Vocabulary())->getValues('supervisor-role', true) : [];
 $authors = DB::doc2Arr($form[$role] ?? []);
 ?>
 
@@ -164,14 +165,14 @@ $authors = DB::doc2Arr($form[$role] ?? []);
                         <?php elseif ($supervisorThesis) : ?>
                             <td>
                                 <select name="authors[<?= $i ?>][role]" class="form-control">
-                                    <option value="supervisor" <?= ($thesisRole == 'supervisor' ? 'selected' : '') ?>><?= t('people.supervisor') ?></option>
-                                    <option value="first-reviewer" <?= ($thesisRole == 'first-reviewer' ? 'selected' : '') ?>><?= t('people.first_reviewer') ?></option>
-                                    <option value="second-reviewer" <?= ($thesisRole == 'second-reviewer' ? 'selected' : '') ?>><?= t('people.second_reviewer') ?></option>
-                                    <option value="third-reviewer" <?= ($thesisRole == 'third-reviewer' ? 'selected' : '') ?>><?= t('people.third_reviewer') ?></option>
-                                    <option value="committee-member" <?= ($thesisRole == 'committee-member' ? 'selected' : '') ?>><?= t('people.committee_member') ?></option>
-                                    <option value="chair" <?= ($thesisRole == 'chair' ? 'selected' : '') ?>><?= t('people.chair') ?></option>
-                                    <option value="mentor" <?= ($thesisRole == 'mentor' ? 'selected' : '') ?>><?= t('people.mentor') ?></option>
-                                    <option value="other" <?= ($thesisRole == 'other' ? 'selected' : '') ?>><?= t('common.other') ?></option>
+                                    <?php foreach ($supervisorRoles as $option):
+                                        if (!empty($option['inactive']) && $option['id'] !== $thesisRole) continue;
+                                    ?>
+                                        <option value="<?= e($option['id']) ?>" <?= $option['id'] === $thesisRole ? 'selected' : '' ?>><?= e(lang($option['en'], $option['de'] ?? null)) ?></option>
+                                    <?php endforeach; ?>
+                                    <?php if (!in_array($thesisRole, array_column($supervisorRoles, 'id'), true)): ?>
+                                        <option value="<?= e($thesisRole) ?>" selected><?= e($thesisRole) ?></option>
+                                    <?php endif; ?>
                                 </select>
                             </td>
                         <?php elseif ($role == 'authors') :
@@ -321,7 +322,10 @@ $authors = DB::doc2Arr($form[$role] ?? []);
         <?php elseif ($sws) : ?>
             tr.append('<td><input type="number" step="0.1" class="form-control" name="authors[' + counter + '][sws]" id="teaching-sws"></td>')
         <?php elseif ($supervisorThesis) : ?>
-            tr.append('<td><select name="authors[' + counter + '][role]" class="form-control"><option value="supervisor"><?= t('people.supervisor') ?></option><option value="first-reviewer"><?= t('people.first_reviewer') ?></option><option value="second-reviewer"><?= t('people.second_reviewer') ?></option><option value="third-reviewer"><?= t('people.third_reviewer') ?></option><option value="committee-member"><?= t('people.committee_member') ?></option><option value="chair"><?= t('people.chair') ?></option><option value="mentor"><?= t('people.mentor') ?></option><option value="other"><?= t('common.other') ?></option></select></td>')
+            const select = $('<select class="form-control">').attr('name', 'authors[' + counter + '][role]');
+            const roles = <?= je(array_values(array_filter($supervisorRoles, fn($option) => empty($option['inactive'])))) ?>;
+            roles.forEach(role => select.append($('<option>').val(role.id).text(role[<?= je(t('common.this_language')) ?>] || role.en || role.id)));
+            tr.append($('<td>').append(select));
         <?php elseif ($role == 'authors') : ?>
             tr.append('<td><select name="authors[' + counter + '][position]" class="form-control"><option value="first">first</option><option value="middle">middle</option><option value="corresponding">corresponding</option><option value="last">last</option></select></td>')
         <?php endif; ?>

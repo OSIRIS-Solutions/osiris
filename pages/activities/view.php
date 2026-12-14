@@ -1173,17 +1173,17 @@
                                 } elseif ($sws && $role !== 'persons') {
                                     $thirdCol = [
                                         'label' => 'SWS',
-                                        'value' => fn($a) => 'SWS <b>' . ($a['sws'] ?? 0) . '</b>',
+                                        'value' => fn($a) => 'SWS <b>' . e($a['sws'] ?? 0) . '</b>',
                                     ];
                                 } elseif (($supervisorThesis || $supervisorThesisDetails) && $role !== 'persons') {
                                     $thirdCol = [
                                         'label' => t('common.role'),
-                                        'value' => fn($a) => $Format->getSupervisorRole($a['role'] ?? 'other'),
+                                        'value' => fn($a) => e($Format->getSupervisorRole($a['role'] ?? 'other')),
                                     ];
                                 } elseif ($role === 'authors') {
                                     $thirdCol = [
                                         'label' => t('common.position'),
-                                        'value' => fn($a) => $Format->getPosition($a['position'] ?? ''),
+                                        'value' => fn($a) => e($Format->getPosition($a['position'] ?? '')),
                                     ];
                                 }
                                 $previewIdx = Document::selectContributorPreviewIndices($contributors, 10);

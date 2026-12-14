@@ -935,6 +935,56 @@
     ]
   },
   {
+    "id": "supervisor-role",
+    "category": "General",
+    "name": "Supervisor roles",
+    "name_de": "Betreuungsrollen",
+    "description": "Roles of supervisors and reviewers of a thesis.",
+    "description_de": "Rollen von Betreuenden und Gutachtenden einer Abschlussarbeit.",
+    "values": [
+      {
+        "id": "supervisor",
+        "en": "Supervisor",
+        "de": "Betreuer"
+      },
+      {
+        "id": "first-reviewer",
+        "en": "First reviewer",
+        "de": "Erster Gutachter"
+      },
+      {
+        "id": "second-reviewer",
+        "en": "Second reviewer",
+        "de": "Zweiter Gutachter"
+      },
+      {
+        "id": "third-reviewer",
+        "en": "Third reviewer",
+        "de": "Dritter Gutachter"
+      },
+      {
+        "id": "committee-member",
+        "en": "Committee member",
+        "de": "Ausschussmitglied"
+      },
+      {
+        "id": "chair",
+        "en": "Chair",
+        "de": "Vorsitzender"
+      },
+      {
+        "id": "mentor",
+        "en": "Mentor",
+        "de": "Mentor"
+      },
+      {
+        "id": "other",
+        "en": "Other",
+        "de": "Sonstiges"
+      }
+    ]
+  },
+  {
     "id": "persons-role",
     "category": "General",
     "name": "Person roles",

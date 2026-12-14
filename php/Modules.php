@@ -2990,6 +2990,7 @@ class Modules
 
             case "supervisor-thesis":
                 $supervisors = $this->val('supervisors', []);
+                $supervisorRoles = $Vocabulary->getValues('supervisor-role', true);
             ?>
                 <div class="data-module col-sm-<?= $width ?>" data-module="supervisor-thesis">
                     <label for="supervisor" class="<?= $labelClass ?> floating-title"><?= $label ?></label>
@@ -3034,14 +3035,14 @@ class Modules
                                         </td>
                                         <td>
                                             <select name="values[supervisors][<?= $i ?>][role]" class="form-control">
-                                                <option value="supervisor" <?= ($role == 'supervisor' ? 'selected' : '') ?>><?= t('people.supervisor') ?></option>
-                                                <option value="first-reviewer" <?= ($role == 'first-reviewer' ? 'selected' : '') ?>><?= t('people.first_reviewer') ?></option>
-                                                <option value="second-reviewer" <?= ($role == 'second-reviewer' ? 'selected' : '') ?>><?= t('people.second_reviewer') ?></option>
-                                                <option value="third-reviewer" <?= ($role == 'third-reviewer' ? 'selected' : '') ?>><?= t('people.third_reviewer') ?></option>
-                                                <option value="committee-member" <?= ($role == 'committee-member' ? 'selected' : '') ?>><?= t('people.committee_member') ?></option>
-                                                <option value="chair" <?= ($role == 'chair' ? 'selected' : '') ?>><?= t('people.chair') ?></option>
-                                                <option value="mentor" <?= ($role == 'mentor' ? 'selected' : '') ?>><?= t('people.mentor') ?></option>
-                                                <option value="other" <?= ($role == 'other' ? 'selected' : '') ?>><?= t('common.other') ?></option>
+                                                <?php foreach ($supervisorRoles as $option):
+                                                    if (!empty($option['inactive']) && $option['id'] !== $role) continue;
+                                                ?>
+                                                    <option value="<?= e($option['id']) ?>" <?= $option['id'] === $role ? 'selected' : '' ?>><?= e(lang($option['en'], $option['de'] ?? null)) ?></option>
+                                                <?php endforeach; ?>
+                                                <?php if (!in_array($role, array_column($supervisorRoles, 'id'), true)): ?>
+                                                    <option value="<?= e($role) ?>" selected><?= e($role) ?></option>
+                                                <?php endif; ?>
                                             </select>
                                         </td>
                                         <td>
@@ -3103,19 +3104,8 @@ class Modules
                             tr.append('<td><input name="values[supervisors][' + counter + '][first]" type="text" class="form-control"></td>')
                             tr.append('<td><div class="custom-checkbox"><input type="checkbox" id="checkbox-' + counter + '" name="values[supervisors][' + counter + '][aoi]" value="1"><label for="checkbox-' + counter + '" class="blank"></label></div></td>')
                             var select = $('<select name="values[supervisors][' + counter + '][role]" class="form-control">');
-                            var roles = {
-                                'supervisor': <?= je(t('people.supervisor')) ?>,
-                                'first-reviewer': <?= je(t('people.first_reviewer')) ?>,
-                                'second-reviewer': <?= je(t('people.second_reviewer')) ?>,
-                                'third-reviewer': <?= je(t('people.third_reviewer')) ?>,
-                                'committee-member': <?= je(t('people.committee_member')) ?>,
-                                'chair': <?= je(t('people.chair')) ?>,
-                                'mentor': <?= je(t('people.mentor')) ?>,
-                                'other': lang('common.other')
-                            }
-                            for (const [key, value] of Object.entries(roles)) {
-                                select.append('<option value="' + key + '">' + value + '</option>')
-                            }
+                            var roles = <?= je(array_values(array_filter($supervisorRoles, fn($option) => empty($option['inactive'])))) ?>;
+                            roles.forEach(role => select.append($('<option>').val(role.id).text(role[<?= je(t('common.this_language')) ?>] || role.en || role.id)));
                             tr.append($('<td>').append(select))
                             var btn = $('<button class="btn text-danger" type="button">').html('<i class="ph ph-trash"></i>').on('click', function() {
                                 $(this).closest('tr').remove();
@@ -3138,6 +3128,7 @@ class Modules
 
             case "supervisor-thesis-details":
                 $supervisors = $this->val('supervisors', []);
+                $supervisorRoles = $Vocabulary->getValues('supervisor-role', true);
             ?>
                 <div class="data-module col-sm-<?= $width ?>" data-module="supervisor-thesis-details">
                     <label for="supervisor" class="<?= $labelClass ?> floating-title"><?= $label ?></label>
@@ -3190,14 +3181,14 @@ class Modules
                                         </td>
                                         <td>
                                             <select name="values[supervisors][<?= $i ?>][role]" class="form-control">
-                                                <option value="supervisor" <?= ($role == 'supervisor' ? 'selected' : '') ?>><?= lang('Supervisor', 'Betreuer') ?></option>
-                                                <option value="first-reviewer" <?= ($role == 'first-reviewer' ? 'selected' : '') ?>><?= lang('First reviewer', 'Erster Gutachter') ?></option>
-                                                <option value="second-reviewer" <?= ($role == 'second-reviewer' ? 'selected' : '') ?>><?= lang('Second reviewer', 'Zweiter Gutachter') ?></option>
-                                                <option value="third-reviewer" <?= ($role == 'third-reviewer' ? 'selected' : '') ?>><?= lang('Third reviewer', 'Dritter Gutachter') ?></option>
-                                                <option value="committee-member" <?= ($role == 'committee-member' ? 'selected' : '') ?>><?= lang('Committee member', 'Ausschussmitglied') ?></option>
-                                                <option value="chair" <?= ($role == 'chair' ? 'selected' : '') ?>><?= lang('Chair', 'Vorsitzender') ?></option>
-                                                <option value="mentor" <?= ($role == 'mentor' ? 'selected' : '') ?>><?= lang('Mentor', 'Mentor') ?></option>
-                                                <option value="other" <?= ($role == 'other' ? 'selected' : '') ?>><?= lang('Other', 'Sonstiges') ?></option>
+                                                <?php foreach ($supervisorRoles as $option):
+                                                    if (!empty($option['inactive']) && $option['id'] !== $role) continue;
+                                                ?>
+                                                    <option value="<?= e($option['id']) ?>" <?= $option['id'] === $role ? 'selected' : '' ?>><?= e(lang($option['en'], $option['de'] ?? null)) ?></option>
+                                                <?php endforeach; ?>
+                                                <?php if (!in_array($role, array_column($supervisorRoles, 'id'), true)): ?>
+                                                    <option value="<?= e($role) ?>" selected><?= e($role) ?></option>
+                                                <?php endif; ?>
                                             </select>
                                         </td>
                                         <td>
@@ -3261,19 +3252,8 @@ class Modules
                             tr.append('<td><input name="values[supervisors][' + counter + '][affiliation]" type="text" class="form-control" ></td>')
                             tr.append('<td><div class="custom-checkbox"><input type="checkbox" id="checkbox-' + counter + '" name="values[supervisors][' + counter + '][aoi]" value="1"><label for="checkbox-' + counter + '" class="blank"></label></div></td>')
                             var select = $('<select name="values[supervisors][' + counter + '][role]" class="form-control">');
-                            var roles = {
-                                'supervisor': lang('Supervisor', 'Betreuer'),
-                                'first-reviewer': lang('First reviewer', 'Erster Gutachter'),
-                                'second-reviewer': lang('Second reviewer', 'Zweiter Gutachter'),
-                                'third-reviewer': lang('Third reviewer', 'Dritter Gutachter'),
-                                'committee-member': lang('Committee member', 'Ausschussmitglied'),
-                                'chair': lang('Chair', 'Vorsitzender'),
-                                'mentor': lang('Mentor', 'Mentor'),
-                                'other': lang('Other', 'Sonstiges')
-                            }
-                            for (const [key, value] of Object.entries(roles)) {
-                                select.append('<option value="' + key + '">' + value + '</option>')
-                            }
+                            var roles = <?= je(array_values(array_filter($supervisorRoles, fn($option) => empty($option['inactive'])))) ?>;
+                            roles.forEach(role => select.append($('<option>').val(role.id).text(role[<?= je(t('common.this_language')) ?>] || role.en || role.id)));
                             tr.append($('<td>').append(select))
                             var btn = $('<button class="btn text-danger" type="button">').html('<i class="ph ph-trash"></i>').on('click', function() {
                                 $(this).closest('tr').remove();

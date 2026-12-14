@@ -1292,20 +1292,8 @@ class Document extends Settings
 
     public function getSupervisorRole($role)
     {
-        $roles = [
-            'supervisor' => $this->lang('Supervisor', 'Betreuer'),
-            'first-reviewer' => $this->lang('First reviewer', 'Erster Gutachter'),
-            'second-reviewer' => $this->lang('Second reviewer', 'Zweiter Gutachter'),
-            'third-reviewer' => $this->lang('Third reviewer', 'Dritter Gutachter'),
-            'committee-member' => $this->lang('Committee member', 'Ausschussmitglied'),
-            'chair' => $this->lang('Chair', 'Vorsitzender'),
-            'mentor' => $this->lang('Mentor', 'Mentor'),
-            'other' => $this->t('common.other')
-        ];
-        if (isset($roles[$role])) {
-            return $roles[$role];
-        }
-        return $role;
+        $option = (new Vocabulary())->getValuesByKey('supervisor-role', $role);
+        return $option ? (localized($option, $this->lang) ?: $role) : $role;
     }
 
     private function getVal($field, $default = '')
