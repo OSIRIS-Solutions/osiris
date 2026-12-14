@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'visualize_topic_network' => 'Vizualizați rețeaua de subiecte',
+    'add_new_topic' => 'Adăugați o temă nouă',
+    'view_details' => 'Vedeți detalii',
+    'upload_image' => 'Încărcați imaginea',
+    'groups' => 'Grupuri',
+    'id_cannot_be_changed' => 'ID-ul nu poate fi modificat.',
+    'mark_as_inactive' => 'Marcați ca inactiv',
+    'you_do_not_have_permission_to_create_a_new_topics' => 'Nu aveți permisiunea de a crea o nouă temă.',
+    'go_back_to_topics' => 'Reveniți la subiecte',
+    'you_do_not_have_permission_to_edit_topics' => 'Nu aveți permisiunea de a edita subiectele.',
+    'go_back_to_topic' => 'Reveniți la subiect',
+    'with_this_id_already_exists' => 'cu acest ID există deja.',
+    'has_been_created_successfully' => 'a fost creat cu succes.',
+    'has_been_updated_successfully' => 'a fost actualizat cu succes.',
+    'you_do_not_have_permission_to_delete_topics' => 'Nu aveți permisiunea de a șterge subiecte.',
+    'research_topic_delete_failed' => 'Subiectul de cercetare nu a putut fi șters.',
+    'research_topic_has_been_deleted_successfully' => 'Subiectul de cercetare a fost șters cu succes.',
+    'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Acestui {{topicLabel}} nu i s-a atribuit niciun spectru de cercetare.',
+    'new_topiclabel' => 'Nou {{topicLabel}}',
+    'edit_topiclabel' => 'Editați {{topicLabel}}',
+    'do_you_really_want_to_delete_this_topiclabel_if_you_delete_it_will_be_remov' => 'Chiar doriți să ștergeți această imagine {{topicLabel}}? Dacă o ștergeți, aceasta va fi eliminată din toate persoanele, activitățile și proiectele asociate.',
+    'number_of_projects' => 'Numărul de proiecte',
+];
