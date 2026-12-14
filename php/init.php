@@ -111,6 +111,7 @@ $LANGUAGES = [
     'nl' => 'Nederlands',
     'pt' => 'Português (Portugal)',
     'uk' => 'Українська',
+    'da' => 'Dansk',
 ];
 
 // Get organizational units (Groups)

@@ -8,6 +8,7 @@ return [
     'lang_fr' => 'Französisch',
     'lang_pt' => 'Portugiesisch',
     'lang_uk' => 'Ukrainisch',
+    'lang_da' => 'Dänisch',
     'lang_nl' => 'Niederländisch',
     'lang_pl' => 'Polnisch',
     'lang_sv' => 'Schwedisch',

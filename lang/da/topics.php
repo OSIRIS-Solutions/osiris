@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'visualize_topic_network' => 'Visualiser emnenetværket',
+    'add_new_topic' => 'Tilføj nyt emne',
+    'view_details' => 'Se detaljer',
+    'upload_image' => 'Upload billede',
+    'groups' => 'Grupper',
+    'id_cannot_be_changed' => 'ID\'et må ikke ændres.',
+    'mark_as_inactive' => 'Marker som inaktiv',
+    'you_do_not_have_permission_to_create_a_new_topics' => 'Du har ikke tilladelse til at oprette nye emner.',
+    'go_back_to_topics' => 'Gå tilbage til emner',
+    'you_do_not_have_permission_to_edit_topics' => 'Du har ikke tilladelse til at redigere emner.',
+    'go_back_to_topic' => 'Gå tilbage til emnet',
+    'with_this_id_already_exists' => 'med dette ID findes allerede.',
+    'has_been_created_successfully' => 'er blevet oprettet uden problemer.',
+    'has_been_updated_successfully' => 'er blevet opdateret uden problemer.',
+    'you_do_not_have_permission_to_delete_topics' => 'Du har ikke tilladelse til at slette emner.',
+    'research_topic_delete_failed' => 'Forskningsemnet kunne ikke slettes.',
+    'research_topic_has_been_deleted_successfully' => 'Forskningsemnet er blevet slettet.',
+    'no_research_spectrum_is_assigned_to_this_topiclabel' => 'Der er ikke tildelt noget forskningsspektrum til denne {{topicLabel}}.',
+    'new_topiclabel' => 'Ny {{topicLabel}}',
+    'edit_topiclabel' => 'Rediger {{topicLabel}}',
+    'do_you_really_want_to_delete_this_topiclabel_if_you_delete_it_will_be_remov' => 'Vil du virkelig slette dette {{topicLabel}}? Hvis du sletter det, fjernes det fra alle tilknyttede personer, aktiviteter og projekter.',
+    'number_of_projects' => 'Antal projekter',
+];

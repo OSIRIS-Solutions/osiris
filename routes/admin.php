@@ -883,7 +883,7 @@ Route::get('/admin/osirisinfo', function () {
 }, 'login');
 
 
-Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
+Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk|da)', function ($lang) {
     include_once BASEPATH . "/php/init.php";
     global $Translations;
     if (!$Settings->hasPermission('admin.see')) {
@@ -900,7 +900,7 @@ Route::get('/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function 
     include BASEPATH . "/footer.php";
 }, 'login');
 
-Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk)', function ($lang) {
+Route::post('/crud/admin/language-override/(de|en|it|ja|es|fr|pl|nl|pt|uk|da)', function ($lang) {
     include_once BASEPATH . "/php/init.php";
     global $Translations;
     if (!$Settings->hasPermission('admin.see')) {
