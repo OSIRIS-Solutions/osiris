@@ -418,7 +418,7 @@
                         $patent = $Settings->featureEnabled('patents');
 
                         $patent_available = $osiris->adminTypes->count(['id' => 'patents']);
-                        $patent_modules_available = $osiris->adminTypes->count(['$and' => [['id' => 'patents'], ['modules' => ['$in' => ['patent-status', 'patent-ipc', 'patent-number', 'patent-published']]]]]);
+                        $patent_modules_available = $osiris->adminTypes->count(['$and' => [['id' => 'patents'], ['fields' => ['$elemMatch' => ['id' => ['$in' => ['patent-status', 'patent-ipc', 'patent-number', 'patent-published']]]]]]]);
 
                         if ($patent_available == 0) { ?>
                             <p>
