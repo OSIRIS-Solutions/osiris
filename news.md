@@ -209,6 +209,18 @@ Die **Stammdatenformulare für Infrastrukturen** verwenden jetzt ebenfalls den F
 
 **Namen, Untertitel und Beschreibungen** werden als Sprachfelder gespeichert. Bisherige Texte werden nach Englisch übernommen, deutsche Angaben bleiben als optionale Übersetzungen erhalten. Das neue Modul `subtitle-loc` ermöglicht mehrsprachige Untertitel auch in anderen dafür freigegebenen Formularen. Die KDSF-Zuordnungen bleiben als technisches Mapping erhalten; die Kennzeichnungen in der Infrastruktur-Oberfläche entfallen.
 
+### Patente
+
+Für Patente stehen vier neue Datenfelder zur Verfügung. Neben **Patentnummer**, **Patentstatus** und **Veröffentlichungsdatum** lassen sich mehrere **IPC-Codes** der Internationalen Patentklassifikation erfassen.
+
+Die neue **Patentübersicht** zeigt für jedes Jahr, wie viele Patente in Vorbereitung, eingereicht, erteilt oder abgelaufen sind. Ein Klick auf eine Zahl öffnet die zugehörigen Patente in der erweiterten Suche.
+
+### Erweiterte Suche
+
+Über **Direktlinks** lassen sich Suchabfragen im Expertenmodus der erweiterten Suche öffnen. OSIRIS führt die im Link enthaltene Abfrage automatisch aus und zeigt die Ergebnisse sofort an.
+
+Beim **Wechsel zwischen Baukasten- und Expertenmodus** bleibt die bisherige Suchabfrage erhalten.
+
 ### Personenprofile und Accountverwaltung
 
 #### Zugehörigkeiten in Personenprofilen
@@ -325,6 +337,10 @@ Der Form-Builder bietet zusätzliche Standardmodule für Texte, Personen und Ver
 | Deadline-Titel, Termin und Typ (`deadline-title`, `deadline-date`, `deadline-type`) | Die bisherigen Deadline-Pflichtangaben als positionierbare Systemmodule. |
 | Infrastruktur-ID und Laufzeit (`infrastructure-id`, `infrastructure-date`) | Die eindeutige Infrastruktur-ID und der zugehörige Zeitraum. |
 | Infrastrukturangaben (`infrastructure-category`, `infrastructure-type`, `infrastructure-access`, `infrastructure-link`, `contact-email`, `infrastructure-collaborative`) | Kategorie, Typ, Zugang, Webseite, Kontaktadresse und Angaben zu Verbundinfrastrukturen. |
+| Patentnummer (`patent-number`) | Die Patentnummer als Freitext erfassen. |
+| Patentstatus (`patent-status`) | Zwischen „Vorbereitung“, „Eingereicht“, „Erteilt“ und „Abgelaufen“ wählen. |
+| Patentveröffentlichungsdatum (`patent-published`) | Das Datum der Veröffentlichung des Patents angeben. |
+| Patent IPC (`patent-ipc`) | Einen oder mehrere Codes der Internationalen Patentklassifikation (IPC) erfassen. |
 
 Die mehrsprachigen Textmodule ersetzen im jeweiligen Formular ihre einsprachige Variante; beide Varianten desselben Feldes können nicht gleichzeitig verwendet werden. Pflichtangaben beziehen sich auf die Ausgangssprache, weitere Übersetzungen sind optional. Die oben beschriebenen mehrsprachigen Custom Fields ergänzen diese Standardmodule um frei definierbare Textfelder.
 

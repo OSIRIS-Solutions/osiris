@@ -625,6 +625,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['patent'],
             "section" => "bibliography",
+            "entities" => ['activities']
         ],
         "patent-number" => [
             "fields" => ["patent-number" => ["DE102004001234B4"]],
@@ -638,6 +639,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['patent'],
             "section" => "key",
+            "entities" => ['activities']
         ],
         "patent-status" => [
             "fields" => ["patent-status" => ["granted", "withdrawn"]],
@@ -651,6 +653,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['patent'],
             "section" => "key",
+            "entities" => ['activities']
         ],
         "patent-published" => [
             "fields" => ["patent-publication" => ["2024-01-01", "2024-12-31"]],
@@ -664,6 +667,7 @@ class Modules
             "portfolio" => true,
             "tags" => ['patent'],
             "section" => "key",
+            "entities" => ['activities']
         ],
         "peer-reviewed" => [
             "fields" => ["peer-reviewed" => true],
