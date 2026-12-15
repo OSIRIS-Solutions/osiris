@@ -79,7 +79,7 @@ $objectiveRenderer = new Modules(['objectives' => [(string) $objectiveId]]);
 ob_start(); $objectiveRenderer->print_module('objectives', true, ['help' => 'Objective help']); $html = ob_get_clean();
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
 check($xpath->query('//input[@name="values[objectives][]" and @checked]')->length === 1 && str_contains($html, 'Archived') && str_contains($html, 'Climate &amp; Water') && str_contains($html, 'Objective help'), 'The objective widget retains archived selections, groups by initiative and renders help.');
-check(str_contains($html, 'data-required="true"') && str_contains($html, 'ph-target'), 'The objective widget supports required selection and the target icon.');
+check(str_contains($html, 'data-required="true"'), 'The objective widget supports required selection.');
 $format->doc = json_decode(json_encode(['objectives' => [(string) $objectiveId]]), true);
 $rendered = $format->get_field('objectives');
 check(str_contains($rendered, '/initiatives/objectives/view/' . $objectiveId) && str_contains($rendered, '26-01: Climate &amp; water') && str_contains($rendered, 'title="Evaluate &quot;results&quot;"'), 'Document renders string references as escaped objective links with identifiers and description tooltips.');

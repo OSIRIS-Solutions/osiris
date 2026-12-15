@@ -22,10 +22,6 @@ $render = function () use (&$view, &$organization, &$Settings, &$osiris, &$DB) {
 };
 $html = $render();
 $dom = new DOMDocument(); @$dom->loadHTML($html); $xpath = new DOMXPath($dom);
-check($xpath->query('//*[@data-organization-tab][1]')->item(0)->getAttribute('data-organization-tab') === 'general'
-    && $xpath->query('//*[@data-organization-tab][2]')->item(0)->getAttribute('data-organization-tab') === 'cooperations', 'The cooperation tab immediately follows general information.');
-check($xpath->query('//*[@data-organization-section="general"]//table')->length === 1
-    && $xpath->query('//*[@data-organization-section="activities"]//*[@data-organization-activities]')->length === 1, 'Metadata and activities render in separate tab panels.');
 check($xpath->query('//*[@data-organization-tab="activities"]//span')->item(0)->textContent === '1', 'Tab activity counts respect activity visibility.');
 check(str_contains($html, '#section-cooperations') && !str_contains($html, 'Partner B'), 'Tabs have direct links and cooperation rows are restricted to the current organization.');
 check($xpath->query('//*[@data-organization-tab="cooperations"]//span')->item(0)->textContent

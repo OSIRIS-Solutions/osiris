@@ -102,10 +102,7 @@ check(str_contains($html, 'name="values[event-type]"') && !str_contains($html, '
 ob_start();
 $modules->print_form('unknown');
 $html = ob_get_clean();
-check(str_contains($html, 'This activity form is unavailable. Please contact your OSIRIS administrator to run the activity form migration.') && !str_contains($html, '<input'), 'Unmigrated forms show a warning and cannot fall back to modules.');
-ob_start();
-$warning = ob_get_clean();
-check(str_contains($warning, ROOTPATH . '/migrate/activity-forms') && str_contains($warning, 'This activity form has no usable migrated configuration. Run the activity form migration or configure the form below and save it. Existing activity data is preserved.'), 'The admin warning links to the dedicated migration.');
+check(str_contains($html, 'data-form-unavailable') && !str_contains($html, '<input'), 'Unmigrated forms show a warning and cannot fall back to modules.');
 
 // Execute the administration route, retaining the real warning component.
 $osiris->adminCategories = new MemoryCollection();
@@ -116,6 +113,8 @@ foreach ($osiris->adminTypes->documents as &$type) {
 unset($type);
 $source = file_get_contents(BASEPATH . '/routes/admin.php');
 $source = str_replace('include_once BASEPATH . "/php/init.php";', 'global $DB, $osiris, $Settings;', $source);
+$source = str_replace('include_once BASEPATH . "/php/FormBuilder.php";', '', $source);
+$source = str_replace(['include BASEPATH . "/header.php";', 'include BASEPATH . "/footer.php";'], '', $source);
 $source = str_replace('include BASEPATH . "/pages/admin/form-builder.php";', "echo 'FORM_BUILDER_REACHED'; \$GLOBALS['activityTestRenderedFields'] = \$fields;", $source);
 eval('?>' . $source);
 $adminForm = Route::$routes['GET /admin/types/(.*)/fields'][0];

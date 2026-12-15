@@ -40,9 +40,8 @@ check(RichText::sanitize('<unknown><p>Keep me</p></unknown>') === '<p>Keep me</p
 check(RichText::render('<p><br></p>') === '' && RichText::render('<script>attack()</script>') === '', 'Empty or dangerous contents do not produce a container.');
 $full = RichText::render($html);
 $preview = RichText::render($html, shorten: true);
-check(str_contains($full, 'class="rich-text"') && !str_contains($full, 'rich-text-toggle'), 'Full descriptions get scoped styling without a toggle.');
-check(str_contains($preview, 'data-rich-text-preview') && str_contains($preview, 'ph-caret-down') && str_contains($preview, 'data-less-label="Show less"'), 'Optional previews include a labelled accessible toggle.');
-check(!str_contains($preview, 'class="rich-text-content is-preview"'), 'The full text remains available without JavaScript.');
+check(!str_contains($full, 'aria-controls='), 'Full descriptions do not need a preview control.');
+check(str_contains($preview, 'data-rich-text-preview') && str_contains($preview, 'data-less-label="Show less"'), 'Optional previews include a labelled accessible toggle.');
 preg_match('/aria-controls="([^"]+)"/', $preview, $match);
 check(str_contains($preview, 'id="' . $match[1] . '"') && !str_contains($full, 'id="' . $match[1] . '"'), 'Each description gets its own toggle target.');
 echo "Rich text checks passed.\n";

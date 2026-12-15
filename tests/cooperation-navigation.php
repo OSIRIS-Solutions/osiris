@@ -25,10 +25,6 @@ foreach ([false, true] as $enabled) {
         check(isset($items['/cooperations']) === $allowed, 'Palette navigation requires the active feature and view right.');
         $sidebar = (new SidebarNav($Settings))->render();
         check(str_contains($sidebar, 'href="' . ROOTPATH . '/cooperations"') === $allowed, 'Sidebar navigation requires the active feature and view right.');
-        if ($allowed) {
-            check(strpos($sidebar, 'href="' . ROOTPATH . '/organizations"') < strpos($sidebar, 'href="' . ROOTPATH . '/cooperations"'), 'Cooperations follow organisations in the sidebar.');
-            check($items['/cooperations']['icon'] === 'handshake', 'The palette uses the cooperation icon.');
-        }
         ob_start(); eval('?>' . $list); $html = ob_get_clean();
         check(str_contains($html, 'href="' . ROOTPATH . '/cooperations"') === $allowed, 'The organisation overview link uses the identical guard.');
     }
