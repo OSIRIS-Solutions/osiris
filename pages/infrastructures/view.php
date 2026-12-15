@@ -49,6 +49,11 @@ $active = function ($field) use ($data_fields) {
 };
 
 
+$activityCount = $osiris->activities->countDocuments($Settings->getActivityFilter(['infrastructures' => $infrastructure['id']]));
+$showConsortium = $active('collaborative') && !empty($infrastructure['collaborative']);
+$partnerCount = count(Organization::normalizeLinks($infrastructure['collaborators'] ?? []));
+$openStatistics = isset($_GET['edit-stats']) && ($reporter || $Settings->hasPermission('infrastructures.statistics') || $edit_perm);
+
 // $statistics
 
 $stat_frequency = $infrastructure['statistic_frequency'] ?? 'annual';
@@ -223,9 +228,33 @@ if ($edit_perm) { ?>
             </a>
         <?php } ?>
     </div>
-    <div class="row row-eq-spacing">
+    <nav id="infrastructure-nav" class="pills my-20" aria-label="<?= e($Settings->infrastructureLabel()) ?>">
+        <a onclick="navigate('general')" id="btn-general" class="btn <?= $openStatistics ? '' : 'active' ?>" <?= $openStatistics ? '' : 'aria-current="page"' ?>><i class="ph ph-info" aria-hidden="true"></i> <?= t('common.general') ?></a>
+        <a onclick="navigate('activities')" id="btn-activities" class="btn"><i class="ph ph-book-bookmark" aria-hidden="true"></i> <?= t('common.activities') ?> <span class="index"><?= $activityCount ?></span></a>
+        <a onclick="navigate('statistics')" id="btn-statistics" class="btn <?= $openStatistics ? 'active' : '' ?>" <?= $openStatistics ? 'aria-current="page"' : '' ?>><i class="ph ph-chart-line-up" aria-hidden="true"></i> <?= t('common.statistics') ?></a>
+        <?php if ($showConsortium): ?>
+            <a onclick="navigate('collaborative')" id="btn-collaborative" class="btn"><i class="ph ph-handshake" aria-hidden="true"></i> <?= t('infrastructures.consortium') ?> <span class="index"><?= $partnerCount ?></span></a>
+        <?php endif; ?>
+        <?php if ($Settings->hasPermission('raw-data')) { ?>
+            <a onclick="navigate('raw')" id="btn-raw" class="btn"><i class="ph ph-brackets-curly" title="<?= t('common.raw_data') ?>"></i></a>
+        <?php } ?>
+    </nav>
+
+
+    <?php if ($Settings->hasPermission('raw-data')) {
+        $raw_data = $infrastructure;
+        $show_raw = false;
+        include_once BASEPATH . '/components/raw-data.php';
+    } ?>
+
+    <section id="general" style="<?= $openStatistics ? 'display:none' : '' ?>">
+    <div class="row row-eq-spacing mt-0">
 
         <div class="col-md-8">
+            <h2 class="mt-0">
+                <i class="ph-duotone ph-info" aria-hidden="true"></i>
+                <?= t('common.general') ?>
+            </h2>
             <table class="table small mt-0" id="infrastructure-details">
                 <?php
                 require_once BASEPATH . '/php/Modules.php';
@@ -297,7 +326,9 @@ if ($edit_perm) { ?>
 
 
 
-    <h2>
+    </section>
+    <section id="activities" style="display:none">
+    <h2 class="mt-0">
         <i class="ph ph-book-bookmark text-primary"></i>
         <?= t('common.connected_activities') ?>
     </h2>
@@ -369,7 +400,9 @@ if ($edit_perm) { ?>
 
 
 
-    <h2 id="statistics">
+    </section>
+    <section id="statistics" style="<?= $openStatistics ? '' : 'display:none' ?>">
+    <h2 class="mt-0">
         <i class="ph ph-chart-line-up text-primary"></i>
         <?= t('common.statistics') ?>
     </h2>
@@ -668,9 +701,10 @@ if ($edit_perm) { ?>
     ?>
 
 
-    <?php if ($active('collaborative') && $infrastructure['collaborative'] ?? false) { ?>
-        <div id="collaborative">
-            <h2>
+    </section>
+    <?php if ($showConsortium) { ?>
+        <section id="collaborative" style="display:none">
+            <h2 class="mt-0">
                 <i class="ph ph-handshake text-primary"></i>
                 <?= t('common.collaborative_research_infrastructure') ?>
             </h2>
@@ -791,7 +825,7 @@ if ($edit_perm) { ?>
                     }  ?>
                 </tbody>
             </table>
-        </div>
+        </section>
     <?php } ?>
     <br>
 
@@ -817,20 +851,19 @@ if ($edit_perm) { ?>
     <?php } ?>
 
 
-    <?php if (isset($_GET['verbose']) && $Settings->hasPermission('raw-data')) {
-        $raw_data = $infrastructure;
-        $show_raw = true;
-        include_once BASEPATH . '/components/raw-data.php';
-    } ?>
 </div>
 
-<?php if (isset($_GET['edit-stats'])) {
+<script src="<?= ROOTPATH ?>/js/infrastructure.js?v=<?= OSIRIS_BUILD ?>" defer></script>
+
+<?php if ($openStatistics) {
     $timeparam = $_GET['edit-stats'];
 ?>
     <script>
         // scroll to statistics edit box
         document.getElementById('infra-stat-edit-box').classList.remove('hidden');
-        document.getElementById('infra-stat-edit-box').scrollIntoView();
+        document.addEventListener('DOMContentLoaded', () => {
+            requestAnimationFrame(() => document.getElementById('infra-stat-edit-box').scrollIntoView());
+        });
         // prefill time parameters
         <?php
         switch ($stat_frequency) {

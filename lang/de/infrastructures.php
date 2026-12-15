@@ -1,5 +1,6 @@
 <?php
 return [
+    'consortium' => 'Verbund',
     'add_statistics' => '{{frequency}} Statistik hinzufügen',
     'scope_fte' => 'Umfang (VZÄ)',
     'add_row' => 'Zeile hinzufügen',

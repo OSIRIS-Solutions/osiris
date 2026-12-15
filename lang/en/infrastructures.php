@@ -1,5 +1,6 @@
 <?php
 return [
+    'consortium' => 'Consortium',
     'add_statistics' => 'Add {{frequency}} statistics',
     'scope_fte' => 'Scope (FTE)',
     'add_row' => 'Add row',
