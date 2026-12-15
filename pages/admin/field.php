@@ -148,9 +148,12 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
 
             <div class="form-group" id="localized-option" <?= in_array($form['format'] ?? 'string', ['string', 'text', 'text-format'], true) ? '' : 'style="display:none"' ?>>
                 <?php if (!$existingField): ?>
-                    <input type="hidden" name="values[localized]" value="false">
-                    <label><input type="checkbox" id="localized" name="values[localized]" value="true"> <?= t('admin.localized_custom_field') ?></label>
-                    <small class="d-block text-muted"><?= t('admin.localized_custom_field_help') ?></small>
+                    <div class="custom-checkbox">
+                        <input type="hidden" name="values[localized]" value="false">
+                        <input type="checkbox" id="localized" name="values[localized]" value="true">
+                        <label for="localized"><?= t('admin.localized_custom_field') ?></label>
+                        <small class="d-block text-muted"><?= t('admin.localized_custom_field_help') ?></small>
+                    </div>
                 <?php elseif ($localizedLocked): ?>
                     <span><i class="ph ph-lock-simple"></i> <?= t('admin.localized_custom_field') ?></span>
                     <small class="d-block text-muted"><?= t('admin.localized_field_locked') ?></small>
