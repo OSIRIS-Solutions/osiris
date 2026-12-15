@@ -406,6 +406,7 @@
                     <h4 class="title" id="patents">
                         <?= lang('Patents', 'Patente') ?>
                     </h4>
+                    <?= badgeBeta() ?>
                     <div class="form-group">
                         <label for="" class="label">
                             <?= lang('Enable a module for analysing patents', 'Aktiviere ein Modul, das Patente analysieren kann') ?>
