@@ -533,6 +533,8 @@ require_once BASEPATH . "/vendor/autoload.php";
 
 
 
-<?php if (isset($_GET['verbose'])) {
-    dump($form, true);
+<?php if (isset($_GET['verbose']) && $Settings->hasPermission('raw-data')) {
+    $raw_data = $guest;
+    $show_raw = true;
+    include_once BASEPATH . '/components/raw-data.php';
 } ?>

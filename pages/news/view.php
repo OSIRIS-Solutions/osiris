@@ -541,7 +541,9 @@ if (NewsEditorial::canEdit($news, $Settings)) { ?>
     <?php if ($Settings->featureEnabled('news-editorial') && $Settings->hasPermission('news.editorial')) include BASEPATH . '/pages/news/editorial.php'; ?>
 
     <?php if ($Settings->featureEnabled('news-editorial') && isset($_GET['verbose']) && $Settings->hasPermission('news.editorial')) {
-        dump($news);
+        $raw_data = $news;
+        $show_raw = true;
+        include_once BASEPATH . '/components/raw-data.php';
     } ?>
 
 </div>

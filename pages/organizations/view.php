@@ -670,7 +670,9 @@ if ($edit_perm) { ?>
 
 
     <?php if (isset($_GET['verbose'])) {
-        dump($organization, true);
+        $raw_data = $organization;
+        $show_raw = true;
+        include_once BASEPATH . '/components/raw-data.php';
     } ?>
 </div>
 <script src="<?= ROOTPATH ?>/js/organization.js?v=<?= OSIRIS_BUILD ?>" defer></script>

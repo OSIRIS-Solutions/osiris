@@ -213,5 +213,7 @@
 
 
  <?php if (isset($_GET['verbose'])) {
-        dump($module);
+        $raw_data = $module;
+        $show_raw = true;
+        include_once BASEPATH . '/components/raw-data.php';
     } ?>

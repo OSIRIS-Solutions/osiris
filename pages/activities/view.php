@@ -322,9 +322,9 @@
                         </a>
                     <?php endif; ?>
 
-                    <?php if ($Settings->hasPermission('raw-data') || isset($_GET['verbose'])) { ?>
+                    <?php if ($Settings->hasPermission('raw-data')) { ?>
                         <a onclick="navigate('raw')" id="btn-raw" class="btn">
-                            <i class="ph ph-brackets-curly"></i>
+                            <i class="ph ph-brackets-curly" title="<?= t('common.raw_data') ?>"></i>
                         </a>
                     <?php } ?>
                 </nav>
@@ -375,6 +375,7 @@
                 </div>
             </div>
 
+            <?php if ($Settings->hasPermission('raw-data')) { ?>
             <section id="raw" style="display:none" class="box padded tab-box">
 
                 <h2 class="title">
@@ -388,6 +389,7 @@
                 </div>
 
             </section>
+            <?php } ?>
 
             <section id="general">
                 <div class="row row-eq-spacing my-0">

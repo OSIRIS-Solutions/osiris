@@ -299,7 +299,19 @@ if ($Settings->featureEnabled('spectrum')) {
         </a>
     <?php } ?>
 
+    <?php if ($Settings->hasPermission('raw-data')) { ?>
+        <a onclick="navigate('raw')" id="btn-raw" class="btn">
+            <i class="ph ph-brackets-curly" aria-hidden="true"></i>
+        </a>
+    <?php } ?>
 </nav>
+
+
+<?php if ($Settings->hasPermission('raw-data')) {
+    $raw_data = $topic;
+    $show_raw = false;
+    include_once BASEPATH . '/components/raw-data.php';
+} ?>
 
 
 <section id="general" style="display: none;">
@@ -580,9 +592,3 @@ if ($Settings->featureEnabled('spectrum')) {
         navigate('<?= $active_page ?>');
     });
 </script>
-
-<?php 
-if (isset($_GET['verbose'])){
-    dump($topic);
-}
-?>

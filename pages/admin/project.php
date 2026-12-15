@@ -327,14 +327,8 @@ $process = $project['process'] ?? '';
 <?php } ?>
 
 
-<?php
-// create time stamp
-// $timestamp = time();
-// dump($timestamp);
-// $date = date('Y-m-d H:i:s', $timestamp);
-// dump($date);
-?>
-
-<?php if (isset($_GET['verbose'])) {
-    dump($project);
+<?php if (isset($_GET['verbose']) && $Settings->hasPermission('raw-data')) {
+    $raw_data = $project;
+    $show_raw = true;
+    include_once BASEPATH . '/components/raw-data.php';
 } ?>

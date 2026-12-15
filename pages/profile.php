@@ -495,13 +495,13 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
                     <i class="ph ph-eye ph-fw"></i>
                     <?= t('people.preview-other-user') ?>
                 </a>
-                
-            <?php if ($Settings->featureEnabled('portal')) { ?>
-                <a class="item" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>">
-                    <i class="ph ph-globe ph-fw"></i>
-                    <?= t('people.preview-portfolio') ?>
-                </a>
-            <?php } ?>
+
+                <?php if ($Settings->featureEnabled('portal')) { ?>
+                    <a class="item" href="<?= ROOTPATH ?>/preview/person/<?= $scientist['_id'] ?>">
+                        <i class="ph ph-globe ph-fw"></i>
+                        <?= t('people.preview-portfolio') ?>
+                    </a>
+                <?php } ?>
             </div>
         </div>
     </div>
@@ -818,15 +818,30 @@ if ($currentuser || $Settings->hasPermission('user.image')) { ?>
         <?php } ?>
     <?php } ?>
 
+    <?php if ($Settings->hasPermission('raw-data')) { ?>
+        <a onclick="navigate('raw')" id="btn-raw" class="btn">
+            <i class="ph ph-brackets-curly"></i>
+        </a>
+    <?php } ?>
 </nav>
 
 
 
-<?php
-if (isset($_GET['verbose'])) {
-    dump($scientist, true);
-}
-?>
+<?php if ($Settings->hasPermission('raw-data')) { ?>
+    <section id="raw" style="display:none" class="box padded tab-box">
+
+        <h2 class="title">
+            <?= t('common.raw_data') ?>
+        </h2>
+
+        <?= t('common.raw_data_as_they_are_stored_in_the_database') ?>
+
+        <div class="overflow-x-scroll">
+            <pre><?= e(json_encode($scientist, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre>
+        </div>
+
+    </section>
+<?php } ?>
 
 
 <?php if ($hasAffiliations) { ?>

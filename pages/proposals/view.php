@@ -269,9 +269,8 @@ if ($nagoyaRelevant) {
             </button>
         <?php endif; ?>
         <?php if ($Settings->hasPermission('raw-data')) { ?>
-            <button class="btn" style="--primary-color: var(--muted-color);--primary-color-20: var(--muted-color-20);" onclick="navigate('raw-data')" id="raw-data-btn">
-                <i class="ph ph-code"></i>
-                <?= t('common.raw_data') ?>
+            <button class="btn" style="--primary-color: var(--muted-color);--primary-color-20: var(--muted-color-20);" onclick="navigate('raw')" id="raw-data-btn">
+                <i class="ph ph-brackets-curly"></i>
             </button>
         <?php } ?>
     </nav>
@@ -296,6 +295,11 @@ if ($nagoyaRelevant) {
     <?php } ?>
 
 
+    <?php if ($Settings->hasPermission('raw-data')) {
+        $raw_data = $project;
+        $show_raw = false;
+        include_once BASEPATH . '/components/raw-data.php';
+    } ?>
 
     <section id="general">
         <?php
@@ -735,20 +739,6 @@ if ($nagoyaRelevant) {
                     </tbody>
                 </table>
             </div>
-        </div>
-
-    </section>
-
-    <!-- raw data -->
-    <section id="raw-data" style="display: none;">
-        <h2 class="title">
-            <?= t('common.raw_data') ?>
-        </h2>
-        <p>
-            <?= t('common.raw_data_of_this_activity') ?>
-        </p>
-        <div class="box padded overflow-x-scroll">
-            <pre><?= e(json_encode($project, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre>
         </div>
 
     </section>

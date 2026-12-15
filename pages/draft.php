@@ -262,6 +262,8 @@ include_once BASEPATH . "/php/Modules.php";
 
 </table>
 
-<?php if (isset($_GET['verbose'])) { ?>
-    <div class="box"><?php dump($draft); ?></div>
-<?php } ?>
+<?php if (isset($_GET['verbose']) && $Settings->hasPermission('raw-data')) { 
+    $raw_data = $draft;
+    $show_raw = true;
+    include_once BASEPATH . '/components/raw-data.php';
+} ?>

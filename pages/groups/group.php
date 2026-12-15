@@ -236,7 +236,6 @@ if ($Settings->featureEnabled('wordcloud')) {
             <span class="index"><?= count($users) ?></span>
         </a>
 
-
         <?php if (!empty($group['research'] ?? null) || $count_spectrum > 0) { ?>
 
             <a onclick="navigate('research')" id="btn-research" class="btn">
@@ -296,7 +295,20 @@ if ($Settings->featureEnabled('wordcloud')) {
             </a>
         <?php } ?>
 
+        <?php if ($Settings->hasPermission('raw-data')) { ?>
+            <a onclick="navigate('raw')" id="btn-raw" class="btn">
+                <i class="ph ph-brackets-curly" aria-label="<?= t('common.raw_data') ?>"></i>
+            </a>
+        <?php } ?>
+
     </nav>
+
+
+    <?php if ($Settings->hasPermission('raw-data')) {
+        $raw_data = $group;
+        $show_raw = false;
+        include_once BASEPATH . '/components/raw-data.php';
+    } ?>
 
     <section id="general">
         <!-- head -->
@@ -753,11 +765,3 @@ if ($Settings->featureEnabled('wordcloud')) {
     <?php } ?>
 
 </div>
-
-
-<?php
-
-if (isset($_GET['verbose'])) {
-    dump($group, true);
-}
-?>

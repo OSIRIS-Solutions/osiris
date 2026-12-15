@@ -252,7 +252,9 @@ $participate = in_array($_SESSION['username'], $conference['participants']);
 
 
 <?php
-if (isset($_GET['verbose'])) {
-    dump($conference, true);
+if (isset($_GET['verbose']) && $Settings->hasPermission('raw-data')) {
+    $raw_data = $conference;
+    $show_raw = true;
+    include_once BASEPATH . '/components/raw-data.php';
 }
 ?>

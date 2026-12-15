@@ -61,7 +61,7 @@ if (isset($project['parent_id']) && $is_subproject) {
 }
 
 $has_subprojects = ($project_type['subprojects'] ?? false) && !$is_subproject;
-$children =[];
+$children = [];
 if ($has_subprojects) {
     $children = $osiris->projects->find(['parent_id' => $project['_id']])->toArray();
 }
@@ -331,15 +331,20 @@ if ($topicsEnabled) {
     <?php endif; ?>
 
 
-    <?php if ($Settings->hasPermission('raw-data') || isset($_GET['verbose'])) { ?>
-        <a onclick="navigate('raw-data')" id="btn-raw" class="btn">
-            <i class="ph ph-code" aria-hidden="true"></i>
-            <?= t('common.raw_data')  ?>
+    <?php if ($Settings->hasPermission('raw-data')) { ?>
+        <a onclick="navigate('raw')" id="btn-raw" class="btn">
+            <i class="ph ph-brackets-curly" aria-hidden="true"></i>
         </a>
     <?php } ?>
 
 </nav>
 
+
+<?php if ($Settings->hasPermission('raw-data')) { 
+        $raw_data = $project;
+        $show_raw = false;
+        include_once BASEPATH . '/components/raw-data.php';
+ } ?>
 
 <section id="general">
     <div class="row row-eq-spacing mt-0">
@@ -756,7 +761,7 @@ if ($topicsEnabled) {
                 <?php
                 if (!empty($spectrum)) :
                     include_once BASEPATH . "/php/Spectrum.php";
-                    Spectrum::render($spectrum, $count_spectrum, '', '{"projects":"'.$id.'"}');
+                    Spectrum::render($spectrum, $count_spectrum, '', '{"projects":"' . $id . '"}');
                 else : ?>
                     <p>
                         <?= t('common.no_research_spectrum_is_assigned_to_this_unit') ?>
@@ -1018,16 +1023,3 @@ if ($topicsEnabled) {
 
 
 <!-- raw data -->
-<section id="raw-data" style="display: none;">
-    <h2 class="title">
-        <?= t('common.raw_data') ?>
-    </h2>
-    <p>
-        <?= t('common.raw_data_of_this_activity') ?>
-    </p>
-
-    <div class="box padded overflow-x-scroll">
-        <pre><?= e(json_encode($project, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre>
-    </div>
-
-</section>

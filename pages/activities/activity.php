@@ -680,10 +680,10 @@ if ($edit_perm) {
             </a>
         <?php endif; ?>
 
-        <?php if ($Settings->hasPermission('raw-data') || isset($_GET['verbose'])) { ?>
+        <?php if ($Settings->hasPermission('raw-data')) { ?>
             <a onclick="navigate('raw')" id="btn-raw" class="btn">
                 <i class="ph ph-code" aria-hidden="true"></i>
-                <?= t('common.raw_data')  ?>
+                <?= t('common.raw_data') ?>
             </a>
         <?php } ?>
 
@@ -691,19 +691,11 @@ if ($edit_perm) {
 
 
 
-    <section id="raw" style="display:none">
-
-        <h2 class="title">
-            <?= t('common.raw_data') ?>
-        </h2>
-
-        <?= t('common.raw_data_as_they_are_stored_in_the_database') ?>
-
-        <div class="box padded overflow-x-scroll">
-            <pre><?= e(json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre>
-        </div>
-
-    </section>
+    <?php if ($Settings->hasPermission('raw-data')) {
+        $raw_data = $doc;
+        $show_raw = false;
+        include_once BASEPATH . '/components/raw-data.php';
+    } ?>
 
     <section id="general">
         <div class="row row-eq-spacing-lg">

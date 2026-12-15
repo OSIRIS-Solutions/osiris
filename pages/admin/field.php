@@ -464,6 +464,8 @@ $affiliation = preg_replace('/[^a-zA-Z0-9]/', '', $affiliation);
 </script>
 
 
-<?php if (isset($_GET['verbose'])) {
-    dump($form);
+<?php if (isset($_GET['verbose']) && $Settings->hasPermission('raw-data')) {
+    $raw_data = $form ?? null;
+    $show_raw = true;
+    include_once BASEPATH . '/components/raw-data.php';
 } ?>

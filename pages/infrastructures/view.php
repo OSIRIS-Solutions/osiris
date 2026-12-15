@@ -817,8 +817,10 @@ if ($edit_perm) { ?>
     <?php } ?>
 
 
-    <?php if (isset($_GET['verbose'])) {
-        dump($infrastructure, true);
+    <?php if (isset($_GET['verbose']) && $Settings->hasPermission('raw-data')) {
+        $raw_data = $infrastructure;
+        $show_raw = true;
+        include_once BASEPATH . '/components/raw-data.php';
     } ?>
 </div>
 
