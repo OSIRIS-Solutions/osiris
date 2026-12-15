@@ -31,10 +31,10 @@ $all = $osiris->activities->count(
 );
 
 $statuses = [
-    'preparation' => lang('Preparation', 'Vorbereitung'),
-    'filed' => lang('Filed', 'Eingereicht'),
-    'granted' => lang('Granted', 'Erteilt'),
-    'expired' => lang('Expired', 'Abgelaufen'),
+    'preparation' => t('common.in_preparation'),
+    'filed' => t('activities.patent_status_filed'),
+    'granted' => t('common.granted'),
+    'expired' => t('activities.patent_status_expired'),
 ];
 
 $patent_count_table = [];
@@ -71,32 +71,32 @@ if ($all > 0) {
 <div class="container">
     <h1>
         <i class="ph-duotone ph-airplane"></i>
-        <?= lang('Patents', 'Patente') ?>
+        <?= e(t('activities.patents')) ?>
     </h1>
 
     <div class="btn-toolbar">
         <a class="btn" href="<?= ROOTPATH ?>/add-activity?type=patents">
             <i class="ph ph-plus-circle"></i>
-            <?= lang('Add patent', 'Patent hinzufügen') ?>
+            <?= e(t('activities.add_patent')) ?>
         </a>
     </div>
 
     <div id="statistics">
-        <h2><?= lang('Overview', 'Übersicht') ?></h2>
+        <h2><?= e(t('common.overview')) ?></h2>
 
         <?php
         $numbers = [];
         if (empty($years)) {
-            echo "<p>" . lang('No patents available.', 'Keine Patente verfügbar.') . "</p>";
+            echo '<p>' . e(t('activities.no_patents_available')) . '</p>';
         } else {
         ?>
         <table class="table">
             <thead>
-                <th><?= lang('Year', 'Jahr') ?></th>
+                <th><?= e(t('common.year')) ?></th>
                 <?php foreach ($statuses as $status => $label): ?>
-                    <th><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"}]}'><?= $label ?></a></th>
+                    <th><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"}]}'><?= e($label) ?></a></th>
                 <?php endforeach; ?>
-                <th><?= lang('Total', 'Gesamt') ?></th>
+                <th><?= e(t('common.total')) ?></th>
             </thead>
             <tbody>
                 <?php foreach ($years as $year): ?>
@@ -111,7 +111,7 @@ if ($all > 0) {
             </tbody>
             <tfoot>
                 <tr>
-                    <td> <?= lang('Total', 'Gesamt') ?></td>
+                    <td><?= e(t('common.total')) ?></td>
                     <?php foreach ($statuses as $status => $label): ?>
                         <td><a href='<?= ROOTPATH ?>/activities/search?expert#{"$and":[{"subtype":"patents"},{"patent-status":"<?= $status ?>"}]}'><?= array_sum(array_column($patent_count_table, $status)) ?></a></td>
                     <?php endforeach; ?>
@@ -122,14 +122,14 @@ if ($all > 0) {
         <?php } ?>
     </div>
     <div id="patents-deadlines">
-        <h2><?= lang('Deadlines', 'Fristen') ?></h2>
+        <h2><?= e(t('dashboard.deadlines')) ?></h2>
         <?php if (empty($expiering_next)): ?>
-            <p><?= lang('No deadlines available.', 'Keine Fristen verfügbar.') ?></p>
+            <p><?= e(t('activities.no_patent_deadlines_available')) ?></p>
         <?php else: ?>
             <ul>
                 <?php foreach ($expiering_next as $expiry => $expiering_patents): ?>
-                    <?php foreach ($expiering_patents as $patent): ?>
-                        <li><?= $expiry ?>: <a href='<?= ROOTPATH ?>/activities/view/<?= $patent['_id'] ?>'><?= $patent['title'] ?? 'Untitled' ?></a></li>
+                    <?php foreach ($expiering_patents as $patent): $title = localized($patent['title'] ?? ''); ?>
+                        <li><?= e($expiry) ?>: <a href="<?= ROOTPATH ?>/activities/view/<?= rawurlencode((string) $patent['_id']) ?>"><?= e($title !== '' ? $title : t('activities.untitled_patent')) ?></a></li>
                     <?php endforeach; ?>
                 <?php endforeach; ?>
             </ul>

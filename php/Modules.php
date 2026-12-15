@@ -617,10 +617,8 @@ class Modules
             "fields" => ["ipc" => ["A01B", "C07D 13/01"]],
             "name" => "Patent IPC",
             "name_de" => "Patent IPC",
-            "label" => "Patent IPC",
-            "label_de" => "Patent IPC",
-            "description" => "A field for the International Patent Classification (IPC) of a patent. This field is used to categorize patents according to their technical content. May contain multiple IPC codes, separated by comma.",
-            "description_de" => "Ein Feld für die Internationale Patentklassifikation (IPC) eines Patents. Dieses Feld wird verwendet, um Patente nach ihrem technischen Inhalt zu kategorisieren. Kann mehrere IPC-Codes enthalten, die durch Komma getrennt sind.",
+            'label' => 'activities.patent_ipc',
+            'description' => 'activities.patent_ipc_description',
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
@@ -631,10 +629,8 @@ class Modules
             "fields" => ["patent-number" => ["DE102004001234B4"]],
             "name" => "Patent Number",
             "name_de" => "Patentnummer",
-            "label" => "Patent Number",
-            "label_de" => "Patentnummer",
-            "description" => "A field for the patent number of a patent.",
-            "description_de" => "Ein Feld für die Patentnummer eines Patents.",
+            'label' => 'activities.patent_number',
+            'description' => 'activities.patent_number_description',
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
@@ -645,10 +641,8 @@ class Modules
             "fields" => ["patent-status" => ["granted", "withdrawn"]],
             "name" => "Patent Status",
             "name_de" => "Patentstatus",
-            "label" => "Patent Status",
-            "label_de" => "Patentstatus",
-            "description" => "A field for the status of a patent.",
-            "description_de" => "Ein Feld für den Status eines Patents.",
+            'label' => 'activities.patent_status',
+            'description' => 'activities.patent_status_description',
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
@@ -659,10 +653,8 @@ class Modules
             "fields" => ["patent-publication" => "2024-01-01"],
             "name" => "Patent Publication Date",
             "name_de" => "Patentveröffentlichungsdatum",
-            "label" => "Patent Publication Date",
-            "label_de" => "Patentveröffentlichungsdatum",
-            "description" => "Field for the publication date of a patent.",
-            "description_de" => "Feld für das Veröffentlichungsdatum eines Patents.",
+            'label' => 'activities.patent_publication_date',
+            'description' => 'activities.patent_publication_date_description',
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
@@ -4111,28 +4103,19 @@ class Modules
             case "patent-ipc":
             ?>
                 <div class="data-module col-sm-<?= $width ?>" data-module="patent-ipc">
-                    <label for="patent-ipc-input" class="<?= $labelClass ?> floating-title"><?= $label ?></label>
+                    <label for="patent-ipc-input" class="<?= $labelClass ?> floating-title"><?= e($label) ?></label>
                     <div id="patent-ipc" class="list-widget" data-name="values[patent-ipc][]">
                         <input
                             id="patent-ipc-input"
                             class="list-widget-input"
                             type="text"
                             autocomplete="off"
-                            placeholder="<?= lang('Enter value and press Enter', 'Wert eingeben und Enter drücken') ?>" />
+                            placeholder="<?= e(t('common.enter_value_and_press_enter')) ?>" />
                     </div>
                     <?= $this->render_help($help) ?>
                 </div>
                 <script>
-                    // needed to remove this because it deleted existing values that were positively validated before
-                    // function validate_ipc(patentipc){
-                    //     const regex = /^[A-H]\d{2}[A-Z]\s*\d{1,3}\/\d{2,4}$/i;
-                    //     var valid = regex.test(event.target.value);
-                    //     if (!valid) {
-                    //         toastError(lang('Invalid IPC format, expected format is A00A&nbsp;0/0000', 'Ungültiges IPC-Format, erwartetes Format ist A00A&nbsp;0/0000'));
-                    //     }
-                    //     return valid;
-                    // }
-                    initListWidget($("#patent-ipc"), <?= json_encode($this->val('patent-ipc', [])) ?>);
+                    initListWidget($("#patent-ipc"), <?= je($this->val('patent-ipc', [])) ?>);
                 </script>
             <?php
                 break;
@@ -4141,8 +4124,8 @@ class Modules
             case "patent-number":
             ?>
                 <div class="data-module floating-form col-sm-<?= $width ?>" data-module="patent-number">
-                    <input type="text" class="form-control" <?= $labelClass ?> name="values[patent-number]" value="<?= $this->val('patent-number') ?>" id="patent-number" placeholder="<?= lang('Enter patent number', 'Patentnummer eingeben') ?>">
-                    <label for="patent-number" class="<?= $labelClass ?>"><?= $label ?></label>
+                    <input type="text" class="form-control" <?= $labelClass ?> name="values[patent-number]" value="<?= $this->val('patent-number') ?>" id="patent-number" placeholder="<?= e(t('activities.enter_patent_number')) ?>">
+                    <label for="patent-number" class="<?= $labelClass ?>"><?= e($label) ?></label>
                     <?= $this->render_help($help) ?>
                 </div>
             <?php
@@ -4152,7 +4135,7 @@ class Modules
             ?>
                 <div class="data-module floating-form col-sm-<?= $width ?>" data-module="date">
                     <input type="date" class="form-control" name="values[patent-published]" id="patent-published" <?= $labelClass ?> value="<?= $this->dateVal('start') ?>" placeholder="2026-12-15">
-                    <label class="<?= $labelClass ?>" for="patent-published"><?= $label ?></label>
+                    <label class="<?= $labelClass ?>" for="patent-published"><?= e($label) ?></label>
                     <?= $this->render_help($help) ?>
                 </div>
             <?php
@@ -4162,12 +4145,12 @@ class Modules
             ?>
                 <div class="data-module floating-form col-sm-<?= $width ?>" data-module="patent-status">
                     <select name="values[patent-status]" class="form-control" <?= $labelClass ?> id="patent-status" placeholder="patent-status">
-                        <option value="preparation" <?= $this->val('patent-status') == 'preparation' ? 'selected' : '' ?>><?= lang('Preparation', 'Vorbereitung') ?></option>
-                        <option value="filed" <?= $this->val('patent-status') == 'filed' ? 'selected' : '' ?>><?= lang('Filed', 'Eingereicht') ?></option>
-                        <option value="granted" <?= $this->val('patent-status') == 'granted' ? 'selected' : '' ?>><?= lang('Granted', 'Erteilt') ?></option>
-                        <option value="expired" <?= $this->val('patent-status') == 'expired' ? 'selected' : '' ?>><?= lang('Expired', 'Abgelaufen') ?></option>
+                        <option value="preparation" <?= $this->val('patent-status') == 'preparation' ? 'selected' : '' ?>><?= e(t('common.in_preparation')) ?></option>
+                        <option value="filed" <?= $this->val('patent-status') == 'filed' ? 'selected' : '' ?>><?= e(t('activities.patent_status_filed')) ?></option>
+                        <option value="granted" <?= $this->val('patent-status') == 'granted' ? 'selected' : '' ?>><?= e(t('common.granted')) ?></option>
+                        <option value="expired" <?= $this->val('patent-status') == 'expired' ? 'selected' : '' ?>><?= e(t('activities.patent_status_expired')) ?></option>
                     </select>
-                    <label for="patent-status" class="<?= $labelClass ?>"><?= $label ?></label>
+                    <label for="patent-status" class="<?= $labelClass ?>"><?= e($label) ?></label>
                     <?= $this->render_help($help) ?>
                 </div>
             <?php
