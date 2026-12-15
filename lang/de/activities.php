@@ -542,4 +542,6 @@ return [
     'patent_status_expired' => 'Abgelaufen',
     'patent_publication_date' => 'Veröffentlichungsdatum des Patents',
     'patent_publication_date_description' => 'Das Datum, an dem das Patent veröffentlicht wurde.',
+    'recorded_data' => 'Daten',
+    'no_visible_form_fields' => 'Für diese Aktivität gibt es keine sichtbaren Formularfelder.',
 ];

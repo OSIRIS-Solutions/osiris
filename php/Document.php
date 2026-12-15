@@ -838,6 +838,8 @@ class Document extends Settings
                     break;
             }
 
+            if ($this->usecase === 'list') $author = e($author);
+
             // markup of affiliated authors
             if ($aoi_format == 'none') {
                 // do nothing
@@ -1617,10 +1619,10 @@ class Document extends Settings
             case "doi-prefix": // ["doi"],
                 $val = $this->getVal('doi');
                 if ($val == $default || empty($val)) return $default;
+                if ($module === 'doi-text') return $val;
+                $val = e($val);
                 if ($module == 'doi-link') {
                     return "<a target='_blank' href='https://doi.org/$val'>https://doi.org/$val</a>";
-                } elseif ($module == 'doi-text') {
-                    return $val;
                 } elseif ($module == 'doi-prefix') {
                     return "DOI: <a target='_blank' href='https://doi.org/$val'>$val</a>";
                 }
@@ -1708,6 +1710,7 @@ class Document extends Settings
             case "software-link": // ["link"],
                 $val = $this->getVal('link');
                 if (empty($val) || $val == $default) return $default;
+                if ($this->usecase === 'list' && !preg_match('~^(?:https?://[^/]+|mailto:|/(?!/)|\#)~i', $val)) return e($val);
                 $val = e($val);
                 if ($this->usecase == 'list') {
                     return '<a target="_blank" rel="noopener noreferrer" href="' . $val . '" class="short-link" >' . $val . '</a>';
@@ -1734,7 +1737,7 @@ class Document extends Settings
             case "open_access": // ["open_access"],
             case "oa_status": // ["oa_status"],
             case "openaccess-status": // ["oa_status"],
-                $value = $this->getVal('oa_status', 'Unknown Status');
+                $value = e($this->getVal('oa_status', 'Unknown Status'));
                 if (!empty($this->getVal('open_access', false))) {
                     $status = 'Open Access (' . $value . ')';
                     $oa = '<i class="icon-open-access ' . $value . '" title="' . $status . '"></i>';
@@ -1756,19 +1759,12 @@ class Document extends Settings
                 $value = $this->getVal('organization');
                 if (empty($value)) return $default;
                 $org = $this->DB->db->organizations->findOne(['_id' => DB::to_ObjectID($value)]);
-                if (empty($org)) return $value;
+                if (empty($org)) return $this->usecase === 'list' ? e($value) : $value;
                 if ($this->usecase == 'web') {
                     return '<a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '">' . $org['name'] . '</a>';
                 }
                 if ($this->usecase == 'list') {
-                    return '
-                        <a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '" class="module ">
-                            <h6 class="m-0">' . e($org['name']) . '</h6>
-                            <ul class="horizontal mb-0">
-                                <li> <i class="ph ph-map-pin-area"></i> ' . e($org['location']) . '</li>
-                                <li>' . Organization::getIcon($org['type'] ?? '') .  ' ' . ($org['type'] ?? '') . '</li>
-                            </ul>
-                        </a>';
+                    return Organization::renderCard($org);
                 }
                 return $org['name'];
             case "organization-location":
@@ -1785,14 +1781,7 @@ class Document extends Settings
                     $org = $this->DB->db->organizations->findOne(['_id' => DB::to_ObjectID($org_id)]);
                     if (empty($org)) continue;
                     if ($this->usecase == 'list') {
-                        $orgs[] = '
-                            <a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '" class="module ">
-                                <h6 class="m-0">' . e($org['name']) . '</h6>
-                                <ul class="horizontal mb-0">
-                                    <li> <i class="ph ph-map-pin-area"></i> ' . e($org['location']) . '</li>
-                                    <li>' . Organization::getIcon($org['type'] ?? '') .  ' ' . ($org['type'] ?? '') . '</li>
-                                </ul>
-                            </a>';
+                        $orgs[] = Organization::renderCard($org);
                     } elseif ($this->usecase == 'web') {
                         $orgs[] = '<a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '">' . e($org['name']) . '</a>';
                     } else {
@@ -1837,11 +1826,12 @@ class Document extends Settings
             case "person-organization": // ["name", "organization"],
                 $person = $this->getVal('name');
                 $aff = $this->getVal('organization');
+                if ($this->usecase === 'list') $person = e($person);
                 if (empty($aff)) return $person;
                 $org = $this->DB->db->organizations->findOne(['_id' => DB::to_ObjectID($aff)]);
-                if (empty($org)) return $person . ', ' . $aff;
+                if (empty($org)) return $person . ', ' . ($this->usecase === 'list' ? e($aff) : $aff);
                 if ($this->usecase == 'web' || $this->usecase == 'list') {
-                    return $person . ', <a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '">' . $org['name'] . '</a>';
+                    return $person . ', <a href="' . ROOTPATH . '/organizations/view/' . e($org['_id']) . '">' . e($org['name']) . '</a>';
                 }
                 return $person . ', ' . $org['name'];
             case "publisher":; // ["publisher"],
@@ -1849,6 +1839,7 @@ class Document extends Settings
             case "pubmed": // ["pubmed"],
                 $val = $this->getVal('pubmed');
                 if ($val == $default || empty($val)) return $val;
+                $val = e($val);
                 return "<a target='_blank' href='https://pubmed.ncbi.nlm.nih.gov/$val'>$val</a>";
             case "pubtype": // ["pubtype"],
                 switch ($this->getVal('pubtype')) {
@@ -2062,7 +2053,9 @@ class Document extends Settings
             return Document::format_date($val);
         }
         if ($format == 'url' && !empty($val) && $val != '-') {
-            return "<a href='$val' target='_blank' class='link'>$val</a>";
+            $url = e($val);
+            if (!preg_match('~^(?:https?://[^/]+|mailto:|/(?!/)|\#)~i', $val)) return $url;
+            return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer" class="link">' . $url . '</a>';
         }
         return $val;
     }

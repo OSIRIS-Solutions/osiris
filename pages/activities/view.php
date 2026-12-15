@@ -1,6 +1,7 @@
     <?php
     require_once BASEPATH . '/php/RichText.php';
     $tags = $doc['tags'] ?? [];
+    $activityForm = $subtypeArr['fields'] ?? [];
 
     $departments = [];
     if (!empty($doc['units'])) {
@@ -288,6 +289,12 @@
                     <a onclick="navigate('general')" id="btn-general" class="btn active">
                         <?= t('common.overview') ?>
                     </a>
+
+                    <?php if ($activityForm) { ?>
+                        <a onclick="navigate('recorded-data')" id="btn-recorded-data" class="btn">
+                            <?= e(t('activities.recorded_data')) ?>
+                        </a>
+                    <?php } ?>
 
                     <?php if ($count_authors > 0) { ?>
                         <a onclick="navigate('coauthors')" id="btn-coauthors" class="btn">
@@ -1124,6 +1131,8 @@
                     </div>
                 </div>
             </section>
+
+            <?php if ($activityForm) include BASEPATH . '/pages/activities/recorded-data.php'; ?>
 
             <section id="coauthors" style="display:none" class="box tab-box">
                 <div class="content">

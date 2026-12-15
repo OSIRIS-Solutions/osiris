@@ -74,6 +74,19 @@ class Organization
         ]];
     }
 
+    public static function renderCard($organization): string
+    {
+        $type = $organization['type'] ?? '';
+        return '
+            <a href="' . ROOTPATH . '/organizations/view/' . rawurlencode((string) $organization['_id']) . '" class="module">
+                <h6 class="m-0">' . e(localized($organization['name'] ?? '')) . '</h6>
+                <ul class="horizontal mb-0">
+                    <li><i class="ph ph-map-pin-area"></i> ' . e($organization['location'] ?? '') . '</li>
+                    <li>' . self::getIcon($type) . ' ' . e($type) . '</li>
+                </ul>
+            </a>';
+    }
+
     public static function getIcon($ico, $cls = null)
     {
         $icons = [
