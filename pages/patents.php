@@ -18,17 +18,13 @@
 
 $user = $user ?? $_SESSION['username'];
 
-$filter = [
+$filter = $Settings->getActivityFilter([
     'subtype' => 'patents',
-];
+], $user);
 
 $patents = $osiris->activities->find($filter)->toArray();
 
-$all = $osiris->activities->count(
-    [
-        'subtype' => 'patents'
-    ]
-);
+$all = count($patents);
 
 $statuses = [
     'preparation' => t('common.in_preparation'),
@@ -58,9 +54,11 @@ if ($all > 0) {
     }
     ksort($years);
 
+    $today = strtotime('today');
     foreach ($patents as $patent) {
         $expiry = $patent['end_date'] ?? null;
-        if ($expiry && strtotime($expiry) >= time()) {
+        $expiryTimestamp = $expiry ? strtotime($expiry) : false;
+        if ($expiryTimestamp !== false && $expiryTimestamp >= $today) {
             $expiering_next[$expiry][] = $patent;
         }
     }

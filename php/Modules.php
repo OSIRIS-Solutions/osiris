@@ -650,7 +650,7 @@ class Modules
             "entities" => ['activities']
         ],
         "patent-published" => [
-            "fields" => ["patent-publication" => "2024-01-01"],
+            "fields" => ["patent-published" => "2024-01-01"],
             "name" => "Patent Publication Date",
             "name_de" => "Patentveröffentlichungsdatum",
             'label' => 'activities.patent_publication_date',
@@ -4134,7 +4134,7 @@ class Modules
             case "patent-published":
             ?>
                 <div class="data-module floating-form col-sm-<?= $width ?>" data-module="date">
-                    <input type="date" class="form-control" name="values[patent-published]" id="patent-published" <?= $labelClass ?> value="<?= $this->dateVal('start') ?>" placeholder="2026-12-15">
+                    <input type="date" class="form-control" name="values[patent-published]" id="patent-published" <?= $labelClass ?> value="<?= $this->val('patent-published') ?>" placeholder="2026-12-15">
                     <label class="<?= $labelClass ?>" for="patent-published"><?= e($label) ?></label>
                     <?= $this->render_help($help) ?>
                 </div>
