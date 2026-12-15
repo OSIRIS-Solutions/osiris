@@ -403,6 +403,54 @@
                 </div>
 
                 <div class="box padded">
+                    <h4 class="title" id="patents">
+                        <?= lang('Patents', 'Patente') ?>
+                    </h4>
+                    <div class="form-group">
+                        <label for="" class="label">
+                            <?= lang('Enable a module for analysing patents', 'Aktiviere ein Modul, das Patente analysieren kann') ?>
+                        </label>
+
+                        <p class="text-muted">
+                            <?= lang('The add-on requires an activity type called <kbd>patents</kbd> that has the following data fields: <code class="code">patent-status</code>, <code class="code">patent-published</code>, <code class="code">patent-number</code> and <code class="code">patent-ipc</code>.', 'Dieses Add-on benötigt einen Aktivitätstypen, dessen ID <kbd>patents</kbd> ist und der mindestens die folgenden Datenfelder hat: <code class="code">patent-status</code>, <code class="code">patent-published</code>, <code class="code">patent-number</code> und <code class="code">patent-ipc</code>.') ?>
+                        </p>
+                        <?php
+                        $patent = $Settings->featureEnabled('patents');
+
+                        $patent_available = $osiris->adminTypes->count(['id' => 'patents']);
+                        $patent_modules_available = $osiris->adminTypes->count(['$and' => [['id' => 'patents'], ['modules' => ['$in' => ['patent-status', 'patent-ipc', 'patent-number', 'patent-published']]]]]);
+
+                        if ($patent_available == 0) { ?>
+                            <p>
+                                <i class="ph ph-warning text-danger"></i>
+                                <?= lang('The activity type <kbd>patents</kbd> is not available. Please create it first.', 'Der Aktivitätstyp <kbd>patents</kbd> ist nicht verfügbar. Bitte erstelle ihn zuerst.') ?>
+                            </p>
+                        <?php } else if ($patent_modules_available == 0) { ?>
+                            <p>
+                                <i class="ph ph-warning text-danger"></i>
+                                <?= lang('The activity type <kbd>patents</kbd> does not have the required data fields. Please add them first.', 'Der Aktivitätstyp <kbd>patents</kbd> hat nicht die erforderlichen Datenfelder. Bitte füge sie zuerst hinzu.') ?>
+                            </p>
+                        <?php } else { ?>
+                            <p>
+                                <i class="ph ph-seal-check text-success"></i>
+                                <?= lang('The module is available and can be activated here.', 'Das Modul ist verfügbar und kann hier aktiviert werden.') ?>
+                            </p>
+
+                            <div class="custom-radio">
+                                <input type="radio" id="patents-true" value="1" name="features[patents]" <?= $patent ? 'checked' : '' ?>>
+                                <label for="patents-true"><?= lang('enabled', 'aktiviert') ?></label>
+                            </div>
+
+                            <div class="custom-radio">
+                                <input type="radio" id="patents-false" value="0" name="features[patents]" <?= $patent ? '' : 'checked' ?>>
+                                <label for="patents-false"><?= lang('disabled', 'deaktiviert') ?></label>
+                            </div>
+                        <?php } ?>
+                    </div>
+                </div>
+
+
+                <div class="box padded">
                     <h4 class="title" id="wordcloud">
                         <?= t('admin.word_clouds') ?>
                     </h4>

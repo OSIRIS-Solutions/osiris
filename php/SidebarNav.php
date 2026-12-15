@@ -341,6 +341,18 @@ class SidebarNav
                         'hasSearch' => false
                     ],
                     [
+                        'id' => 'patents',
+                        'label' => lang('Patents', 'Patente'),
+                        'icon' => 'vault',
+                        'url' => '/patents',
+                        'active' => ['^/patents($|/)'],
+                        'feature' => 'patents',
+                        'default' => false,
+                        'permission' => null,
+                        'favoritable' => true,
+                        'hasSearch' => false
+                    ],
+                    [
                         'id' => 'portal-public',
                         'label' => t('navigation.go_to_portal'),
                         'icon' => 'globe-hemisphere-west',
