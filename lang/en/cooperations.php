@@ -32,7 +32,6 @@ return [
     'extend_hint' => 'Current end date: {{end}}. Select a later end date.',
     'invalid_extension' => 'Please select an end date later than the current end. Open-ended cooperations cannot be extended.',
     'extended' => 'The cooperation has been extended.',
-    'follow_up' => 'Create follow-up cooperation',
     'predecessor' => 'Predecessor cooperation',
     'follow_ups' => 'Follow-up cooperations',
     'confidential_documents' => 'All cooperation documents are confidential and require permission to manage cooperation documents.',

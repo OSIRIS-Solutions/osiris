@@ -1584,6 +1584,7 @@ class Document extends Settings
             case "end-compact": // ["year", "month", "day"],
                 return $this->formatDate('end-compact', 'd.m.Y');
             case "date": // ["year", "month", "day"],
+            case "patent-published":
                 return Document::format_date($this->doc);
             case "date-range": // ["start", "end"],
                 return $this->fromToDate($this->getVal('start', $this->doc), $this->getVal('end', null));

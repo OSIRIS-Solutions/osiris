@@ -525,4 +525,5 @@ return [
     'volume' => 'Volume',
     'add_files' => 'Add files',
     'no_departments_assigned' => 'No departments assigned.',
+    'patents' => 'Patents',
 ];

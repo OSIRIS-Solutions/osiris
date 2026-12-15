@@ -1020,6 +1020,7 @@
                                 'bibliography' => t('activities.bibliography'),
                                 'locations' => t('activities.locations'),
                                 'events' => t('common.events'),
+                                'patents' => t('activities.patents'),
                                 'people' => t('activities.people_and_organizations'),
                                 'software' => t('activities.software'),
                                 'others' => t('activities.other_data')

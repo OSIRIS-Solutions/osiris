@@ -624,7 +624,7 @@ class Modules
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
-            "section" => "bibliography",
+            "section" => "patents",
             "entities" => ['activities']
         ],
         "patent-number" => [
@@ -638,7 +638,7 @@ class Modules
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
-            "section" => "key",
+            "section" => "patents",
             "entities" => ['activities']
         ],
         "patent-status" => [
@@ -652,11 +652,11 @@ class Modules
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
-            "section" => "key",
+            "section" => "patents",
             "entities" => ['activities']
         ],
         "patent-published" => [
-            "fields" => ["patent-publication" => ["2024-01-01", "2024-12-31"]],
+            "fields" => ["patent-publication" => "2024-01-01"],
             "name" => "Patent Publication Date",
             "name_de" => "Patentveröffentlichungsdatum",
             "label" => "Patent Publication Date",
@@ -666,7 +666,7 @@ class Modules
             "width" => 6,
             "portfolio" => true,
             "tags" => ['patent'],
-            "section" => "key",
+            "section" => "patents",
             "entities" => ['activities']
         ],
         "peer-reviewed" => [
@@ -4123,11 +4123,16 @@ class Modules
                     <?= $this->render_help($help) ?>
                 </div>
                 <script>
-                    function validate_ipc(patentipc){
-                        const regex = /^[A-H]\d{2}[A-Z]\s*\d{1,3}\/\d{2,4}$/i;
-                        return regex.test(event.target.value);
-                    }
-                    initListWidget($("#patent-ipc"), <?= json_encode($this->val('patent-ipc', [])) ?>, validate_ipc);
+                    // needed to remove this because it deleted existing values that were positively validated before
+                    // function validate_ipc(patentipc){
+                    //     const regex = /^[A-H]\d{2}[A-Z]\s*\d{1,3}\/\d{2,4}$/i;
+                    //     var valid = regex.test(event.target.value);
+                    //     if (!valid) {
+                    //         toastError(lang('Invalid IPC format, expected format is A00A&nbsp;0/0000', 'Ungültiges IPC-Format, erwartetes Format ist A00A&nbsp;0/0000'));
+                    //     }
+                    //     return valid;
+                    // }
+                    initListWidget($("#patent-ipc"), <?= json_encode($this->val('patent-ipc', [])) ?>);
                 </script>
             <?php
                 break;
@@ -4146,10 +4151,8 @@ class Modules
             case "patent-published":
             ?>
                 <div class="data-module floating-form col-sm-<?= $width ?>" data-module="date">
-                    <label class="<?= $labelClass ?> floating-title" for="patent-published"><?= $label ?></label>
-                    <div class="input-group">
-                        <input type="date" class="form-control" name="values[patent-published]" id="patent-published" <?= $labelClass ?> value="<?= $this->dateVal('start') ?>">
-                    </div>
+                    <input type="date" class="form-control" name="values[patent-published]" id="patent-published" <?= $labelClass ?> value="<?= $this->dateVal('start') ?>" placeholder="2026-12-15">
+                    <label class="<?= $labelClass ?>" for="patent-published"><?= $label ?></label>
                     <?= $this->render_help($help) ?>
                 </div>
             <?php
