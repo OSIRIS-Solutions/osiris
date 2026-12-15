@@ -11,7 +11,19 @@
         }
     }
     $abstract_fields = [];
-    $hidden_fields = ['authors', "editors", "supervisors", "semester-select", 'depts', 'projects', 'title', 'title-loc', 'event-select', 'persons', 'persons-role'];
+    $authorModules = ['authors', 'author-table', 'scientist', 'supervisor', 'supervisor-thesis', 'supervisor-thesis-details', 'editor', 'persons', 'persons-role'];
+    $hidden_fields = ['editors', 'supervisors', 'semester-select', 'depts', 'projects', 'title', 'title-loc', 'event-select', ...$authorModules];
+    $sectionLabels = [
+        'bibliography' => 'activities.bibliography',
+        'locations' => 'activities.locations',
+        'events' => 'common.events',
+        'patents' => 'activities.patents',
+        'people' => 'activities.people_and_organizations',
+        'funding' => 'projects.funding',
+        'software' => 'activities.software',
+        'links' => 'common.links',
+        'others' => 'activities.other_data',
+    ];
     $empty_fields = [];
     $sections = [];
     $Format->usecase = 'list';
@@ -31,10 +43,9 @@
                 }
             }
         } else {
-            $section = $Modules->all_modules[$field_id]['section'] ?? 'others';
+            $section = ($Modules->all_modules[$field_id]['section'] ?? '') ?: 'others';
         }
-        if (empty($section)) $section = 'others';
-        if (in_array($field_id, $hidden_fields)) continue;
+        $unlistedSection = !isset($sectionLabels[$section]) && !in_array($section, ['dates', 'key'], true);
 
         $name = $Modules->get_name($field_id);
         $field = [
@@ -61,11 +72,18 @@
         else :
             $field['value'] = $Format->get_field($field_id);
         endif;
+        if ($field_id === 'funding_program_select' && $field['value'] !== null && $field['value'] !== '' && $field['value'] !== '-') {
+            $field['value'] = e($Vocabulary->getValue('funding-program', $field['value'], $field['value']));
+        } elseif ($field_id === 'funding_program') {
+            $field['value'] = e($field['value']);
+        } elseif ($unlistedSection && $field['value'] !== null) {
+            $field['value'] = RichText::sanitize((string) $field['value']);
+        }
         if ($field['value'] === null || $field['value'] === '' || $field['value'] === '-') {
             $empty_fields[] = $name;
             continue;
         }
-        $sections[$section][] = $field;
+        $sections[$unlistedSection ? 'others' : $section][] = $field;
     }
     $author_keys = [
         "authors",
@@ -271,16 +289,16 @@
                         <?= t('common.overview') ?>
                     </a>
 
-                    <a onclick="navigate('citations')" id="btn-citations" class="btn">
-                        <?= t('activities.citation') ?>
-                    </a>
-
                     <?php if ($count_authors > 0) { ?>
                         <a onclick="navigate('coauthors')" id="btn-coauthors" class="btn">
                             <?= t('activities.contributors') ?>
                             <span class="index"><?= $count_authors ?></span>
                         </a>
                     <?php } ?>
+
+                    <a onclick="navigate('citations')" id="btn-citations" class="btn">
+                        <?= t('activities.citation') ?>
+                    </a>
 
                     <?php if ($guests_involved) { ?>
                         <a onclick="navigate('guests')" id="btn-guests" class="btn">
@@ -1024,19 +1042,9 @@
 
                         <?php
                         $Format->usecase = "list";
-                        foreach (
-                            [
-                                'bibliography' => t('activities.bibliography'),
-                                'locations' => t('activities.locations'),
-                                'events' => t('common.events'),
-                                'patents' => t('activities.patents'),
-                                'people' => t('activities.people_and_organizations'),
-                                'software' => t('activities.software'),
-                                'others' => t('activities.other_data')
-                            ] as $section => $section_label
-                        ) {
+                        foreach ($sectionLabels as $section => $labelKey) {
                             if (array_key_exists($section, $sections) && !empty($sections[$section])) { ?>
-                                <h4 class="table-title"><?= $section_label ?></h4>
+                                <h4 class="table-title"><?= e(t($labelKey)) ?></h4>
                                 <table class="table">
                                     <tbody>
                                         <?php foreach ($sections[$section] as $field) {
@@ -1168,7 +1176,6 @@
                                 ?>
                             </p>
                             <?php
-                            $authorModules = ['authors', 'author-table', 'scientist', 'supervisor', 'supervisor-thesis', 'supervisor-thesis-details', 'editor', 'persons', 'persons-role'];
                             $authorTypes = [];
                             foreach ($typeFields as $field_id => $props) {
                                 if (!in_array($field_id, $authorModules, true)) continue;
