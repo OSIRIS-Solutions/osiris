@@ -370,8 +370,6 @@ Bestehende Texte werden bei der **Sprachmigration** grundsätzlich als Englisch 
 
 Die **PHP-Abhängigkeiten** müssen beim Update anhand der mitgelieferten `composer.lock` aktualisiert werden; die neue SSO-Anbindung verwendet eine zusätzliche OpenID-Connect-Bibliothek.
 
-Die Draftphase ist nur vorbereitet. Historische Datenstände von Initiativenzuordnungen werden durch die Statistik nicht rekonstruiert. Die öffentlichen Portfolio-Ansichten sind unabhängig von den bereits vorhandenen API-Endpunkten zu ergänzen.
-
 ### Weitere technische und gestalterische Änderungen
 
 - Beim Öffnen der OSIRIS-Info im Admin-Bereich werden die hinterlegten Datenbankindizes angelegt beziehungsweise bestätigt. Die Prüfung ist außerdem über die Index-Migration erreichbar; die Indexdefinitionen werden für das neue Sprachdatenmodell noch überprüft.
