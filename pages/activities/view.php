@@ -436,7 +436,7 @@
                                             <?php if (count($doc[$role]) > 10): ?>
                                                 <li class="more-authors">
                                                     <a onclick="navigate('coauthors');">
-                                                        <?= t('activities.and_doc_more', replace: ['doc' => (count($doc[$role])-10)]); ?>
+                                                        <?= t('activities.and_doc_more', replace: ['doc' => (count($doc[$role]) - 10)]); ?>
                                                     </a>
                                                 </li>
                                             <?php endif; ?>
@@ -771,22 +771,31 @@
                                     </tr>
                                 <?php } ?>
 
+                                <?php if (isset($sections['dates'])) { ?>
+                                    <?php foreach ($sections['dates'] as $row) { ?>
+                                        <tr>
+                                            <td>
+                                                <span class="key"><?= $row['label'] ?? '' ?>: </span>
+                                                <?= $row['value'] ?? '' ?>
+                                            </td>
+                                        </tr>
+                                    <?php } ?>
 
-                                <tr>
-                                    <td>
-                                        <span class="key"><?= t('common.date') ?>: </span>
-                                        <?php if (!isset($doc['year']) || empty($doc['year']) || !isset($doc['month']) || empty($doc['month'])) { ?>
-                                            <div class="message danger">
-                                                <h3 class="title">
-                                                    <?= t('common.no_time_specified') ?>
-                                                </h3>
-                                                <?= t('common.this_activity_has_no_time_specified_please_add_at_least_month_and_year_to_t') ?>
-                                            </div>
-                                        <?php } else { ?>
+                                <?php } elseif (isset($doc['year']) && !empty($doc['year'])) { ?>
+                                    <tr>
+                                        <td>
+                                            <span class="key"><?= t('common.date') ?>: </span>
                                             <?= $Format->format_date($doc) ?>
-                                        <?php } ?>
-                                    </td>
-                                </tr>
+                                        </td>
+                                    </tr>
+                                <?php } else { ?>
+                                    <div class="message danger">
+                                        <h3 class="title">
+                                            <?= t('common.no_time_specified') ?>
+                                        </h3>
+                                        <?= t('common.this_activity_has_no_time_specified_please_add_at_least_month_and_year_to_t') ?>
+                                    </div>
+                                <?php } ?>
 
                                 <?php if ($doc['impact'] ?? false || (isset($openalex) && isset($openalex['cited_by_count'])) ?? false) { ?>
                                     <tr>
@@ -1159,7 +1168,7 @@
                                 ?>
                             </p>
                             <?php
-                            $authorModules = ['authors', 'author-table', 'scientist', 'supervisor', 'supervisor-thesis', 'supervisor-thesis-details','editor', 'persons', 'persons-role'];
+                            $authorModules = ['authors', 'author-table', 'scientist', 'supervisor', 'supervisor-thesis', 'supervisor-thesis-details', 'editor', 'persons', 'persons-role'];
                             $authorTypes = [];
                             foreach ($typeFields as $field_id => $props) {
                                 if (!in_array($field_id, $authorModules, true)) continue;
@@ -1323,7 +1332,7 @@
                                                                     <?php endforeach; ?>
                                                                 </div>
                                                             <?php endif; ?>
-                                                            
+
                                                             <?php if (!empty($author['academic_title'])): ?>
                                                                 <div>
                                                                     <span class="author-chip neutral" data-toggle="tooltip" data-title="<?= lang('Academic Title', 'Akademischer Titel') ?>">
@@ -1348,7 +1357,7 @@
                                                                 </div>
                                                             <?php endif; ?>
                                                         </div>
-                                                        
+
                                                         <?php if (!$hasUser && !$user_activity): ?>
                                                             <span class="claim-action">
                                                                 <div class="dropdown d-inline-block">
