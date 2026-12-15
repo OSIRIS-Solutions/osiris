@@ -14,6 +14,11 @@ class CustomFields
         return filter_var($field['localized'] ?? false, FILTER_VALIDATE_BOOLEAN) && in_array($field['format'] ?? '', ['string', 'text', 'text-format'], true);
     }
 
+    public static function preservesNumericStrings($field): bool
+    {
+        return in_array($field['format'] ?? null, ['string', 'text', 'text-format', 'list', 'str-list'], true);
+    }
+
     /** Stable field IDs remain usable in saved searches, independently of UI language. */
     public static function queryPaths($database): array
     {

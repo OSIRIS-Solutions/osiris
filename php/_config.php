@@ -55,25 +55,20 @@ function validateValues($values, $DB, ?string $entity = null, $old = [], $nested
     unset($values['last_authors']);
 
     require_once __DIR__ . '/CustomFields.php';
-    $localizedCustom = [];
-    $richTextCustom = [];
+    $customFields = [];
     foreach ($DB->db->adminFields->find() as $field) {
-        if (CustomFields::isLocalized($field)) $localizedCustom[$field['id']] = $field;
-        if (($field['format'] ?? '') === 'text-format') $richTextCustom[$field['id']] = true;
+        if (isset($field['id'])) $customFields[$field['id']] = $field;
     }
 
     foreach ($values as $key => $value) {
-        $numericAllowedForField = $numericAllowed;
-        $customFieldFormat = $DB->getCustomFieldFormat($key);
-        if (!empty($customFieldFormat) && in_array($customFieldFormat, ['string', 'text', 'text-format', 'list', 'str-list'])) {
-            $numericAllowedForField = false;
-        }
+        $customField = $customFields[$key] ?? [];
+        $isRichText = ($customField['format'] ?? '') === 'text-format';
+        $numericAllowedForField = $numericAllowed && !CustomFields::preservesNumericStrings($customField);
 
-
-        if (isset($localizedCustom[$key])) {
+        if (CustomFields::isLocalized($customField)) {
             $translations = is_array($value) ? $value : ['en' => (string) ($value ?? '')];
-            $values[$key] = normalizeLocalizedValues($translations, false, $localizedCustom[$key]['format'] === 'text-format');
-        } else if ((isset($richTextCustom[$key]) || in_array($key, ['abstract', 'abstract_de', 'description', 'description_de'], true)) && is_string($value)) {
+            $values[$key] = normalizeLocalizedValues($translations, false, $isRichText);
+        } else if (($isRichText || in_array($key, ['abstract', 'abstract_de', 'description', 'description_de'], true)) && is_string($value)) {
             $values[$key] = RichText::sanitize($value);
         } else if (in_array($key, ['title', 'name', 'subtitle', 'abstract', 'description'], true) && is_array($value)) {
             require_once __DIR__ . '/LocalizedFields.php';
