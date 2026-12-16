@@ -15,6 +15,8 @@
  * @author		Julia Koblitz <julia.koblitz@osiris-solutions.de>
  * @license     MIT
  */
+
+global $Settings, $osiris;
 ?>
 <style>
     .table td.description {
@@ -406,7 +408,7 @@
                     <h4 class="title" id="patents">
                         <?= lang('Patents', 'Patente') ?>
                     </h4>
-                    <?= badgeBeta() ?>
+                    <?php badgeBeta(); ?>
                     <div class="form-group">
                         <label for="" class="label">
                             <?= lang('Enable a module for analysing patents', 'Aktiviere ein Modul, das Patente analysieren kann') ?>
@@ -520,7 +522,7 @@
                     <h4>
                         <?= t('admin.ida_integration') ?>
                     </h4>
-                    <?= badgeDeprecated() ?>
+                    <?php badgeDeprecated(); ?>
                     <p class="description">
                         <?= t('admin.ida_is_an_information_system_for_data_collection_and_evaluation_used_by_the') ?>
                     </p>
@@ -575,7 +577,7 @@
                     <h4 class="title" id="altmetrics">
                         <?= t('admin.altmetrics') ?>
                     </h4>
-                    <?= badgeBeta() ?>
+                    <?php badgeBeta(); ?>
                     <p class="description">
                         <?= t('admin.altmetrics_are_alternative_metrics_that_measure_the_attention_and_impact_of') ?>
                         <br>
@@ -596,7 +598,7 @@
                         <?= t('common.research_spectrum') ?>
                     </h4>
 
-                    <?= badgeBeta() ?>
+                    <?php badgeBeta(); ?>
 
                     <p class="description">
                         <?= t('admin.the_research_spectrum_is_based_on_openalex_topics_and_provides_a_visual_rep') ?>
@@ -648,7 +650,7 @@
                         <?= t('admin.guest_forms') ?>
                     </h4>
 
-                    <?= badgeBeta() ?>
+                    <?php badgeBeta(); ?>
 
                     <div class="form-group mt-10">
                         <label for="" class="label">

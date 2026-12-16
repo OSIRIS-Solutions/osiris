@@ -16,6 +16,8 @@
  * @license     MIT
  */
 
+global $osiris, $Settings;
+
 $user = $user ?? $_SESSION['username'];
 
 $filter = $Settings->getActivityFilter([
