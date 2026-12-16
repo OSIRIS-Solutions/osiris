@@ -9,7 +9,7 @@
  * @link /patents
  *
  * @package OSIRIS
- * @since 2.x.x
+ * @since 3.0.0
  * 
  * @copyright	Copyright (c) 2026 Julia Koblitz, OSIRIS Solutions GmbH
  * @author		Julia Koblitz <julia.koblitz@osiris-solutions.de>
