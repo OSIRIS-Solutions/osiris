@@ -66,16 +66,11 @@ if ($all > 0) {
 }
 ?>
 
-<h1>
-    <i class="ph-duotone ph-table"></i>
-    <?= t('reports.pivot_tables_and_charts') ?>
-    <small class="badge danger float-right"><i class="ph ph-warning"></i> BETA</small>
-</h1>
-
 <div class="container">
     <h1>
         <i class="ph-duotone ph-airplane"></i>
         <?= e(t('activities.patents')) ?>
+        <small class="badge danger float-right"><i class="ph ph-warning"></i> BETA</small>
     </h1>
 
     <div class="btn-toolbar">
