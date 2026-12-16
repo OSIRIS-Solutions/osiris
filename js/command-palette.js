@@ -308,7 +308,7 @@
     const item = state.visibleItems[state.selectedIndex];
     if (!item || !item.url) return;
 
-    window.location.href = item.url;
+    window.location.href = ROOTPATH + item.url;
   }
 
   /* ----------------------------
