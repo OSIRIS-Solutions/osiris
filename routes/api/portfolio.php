@@ -2915,6 +2915,7 @@ Route::get('/portfolio/infrastructures', function () {
         'projection' => [
             'id' => 1,
             '_id' => 0,
+            'osiris_id' => ['$toString' => '$_id'],
             'name' => 1,
             'name_de' => 1,
             'subtitle' => 1,
