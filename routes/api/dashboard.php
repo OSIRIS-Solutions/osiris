@@ -37,7 +37,7 @@ Route::get('/api/dashboard/timeline', function () {
             $filter['projects'] = $mongo_id;
         }
     }
-    if (isset($filter['initiatives'])) {
+    if (isset($filter['initiatives']) || isset($filter['objectives'])) {
         if (!$Settings->featureEnabled('initiatives')
             || (!$Settings->hasPermission('initiatives.view') && !$Settings->hasPermission('initiatives.edit'))) {
             echo return_permission_denied();
@@ -803,18 +803,19 @@ Route::get('/api/dashboard/wordcloud', function () {
     if (isset($_GET['type'])) {
         $filter['type'] = $_GET['type'];
     }
-    if (isset($_GET['initiative'])) {
+    if (isset($_GET['initiative']) || isset($_GET['objective'])) {
+        $associationKey = isset($_GET['objective']) ? 'objective' : 'initiative';
         if (!$Settings->featureEnabled('wordcloud') || !$Settings->featureEnabled('initiatives')
             || (!$Settings->hasPermission('initiatives.view') && !$Settings->hasPermission('initiatives.edit'))) {
             echo return_permission_denied();
             return;
         }
-        if (!is_string($_GET['initiative']) || !DB::is_ObjectID($_GET['initiative'])) {
+        if (!is_string($_GET[$associationKey]) || !DB::is_ObjectID($_GET[$associationKey])) {
             http_response_code(400);
             echo return_rest([], 0);
             return;
         }
-        $filter['initiatives'] = $_GET['initiative'];
+        $filter[$associationKey . 's'] = $_GET[$associationKey];
         $filter = $Settings->getActivityFilter($filter);
     } else if (isset($_GET['user'])) {
         $filter['rendered.users'] = $_GET['user'];

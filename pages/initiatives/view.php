@@ -120,7 +120,7 @@ $showWordcloud = $Settings->featureEnabled('wordcloud') && (!empty($linkedConten
         <section id="wordcloud" data-initiative-section="wordcloud" hidden>
             <h2><?= t('common.word_cloud') ?></h2>
             <p class="text-muted"><?= t('common.based_on_the_title_and_abstract_if_available_of_activities_in_osiris') ?></p>
-            <div id="wordcloud-chart" data-initiative-wordcloud="<?= e($id) ?>" style="max-width: 80rem"></div>
+            <div id="wordcloud-chart" data-initiative-wordcloud="<?= e($id) ?>" data-wordcloud-entity="initiative" style="max-width: 80rem"></div>
         </section>
     <?php endif; ?>
     <?php include BASEPATH . '/pages/initiatives/linked-content.php'; ?>

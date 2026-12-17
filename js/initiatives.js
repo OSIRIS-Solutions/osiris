@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!tabs.length) return;
     const activityTimeline = page.querySelector('[data-initiative-timeline]');
     const updateTimeline = () => timelineChart({
-        initiatives: activityTimeline.dataset.initiativeTimeline,
+        ...JSON.parse(activityTimeline.dataset.initiativeTimeline),
         type: { $ne: 'publication' }
     });
     if (activityTimeline) {
@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!section.hidden && section.dataset.initiativeSection === 'wordcloud' && !section.dataset.cloudInitialized) {
                 const chart = section.querySelector('[data-initiative-wordcloud]');
                 section.dataset.cloudInitialized = 'true';
-                wordcloud('#wordcloud-chart', { initiative: chart.dataset.initiativeWordcloud });
+                wordcloud('#wordcloud-chart', { [chart.dataset.wordcloudEntity]: chart.dataset.initiativeWordcloud });
             }
             if (!section.hidden && section.dataset.initiativeSection === 'activities' && activityTimeline && !section.dataset.timelineInitialized) {
                 section.dataset.timelineInitialized = 'true';

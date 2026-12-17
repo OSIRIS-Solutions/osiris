@@ -2,8 +2,8 @@
     if (!$linkedContents[$key]) continue;
 ?>
 <section class="initiative-section mt-20" data-initiative-section="<?= $key ?>" id="contents-<?= $key ?>" hidden>
-    <?php if ($key === 'activities' && isset($association['initiatives'])): ?>
-        <div class="box" data-initiative-timeline="<?= e($association['initiatives']) ?>">
+    <?php if ($key === 'activities'): ?>
+        <div class="box" data-initiative-timeline="<?= e(je($association)) ?>">
             <div class="content">
                 <div class="btn-toolbar justify-content-between">
                     <div id="event-selector"></div>
