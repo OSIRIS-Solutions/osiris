@@ -352,7 +352,7 @@ return [
     'add_to_calendar' => 'Zum Kalender hinzufügen',
     'add_contribution' => 'Beitrag hinzufügen',
     'you_can_now_approve_the_past_quarter' => 'Du kannst jetzt das vergangene Quartal freigeben',
-    'to_complete_the_quarterly_review_please_confirm_that_all_activities_from_th' => 'Für den Quartalsabschluss brauchen wir seine Bestätigung, dass alle Aktivitäten aus dem vergangenen Quartal erfasst und aktuell sind.',
+    'to_complete_the_quarterly_review_please_confirm_that_all_activities_from_th' => 'Für den Quartalsabschluss brauchen wir deine Bestätigung, dass alle Aktivitäten aus dem vergangenen Quartal erfasst und aktuell sind.',
     'review_approve' => 'Überprüfen & Freigeben',
     'manage_central_documents' => 'Zentrale Dokumente verwalten',
     'upload_document' => 'Dokument hochladen',
