@@ -14,6 +14,14 @@ if (!isset($argv[1])) {
     $cases = [
         ['name' => 'AD with no optional constants'],
         ['name' => 'AD default', 'openldap' => false],
+        ['name' => 'Enabled AD account', 'control' => '512', 'expires' => '0', 'active' => true],
+        ['name' => 'Disabled AD account', 'control' => '514', 'expires' => '0', 'active' => false],
+        ['name' => 'Expired AD account', 'control' => '512', 'expires' => '134444735990000000', 'active' => false],
+        ['name' => 'AD expiry boundary', 'control' => '512', 'expires' => '134444736000000000', 'active' => false],
+        ['name' => 'Future AD expiry', 'control' => '512', 'expires' => '134444736010000000', 'active' => true],
+        ['name' => 'AD never expires maximum', 'control' => '512', 'expires' => '9223372036854775807', 'active' => true],
+        ['name' => 'Disabled with future expiry', 'control' => '514', 'expires' => '134444736010000000', 'active' => false],
+        ['name' => 'OpenLDAP without AD attributes stays active', 'openldap' => true, 'control' => '514', 'expires' => '1', 'active' => true],
         ['name' => 'OpenLDAP default', 'openldap' => true],
         ['name' => 'OpenLDAP GUID override', 'openldap' => true, 'override' => ' GUID '],
         ['name' => 'AD GUID override', 'openldap' => false, 'override' => 'GUID'],
@@ -50,6 +58,9 @@ if (!isset($argv[1])) {
     echo 'LDAP unique-ID checks passed (' . count($cases) . " scenarios).\n";
     exit;
 }
+
+// Freeze the FILETIME boundary for reproducible expiration tests.
+function time() { return 1800000000; }
 
 // Namespace-local LDAP doubles also work when the real LDAP extension is loaded.
 function ldap_connect($uri)
@@ -156,6 +167,11 @@ $GLOBALS['ldap_record'] = [
     'objectguid' => hex2bin('00112233445566778899aabbccddeeff'),
     'guid' => $guid, 'employeenumber' => 'EMP-001',
 ];
+if (isset($case['control'])) {
+    $GLOBALS['ldap_record']['useraccountcontrol'] = $case['control'];
+    $GLOBALS['ldap_record']['accountexpires'] = $case['expires'];
+}
+$expectedActive = $case['active'] ?? true;
 $expected = match ($attribute) {
     'guid' => bin2hex($guid),
     'objectguid', 'entryuuid' => '00112233-4455-6677-8899-aabbccddeeff',
@@ -193,6 +209,8 @@ try {
     }
 
     $activity = $ldap->fetchUserActivity();
+    check($activity[0]['is_active'] === $expectedActive, 'Activity must respect disabled/expired AD status.');
+    check(in_array('accountexpires', $GLOBALS['last_requested_attributes'], true) === empty($case['openldap']), 'Request AD status attributes only for AD directories.');
     check($activity[0]['uniqueid'] === $expected, 'User activity did not normalize the ID.');
     check($activity[0]['displayname'] === 'Example', 'Bulk query must provide the preview display name.');
     json_encode(['uniqueid' => ['$nin' => array_column($activity, 'uniqueid')]], JSON_THROW_ON_ERROR);
@@ -206,6 +224,7 @@ try {
     check(!empty($case['missing']) || isset($filtered[0][$attribute]), 'Filtered result lost the unique ID.');
 
     $person = $ldap->newUser('example');
+    check($person['is_active'] === $expectedActive, 'Import must agree with activity status.');
     check($person['uniqueid'] === $expected, 'New profile ID differs from the activity ID.');
     $secondPerson = $ldap->newUser('example');
     check($secondPerson['uniqueid'] === $expected, 'Reused connection changed the profile ID.');
@@ -243,6 +262,31 @@ try {
         check($filter === ['username' => 'previous-login'], 'Matched profile username was not preserved.');
         check($update['$set']['uniqueid'] === $expected, 'Stored ID differs from the lookup ID.');
     }
+
+    // Missing, null, empty and whitespace-only mappings must never write activity.
+    foreach ([[], ['is_active' => null], ['is_active' => ''], ['is_active' => '  ']] as $mapping) {
+        $statusPersons = new Persons();
+        $statusPersons->matchUsername = true;
+        ob_start();
+        try {
+            $ldap->synchronizeAttributes(['mail' => 'mail'] + $mapping, (object) ['persons' => $statusPersons]);
+        } finally {
+            ob_end_clean();
+        }
+        check(count($statusPersons->updates) === 1, 'Unmapped activity must not prevent other attributes from synchronizing.');
+        check(!array_key_exists('is_active', $statusPersons->updates[0][1]['$set']), 'Unmapped activity must preserve either existing database status.');
+    }
+    $statusPersons = new Persons();
+    $statusPersons->matchUsername = true;
+    ob_start();
+    try {
+        $ldap->synchronizeAttributes(['mail' => 'mail', 'is_active' => 'useraccountcontrol'], (object) ['persons' => $statusPersons]);
+    } finally {
+        ob_end_clean();
+    }
+    // OpenLDAP requests a status attribute only when explicitly mapped; expiration is AD-specific here.
+    $expectedMappedActive = empty($case['openldap']) ? $expectedActive : (((int)($case['control'] ?? 0) & 2) === 0);
+    check($statusPersons->updates[0][1]['$set']['is_active'] === $expectedMappedActive, 'Mapped activity must respect account-control and requested AD expiration after subset filtering.');
 
     $groupsBeforeMissingUser = Groups::$instances;
     $missingUserLdap = new LDAPInterface();

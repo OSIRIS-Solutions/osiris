@@ -61,7 +61,7 @@ class LDAPInterface
 
         $this->attributes = array_values($this->keys);
         if (!$this->openldap) {
-            // read by fetchUserActivity() and newUser() to detect disabled/expired accounts
+            // Required to detect disabled and expired Active Directory accounts.
             array_push($this->attributes, 'useraccountcontrol', 'accountexpires');
         }
         $this->connect();
@@ -149,7 +149,11 @@ class LDAPInterface
 
         if (!empty($attributes)) {
             // Keep identity attributes available for matching existing profiles.
-            foreach ([$this->userkey, $this->uniqueid] as $identityAttribute) {
+            $requiredAttributes = [$this->userkey, $this->uniqueid];
+            if (!$this->openldap) {
+                array_push($requiredAttributes, 'useraccountcontrol', 'accountexpires');
+            }
+            foreach ($requiredAttributes as $identityAttribute) {
                 if (!in_array($identityAttribute, $attributes, true)) {
                     $attributes[] = $identityAttribute;
                 }
@@ -241,8 +245,8 @@ class LDAPInterface
             $res[] = [
                 'username' => $username,
                 'uniqueid' => $uniqueid,
-                'is_active' => $this->isActive($entry)
                 'displayname' => $entry[$this->keys['displayname']][0] ?? null,
+                'is_active' => $this->isActive($entry)
             ];
         }
 
@@ -382,7 +386,10 @@ class LDAPInterface
     public function synchronizeAttributes(array $ldapMappings, $osiris, $verbose = false)
     {
         $Groups = new Groups();
-        $users = $this->fetchUsers('(cn=*)', array_values($ldapMappings));
+        $attributes = array_values(array_filter(array_values($ldapMappings), static function ($attribute) {
+            return is_string($attribute) && trim($attribute) !== '';
+        }));
+        $users = $this->fetchUsers('(cn=*)', $attributes);
 
         if (!is_array($users)) {
             echo "Fehler beim Abrufen der Benutzer aus LDAP.";
@@ -418,6 +425,8 @@ class LDAPInterface
             $userData = [];
 
             foreach ($ldapMappings as $osirisKey => $ldapKey) {
+                // Activity is handled separately; an unmapped field must remain unchanged.
+                if ($osirisKey === 'is_active') continue;
                 if ($osirisKey === 'is_functional' || str_starts_with($osirisKey, 'is_functional.')) continue;
                 if (empty($ldapKey)) {
                     $userData[$osirisKey] = null;
@@ -538,16 +547,10 @@ class LDAPInterface
                 }
             }
 
-            if (isset($ldapMappings['is_active'])) {
-                $accountControl = isset($entry[$ldapMappings['is_active']][0]) ? (int)$entry[$ldapMappings['is_active']][0] : 0;
-                $userData['is_active'] = boolval(!($accountControl & 2)); // 2 entspricht ACCOUNTDISABLE
-                if ($userData['is_active']) {
-                    echo " (active)";
-                } else {
-                    echo " (inactive)";
-                }
-            } else {
-                $userData['is_active'] = true;
+            $activeAttribute = $ldapMappings['is_active'] ?? null;
+            if (is_string($activeAttribute) && trim($activeAttribute) !== '') {
+                $userData['is_active'] = $this->isActive($entry, strtolower(trim($activeAttribute)));
+                echo $userData['is_active'] ? " (active)" : " (inactive)";
             }
 
             if (!empty($userData['last'] ?? null)) {
@@ -576,17 +579,15 @@ class LDAPInterface
         return true;
     }
 
-        // Entries without the AD attributes (e.g. OpenLDAP) count as active.
-    private function isActive(array $entry): bool
+    // Entries without AD status attributes (e.g. OpenLDAP) count as active.
+    private function isActive(array $entry, string $accountControlAttribute = 'useraccountcontrol'): bool
     {
-        $accountControl = (int)($entry['useraccountcontrol'][0] ?? 0);
+        $accountControl = (int)($entry[$accountControlAttribute][0] ?? 0);
         $accountExpires = (int)($entry['accountexpires'][0] ?? 0);
-
-        $isDisabled = ($accountControl & 2) !== 0;
-        // FILETIME: 100ns intervals since 1601-01-01.
-        // 0 and the maximum signed 64-bit value mean "never".
-        $isExpired = $accountExpires > 0
-            && $accountExpires <= time() * 10000000 + 116444736000000000;
+        $isDisabled = ($accountControl & 2) !== 0; // ACCOUNTDISABLE
+        // FILETIME: 100ns intervals since 1601-01-01. Both 0 and the maximum
+        // signed 64-bit value mean "never" (the latter is always in the future).
+        $isExpired = $accountExpires > 0 && $accountExpires <= time() * 10000000 + 116444736000000000;
 
         return !$isDisabled && !$isExpired;
     }
