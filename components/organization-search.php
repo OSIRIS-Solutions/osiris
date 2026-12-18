@@ -31,6 +31,7 @@ $searchLabels = [
         </div>
     <?php endif; ?>
     <div class="d-flex flex-column" data-org-results></div>
+    <?php if (($orgSearch['mode'] ?? '') !== 'prefill'): ?>
     <p>
         <?php if ($Settings->hasPermission('organizations.edit')): ?>
             <?= t('forms.organization_not_found_add_new', replace: ['link' => new Html('<a href="' . ROOTPATH . '/organizations/new" target="_blank" rel="noopener noreferrer">' . e(t('forms.organization_not_found_add_new_link')) . '</a>')]) ?>
@@ -38,6 +39,7 @@ $searchLabels = [
             <?= t('forms.organization_not_found_contact', replace: ['link' => new Html('<a href="' . ROOTPATH . '/user/browse?permission=organizations.edit">' . e(t('forms.organization_not_found_contact_link')) . '</a>')]) ?>
         <?php endif; ?>
     </p>
+    <?php endif; ?>
 </div>
 <script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>" defer></script>
 <?php unset($orgSearch); ?>

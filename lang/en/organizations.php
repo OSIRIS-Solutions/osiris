@@ -1,5 +1,6 @@
 <?php
 return [
+    'ror_prefill_hint' => 'Search by name or ROR ID and select a result to fill in the form. You can edit the information before saving.',
     'select_organization' => 'Select organization',
     'searching' => 'Searching…',
     'already_selected' => 'This organization is already selected.',

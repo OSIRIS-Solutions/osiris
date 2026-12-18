@@ -1,5 +1,6 @@
 <?php
 return [
+    'ror_prefill_hint' => 'Suche nach einem Namen oder einer ROR-ID und wähle einen Treffer aus, um das Formular auszufüllen. Du kannst die Angaben vor dem Speichern anpassen.',
     'select_organization' => 'Organisation auswählen',
     'searching' => 'Suche läuft…',
     'already_selected' => 'Diese Organisation ist bereits ausgewählt.',

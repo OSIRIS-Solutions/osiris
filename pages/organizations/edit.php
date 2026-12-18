@@ -61,10 +61,18 @@ if (empty($form) || !isset($form['_id'])) {
     <form action="<?= $formaction ?>" method="post" class="form">
         <input type="hidden" name="redirect" value="<?= $url ?>">
 
+        <?php if (!isset($form['_id'])): ?>
+            <?php
+            $orgSearch = ['id' => 'organization-prefill', 'mode' => 'prefill', 'label' => t('organizations.search_in_ror')];
+            include BASEPATH . '/components/organization-search.php';
+            ?>
+            <p class="text-muted mt-0"><?= t('organizations.ror_prefill_hint') ?></p>
+        <?php endif; ?>
+
         <div class="form-group">
             <label for="ror">
                 <?= t('organizations.ror_id') ?>
-                <span class="badge kdsf">KDSF-B-15-1</span>
+                <!-- <span class="badge kdsf">KDSF-B-15-1</span> -->
             </label>
 
             <div class="input-group">
@@ -82,7 +90,7 @@ if (empty($form) || !isset($form['_id'])) {
         <div class="form-group">
             <label for="name" class="required">
                 <?= t('common.name_of_the_organisation') ?>
-                <span class="badge kdsf">KDSF-B-15-2</span>
+                <!-- <span class="badge kdsf">KDSF-B-15-2</span> -->
             </label>
             <input type="text" class="form-control" name="values[name]" id="name" required value="<?= $form['name'] ?? '' ?>">
         </div>
@@ -104,46 +112,43 @@ if (empty($form) || !isset($form['_id'])) {
         <div class="form-group">
             <label for="org-url"><?= t('organizations.url_of_the_organisation') ?></label>
             <input type="url" class="form-control" name="values[url]" id="org-url" value="<?= $form['url'] ?? '' ?>">
-         </div>
+        </div>
 
-        <!-- <div class="row row-eq-spacing"> -->
-        <div class="form-group">
-            <label for="type" class="required">
-                <?= t('organizations.type_of_organisation_from_ror') ?>
-            </label>
-            <select name="values[type]" id="type" class="form-control">
-                <option value="" disabled <?= sel('type', '') ?>><?= t('common.select_type') ?></option>
-                <!-- <option value="university" <?= sel('type', 'university') ?>><?= t('organizations.university') ?></option>
-                <option value="applied-sciences" <?= sel('type', 'applied-sciences') ?>><?= t('organizations.university_of_applied_sciences') ?></option>
-                <option value="research-institute" <?= sel('type', 'research-institute') ?>><?= t('organizations.research_institute') ?></option> -->
-                <option value="education" <?= sel('type', 'education') ?>><?= t('common.education') ?></option>
-                <option value="funder" <?= sel('type', 'funder') ?>><?= t('common.funder') ?></option>
-                <option value="healthcare" <?= sel('type', 'healthcare') ?>><?= t('common.healthcare') ?></option>
-                <option value="company" <?= sel('type', 'company') ?>><?= t('common.company') ?></option>
-                <option value="archive" <?= sel('type', 'archive') ?>><?= t('common.archive') ?></option>
-                <option value="nonprofit" <?= sel('type', 'nonprofit') ?>><?= t('common.non_profit') ?></option>
-                <option value="government" <?= sel('type', 'government') ?>><?= t('common.government') ?></option>
-                <option value="facility" <?= sel('type', 'facility') ?>><?= t('common.facility') ?></option>
-                <option value="other" <?= sel('type', 'other') ?>><?= t('common.other') ?></option>
-            </select>
+        <div class="row row-eq-spacing">
+            <!-- <div class="col-sm">
+                <label for="type_kdsf">
+                    <?= t('common.type_of_organisation') ?>
+                </label>
+                <select name="values[org_type]" id="org_type" class="form-control">
+                    <option value="" disabled <?= sel('org_type', '') ?>><?= t('common.select_type') ?></option>
+                    <option value="university" <?= sel('org_type', 'university') ?>><?= t('organizations.university') ?></option>
+                    <option value="applied-sciences" <?= sel('org_type', 'applied-sciences') ?>><?= t('organizations.university_of_applied_sciences') ?></option>
+                    <option value="research-institute" <?= sel('org_type', 'research-institute') ?>><?= t('organizations.research_institute') ?></option>
+                    <option value="funder" <?= sel('org_type', 'funder') ?>><?= t('common.funder') ?></option>
+                    <option value="healthcare" <?= sel('org_type', 'healthcare') ?>><?= t('common.healthcare') ?></option>
+                    <option value="company" <?= sel('org_type', 'company') ?>><?= t('organizations.company') ?></option>
+                    <option value="other" <?= sel('org_type', 'other') ?>><?= t('common.other') ?></option>
+                </select>
+            </div> -->
+            <div class="col-sm">
+                <label for="type">
+                    <?= t('organizations.type_of_organisation_from_ror') ?>
+                </label>
+                <select name="values[type]" id="type" class="form-control">
+                    <option value="" disabled <?= sel('type', '') ?>><?= t('common.select_type') ?></option>
+                    <option value="education" <?= sel('type', 'education') ?>><?= t('common.education') ?></option>
+                    <option value="funder" <?= sel('type', 'funder') ?>><?= t('common.funder') ?></option>
+                    <option value="healthcare" <?= sel('type', 'healthcare') ?>><?= t('common.healthcare') ?></option>
+                    <option value="company" <?= sel('type', 'company') ?>><?= t('common.company') ?></option>
+                    <option value="archive" <?= sel('type', 'archive') ?>><?= t('common.archive') ?></option>
+                    <option value="nonprofit" <?= sel('type', 'nonprofit') ?>><?= t('common.non_profit') ?></option>
+                    <option value="government" <?= sel('type', 'government') ?>><?= t('common.government') ?></option>
+                    <option value="facility" <?= sel('type', 'facility') ?>><?= t('common.facility') ?></option>
+                    <option value="other" <?= sel('type', 'other') ?>><?= t('common.other') ?></option>
+                </select>
+            </div>
         </div>
-        <!-- <div class="col-sm">
-            <label for="type_kdsf" class="required">
-                <?= t('common.type_of_organisation') ?>
-                <span class="badge kdsf">KDSF-B-15-4</span>
-            </label>
-            <select name="values[type_kdsf]" id="type_kdsf" class="form-control">
-                <option value="" disabled <?= sel('type_kdsf', '') ?>><?= t('common.select_type') ?></option>
-                <option value="university" <?= sel('type_kdsf', 'university') ?>><?= t('organizations.university') ?></option>
-                <option value="applied-sciences" <?= sel('type_kdsf', 'applied-sciences') ?>><?= t('organizations.university_of_applied_sciences') ?></option>
-                <option value="research-institute" <?= sel('type_kdsf', 'research-institute') ?>><?= t('organizations.research_institute') ?></option>
-                 <option value="funder" <?= sel('type_kdsf', 'funder') ?>><?= t('common.funder') ?></option>
-                <option value="healthcare" <?= sel('type_kdsf', 'healthcare') ?>><?= t('common.healthcare') ?></option>
-                <option value="company" <?= sel('type_kdsf', 'company') ?>><?= t('organizations.company') ?></option>
-                <option value="other" <?= sel('type_kdsf', 'other') ?>><?= t('common.other') ?></option>
-            </select>
-        </div>
-        </div> -->
+
 
 
 
@@ -162,7 +167,7 @@ if (empty($form) || !isset($form['_id'])) {
             <div class="col-sm">
                 <label for="country">
                     <?= t('common.country') ?>
-                    <span class="badge kdsf">KDSF-B-15-3</span>
+                    <!-- <span class="badge kdsf">KDSF-B-15-3</span> -->
                 </label>
                 <select name="values[country]" id="country" class="form-control">
                     <option value="" disabled <?= sel('country', '') ?>><?= t('common.select_country') ?></option>
@@ -204,9 +209,12 @@ if (empty($form) || !isset($form['_id'])) {
         <script src="<?= ROOTPATH ?>/js/list-widget.js?v=<?= OSIRIS_BUILD ?>"></script>
         <script src="<?= ROOTPATH ?>/js/organizations.js?v=<?= OSIRIS_BUILD ?>"></script>
         <script>
+            let organizationSynonyms;
             $(function() {
-                // Example init for this widget
-                initListWidget($("#list-widget"), <?= je($form['synonyms'] ?? []) ?>);
+                organizationSynonyms = initListWidget($("#list-widget"), <?= je($form['synonyms'] ?? []) ?>);
+                document.getElementById('organization-prefill')?.addEventListener('organization:selected', event => {
+                    fillOrganizationForm(event.detail);
+                });
             });
             $('#ror').on('change', function() {
                 const ror = $(this).val();
@@ -234,6 +242,15 @@ if (empty($form) || !isset($form['_id'])) {
 
             });
 
+            function fillOrganizationForm(org) {
+                for (const field of ['ror', 'name', 'type', 'location', 'country', 'lat', 'lng']) {
+                    $('#' + field).val(org[field] ?? '');
+                }
+                $('#org-url').val(org.url ?? '');
+                $('#list-widget .list-widget-item').remove();
+                (org.synonyms || []).forEach(value => organizationSynonyms.addItem(value));
+                $('#ror').trigger('change');
+            }
 
             function updateOrgByROR(ror) {
                 console.info('updateOrgByROR')
@@ -241,7 +258,7 @@ if (empty($form) || !isset($form['_id'])) {
                     toastError('Please provide a ROR ID')
                     return
                 }
-                var url = 'https://api.ror.org/v2/organizations/' + ror.trim()
+                var url = 'https://api.ror.org/v2/organizations/' + ror.trim().replace(/^https?:\/\/(?:www\.)?ror\.org\//i, '').replace(/\/$/, '')
                 $.ajax({
                     type: "GET",
                     url: url,
@@ -253,18 +270,7 @@ if (empty($form) || !isset($form['_id'])) {
                         $('.loader').removeClass('show')
                         var org = translateROR(response)
                         if (org.ror) {
-                            $('#name').val(org.name)
-                            $('#type').val(org.type)
-                            $('#location').val(org.location)
-                            $('#country').val(org.country)
-                            $('#lat').val(org.lat)
-                            $('#lng').val(org.lng)
-                            $('#org-url').val(org.url)
-                            // update synonyms list widget
-                            const synonyms = org.synonyms || []
-                            const listWidget = $('#list-widget')
-                            listWidget.find('.list-widget-item').remove()
-                            initListWidget(listWidget, synonyms)
+                            fillOrganizationForm(org)
                             toastSuccess('Organization information updated from ROR')
                         } else {
                             toastError('ROR ID not found')

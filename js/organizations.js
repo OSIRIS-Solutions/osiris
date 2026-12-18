@@ -25,6 +25,7 @@
         const query = root.querySelector('[data-org-query]');
         const results = root.querySelector('[data-org-results]');
         const status = root.querySelector('[data-org-status]');
+        const prefill = root.dataset.orgMode === 'prefill';
         let sequence = 0;
         let selecting = false;
         async function choose(org, imported = false) {
@@ -32,7 +33,7 @@
             selecting = true;
             root.setAttribute('aria-busy', 'true');
             try {
-                const selected = imported ? await create(org) : normalize(org);
+                const selected = imported && !prefill ? await create(org) : normalize(org);
                 ++sequence;
                 if (!root.dispatchEvent(new CustomEvent('organization:selected', {bubbles: true, cancelable: true, detail: selected}))) return false;
                 results.replaceChildren(); query.value = ''; status.textContent = '';
@@ -50,11 +51,11 @@
                 const name = document.createElement('strong'); name.textContent = org.name;
                 const location = document.createElement('small'); location.className = 'd-block text-muted'; location.textContent = org.location || '';
                 button.append(name, location); button.setAttribute('aria-label', labels.select + ': ' + org.name);
-                button.disabled = imported && root.dataset.canCreate !== 'true';
+                button.disabled = imported && !prefill && root.dataset.canCreate !== 'true';
                 button.addEventListener('click', () => choose(org, imported)); results.append(button);
             });
         }
-        async function search(rorOnly = false) {
+        async function search(rorOnly = prefill) {
             const text = query.value.trim();
             if (!text) { status.textContent = labels.query; query.focus(); return; }
             const current = ++sequence;
