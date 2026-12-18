@@ -546,7 +546,8 @@ class DB
      */
     public function getPersonByUniqueID($uniqueid = null)
     {
-        if ($uniqueid === null) return array();
+        // Missing IDs must never match another account with an empty ID.
+        if (!is_string($uniqueid) || trim($uniqueid) === '') return array();
         $person = $this->db->persons->findOne(['uniqueid' => $uniqueid]);
         if (empty($person)) return array();
         $person['name'] = $person['first'] . " " . $person['last'];

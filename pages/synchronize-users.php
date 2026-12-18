@@ -107,6 +107,10 @@ if ($action === 'view') {
         $activeGuests[] = $ga['username'];
     }
 
+    // Release the session lock before the potentially slow LDAP query.
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     $users = getUsers();
     if (isset($users['msg'])) {
         echo "<div class='alert signal mb-10'>" . $users['msg'] . "</div>";
@@ -119,7 +123,10 @@ if ($action === 'view') {
     }
 
     $usernames = array_column($users, 'username');
-    $uniqueids = array_column($users, 'uniqueid');
+    // Empty IDs do not identify a person, including when detecting removed accounts.
+    $uniqueids = array_values(array_filter(array_column($users, 'uniqueid'), static function ($id) {
+        return is_string($id) && trim($id) !== '';
+    }));
 
     $removed = $osiris->persons->find(
         ['username' => ['$nin' => $usernames], 'uniqueid' => ['$nin' => $uniqueids], 'is_active' => ['$in' => [1, true, '1']]],
@@ -154,21 +161,21 @@ if ($action === 'view') {
         $exists = false;
         $dbactive = false;
 
-        // first: check if user is in database
-        if (!empty($uniqueid)) {
-            $USER = $DB->getPersonByUniqueID($uniqueid);
+        // Keep the logged-in $USER intact and reset the match for every person.
+        $existingUser = null;
+        if (is_string($uniqueid) && trim($uniqueid) !== '') {
+            $existingUser = $DB->getPersonByUniqueID($uniqueid);
         }
-        if (empty($USER)) {
-            $USER = $DB->getPerson($username);
+        if (empty($existingUser)) {
+            $existingUser = $DB->getPerson($username);
         }
-        if (!empty($USER)) {
-            if ($USER['is_active'])
+        if (!empty($existingUser)) {
+            if ($existingUser['is_active'])
                 $dbactive = 'active';
             $exists = true;
-            $name = $USER['displayname'];
+            $name = $existingUser['displayname'];
         } else {
-            $USER = newUser($username);
-            $name = $USER['displayname'] ?? $username;
+            $name = $user['displayname'] ?? $username;
         }
 
         // check if username is on the blacklist

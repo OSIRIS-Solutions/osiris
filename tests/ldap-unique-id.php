@@ -22,6 +22,11 @@ if (!isset($argv[1])) {
         ['name' => 'OpenLDAP custom text ID', 'openldap' => true, 'override' => 'employeeNumber'],
         ['name' => 'AD custom text ID', 'openldap' => false, 'override' => 'employeeNumber'],
         ['name' => 'Missing GUID stays missing', 'openldap' => true, 'override' => 'guid', 'missing' => true],
+        ['name' => 'Empty guid stays missing', 'openldap' => true, 'override' => 'guid', 'empty_id' => true],
+        ['name' => 'Empty objectguid stays missing', 'openldap' => false, 'override' => 'objectguid', 'empty_id' => true],
+        ['name' => 'Empty entryuuid stays missing', 'openldap' => true, 'override' => 'entryuuid', 'empty_id' => true],
+        ['name' => 'Empty employeenumber stays missing', 'openldap' => true, 'override' => 'employeenumber', 'empty_id' => true],
+        ['name' => 'Whitespace text ID stays missing', 'openldap' => true, 'override' => 'entryuuid', 'blank_id' => true],
         ['name' => 'Printable binary GUID is still hex encoded', 'openldap' => true, 'override' => 'guid', 'printable' => true],
         ['name' => 'Empty override retains OpenLDAP default', 'openldap' => true, 'override' => ''],
         ['name' => 'Whitespace override retains OpenLDAP default', 'openldap' => true, 'override' => '  '],
@@ -47,7 +52,11 @@ if (!isset($argv[1])) {
 }
 
 // Namespace-local LDAP doubles also work when the real LDAP extension is loaded.
-function ldap_connect($uri) { return (object) ['uri' => $uri]; }
+function ldap_connect($uri)
+{
+    $GLOBALS['ldap_connects'] = ($GLOBALS['ldap_connects'] ?? 0) + 1;
+    return (object) ['uri' => $uri];
+}
 function ldap_set_option($connection, $option, $value) { return true; }
 function ldap_bind($connection, $dn, $password) { return true; }
 function ldap_unbind($connection) { return true; }
@@ -67,6 +76,9 @@ function ldap_parse_result($connection, $result, &$code, &$dn, &$message, &$refe
 }
 function ldap_get_entries($connection, $result)
 {
+    if (!empty($GLOBALS['empty_search'])) {
+        return ['count' => 0];
+    }
     $entry = ['dn' => 'cn=example,o=example'];
     foreach ($result->attributes as $attribute) {
         $attribute = strtolower($attribute);
@@ -77,18 +89,29 @@ function ldap_get_entries($connection, $result)
     $entry['count'] = count($entry) - 1;
     return ['count' => 1, 0 => $entry];
 }
-class Groups {}
+class Groups
+{
+    public static int $instances = 0;
+    public function __construct() { self::$instances++; }
+}
 class Persons
 {
     public array $queries = [];
     public array $updates = [];
+    public bool $matchUsername = false;
     public function findOne($filter, $options = [])
     {
         json_encode($filter, JSON_THROW_ON_ERROR);
         if (class_exists('MongoDB\\Driver\\Query')) {
             new \MongoDB\Driver\Query($filter);
         }
+        if (array_key_exists('uniqueid', $filter)) {
+            check(is_string($filter['uniqueid']) && trim($filter['uniqueid']) !== '', 'Never query by an empty unique ID.');
+        }
         $this->queries[] = $filter;
+        if ($this->matchUsername && ($filter['username'] ?? null) === 'example') {
+            return ['username' => 'example'];
+        }
         if (array_key_exists('uniqueid', $filter)) {
             return ['username' => 'previous-login'];
         }
@@ -143,6 +166,11 @@ if (!empty($case['missing'])) {
     $expected = null;
 }
 
+if (!empty($case['empty_id']) || !empty($case['blank_id'])) {
+    $GLOBALS['ldap_record'][$attribute] = !empty($case['blank_id']) ? '  ' : '';
+    $expected = null;
+}
+
 $fixture = sys_get_temp_dir() . '/osiris-ldap-' . bin2hex(random_bytes(6));
 mkdir($fixture, 0700);
 $previousErrorLog = ini_set('error_log', $fixture . '/errors.log');
@@ -166,6 +194,7 @@ try {
 
     $activity = $ldap->fetchUserActivity();
     check($activity[0]['uniqueid'] === $expected, 'User activity did not normalize the ID.');
+    check($activity[0]['displayname'] === 'Example', 'Bulk query must provide the preview display name.');
     json_encode(['uniqueid' => ['$nin' => array_column($activity, 'uniqueid')]], JSON_THROW_ON_ERROR);
     if (class_exists('MongoDB\\Driver\\Query')) {
         new \MongoDB\Driver\Query(['uniqueid' => ['$nin' => array_column($activity, 'uniqueid')]]);
@@ -178,6 +207,10 @@ try {
 
     $person = $ldap->newUser('example');
     check($person['uniqueid'] === $expected, 'New profile ID differs from the activity ID.');
+    $secondPerson = $ldap->newUser('example');
+    check($secondPerson['uniqueid'] === $expected, 'Reused connection changed the profile ID.');
+    check(Groups::$instances === 1, 'Importing multiple profiles must reuse the group catalogue.');
+    check($GLOBALS['ldap_connects'] === 1, 'Importing multiple profiles must reuse the LDAP connection.');
     $_SESSION = [];
     $login = $ldap->login('example', 'synthetic-only');
     check($login['success'] && $login['uniqueid'] === $expected, 'Login ID differs from the activity ID.');
@@ -191,6 +224,18 @@ try {
     }
     if ($expected === null) {
         check($persons->updates === [], 'Missing identity must not produce an identity-based match.');
+        $persons->matchUsername = true;
+        ob_start();
+        try {
+            $ldap->synchronizeAttributes(['mail' => 'mail'], (object) ['persons' => $persons]);
+        } finally {
+            ob_end_clean();
+        }
+        check(count($persons->updates) === 1, 'An existing username must still synchronize without an ID.');
+        check($persons->updates[0][0] === ['username' => 'example'], 'Missing-ID updates must target only the matching username.');
+        foreach ($persons->queries as $query) {
+            check(!array_key_exists('uniqueid', $query), 'Missing-ID synchronization must not issue an identity lookup.');
+        }
     } else {
         check(count($persons->updates) === 1, 'Renamed profile was not matched by ID.');
         check(in_array(['uniqueid' => $expected], $persons->queries, true), 'Identity lookup differs from login/activity IDs.');
@@ -198,6 +243,13 @@ try {
         check($filter === ['username' => 'previous-login'], 'Matched profile username was not preserved.');
         check($update['$set']['uniqueid'] === $expected, 'Stored ID differs from the lookup ID.');
     }
+
+    $groupsBeforeMissingUser = Groups::$instances;
+    $missingUserLdap = new LDAPInterface();
+    $GLOBALS['empty_search'] = true;
+    check($missingUserLdap->newUser('missing') === null, 'Missing LDAP user must not create a profile.');
+    check(Groups::$instances === $groupsBeforeMissingUser, 'Missing users must not load a group catalogue.');
+    $GLOBALS['empty_search'] = false;
 
     $log = is_file($fixture . '/errors.log') ? file_get_contents($fixture . '/errors.log') : '';
     if (array_key_exists('override', $case) && !$validOverride) {

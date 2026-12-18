@@ -7,6 +7,7 @@ class LDAPInterface
 
     private $connection;
     private $bind;
+    private ?Groups $groups = null;
     private $openldap = false;
     private $userkey = 'samaccountname';
     private $uniqueid = 'objectguid';
@@ -247,6 +248,7 @@ class LDAPInterface
             $res[] = [
                 'username' => $username,
                 'uniqueid' => $uniqueid,
+                'displayname' => $entry[$this->keys['displayname']][0] ?? null,
                 'is_active' => $active
             ];
         }
@@ -336,13 +338,12 @@ class LDAPInterface
 
     public function newUser($username)
     {
-        $Groups = new Groups();
-
         $user = $this->fetchUser($username);
         if (empty($user) || $user['count'] == 0) {
             return null;
         }
 
+        $Groups = $this->groups ??= new Groups();
         $units = [];
         $person = [];
 
@@ -586,7 +587,7 @@ class LDAPInterface
     private function getUniqueId(array $entry): ?string
     {
         $value = $entry[$this->uniqueid][0] ?? null;
-        if (!is_string($value)) {
+        if (!is_string($value) || $value === '') {
             return null;
         }
         if ($this->uniqueid === 'objectguid') {
@@ -595,7 +596,7 @@ class LDAPInterface
         if ($this->uniqueid === 'guid') {
             return bin2hex($value);
         }
-        return $value;
+        return trim($value) === '' ? null : $value;
     }
 
     public function convertObjectGUID($bin)

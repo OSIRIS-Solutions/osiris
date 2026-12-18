@@ -367,6 +367,11 @@ Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
     include_once BASEPATH . "/php/_login.php";
     include BASEPATH . "/header.php";
 
+    // Authentication and header session updates are complete; do not hold the lock during the batch.
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+
     if (isset($_POST['inactivate'])) {
         $keep = [
             '_id',
@@ -423,14 +428,16 @@ Route::post('/(synchronize-users|admin/ldap-users)', function ($both) {
 
 
     if (isset($_POST['add'])) {
+        $LDAP = null;
         foreach ($_POST['add'] as $username) {
             // check if user exists
-            $USER = $DB->getPerson($username);
-            if (!empty($USER)) {
+            $existingUser = $DB->getPerson($username);
+            if (!empty($existingUser)) {
                 echo "<p><i class='ph ph-warning text-warning'></i> $username already exists.</p>";
                 continue;
             }
-            $new_user = newUser($username);
+            $LDAP ??= new LDAPInterface();
+            $new_user = $LDAP->newUser($username);
             if (empty($new_user)) {
                 echo "<p><i class='ph ph-warning text-danger'></i> $username did not exist.</p>";
                 continue;
