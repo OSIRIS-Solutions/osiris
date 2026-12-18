@@ -48,6 +48,16 @@ class LDAPInterface
             $this->uniqueid = 'entryuuid';
         }
 
+        if (defined('LDAP_UNIQUE_ID_ATTRIBUTE')) {
+            $uniqueIdAttribute = LDAP_UNIQUE_ID_ATTRIBUTE;
+            if (is_string($uniqueIdAttribute) && trim($uniqueIdAttribute) !== '') {
+                $this->uniqueid = strtolower(trim($uniqueIdAttribute));
+                $this->keys['uniqueid'] = $this->uniqueid;
+            } else {
+                error_log('OSIRIS LDAP: LDAP_UNIQUE_ID_ATTRIBUTE must be a non-empty string; using the default.');
+            }
+        }
+
         $this->attributes = array_values($this->keys);
         $this->connect();
     }
@@ -133,6 +143,12 @@ class LDAPInterface
         $cookie = '';
 
         if (!empty($attributes)) {
+            // Keep identity attributes available for matching existing profiles.
+            foreach ([$this->userkey, $this->uniqueid] as $identityAttribute) {
+                if (!in_array($identityAttribute, $attributes, true)) {
+                    $attributes[] = $identityAttribute;
+                }
+            }
             // add missing attributes to the attributes array
             foreach ($attributes as $key) {
                 if (!in_array($key, $this->attributes)) {
@@ -179,10 +195,6 @@ class LDAPInterface
                     continue;
                 }
                 if (!empty($attributes)) {
-                    if (!in_array($this->userkey, $attributes)) {
-                        // Add the user key to the attributes array
-                        $attributes[] = $this->userkey;
-                    }
                     $entry = array_filter($entry, function ($key) use ($attributes) {
                         // Filter out the keys that are not in the attributes array
                         return in_array($key, $attributes);
@@ -231,10 +243,7 @@ class LDAPInterface
             $active = !$isDisabled && !$isExpired;
 
             $username = $entry[$this->userkey][0] ?? null;
-            $uniqueid = $entry[$this->uniqueid][0] ?? null;
-            if ($this->uniqueid == 'objectguid') {
-                $uniqueid = $this->convertObjectGUID($uniqueid);
-            }
+            $uniqueid = $this->getUniqueId($entry);
             $res[] = [
                 'username' => $username,
                 'uniqueid' => $uniqueid,
@@ -285,10 +294,7 @@ class LDAPInterface
         $ldap_username = $result[$this->userkey][0];
         $ldap_first_name = $result['givenName'][0] ?? '';
         $ldap_last_name = $result['sn'][0] ?? '';
-        $ldap_uniqueid = $result[$this->uniqueid][0] ?? null;
-        if ($this->uniqueid == 'objectguid') {
-            $ldap_uniqueid = $this->convertObjectGUID($ldap_uniqueid);
-        }
+        $ldap_uniqueid = $this->getUniqueId($result);
         $return['uniqueid'] = $ldap_uniqueid;
 
         $bindIdentifier = null;
@@ -375,10 +381,7 @@ class LDAPInterface
         $person['created'] = date('Y-m-d');
         $person['roles'] = [];
 
-        $person['uniqueid'] = $user[$this->uniqueid][0] ?? null;
-        if ($this->uniqueid == 'objectguid') {
-            $person['uniqueid'] = $this->convertObjectGUID($person['uniqueid']);
-        }
+        $person['uniqueid'] = $this->getUniqueId($user);
 
         return $person;
     }
@@ -401,10 +404,7 @@ class LDAPInterface
             $user = $osiris->persons->findOne(['username' => $username], ['projection' => ['_id' => 1]]);
             if (empty($user)) {
                 // check if user already exists by uniqueid
-                $uniqueid = $entry[$this->uniqueid][0] ?? null;
-                if ($this->uniqueid == 'objectguid') {
-                    $uniqueid = $this->convertObjectGUID($uniqueid);
-                }
+                $uniqueid = $this->getUniqueId($entry);
                 if (!empty($uniqueid)) {
                     $user = $osiris->persons->findOne(['uniqueid' => $uniqueid], ['projection' => ['_id' => 1, 'username' => 1]]);
                 }
@@ -434,7 +434,7 @@ class LDAPInterface
             }
 
             // $userData['username'] = $username;
-            $userData['uniqueid'] = $entry[$this->uniqueid][0] ?? null;
+            $userData['uniqueid'] = $this->getUniqueId($entry);
             $userData['updated'] = date('Y-m-d');
 
             // update units
@@ -581,6 +581,21 @@ class LDAPInterface
         }
 
         return true;
+    }
+
+    private function getUniqueId(array $entry): ?string
+    {
+        $value = $entry[$this->uniqueid][0] ?? null;
+        if (!is_string($value)) {
+            return null;
+        }
+        if ($this->uniqueid === 'objectguid') {
+            return $this->convertObjectGUID($value);
+        }
+        if ($this->uniqueid === 'guid') {
+            return bin2hex($value);
+        }
+        return $value;
     }
 
     public function convertObjectGUID($bin)

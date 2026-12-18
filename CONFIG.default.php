@@ -42,6 +42,8 @@ define('USER_MANAGEMENT', 'AUTH');
 // define("LDAP_FILTER", "(&(objectClass=user)(samaccountname=*))");
 // define('OPEN_LDAP', false);
 // define('LDAP_BIND_METHOD', 'username'); // <-- 'dn' or 'username' or 'userPrincipalName'
+// Optional unique ID attribute override; GUID is converted from binary to hex text.
+// define('LDAP_UNIQUE_ID_ATTRIBUTE', 'GUID');
 
 // OAuth configuration: with USER_MANAGEMENT='AUTH', defining OAUTH enables
 // the additional SSO login. USER_MANAGEMENT='OAUTH' keeps standalone SSO.
