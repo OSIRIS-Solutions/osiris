@@ -60,6 +60,10 @@ class LDAPInterface
         }
 
         $this->attributes = array_values($this->keys);
+        if (!$this->openldap) {
+            // read by fetchUserActivity() and newUser() to detect disabled/expired accounts
+            array_push($this->attributes, 'useraccountcontrol', 'accountexpires');
+        }
         $this->connect();
     }
 
@@ -230,26 +234,15 @@ class LDAPInterface
             return null;
         }
 
-        $key_active = 'useraccountcontrol';
-        $key_expires = 'accountexpires';
-
         $res = array();
         foreach ($entries as $entry) {
-            $accountControl = isset($entry[$key_active][0]) ? (int)$entry[$key_active][0] : 0;
-            $accountExpires = isset($entry[$key_expires][0]) ? (int)$entry[$key_expires][0] : 0;
-
-            $isDisabled = ($accountControl & 2); // 2 = ACCOUNTDISABLE
-            $isExpired = ($accountExpires != 0 && $accountExpires <= time() * 10000000 + 116444736000000000);
-
-            $active = !$isDisabled && !$isExpired;
-
             $username = $entry[$this->userkey][0] ?? null;
             $uniqueid = $this->getUniqueId($entry);
             $res[] = [
                 'username' => $username,
                 'uniqueid' => $uniqueid,
+                'is_active' => $this->isActive($entry)
                 'displayname' => $entry[$this->keys['displayname']][0] ?? null,
-                'is_active' => $active
             ];
         }
 
@@ -376,8 +369,7 @@ class LDAPInterface
         $person['orcid'] = null;
         $person['formalname'] = $person['last'] . ', ' . $person['first'];
         $person['academic_title'] = null;
-        $accountControl = isset($user['useraccountcontrol'][0]) ? (int)$user['useraccountcontrol'][0] : 0;
-        $person['is_active'] = boolval(!($accountControl & 2)); // 2 entspricht ACCOUNTDISABLE
+        $person['is_active'] = $this->isActive($user);
 
         $person['created'] = date('Y-m-d');
         $person['roles'] = [];
@@ -582,6 +574,21 @@ class LDAPInterface
         }
 
         return true;
+    }
+
+        // Entries without the AD attributes (e.g. OpenLDAP) count as active.
+    private function isActive(array $entry): bool
+    {
+        $accountControl = (int)($entry['useraccountcontrol'][0] ?? 0);
+        $accountExpires = (int)($entry['accountexpires'][0] ?? 0);
+
+        $isDisabled = ($accountControl & 2) !== 0;
+        // FILETIME: 100ns intervals since 1601-01-01.
+        // 0 and the maximum signed 64-bit value mean "never".
+        $isExpired = $accountExpires > 0
+            && $accountExpires <= time() * 10000000 + 116444736000000000;
+
+        return !$isDisabled && !$isExpired;
     }
 
     private function getUniqueId(array $entry): ?string
