@@ -5,7 +5,7 @@ $collection = $collection ?? 'projects';
 $persons = $project['persons'] ?? array();
 $start = $project['start_date'] ?? '';
 $end = $project['end_date'] ?? '';
-$all_users = $osiris->persons->find(['username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
+$all_users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
 
 include_once BASEPATH . "/php/Vocabulary.php";
 $Vocabulary = new Vocabulary();
@@ -30,7 +30,7 @@ $user_in_project = false;
 
     <h1>
         <i class="ph-duotone ph-users-three"></i>
-        <?= lang('Manage project staff', 'Projektmitglieder verwalten') ?>
+        <?= t('projects.manage_project_staff') ?>
     </h1>
 
     <form action="<?= ROOTPATH ?>/crud/<?= $collection ?>/update-persons/<?= $id ?>" method="post">
@@ -40,33 +40,33 @@ $user_in_project = false;
                 <tr>
                     <th></th>
                     <th>
-                        <?= lang('Person', 'Person') ?><br>
+                        <?= t('common.person') ?><br>
                         <span class="badge kdsf m-0">
                             KDSF-B-2-15-A
                         </span>
                     </th>
                     <th>
-                        <?= lang('Role', 'Rolle') ?><br>
+                        <?= t('common.role') ?><br>
                         <span class="badge kdsf m-0">
                             KDSF-B-2-15-B
                         </span>
                     </th>
                     <?php if ($collection == 'projects') { ?>
                         <th>
-                            <?= lang('Start', 'Start') ?><br>
+                            <?= t('common.start') ?><br>
                             <span class="badge kdsf m-0">
                                 KDSF-B-2-15-C
                             </span>
                         </th>
                         <th>
-                            <?= lang('End', 'Ende') ?><br>
+                            <?= t('common.end') ?><br>
                             <span class="badge kdsf m-0">
                                 KDSF-B-2-15-D
                             </span>
                         </th>
                     <?php } ?>
                     <th>
-                        <?= lang('Units', 'Einheiten') ?>
+                        <?= t('common.units') ?>
                     </th>
                     <th></th>
                 </tr>
@@ -115,7 +115,7 @@ $user_in_project = false;
                                     $unit_id = $unit['unit'];
                                     $in_past = isset($unit['end']) && date('Y-m-d') > $unit['end'];
                                     $group = $Groups->getGroup($unit_id);
-                                    $unit['name'] = lang($group['name'] ?? 'Unit not found', $group['name_de'] ?? null);
+                                    $unit['name'] = localized($group['name'] ?? 'Unit not found');
                             ?>
                                     <div class="custom-checkbox mb-5 <?= $in_past ? 'text-muted' : '' ?>">
                                         <input type="checkbox"
@@ -155,11 +155,11 @@ $user_in_project = false;
                                     <?php } ?>
                                 </select>
                                 <div class="input-group-append">
-                                    <button class="btn" type="button" onclick="addProjectRow()"><i class="ph ph-user-plus"></i> <?= lang('Add person', 'Person hinzufügen') ?></button>
+                                    <button class="btn" type="button" onclick="addProjectRow()"><i class="ph ph-user-plus"></i> <?= t('common.add_person') ?></button>
                                 </div>
                             </div>
                             <?php if (!$user_in_project) { ?>
-                                <button class="btn primary" id="self-add-btn" type="button" onclick="addProjectRow(true)"><i class="ph ph-user-plus"></i> <?= lang('Add yourself to the project', 'Füge dich selbst zum Projekt hinzu') ?></button>
+                                <button class="btn primary" id="self-add-btn" type="button" onclick="addProjectRow(true)"><i class="ph ph-user-plus"></i> <?= t('projects.add_yourself_to_the_project') ?></button>
                             <?php } ?>
                         </div>
                     </td>
@@ -170,7 +170,7 @@ $user_in_project = false;
 
         <button class="btn primary mt-20">
             <i class="ph ph-check"></i>
-            <?= lang('Submit', 'Bestätigen') ?>
+            <?= t('action.submit') ?>
         </button>
     </form>
 </div>
@@ -191,7 +191,7 @@ $user_in_project = false;
         const personSelect = $('#person-select');
         const username = self_add ? '<?= $_SESSION['username'] ?>' : personSelect.val();
         if (!username) {
-            toastError('<?= lang('Please select a person', 'Bitte wähle eine Person aus') ?>');
+            toastError('<?= t('common.please_select_a_person') ?>');
             return;
         }
 
@@ -246,7 +246,7 @@ $user_in_project = false;
                 personSelect.find(`option[value="${username}"]`).remove();
             }
         }).fail(function() {
-            toastError('<?= lang('Failed to fetch user data', 'Fehler beim Abrufen der Nutzerdaten') ?>');
+            toastError('<?= t('projects.failed_to_fetch_user_data') ?>');
         });
     }
 

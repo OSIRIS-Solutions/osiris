@@ -61,10 +61,10 @@ $all = $osiris->activities->count(
 );
 
 $statuses = [
-    'preparation' => lang('In Preparation', 'In Vorbereitung'),
-    'in-progress' => lang('In Progress', 'Laufend'),
-    'completed' => lang('Completed', 'Abgeschlossen'),
-    'aborted' => lang('Cancelled', 'Abgebrochen'),
+    'preparation' => t('common.in_preparation'),
+    'in-progress' => t('common.in_progress'),
+    'completed' => t('common.completed'),
+    'aborted' => t('common.cancelled'),
 ];
 
 
@@ -223,7 +223,7 @@ foreach ($countries as $iso => $data) {
     <div class="btn-toolbar">
         <a class="btn" href="<?= ROOTPATH ?>/add-activity?type=travel">
             <i class="ph ph-plus-circle"></i>
-            <?= lang('Add trip', 'Reise hinzufügen') ?>
+            <?= t('common.add_trip') ?>
         </a>
     </div>
 
@@ -231,27 +231,27 @@ foreach ($countries as $iso => $data) {
     <!-- UI-Änderung -->
     <div class="alert signal">
         <i class="ph ph-warning text-signal"></i>
-        <?= lang('Select a year to see all research trips.', 'Wähle ein Jahr, um alle Forschungsreisen anzuzeigen.') ?>
+        <?= t('common.select_a_year_to_see_all_research_trips') ?>
 
 
         <form method="get" class="d-flex align-items-baseline mt-10" style="grid-gap: 1rem;">
-            <h6 class="mb-0 mt-5 w-200"><?= lang('Select year', 'Jahr auswählen') ?>:</h6>
+            <h6 class="mb-0 mt-5 w-200"><?= t('common.select_year') ?>:</h6>
             <input type="number" name="year" class="form-control" value="<?= $year ?>" min="2000" max="<?= CURRENTYEAR + 1 ?>" step="1" required>
-            <button class="btn signal filled" type="submit"><?= lang('Update', 'Ändern') ?></button>
+            <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
         </form>
     </div>
 
     <h3>
-        <?= lang('Research trips in', 'Forschungsreisen in') ?> <?= $year ?>
+        <?= t('common.research_trips_in') ?> <?= $year ?>
         <span class="badge signal ml-10">
             <?= count($trips) ?>
-            <?= lang('trips', 'Reisen') ?>
+            <?= t('common.trips') ?>
         </span>
     </h3>
 
     <div id="gantt-container" style="width: 100%; height: auto;">
         <div id="legend" class="text-center">
-            <b><?= lang('Legend', 'Legende') ?>:</b>
+            <b><?= t('common.legend') ?>:</b>
             <?php foreach ($statuses as $key => $label) { ?>
                 <span class="<?= $key ?>"><?= $label ?></span>
             <?php } ?>
@@ -264,12 +264,12 @@ foreach ($countries as $iso => $data) {
     <div id="statistics" class="days">
 
         <div class="pills">
-            <button class="btn active" onclick="showData(this,'days')"><?= lang('Days', 'Tage') ?></button>
-            <button class="btn" onclick="showData(this,'trips')"><?= lang('Trips', 'Reisen') ?></button>
-            <button class="btn" onclick="showData(this,'people')"><?= lang('People', 'Personen') ?></button>
+            <button class="btn active" onclick="showData(this,'days')"><?= t('common.days') ?></button>
+            <button class="btn" onclick="showData(this,'trips')"><?= t('common.trips_trips') ?></button>
+            <button class="btn" onclick="showData(this,'people')"><?= t('common.people') ?></button>
         </div>
 
-        <h4><?= lang('Countries', 'Länder') ?></h4>
+        <h4><?= t('common.countries') ?></h4>
 
         <div class="row row-eq-spacing">
             <div class="col-md">
@@ -279,7 +279,7 @@ foreach ($countries as $iso => $data) {
                 <table class="table">
                     <thead>
                         <tr>
-                            <th><?= lang('Country', 'Land') ?></th>
+                            <th><?= t('common.country') ?></th>
                             <?php foreach ($statuses as $key => $name) {
                                 $numbers[$key] = [
                                     'days' => 0,
@@ -313,7 +313,7 @@ foreach ($countries as $iso => $data) {
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td><?= lang('Sum', 'Summe') ?></td>
+                            <td><?= t('common.sum') ?></td>
                             <?php foreach ($statuses as $key => $name) {
                                 echo "<td class='$key'>";
                                 echo "<span class='days'>" . ($numbers[$key]['days'] ?? 0) . "</span>";
@@ -333,14 +333,14 @@ foreach ($countries as $iso => $data) {
         </div>
 
 
-        <h4><?= lang('People', 'Personen') ?></h4>
+        <h4><?= t('common.people') ?></h4>
         <?php
         $numbers = [];
         ?>
         <table class="table">
             <thead>
                 <tr>
-                    <th><?= lang('Person', 'Person') ?></th>
+                    <th><?= t('common.person') ?></th>
                     <?php foreach ($statuses as $key => $name) {
                         $numbers[$key] = [
                             'days' => 0,
@@ -369,7 +369,7 @@ foreach ($countries as $iso => $data) {
             </tbody>
             <tfoot>
                 <tr>
-                    <td><?= lang('Sum', 'Summe') ?></td>
+                    <td><?= t('common.sum') ?></td>
                     <?php foreach ($statuses as $key => $name) {
                         echo "<td class='$key'>";
                         echo "<span class='days'>" . ($numbers[$key]['days'] ?? 0) . "</span>";
@@ -421,7 +421,7 @@ foreach ($countries as $iso => $data) {
             </tbody>
             <tfoot>
                 <tr>
-                    <td><?= lang('Sum', 'Summe') ?></td>
+                    <td><?= t('common.sum') ?></td>
                     <?php foreach ($statuses as $key => $name) {
                         echo "<td class='$key'>";
                         echo "<span class='days'>" . ($numbers[$key]['days'] ?? 0) . "</span>";
@@ -486,19 +486,19 @@ $unique_number = count($uniques);
     function cat(status) {
         switch (status) {
             case 'preparation':
-                return lang('In Preparation', 'In Vorbereitung');
+                return <?= je(t('common.in_preparation')) ?>;
             case 'in-progress':
-                return lang('In Progress', 'Laufend');
+                return <?= je(t('common.in_progress')) ?>;
             case 'completed':
-                return lang('Completed', 'Abgeschlossen');
+                return lang('common.completed');
             case 'aborted':
-                return lang('Cancelled', 'Abgebrochen');
+                return <?= je(t('common.cancelled')) ?>;
             default:
-                return lang('Unknown', 'Unbekannt');
+                return lang('common.unknown');
         }
     }
 
-    const data = <?= json_encode($timelineData) ?>;
+    const data = <?= je($timelineData) ?>;
     const unique_number = <?= $unique_number ?? 1 ?>;
     const divSelector = '#gantt-container';
 
@@ -596,7 +596,7 @@ $unique_number = count($uniques);
         .attr("text-anchor", "middle")
         .attr("font-size", "1rem")
         .attr("fill", "var(--danger-color)")
-        .text(lang('today', 'heute'))
+        .text(<?= je(t('common.today')) ?>)
 
     function mouseover(d, i) {
         d3.select(this)
@@ -619,10 +619,10 @@ $unique_number = count($uniques);
                 return `
                 <h5 class="m-0 text-primary">${d.name ?? 'No country available'}</h5>
                 <b>${d.person ?? d.title}</b><br>
-                <b>${lang('Status', 'Status')}: </b>${cat(d.cat)}<br>
-                <b>${lang('Start date', 'Beginn')}: </b>${start.toLocaleDateString()}<br>
-                <b>${lang('End date', 'Ende')}: </b>${end.toLocaleDateString()}<br>
-                <b>${lang('Duration', 'Dauer')}: </b>${d.days} ${lang('days', 'Tage')}<br>
+                <b>${lang('common.status')}: </b>${cat(d.cat)}<br>
+                <b>${lang('common.start_date')}: </b>${start.toLocaleDateString()}<br>
+                <b>${lang('common.end_date')}: </b>${end.toLocaleDateString()}<br>
+                <b>${<?= je(t('common.duration')) ?>}: </b>${d.days} ${<?= je(t('common.days_trips')) ?>}<br>
                 `
             }
         });
@@ -670,7 +670,7 @@ $unique_number = count($uniques);
         // height: 400,
         // width: '100%',
     };
-    var collaboratorRows = <?= json_encode($mapData) ?>;
+    var collaboratorRows = <?= je($mapData) ?>;
     $(document).ready(function() {
         var z = unpack(collaboratorRows, 'days');
         var data = [{
@@ -686,7 +686,7 @@ $unique_number = count($uniques);
             ],
             colorbar: {
                 len: 0.5,
-                title: lang('Days', 'Tage'),
+                title: <?= je(t('common.days')) ?>,
                 autotic: false,
             },
             zmin: 0,
@@ -707,16 +707,16 @@ $unique_number = count($uniques);
         var label = '';
         switch (mode) {
             case 'days':
-                label = lang('Days', 'Tage');
+                label = <?= je(t('common.days')) ?>;
                 break;
             case 'people':
-                label = lang('People', 'Personen');
+                label = lang('common.people');
                 break;
             case 'trips':
-                label = lang('Trips', 'Reisen');
+                label = <?= je(t('common.trips_trips')) ?>;
                 break;
             default:
-                label = lang('Unknown', 'Unbekannt');
+                label = lang('common.unknown');
         }
         console.log(mode);
         Plotly.update("map", {

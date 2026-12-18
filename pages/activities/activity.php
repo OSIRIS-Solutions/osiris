@@ -18,6 +18,17 @@
 
 use chillerlan\QRCode\{QRCode, QROptions};
 
+require_once BASEPATH . '/php/RichText.php';
+
+// Use the current form fields for metadata and the separate person sections.
+$viewerRoles = DB::doc2Arr($USER['roles'] ?? []);
+$typeFields = array_filter($typeFields, fn($props) => empty($props['roles']) || in_array($props['roles'], $viewerRoles, true));
+$fields = array_keys($typeFields);
+
+$showCooperations = $Settings->featureEnabled('cooperations') && $Settings->hasPermission('cooperations.view');
+$legacyCooperations = $showCooperations ? ($cooperations ?? []) : [];
+$legacyNews = $Settings->featureEnabled('news', true) ? ($connected_news ?? []) : [];
+
 // User context
 $user_units = DB::doc2Arr($USER['units'] ?? []);
 if (!empty($user_units)) {
@@ -75,16 +86,13 @@ if ($edit_perm) {
         <?php if ($Settings->featureEnabled('projects') && !empty($projects)) { ?>
             <div class="alert success mb-20">
                 <h3 class="title">
-                    <?= lang('Projects connected', 'Projekte verknüpft') ?>
+                    <?= t('activities.projects_connected') ?>
                 </h3>
-                <?= lang(
-                    'This activity was automatically connected to projects based on funding numbers. You can add more projects or remove the existing ones.',
-                    'Diese Aktivität wurde automatisch anhand von Fördernummern mit Projekten verknüpft. Du kannst weitere Projekte hinzufügen oder die bestehenden entfernen.'
-                ) ?>
+                <?= t('activities.this_activity_was_automatically_connected_to_projects_based_on_funding_numb') ?>
                 <br>
                 <a href="#projects" class="btn success">
                     <i class="ph ph-tree-structure"></i>
-                    <?= lang('Projects', 'Projekte') ?>
+                    <?= t('common.projects') ?>
                 </a>
             </div>
         <?php } ?>
@@ -106,9 +114,9 @@ if ($edit_perm) {
 
     <div class="btn-toolbar">
         <?php if ($doc['locked'] ?? false) { ?>
-            <span class="badge danger cursor-default mr-10 border-danger" data-toggle="tooltip" data-title="<?= lang('This activity has been locked.', 'Diese Aktivität wurde gesperrt.') ?>">
+            <span class="badge danger cursor-default mr-10 border-danger" data-toggle="tooltip" data-title="<?= t('common.this_activity_has_been_locked') ?>">
                 <i class="ph ph-lock text-danger"></i>
-                <?= lang('Locked', 'Gesperrt') ?>
+                <?= t('common.locked') ?>
             </span>
         <?php } ?>
 
@@ -117,12 +125,12 @@ if ($edit_perm) {
                 <?php if ($doc['locked'] ?? false) { ?>
                     <button class="btn text-success border-success mr-10" type="submit">
                         <i class="ph ph-lock-open"></i>
-                        <?= lang('Unlock', 'Entsperren') ?>
+                        <?= t('common.unlock') ?>
                     </button>
                 <?php } else { ?>
                     <button class="btn text-danger border-danger mr-10" type="submit">
                         <i class="ph ph-lock"></i>
-                        <?= lang('Lock', 'Sperren') ?>
+                        <?= t('common.lock') ?>
                     </button>
                 <?php } ?>
             </form>
@@ -132,13 +140,13 @@ if ($edit_perm) {
             <?php if (($edit_perm) && (!$locked || $Settings->hasPermission('activities.edit-locked'))) { ?>
                 <a href="<?= ROOTPATH ?>/activities/edit/<?= $id ?>" class="btn primary outline">
                     <i class="ph ph-pencil-simple-line"></i>
-                    <?= lang('Edit', 'Bearbeiten') ?>
+                    <?= t('action.edit') ?>
                 </a>
             <?php } ?>
             <?php if (!in_array($doc['type'], ['publication'])) { ?>
                 <a href="<?= ROOTPATH ?>/activities/copy/<?= $id ?>" class="btn primary outline">
                     <i class="ph ph-copy"></i>
-                    <?= lang("Copy", "Kopie") ?>
+                    <?= t('common.copy') ?>
                 </a>
             <?php } ?>
             <?php if ($Settings->featureEnabled('tags')) { ?>
@@ -161,7 +169,7 @@ if ($edit_perm) {
                     <div class="content">
                         <button class="btn primary outline" onclick="addToCart(this, '<?= $id ?>')">
                             <i class="<?= (in_array($id, $cart)) ? 'ph ph-duotone ph-basket ph-basket-plus text-success' : 'ph ph-basket ph-basket-plus' ?>"></i>
-                            <?= lang('Collect', 'Sammeln') ?>
+                            <?= t('common.collect') ?>
                         </button>
                         <hr>
                         <form action="<?= ROOTPATH ?>/download" method="post">
@@ -170,21 +178,21 @@ if ($edit_perm) {
 
                             <div class="form-group">
 
-                                <?= lang('Highlight:', 'Hervorheben:') ?>
+                                <?= t('common.highlight') ?>
 
                                 <div class="custom-radio ml-10">
                                     <input type="radio" name="highlight" id="highlight-user" value="user" checked="checked">
-                                    <label for="highlight-user"><?= lang('Me', 'Mich') ?></label>
+                                    <label for="highlight-user"><?= t('common.me') ?></label>
                                 </div>
 
                                 <div class="custom-radio ml-10">
                                     <input type="radio" name="highlight" id="highlight-aoi" value="aoi">
-                                    <label for="highlight-aoi"><?= $Settings->get('affiliation') ?><?= lang(' Authors', '-Autoren') ?></label>
+                                    <label for="highlight-aoi"><?= $Settings->get('affiliation') ?><?= t('common.authors') ?></label>
                                 </div>
 
                                 <div class="custom-radio ml-10">
                                     <input type="radio" name="highlight" id="highlight-none" value="">
-                                    <label for="highlight-none"><?= lang('None', 'Nichts') ?></label>
+                                    <label for="highlight-none"><?= t('common.none_download') ?></label>
                                 </div>
 
                             </div>
@@ -192,7 +200,7 @@ if ($edit_perm) {
 
                             <div class="form-group">
 
-                                <?= lang('File format:', 'Dateiformat:') ?>
+                                <?= t('common.file_format') ?>
 
                                 <div class="custom-radio ml-10">
                                     <input type="radio" name="format" id="format-word" value="word" checked="checked">
@@ -214,19 +222,19 @@ if ($edit_perm) {
 
         <div class="dropdown">
             <button class="btn" data-toggle="dropdown" type="button" id="dropdown-1" aria-haspopup="true" aria-expanded="false">
-                <?= lang('More Actions', 'Weitere Aktionen') ?> <i class="ph ph-dots-three-outline ml-5" aria-hidden="true"></i>
+                <?= t('common.more_actions') ?> <i class="ph ph-dots-three-outline ml-5" aria-hidden="true"></i>
             </button>
             <div class="dropdown-menu" aria-labelledby="dropdown-1">
                 <!-- <h6 class="header">Header</h6> -->
                 <div class="content">
                     <a href="?view=new" class="btn block">
                         <i class="ph ph-lightning m-0"></i>
-                        <?= lang('Modern View', 'Moderne Ansicht') ?>
+                        <?= t('activities.modern_view') ?>
                     </a>
                     <?php if (!in_array($doc['type'], ['publication'])) { ?>
                         <a href="<?= ROOTPATH ?>/activities/copy/<?= $id ?>" class="btn block">
                             <i class="ph ph-copy"></i>
-                            <?= lang("Copy", "Kopie") ?>
+                            <?= t('common.copy') ?>
                         </a>
                     <?php } ?>
                 </div>
@@ -237,7 +245,7 @@ if ($edit_perm) {
         <?php if ($Settings->featureEnabled('portal')) { ?>
             <a class="btn primary outline ml-auto" href="<?= ROOTPATH ?>/preview/activity/<?= $id ?>">
                 <i class="ph ph-eye ph-fw"></i>
-                <?= lang('Preview', 'Vorschau') ?>
+                <?= t('common.preview') ?>
             </a>
         <?php } ?>
     </div>
@@ -294,13 +302,10 @@ if ($edit_perm) {
     ?>
             <div class="alert danger mb-20">
                 <h3 class="title">
-                    <?= lang('No authors or editors', 'Keine Autoren oder Herausgeber') ?>
+                    <?= t('common.no_authors_or_editors') ?>
                 </h3>
                 <p>
-                    <?= lang(
-                        'This activity has no authors or editors assigned. Please add at least one author or editor to this activity, otherwise it cannot be linked to persons.',
-                        'Diese Aktivität hat keine Autoren oder Herausgeber zugeordnet. Bitte füge mindestens einen Autor, Herausgeber oder Betreuenden zu dieser Aktivität hinzu, ansonsten lässt sie sich nicht mit Personen verknüpfen.'
-                    ) ?>
+                    <?= t('common.this_activity_has_no_authors_or_editors_assigned_please_add_at_least_one_au') ?>
                 </p>
             </div>
     <?php
@@ -318,13 +323,10 @@ if ($edit_perm) {
     ?>
         <div class="alert danger mb-20">
             <h3 class="title">
-                <?= lang('No time specified', 'Keine Zeitangabe') ?>
+                <?= t('common.no_time_specified') ?>
             </h3>
             <p>
-                <?= lang(
-                    'This activity has no time specified. Please add at least month and year to this activity, otherwise it cannot be properly assigned to a quarter and will be falsely sorted and shown.',
-                    'Diese Aktivität hat keine Zeitangabe. Bitte füge mindestens Monat und Jahr zu dieser Aktivität hinzu, ansonsten kann sie nicht richtig einem Quartal zugeordnet werden und wird falsch sortiert und angezeigt.'
-                ) ?>
+                <?= t('common.this_activity_has_no_time_specified_please_add_at_least_month_and_year_to_t') ?>
             </p>
         </div>
     <?php
@@ -342,7 +344,7 @@ if ($edit_perm) {
     <div class="d-flex">
 
         <div class="mr-10 badge bg-white">
-            <small><?= lang('Date', 'Datum') ?>: </small>
+            <small><?= t('common.date') ?>: </small>
             <br />
             <span class="badge"><?= $Format->format_date($doc) ?></span>
         </div>
@@ -353,57 +355,57 @@ if ($edit_perm) {
             <?php
 
             if ($doc['affiliated'] ?? true) { ?>
-                <div class="badge success" data-toggle="tooltip" data-title="<?= lang('At least on author of this activity has an affiliation with the institute.', 'Mindestens ein Autor dieser Aktivität ist mit dem Institut affiliiert.') ?>">
+                <div class="badge success" data-toggle="tooltip" data-title="<?= t('common.at_least_on_author_of_this_activity_has_an_affiliation_with_the_institute') ?>">
                     <!-- <i class="ph ph-handshake m-0"></i> -->
-                    <?= lang('Affiliated', 'Affiliiert') ?>
+                    <?= t('common.affiliated') ?>
                 </div>
             <?php } else { ?>
-                <div class="badge danger" data-toggle="tooltip" data-title="<?= lang('None of the authors has an affiliation to the Institute.', 'Keiner der Autoren ist mit dem Institut affiliiert.') ?>">
+                <div class="badge danger" data-toggle="tooltip" data-title="<?= t('common.none_of_the_authors_has_an_affiliation_to_the_institute') ?>">
                     <!-- <i class="ph ph-hand-x m-0"></i> -->
-                    <?= lang('Not affiliated', 'Nicht affiliiert') ?>
+                    <?= t('common.not_affiliated') ?>
                 </div>
             <?php } ?>
         </div>
 
         <!-- cooperative -->
         <div class="mr-10 badge bg-white">
-            <small><?= lang('Cooperation', 'Zusammenarbeit') ?>: </small>
+            <small><?= t('activities.cooperation') ?>: </small>
             <br />
             <?php
             switch ($doc['cooperative'] ?? '-') {
                 case 'individual': ?>
-                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= lang('Only one author', 'Nur ein Autor/eine Autorin') ?>">
-                        <?= lang('Individual', 'Einzelarbeit') ?>
+                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= t('common.only_one_author') ?>">
+                        <?= t('common.individual') ?>
                     </span>
                 <?php
                     break;
                 case 'departmental': ?>
-                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= lang('Authors from the same department of this institute', 'Autoren aus der gleichen Abteilung des Instituts') ?>">
-                        <?= lang('Departmental', 'Abteilungsübergreifend') ?>
+                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= t('activities.authors_from_the_same_department_of_this_institute') ?>">
+                        <?= t('activities.departmental_activity') ?>
                     </span>
                 <?php
                     break;
                 case 'institutional': ?>
-                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= lang('Authors from different departments but all from this institute', 'Autoren aus verschiedenen Abteilungen, aber alle vom Institut') ?>">
-                        <?= lang('Institutional', 'Institutionell') ?>
+                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= t('activities.authors_from_different_departments_but_all_from_this_institute') ?>">
+                        <?= t('common.institutional') ?>
                     </span>
                 <?php
                     break;
                 case 'contributing': ?>
-                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= lang('Authors from different institutes with us being middle authors', 'Autoren aus unterschiedlichen Instituten mit uns als Mittelautoren') ?>">
-                        <?= lang('Cooperative (Contributing)', 'Kooperativ (Beitragend)') ?>
+                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= t('activities.authors_from_different_institutes_with_us_being_middle_authors') ?>">
+                        <?= t('common.cooperative_contributing') ?>
                     </span>
                 <?php
                     break;
                 case 'leading': ?>
-                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= lang('Authors from different institutes with us being leading authors', 'Autoren aus unterschiedlichen Instituten mit uns als führenden Autoren') ?>">
-                        <?= lang('Cooperative (Leading)', 'Kooperativ (Führend)') ?>
+                    <span class="badge block primary" data-toggle="tooltip" data-title="<?= t('activities.authors_from_different_institutes_with_us_being_leading_authors') ?>">
+                        <?= t('common.cooperative_leading') ?>
                     </span>
                 <?php
                     break;
                 default: ?>
-                    <span class="badge block" data-toggle="tooltip" data-title="<?= lang('No author affiliated', 'Autor:innen sind nicht affiliiert') ?>">
-                        <?= lang('None', 'Keine') ?>
+                    <span class="badge block" data-toggle="tooltip" data-title="<?= t('common.no_author_affiliated') ?>">
+                        <?= t('common.none') ?>
                     </span>
             <?php
                     break;
@@ -421,7 +423,7 @@ if ($edit_perm) {
         <?php } ?>
         <?php if ($doc['quartile'] ?? false) { ?>
             <div class="mr-10 badge bg-white">
-                <small><?= lang('Quartile', 'Quartil') ?>: </small>
+                <small><?= t('common.quartile') ?>: </small>
                 <br />
                 <span class="quartile <?= $doc['quartile'] ?>"><?= $doc['quartile'] ?></span>
             </div>
@@ -431,21 +433,21 @@ if ($edit_perm) {
             $fetched_at = isset($openalex['fetched_at']) ? date('d.m.Y', strtotime($openalex['fetched_at'])) : '-';
         ?>
             <div class="mr-10 badge bg-white">
-                <small><?= lang('Citations', 'Zitationen') ?>: </small>
+                <small><?= t('common.citations') ?>: </small>
                 <br />
-                <span class="badge" data-toggle="tooltip" data-title="<?= lang('Last updated', 'Zuletzt aktualisiert') ?>: <?= $fetched_at ?>"><?= $openalex['cited_by_count'] ?></span>
+                <span class="badge" data-toggle="tooltip" data-title="<?= t('common.last_updated') ?>: <?= $fetched_at ?>"><?= $openalex['cited_by_count'] ?></span>
             </div>
         <?php } ?>
 
 
         <?php if (!empty($projects)) { ?>
             <div class="mr-10 badge bg-white">
-                <small><?= lang('Projects', 'Projekte') ?>: </small>
+                <small><?= t('common.projects') ?>: </small>
                 <br />
                 <a href="#projects" class="badge primary outline">
                     <i class="ph ph-tree-structure"></i>
                     <?= count($projects) ?>
-                    <?= lang('Projects', 'Projekte') ?>
+                    <?= t('common.projects') ?>
                 </a>
             </div>
         <?php } ?>
@@ -454,12 +456,12 @@ if ($edit_perm) {
             $doc['hide'] = $doc['hide'] ?? false;
         ?>
             <div class="mr-10 badge bg-white">
-                <small><?= lang('Online Visibility', 'Online-Sichtbarkeit') ?>: </small>
+                <small><?= t('common.online_visibility') ?>: </small>
                 <br />
                 <?php if (!in_array($doc['subtype'], $visible_subtypes)) { ?>
-                    <span class="badge warning" data-toggle="tooltip" data-title="<?= lang('This activity subtype is not visible on the portal due to general settings of your institute.', 'Dieser Aktivitätstyp ist aufgrund genereller Instituts-Einstellungen im Portal nicht sichtbar.') ?>">
+                    <span class="badge warning" data-toggle="tooltip" data-title="<?= t('activities.this_activity_subtype_is_not_visible_on_the_portal_due_to_general_settings') ?>">
                         <i class="ph ph-eye-slash m-0"></i>
-                        <?= lang('Activity type not visible', 'Aktivitätstyp nicht sichtbar') ?>
+                        <?= t('common.activity_type_not_visible') ?>
                     </span>
                 <?php } else if ($edit_perm) {
                     $highlighted_by = $osiris->persons->count(['highlighted' => strval($id), 'username' => ['$ne' => $_SESSION['username']]]);
@@ -467,12 +469,12 @@ if ($edit_perm) {
                     <div class="custom-switch d-inline-block">
                         <input type="checkbox" id="hide" <?= $doc['hide'] ? 'checked' : '' ?> name="values[hide]" onchange="hide()">
                         <label for="hide" id="hide-label">
-                            <?= $doc['hide'] ? lang('Hidden', 'Versteckt') :  lang('Visible', 'Sichtbar')  ?>
+                            <?= $doc['hide'] ? t('common.hidden') :  t('common.visible')  ?>
                         </label>
                     </div>
 
                     <?php if ($highlighted_by > 0) { ?>
-                        <span data-toggle="tooltip" data-title="<?= lang('This activity is highlighted by ' . $highlighted_by . ' other person(s).', 'Diese Aktivität wurde von ' . $highlighted_by . ' weiteren Person(en) hervorgehoben.') ?>"><i class="ph ph-star text-signal"></i></span>
+                        <span data-toggle="tooltip" data-title="<?= t('common.this_activity_is_highlighted_by_highlighted_by_other_person_s', replace: ['highlighted_by' => $highlighted_by]) ?>"><i class="ph ph-star text-signal"></i></span>
                     <?php } ?>
 
                     <script>
@@ -486,13 +488,13 @@ if ($edit_perm) {
                                 success: function(response) {
                                     var hide = $('#hide').prop('checked');
 
-                                    $('#hide-label').text(hide ? '<?= lang('Hidden', 'Versteckt') ?>' : '<?= lang('Visible', 'Sichtbar') ?>');
+                                    $('#hide-label').text(hide ? '<?= t('common.hidden') ?>' : '<?= t('common.visible') ?>');
                                     $('#highlight').prop('disabled', hide);
                                     if (hide) {
                                         $('#highlight').prop('checked', false);
-                                        $('#highlight-label').text('<?= lang('Normal', 'Normal') ?>');
+                                        $('#highlight-label').text('<?= t('common.normal') ?>');
                                     }
-                                    toastSuccess(lang('Visibility status changed', 'Sichtbarkeitsstatus geändert'))
+                                    toastSuccess(<?= je(t('activities.visibility_status_changed')) ?>)
                                 },
                                 error: function(response) {
                                     console.log(response);
@@ -504,14 +506,14 @@ if ($edit_perm) {
 
                 <?php } else { ?>
                     <?php if ($doc['hide']) { ?>
-                        <span class="badge danger" data-toggle="tooltip" data-title="<?= lang('This activity is hidden on the portal.', 'Diese Aktivität ist auf dem Portal versteckt.') ?>">
+                        <span class="badge danger" data-toggle="tooltip" data-title="<?= t('activities.this_activity_is_hidden_on_the_portal') ?>">
                             <i class="ph ph-eye-slash"></i>
-                            <?= lang('Hidden', 'Versteckt') ?>
+                            <?= t('common.hidden') ?>
                         </span>
                     <?php } else { ?>
-                        <span class="badge success" data-toggle="tooltip" data-title="<?= lang('This activity is visible on the portal.', 'Diese Aktivität ist auf dem Portal sichtbar.') ?>">
+                        <span class="badge success" data-toggle="tooltip" data-title="<?= t('activities.this_activity_is_visible_on_the_portal') ?>">
                             <i class="ph ph-eye"></i>
-                            <?= lang('Visible', 'Sichtbar') ?>
+                            <?= t('common.visible') ?>
                         </span>
                     <?php } ?>
                 <?php } ?>
@@ -528,12 +530,12 @@ if ($edit_perm) {
             }
         ?>
             <div class="mr-10 badge bg-white">
-                <small><?= lang('Displayed in your profile', 'Darstellung in deinem Profil') ?>: </small>
+                <small><?= t('activities.displayed_in_your_profile') ?>: </small>
                 <br />
                 <div class="custom-switch">
                     <input type="checkbox" id="highlight" <?= ($highlighted) ? 'checked' : '' ?> name="values[highlight]" onchange="fav()" <?= $disabled ? 'disabled' : '' ?>>
                     <label for="highlight" id="highlight-label">
-                        <?= $highlighted ? lang('Highlighted', 'Hervorgehoben') : lang('Normal', 'Normal') ?>
+                        <?= $highlighted ? t('common.highlighted') : t('common.normal') ?>
                     </label>
                 </div>
             </div>
@@ -548,8 +550,8 @@ if ($edit_perm) {
                         dataType: "json",
                         success: function(response) {
                             var highlight = $('#highlight').prop('checked');
-                            $('#highlight-label').text(highlight ? '<?= lang('Highlighted', 'Hervorgehoben') ?>' : '<?= lang('Normal', 'Normal') ?>');
-                            toastSuccess(lang('Highlight status changed', 'Hervorhebungsstatus geändert'))
+                            $('#highlight-label').text(highlight ? '<?= t('common.highlighted') ?>' : '<?= t('common.normal') ?>');
+                            toastSuccess(<?= je(t('activities.highlight_status_changed')) ?>)
                         },
                         error: function(response) {
                             console.log(response);
@@ -566,13 +568,13 @@ if ($edit_perm) {
     <nav class="pills mt-20 mb-0" id="navigation">
         <a onclick="navigate('general')" id="btn-general" class="btn active">
             <i class="ph ph-info" aria-hidden="true"></i>
-            <?= lang('General', 'Allgemein') ?>
+            <?= t('common.general') ?>
         </a>
 
         <?php if ($guests_involved) { ?>
             <a onclick="navigate('guests')" id="btn-guests" class="btn">
                 <i class="ph ph-user-plus" aria-hidden="true"></i>
-                <?= lang('Guests', 'Gäste') ?>
+                <?= t('common.guests') ?>
                 <span class="index"><?= count($guests) ?></span>
             </a>
         <?php } ?>
@@ -581,16 +583,30 @@ if ($edit_perm) {
         <?php if (count($doc['authors']) > 1) { ?>
             <a onclick="navigate('coauthors')" id="btn-coauthors" class="btn">
                 <i class="ph ph-users" aria-hidden="true"></i>
-                <?= lang('Coauthors', 'Koautoren') ?>
+                <?= t('common.coauthors') ?>
                 <span class="index"><?= count($doc['authors']) ?></span>
             </a>
         <?php } ?>
 
         <a onclick="navigate('activities')" id="btn-activities" class="btn">
             <i class="ph ph-plugs" aria-hidden="true"></i>
-            <?= lang('Activities', 'Aktivitäten') ?>
+            <?= t('common.activities') ?>
             <span class="index"><?= count($connected_activities) ?></span>
         </a>
+
+        <?php if ($showCooperations): ?>
+            <a onclick="navigate('cooperations')" id="btn-cooperations" class="btn">
+                <i class="ph ph-handshake" aria-hidden="true"></i> <?= t('admin.cooperations') ?>
+                <span class="index"><?= count($legacyCooperations) ?></span>
+            </a>
+        <?php endif; ?>
+
+        <?php if ($legacyNews): ?>
+            <a onclick="navigate('connections')" id="btn-connections" class="btn">
+                <i class="ph ph-link" aria-hidden="true"></i> <?= t('activities.connections') ?>
+                <span class="index"><?= count($legacyNews) ?></span>
+            </a>
+        <?php endif; ?>
 
         <?php if ($Settings->featureEnabled('projects')) { ?>
             <?php
@@ -599,14 +615,14 @@ if ($edit_perm) {
             ?>
                 <a onclick="navigate('projects')" id="btn-projects" class="btn">
                     <i class="ph ph-tree-structure" aria-hidden="true"></i>
-                    <?= lang('Projects', 'Projekte') ?>
+                    <?= t('common.projects') ?>
                     <span class="index"><?= $count_projects ?></span>
                 </a>
 
             <?php else : ?>
                 <a href="#projects" class="btn">
                     <i class="ph ph-plus-circle"></i>
-                    <?= lang('Add projects', 'Projekt verknüpfen') ?>
+                    <?= t('activities.add_projects') ?>
                 </a>
             <?php endif; ?>
         <?php } ?>
@@ -625,7 +641,7 @@ if ($edit_perm) {
             <?php else : ?>
                 <a href="#infrastructures" class="btn">
                     <i class="ph ph-plus-circle"></i>
-                    <?= lang('Add infrastructures', 'Infrastrukturen') ?>
+                    <?= t('activities.add_infrastructures') ?>
                 </a>
             <?php endif; ?>
         <?php } ?>
@@ -636,7 +652,7 @@ if ($edit_perm) {
         ?>
             <a onclick="navigate('files')" id="btn-files" class="btn">
                 <i class="ph ph-files" aria-hidden="true"></i>
-                <?= lang('Files', 'Dateien') ?>
+                <?= t('common.files') ?>
                 <span class="index"><?= $count_files ?></span>
             </a>
         <?php endif; ?>
@@ -647,7 +663,7 @@ if ($edit_perm) {
             ?>
             <a onclick="navigate('spectrum')" id="btn-spectrum" class="btn">
                 <i class="ph ph-lightbulb" aria-hidden="true"></i>
-                <?= lang('Research Spectrum', 'Forschungs-Spektrum') ?>
+                <?= t('common.research_spectrum') ?>
                 <span class="index"><?= $count_spectrum ?></span>
             </a>
         <?php } ?>
@@ -659,15 +675,15 @@ if ($edit_perm) {
         ?>
             <a onclick="navigate('history')" id="btn-history" class="btn">
                 <i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>
-                <?= lang('History', 'Historie') ?>
+                <?= t('common.history') ?>
                 <span class="index"><?= $count_history ?></span>
             </a>
         <?php endif; ?>
 
-        <?php if ($Settings->hasPermission('raw-data') || isset($_GET['verbose'])) { ?>
+        <?php if ($Settings->hasPermission('raw-data')) { ?>
             <a onclick="navigate('raw')" id="btn-raw" class="btn">
                 <i class="ph ph-code" aria-hidden="true"></i>
-                <?= lang('Raw data', 'Rohdaten')  ?>
+                <?= t('common.raw_data') ?>
             </a>
         <?php } ?>
 
@@ -675,19 +691,11 @@ if ($edit_perm) {
 
 
 
-    <section id="raw" style="display:none">
-
-        <h2 class="title">
-            <?= lang('Raw data', 'Rohdaten') ?>
-        </h2>
-
-        <?= lang('Raw data as they are stored in the database.', 'Die Rohdaten, wie sie in der Datenbank gespeichert werden.') ?>
-
-        <div class="box padded overflow-x-scroll">
-            <pre><?= e(json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre>
-        </div>
-
-    </section>
+    <?php if ($Settings->hasPermission('raw-data')) {
+        $raw_data = $doc;
+        $show_raw = false;
+        include_once BASEPATH . '/components/raw-data.php';
+    } ?>
 
     <section id="general">
         <div class="row row-eq-spacing-lg">
@@ -697,7 +705,7 @@ if ($edit_perm) {
                     <?php if (($edit_perm) && (!$locked || $Settings->hasPermission('activities.edit-locked'))) { ?>
                         <a href="<?= ROOTPATH ?>/activities/edit/<?= $id ?>" class="btn secondary">
                             <i class="ph ph-pencil-simple-line"></i>
-                            <?= lang('Edit', 'Bearbeiten') ?>
+                            <?= t('action.edit') ?>
                         </a>
                     <?php } ?>
 
@@ -705,7 +713,7 @@ if ($edit_perm) {
                     <?php if (!in_array($doc['type'], ['publication'])) { ?>
                         <a href="<?= ROOTPATH ?>/activities/copy/<?= $id ?>" class="btn secondary">
                             <i class="ph ph-copy"></i>
-                            <?= lang("Add a copy", "Kopie anlegen") ?>
+                            <?= t('activities.add_a_copy') ?>
                         </a>
                     <?php } ?>
 
@@ -715,16 +723,16 @@ if ($edit_perm) {
                         <div class="dropdown">
                             <button class="btn secondary" data-toggle="dropdown" type="button" id="update-end-date" aria-haspopup="true" aria-expanded="false">
                                 <i class="ph ph-calendar-check"></i>
-                                <?= lang('End activity', 'Beenden') ?> <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
+                                <?= t('common.end_activity') ?> <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
                             </button>
                             <div class="dropdown-menu dropdown-menu-center w-200" aria-labelledby="update-end-date">
                                 <form action="<?= ROOTPATH . "/crud/activities/update/" . $id ?>" method="POST" class="content">
                                     <input type="hidden" class="hidden" name="redirect" value="<?= ROOTPATH . "/activities/view/" . $id ?>">
                                     <div class="form-group">
-                                        <label for="date_end"><?= lang('Activity ended at:', 'Aktivität beendet am:') ?></label>
+                                        <label for="date_end"><?= t('common.activity_ended_at') ?></label>
                                         <input type="date" class="form-control" name="values[end]" id="date_end" value="<?= valueFromDateArray($doc['end'] ?? null) ?>" required>
                                     </div>
-                                    <button class="btn btn-block" type="submit"><?= lang('Save', 'Speichern') ?></button>
+                                    <button class="btn btn-block" type="submit"><?= t('action.save') ?></button>
                                 </form>
                             </div>
                         </div>
@@ -745,11 +753,11 @@ if ($edit_perm) {
 
                     <tr>
                         <td>
-                            <button class="btn small float-right" onclick="copyToClipboard()" data-toggle="tooltip" data-title="<?= lang('Copy to clipboard', 'In die Zwischenablage kopieren') ?>">
+                            <button class="btn small float-right" onclick="copyToClipboard()" data-toggle="tooltip" data-title="<?= t('common.copy_to_clipboard') ?>">
                                 <i class="ph ph-clipboard" aria-label="Copy to clipboard"></i>
                             </button>
 
-                            <span class="key"><?= lang('Formatted entry', 'Formatierter Eintrag') ?></span>
+                            <span class="key"><?= t('activities.formatted_entry') ?></span>
                             <div id="formatted"><?= $doc['rendered']['print'] ?></div>
                         </td>
                     </tr>
@@ -759,21 +767,21 @@ if ($edit_perm) {
                     ?>
                         <tr>
                             <td>
-                                <span class="key"><?= lang('Include in reports', 'In Berichten') ?>: </span>
+                                <span class="key"><?= t('common.include_in_reports') ?>: </span>
                                 <div id="exclude-toggle" class="btn-group" role="group" aria-label="Exclude toggle">
                                     <button type="button" class="btn small <?= $exclude ? '' : 'active' ?>"
                                         id="btn-include" onclick="toggleExclude(false)"
-                                        data-toggle="tooltip" data-title="<?= lang('Will be included in all reports and analytics.', 'wird in allen Berichten und Analysen enthalten sein.') ?>"
+                                        data-toggle="tooltip" data-title="<?= t('common.will_be_included_in_all_reports_and_analytics') ?>"
                                         style="--blue-color: var(--success-color); --blue-color-20: var(--success-color-20);">
                                         <i class="ph ph-check-circle"></i>
-                                        <?= lang('Include', 'Einbeziehen') ?>
+                                        <?= t('common.include') ?>
                                     </button>
                                     <button type="button" class="btn small <?= $exclude ? 'active' : '' ?>"
                                         id="btn-exclude" onclick="toggleExclude(true)"
-                                        data-toggle="tooltip" data-title="<?= lang('Will be excluded from all reports and analytics.', 'Wird von allen Berichten und Analysen ausgeschlossen.') ?>"
+                                        data-toggle="tooltip" data-title="<?= t('common.will_be_excluded_from_all_reports_and_analytics') ?>"
                                         style="--blue-color: var(--danger-color); --blue-color-20: var(--danger-color-20);">
                                         <i class="ph ph-prohibit"></i>
-                                        <?= lang('Exclude', 'Ausschließen') ?>
+                                        <?= t('common.exclude') ?>
                                     </button>
                                 </div>
 
@@ -791,13 +799,13 @@ if ($edit_perm) {
                                             dataType: "json",
                                             success: function(response) {
                                                 if (!response.success) {
-                                                    toastError(lang('Failed to update the activity. Please try again.', 'Aktualisierung der Aktivität fehlgeschlagen. Bitte versuche es erneut.'));
+                                                    toastError(<?= je(t('common.failed_to_update_the_activity_please_try_again')) ?>);
                                                     return;
                                                 }
                                                 if (exclude) {
-                                                    toastSuccess(lang('This activity is now excluded from reports and analytics.', 'Diese Aktivität ist jetzt von Berichten und Analysen ausgeschlossen.'));
+                                                    toastSuccess(<?= je(t('common.this_activity_is_now_excluded_from_reports_and_analytics')) ?>);
                                                 } else {
-                                                    toastSuccess(lang('This activity is now included in reports and analytics.', 'Diese Aktivität ist jetzt in Berichten und Analysen enthalten.'));
+                                                    toastSuccess(<?= je(t('common.this_activity_is_now_included_in_reports_and_analytics')) ?>);
                                                 }
                                             },
                                             error: function(response) {
@@ -815,24 +823,25 @@ if ($edit_perm) {
 
                     $emptyModules = [];
 
-                    foreach ($typeModules as $module) {
-                        if (str_ends_with($module, '*')) $module = str_replace('*', '', $module);
-                        if (in_array($module, ["semester-select", "event-select", "projects"])) continue;
+                    foreach ($fields as $module) {
+                        // Persons and connections have their own sections; comments stay private.
+                        if (Document::author_role_from_field($module) !== null || in_array($module, ['semester-select', 'event-select', 'projects', 'comment'], true)) continue;
+                        if ($module === 'tags' && $Settings->featureEnabled('tags') && $edit_perm) continue;
                     ?>
                         <?php if ($module == 'teaching-course' && isset($doc['module_id'])) :
-                            $module = $DB->getConnected('teaching', $doc['module_id']);
-                            if (empty($module)) {
+                            $course = $DB->getConnected('teaching', $doc['module_id']);
+                            if (empty($course)) {
                                 $emptyModules[] = 'teaching-course';
                                 continue;
                             }
                         ?>
                             <tr>
                                 <td>
-                                    <span class="key"><?= lang('Teaching module', 'Lehrveranstaltung') ?></span>
+                                    <span class="key"><?= t('common.teaching_module') ?></span>
 
                                     <a class="module " href="<?= ROOTPATH ?>/teaching#<?= $doc['module_id'] ?>">
-                                        <h5 class="m-0"><span class="highlight-text"><?= $module['module'] ?></span> <?= $module['title'] ?></h5>
-                                        <span class="text-muted-"><?= $module['affiliation'] ?></span>
+                                        <h5 class="m-0"><span class="highlight-text"><?= e($course['module'] ?? '') ?></span> <?= RichText::sanitize(localized($course['title'] ?? '')) ?></h5>
+                                        <span class="text-muted-"><?= e(localized($course['affiliation'] ?? '')) ?></span>
                                     </a>
                                 </td>
                             </tr>
@@ -850,13 +859,13 @@ if ($edit_perm) {
                                     <span class="key"><?= $Settings->journalLabel() ?></span>
 
                                     <a class="module " href="<?= ROOTPATH ?>/journal/view/<?= $doc['journal_id'] ?>">
-                                        <h6 class="m-0"><?= $journal['journal'] ?></h6>
-                                        <span class="float-right text-muted-"><?= $journal['publisher'] ?></span>
+                                        <h6 class="m-0"><?= e(localized($journal['journal'] ?? '')) ?></h6>
+                                        <span class="float-right text-muted-"><?= e(localized($journal['publisher'] ?? '')) ?></span>
                                         <span class="text-muted-">
-                                            ISSN: <?= print_list($journal['issn']) ?>
+                                            ISSN: <?= e(print_list($journal['issn'] ?? [])) ?>
                                             <br>
                                             <?= $Settings->impactLabel() ?>:
-                                            <?= $doc['impact'] ?? 'unknown' ?>
+                                            <?= e($doc['impact'] ?? 'unknown') ?>
                                         </span>
                                     </a>
                                 </td>
@@ -869,30 +878,30 @@ if ($edit_perm) {
                                 <td>
                                     <span class="key">Event</span>
                                     <?php if (empty($conference)) { ?>
-                                        <div><?= $doc['conference'] ?? '' ?></div>
+                                        <div><?= e(localized($doc['conference'] ?? '')) ?></div>
                                         <span class="text-danger">
-                                            <?= lang('This event has been deleted.', 'Diese Veranstaltung wurde gelöscht.') ?>
+                                            <?= t('common.this_event_has_been_deleted') ?>
                                         </span>
                                     <?php } else { ?>
 
                                         <div class="module ">
                                             <h6 class="m-0">
                                                 <a href="<?= ROOTPATH ?>/conferences/view/<?= $doc['conference_id'] ?>">
-                                                    <?= $conference['title'] ?>
+                                                    <?= e(localized($conference['title'] ?? '')) ?>
                                                 </a>
                                             </h6>
-                                            <div class="text-muted mb-10"><?= $conference['title_full'] ?></div>
+                                            <div class="text-muted mb-10"><?= e(localized($conference['title_full'] ?? '')) ?></div>
                                             <ul class="horizontal mb-0">
                                                 <li>
-                                                    <b><?= lang('Location', 'Ort') ?></b>: <?= $conference['location'] ?>
+                                                    <b><?= t('common.location') ?></b>: <?= e(localized($conference['location'] ?? '')) ?>
                                                 </li>
                                                 <li>
-                                                    <b><?= lang('Date', 'Datum') ?></b>: <?= fromToDate($conference['start'], $conference['end']) ?>
+                                                    <b><?= t('common.date') ?></b>: <?= fromToDate($conference['start'], $conference['end']) ?>
                                                 </li>
                                                 <li>
-                                                    <a href="<?= $conference['url'] ?>" target="_blank">
+                                                    <a href="<?= e(preg_match('~^https?://~i', $conference['url'] ?? '') ? $conference['url'] : '#') ?>" target="_blank" rel="noopener noreferrer">
                                                         <i class="ph ph-link"></i>
-                                                        <?= lang('Website', 'Website') ?>
+                                                        <?= t('common.website') ?>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -902,16 +911,24 @@ if ($edit_perm) {
                             </tr>
                         <?php else :
                             $val = $Format->get_field($module);
-                            if (empty($val) || $val == '-') {
+                            if ($val === null || $val === '' || $val === '-') {
                                 $emptyModules[] = $module;
                                 continue;
+                            }
+                            $customFormat = $Format->custom_fields[$module]['format'] ?? null;
+                            if (in_array($module, ['abstract', 'abstract-loc', 'description', 'description-loc'], true) || $customFormat === 'text-format') {
+                                $val = RichText::render($val);
+                            } elseif ($customFormat === 'url') {
+                                $val = RichText::sanitize($val);
+                            } elseif ($customFormat !== null || in_array($module, ['name', 'name-loc', 'subtitle', 'subtitle-loc'], true)) {
+                                $val = nl2br(e($val));
                             }
                         ?>
 
                             <tr>
                                 <td>
-                                    <span class="key"><?= $Modules->get_name($module) ?></span>
-                                    <?= $Format->get_field($module) ?>
+                                    <span class="key"><?= e($Modules->get_name($module)) ?></span>
+                                    <?= $val ?>
                                 </td>
                             </tr>
 
@@ -926,7 +943,7 @@ if ($edit_perm) {
                                 <?php if ($edit_perm && $Settings->hasPermission('activities.tags')) { ?>
                                     <a href="#add-tags" class="btn small float-right">
                                         <i class="ph ph-edit"></i>
-                                        <?= lang('Edit', 'Bearbeiten') ?>
+                                        <?= t('action.edit') ?>
                                     </a>
                                 <?php } ?>
                                 <span class="key"><?= $tagLabel ?></span>
@@ -942,7 +959,7 @@ if ($edit_perm) {
                                             </a>
                                     <?php }
                                     } else {
-                                        echo lang('No ' . $tagLabel . ' assigned yet.', 'Noch keine ' . $tagLabel . ' vergeben.');
+                                        echo t('common.no_taglabel_assigned_yet', replace: ['tagLabel' => $tagLabel]);
                                     }
                                     ?>
                                 </p>
@@ -957,9 +974,9 @@ if ($edit_perm) {
                     ?>
                         <tr>
                             <td>
-                                <span class="key text-danger"><?= lang('The following fields are not filled in', 'Die folgenden Felder sind nicht ausgefüllt') ?>:</span>
+                                <span class="key text-danger"><?= t('common.the_following_fields_are_not_filled_in') ?>:</span>
                                 <?php foreach ($emptyModules as $key) { ?>
-                                    <span class="badge mr-5 mb-5"><?= $Modules->get_name($key) ?></span>
+                                    <span class="badge mr-5 mb-5"><?= e($Modules->get_name($key)) ?></span>
                                 <?php } ?>
 
                             </td>
@@ -971,11 +988,11 @@ if ($edit_perm) {
                     <?php if (($edit_perm) && isset($doc['comment'])) : ?>
                         <tr class="text-muted">
                             <td>
-                                <span class="key" style="text-decoration: 1px dotted underline;" data-toggle="tooltip" data-title="<?= lang('Only visible for authors and editors.', 'Nur sichtbar für Autoren und Editor-MA.') ?>">
-                                    <?= lang('Comment', 'Kommentar') ?>:
+                                <span class="key" style="text-decoration: 1px dotted underline;" data-toggle="tooltip" data-title="<?= t('common.only_visible_for_authors_and_editors') ?>">
+                                    <?= t('common.comment') ?>:
                                 </span>
 
-                                <?= $doc['comment'] ?>
+                                <?= nl2br(e($doc['comment'])) ?>
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -986,57 +1003,48 @@ if ($edit_perm) {
 
                 <div class="alert danger mt-20 py-20">
                     <h2 class="title">
-                        <?= lang('Delete', 'Löschen') ?>
+                        <?= t('action.delete') ?>
                     </h2>
                     <?php
 
                     // $in_quarter = inCurrentQuarter($doc['year'], $doc['month']);
                     if ($locked && !$Settings->hasPermission('activities.delete-locked')) : ?>
                         <p class="mt-0">
-                            <?= lang(
-                                'This activity has been locked because it was already used by reporters in a report. Due to the documentation and verification obligation, activities may not be easily changed or deleted after the report. However, if a change is necessary, please contact the responsible persons.',
-                                'Diese Aktivität wurde gesperrt, da sie bereits von den Berichterstattenden in einem Report verwendet wurde. Wegen der Dokumentations- und Nachweispflicht dürfen Aktivitäten nach dem Report nicht mehr so einfach verändert oder gelöscht werden. Sollte dennoch eine Änderung notwendig sein, meldet euch bitte bei den Verantwortlichen.'
-                            ) ?>
+                            <?= t('activities.this_activity_has_been_locked_because_it_was_already_used_by_reporters_in_a') ?>
                         </p>
                     <?php
                     elseif ($Settings->hasPermission('activities.delete')) :
                     ?>
                         <p class="mt-0">
-                            <?= lang('You have permission to delete this activity:', 'Du hast die nötigen Rechte, um diese Aktivität zu löschen:') ?>
+                            <?= t('activities.you_have_permission_to_delete_this_activity') ?>
                         </p>
                         <form action="<?= ROOTPATH ?>/crud/activities/delete/<?= $id ?>" method="post" class="d-inline-block ml-auto">
                             <input type="hidden" class="hidden" name="redirect" value="<?= ROOTPATH . "/activities" ?>">
                             <button type="submit" class="btn danger">
                                 <i class="ph ph-trash"></i>
-                                <?= lang('Delete activity', 'Lösche Aktivität') ?>
+                                <?= t('common.delete_activity') ?>
                             </button>
                         </form>
                     <?php elseif (!$user_activity) : ?>
 
                         <p class="mt-0">
-                            <?= lang(
-                                'This is not your own activity. If for any reason you want it changed or deleted, please contact the creator of the activity or the controlling.',
-                                'Dies ist nicht deine Aktivität. Wenn du aus irgendwelchen Gründen willst, dass sie verändert oder gelöscht wird, kontaktiere bitte den Urheber der Aktivität oder das Controlling.'
-                            ) ?>
+                            <?= t('activities.this_is_not_your_own_activity_if_for_any_reason_you_want_it_changed_or_dele') ?>
                         </p>
 
                     <?php elseif ($user_activity && $Settings->hasPermission('activities.delete-own')) : ?>
                         <p class="mt-0">
                             <b>Info:</b>
-                            <?= lang(
-                                'This is your own activity and it has not been locked yet. You can delete it.',
-                                'Dies ist deine eigene Aktivität und sie ist noch nicht gesperrt worden. Du kannst sie also löschen.'
-                            ) ?>
+                            <?= t('activities.this_is_your_own_activity_and_it_has_not_been_locked_yet_you_can_delete_it') ?>
                         </p>
                         <form action="<?= ROOTPATH ?>/crud/activities/delete/<?= $id ?>" method="post" class="d-inline-block ml-auto">
                             <input type="hidden" class="hidden" name="redirect" value="<?= ROOTPATH . "/activities" ?>">
                             <button type="submit" class="btn danger">
                                 <i class="ph ph-trash"></i>
-                                <?= lang('Delete activity', 'Lösche Aktivität') ?>
+                                <?= t('common.delete_activity') ?>
                             </button>
                             <br>
                             <small class="text-danger">
-                                <?= lang('Cannot be made undone.', 'Kann nicht rückgängig gemacht werden.') ?>
+                                <?= t('activities.cannot_be_made_undone') ?>
                             </small>
                         </form>
                     <?php endif; ?>
@@ -1124,7 +1132,7 @@ if ($edit_perm) {
 
                 <?php
 
-                $authorModules = ['authors', 'author-table', 'scientist', 'supervisor', 'supervisor-thesis', 'editor'];
+                $authorModules = ['authors', 'author-table', 'scientist', 'supervisor', 'supervisor-thesis', 'supervisor-thesis-details', 'editor', 'persons', 'persons-role'];
 
                 foreach ($typeFields as $field_id => $props) {
 
@@ -1140,31 +1148,33 @@ if ($edit_perm) {
 
                     // --- Configure optional third column (avoid duplicated if/elseif in thead + tbody) ---
                     $thirdCol = null;
-                    if ($sws) {
+                    if ($field_id === 'persons-role') {
+                        $thirdCol = ['label' => t('common.role'), 'value' => fn($a) => e($Vocabulary->getValue('persons-role', $a['role'] ?? 'member', $a['role'] ?? 'member'))];
+                    } elseif ($sws && $role !== 'persons') {
                         $thirdCol = [
                             'label' => 'SWS',
-                            'value' => fn($a) => ($a['sws'] ?? 0)
+                            'value' => fn($a) => e($a['sws'] ?? 0)
                         ];
-                    } elseif ($supervisorThesis) {
+                    } elseif ($supervisorThesis && $role !== 'persons') {
                         $thirdCol = [
-                            'label' => lang('Role', 'Rolle'),
-                            'value' => fn($a) => $Format->getSupervisorRole($a['role'] ?? 'other'),
+                            'label' => t('common.role'),
+                            'value' => fn($a) => e($Format->getSupervisorRole($a['role'] ?? 'other')),
                         ];
                     } elseif ($role === 'authors') {
                         $thirdCol = [
-                            'label' => lang('Position', 'Position'),
-                            'value' => fn($a) => $Format->getPosition($a['position'] ?? ''),
+                            'label' => t('common.position'),
+                            'value' => fn($a) => e($Format->getPosition($a['position'] ?? '')),
                         ];
                     }
                 ?>
 
                     <div class="d-flex align-items-start justify-content-between gap-10 mb-10">
-                        <h2 class="mt-0 mb-0"><?= $Modules->get_name($field_id) ?></h2>
+                        <h2 class="mt-0 mb-0"><?= e($Modules->get_name($field_id)) ?></h2>
 
                         <?php if ($canEdit): ?>
                             <a href="<?= ROOTPATH ?>/activities/edit/<?= $id ?>/<?= $role ?>" class="btn secondary">
                                 <i class="ph ph-pencil-simple-line"></i>
-                                <?= lang("Edit", "Bearbeiten") ?>
+                                <?= t('action.edit') ?>
                             </a>
                         <?php endif; ?>
                     </div>
@@ -1172,8 +1182,8 @@ if ($edit_perm) {
                     <table class="table mb-20">
                         <thead>
                             <tr>
-                                <th><?= lang('Person', 'Person') ?></th>
-                                <!-- <th><?= lang('Details', 'Details') ?></th> -->
+                                <th><?= t('common.person') ?></th>
+                                <!-- <th><?= t('common.details') ?></th> -->
                                 <?php if (!empty($thirdCol)): ?>
                                     <th><?= $thirdCol['label'] ?></th>
                                 <?php endif; ?>
@@ -1220,9 +1230,9 @@ if ($edit_perm) {
                                             <?php if ($isAffiliated): ?>
                                                 <span class="author-chip success"
                                                     data-toggle="tooltip"
-                                                    data-title="<?= lang('Author of the institution', 'Autor:in der Einrichtung') ?>">
+                                                    data-title="<?= t('common.author_of_the_institution') ?>">
                                                     <i class="ph ph-handshake"></i>
-                                                    <?= lang('Affiliated', 'Affiliiert') ?>
+                                                    <?= t('common.affiliated') ?>
                                                 </span>
                                             <?php endif; ?>
 
@@ -1230,16 +1240,16 @@ if ($edit_perm) {
                                                 <?php if ($author['approved']) { ?>
                                                     <span class="author-chip neutral"
                                                         data-toggle="tooltip"
-                                                        data-title="<?= lang('Author approved this activity', 'Autor hat die Aktivität bestätigt') ?>">
+                                                        data-title="<?= t('common.author_approved_this_activity') ?>">
                                                         <?= bool_icon(true) ?>
-                                                        <?= lang('Approved', 'Bestätigt') ?>
+                                                        <?= t('common.approved') ?>
                                                     </span>
                                                 <?php } else { ?>
                                                     <span class="author-chip neutral"
                                                         data-toggle="tooltip"
-                                                        data-title="<?= lang('Author has not yet approved this activity', 'Autor hat die Aktivität noch nicht bestätigt') ?>">
+                                                        data-title="<?= t('common.author_has_not_yet_approved_this_activity') ?>">
                                                         <?= bool_icon(false) ?>
-                                                        <?= lang('Pending', 'Ausstehend') ?>
+                                                        <?= t('common.pending') ?>
                                                     </span>
                                                 <?php } ?>
 
@@ -1249,22 +1259,19 @@ if ($edit_perm) {
                                                     <div class="dropdown d-inline-block">
                                                         <button class="btn small" data-toggle="dropdown" type="button"
                                                             id="<?= $dropdownId ?>" aria-haspopup="true" aria-expanded="false">
-                                                            <?= lang('Claim', 'Beanspruchen') ?>
+                                                            <?= t('action.claim') ?>
                                                         </button>
                                                         <div class="dropdown-menu dropdown-menu-right w-300" aria-labelledby="<?= $dropdownId ?>">
                                                             <div class="content font-size-12">
                                                                 <div class="d-block text-danger mb-10">
-                                                                    <?= lang(
-                                                                        'You claim that you are this author.<br> This activity will be added to your list and the author name will be added to your list of alternative names.',
-                                                                        'Du beanspruchst, dass du diese Person bist.<br> Du fügst diese Aktivität deiner Liste hinzu und den Namen zur Liste deiner alternativen Namen.'
-                                                                    ) ?>
+                                                                    <?= t('common.you_claim_that_you_are_this_author_this_activity_will_be_added_to_your_list') ?>
                                                                 </div>
                                                                 <form action="<?= ROOTPATH ?>/crud/activities/claim/<?= $id ?>" method="post">
                                                                     <input type="hidden" name="role" value="<?= e($role) ?>">
                                                                     <input type="hidden" name="index" value="<?= (int)$i ?>">
                                                                     <input type="hidden" name="redirect" value="<?= ROOTPATH . "/activities/view/$id" ?>">
                                                                     <button class="btn block small" type="submit">
-                                                                        <?= lang('Claim', 'Beanspruchen') ?>
+                                                                        <?= t('action.claim') ?>
                                                                     </button>
                                                                 </form>
                                                             </div>
@@ -1277,7 +1284,7 @@ if ($edit_perm) {
                                                 <div class="author-chip author-units">
                                                     <span class=""
                                                         data-toggle="tooltip"
-                                                        data-title="<?= lang('Participating units', 'Beteiligte Einheiten') ?>">
+                                                        data-title="<?= t('common.participating_units') ?>">
                                                         <i class="ph ph-users-three"></i>
                                                     </span>
                                                     <?php foreach ($author['units'] as $unit):
@@ -1304,27 +1311,27 @@ if ($edit_perm) {
                 <?php } ?>
 
                 <h3>
-                    <?= lang('Affiliated positions', 'Affiliierte Positionen') ?>
+                    <?= t('common.affiliated_positions') ?>
                 </h3>
 
                 <?php
                 $positions = [
-                    'first' => lang('First author', 'Erstautor:in'),
-                    'last' => lang('Last author', 'Letztautor:in'),
-                    'first_and_last' => lang('First and last author', 'Erst- und Letztautor:in'),
-                    'first_or_last' => lang('First or last author', 'Erst- oder Letztautor:in'),
-                    'middle' => lang('Middle author', 'Mittelautor:in'),
-                    'single' => lang('One single affiliated author', 'Ein einzelner affiliierter Autor'),
-                    'none' => lang('No author affiliated', 'Kein:e Autor:in affiliiert'),
-                    'all' => lang('All authors affiliated', 'Alle Autoren affiliiert'),
-                    'corresponding' => lang('Corresponding author', 'Korrespondierender Autor:in'),
-                    'not_first' => lang('Not first author', 'Nicht Erstautor:in'),
-                    'not_last' => lang('Not last author', 'Nicht letzter Autor:in'),
-                    'not_middle' => lang('Not middle author', 'Nicht Mittelautor:in'),
-                    'not_corresponding' => lang('Not corresponding author', 'Nicht korrespondierender Autor:in'),
-                    'not_first_or_last' => lang('Not first or last author', 'Nicht Erst- oder Letztautor:in'),
-                    'not_first_and_last' => lang('Not first and last author', 'Nicht Erst- und Letztautor:in'),
-                    'unspecified' => lang('Unspecified (no position specified)', 'Unspezifiziert (keine Positionsangabe)'),
+                    'first' => t('common.first_author'),
+                    'last' => t('common.last_author'),
+                    'first_and_last' => t('common.first_and_last_author'),
+                    'first_or_last' => t('common.first_or_last_author'),
+                    'middle' => t('common.middle_author'),
+                    'single' => t('common.one_single_affiliated_author'),
+                    'none' => t('common.no_author_affiliated_view'),
+                    'all' => t('common.all_authors_affiliated'),
+                    'corresponding' => t('common.corresponding_author'),
+                    'not_first' => t('common.not_first_author'),
+                    'not_last' => t('common.not_last_author'),
+                    'not_middle' => t('common.not_middle_author'),
+                    'not_corresponding' => t('common.not_corresponding_author'),
+                    'not_first_or_last' => t('common.not_first_or_last_author'),
+                    'not_first_and_last' => t('common.not_first_and_last_author'),
+                    'unspecified' => t('common.unspecified_no_position_specified'),
                 ];
                 ?>
 
@@ -1334,11 +1341,11 @@ if ($edit_perm) {
                 <?php } ?>
                 <br>
                 <small class="text-muted">
-                    <?= lang('Automatically calculated', 'Automatisch berechnet') ?>
+                    <?= t('common.automatically_calculated') ?>
                 </small>
 
                 <h3>
-                    <?= lang('Participating units', 'Beteiligte Einheiten') ?>
+                    <?= t('common.participating_units') ?>
                 </h3>
                 <table class="table unit-table w-full">
                     <tbody>
@@ -1363,7 +1370,7 @@ if ($edit_perm) {
                         } else { ?>
                             <tr>
                                 <td>
-                                    <?= lang('No organisational unit connected', 'Keine Organisationseinheit verknüpft') ?>
+                                    <?= t('common.no_organisational_unit_connected') ?>
                                 </td>
                             </tr>
                         <?php }
@@ -1384,7 +1391,7 @@ if ($edit_perm) {
                         <span aria-hidden="true">&times;</span>
                     </a>
                     <h5 class="title">
-                        <?= lang('Connect projects', 'Projekte verknüpfen') ?>
+                        <?= t('activities.connect_projects') ?>
                     </h5>
                     <div>
                         <?php
@@ -1396,9 +1403,46 @@ if ($edit_perm) {
         </div>
     <?php } ?>
 
+    <?php if ($showCooperations): ?>
+        <section id="cooperations" style="display: none;">
+            <?php if ($canEdit): ?>
+                <div class="btn-toolbar float-sm-right">
+                    <a href="<?= ROOTPATH ?>/activities/edit-connections/<?= e($id) ?>" class="btn secondary mr-5">
+                        <i class="ph ph-link"></i> <?= t('activities.edit_connections') ?>
+                    </a>
+                </div>
+            <?php endif; ?>
+            <h2 class="title"><?= t('admin.cooperations') ?></h2>
+            <?php foreach ($legacyCooperations as $linkedCooperation): ?>
+                <div class="module">
+                    <span class="badge cooperation-badge"><i class="ph ph-handshake"></i> <?= t('admin.cooperations') ?></span>
+                    <h5><a href="<?= ROOTPATH ?>/cooperations/view/<?= e($linkedCooperation['_id']) ?>"><?= e(Cooperations::title(DB::doc2Arr($linkedCooperation), $osiris)) ?></a></h5>
+                    <p class="text-muted"><?= e(format_date(valueFromDateArray($linkedCooperation['start']))) ?> – <?= empty($linkedCooperation['end']) ? e(t('cooperations.unlimited')) : e(format_date(valueFromDateArray($linkedCooperation['end']))) ?></p>
+                </div>
+            <?php endforeach; ?>
+            <?php if (!$legacyCooperations): ?>
+                <p class="text-muted"><?= t('cooperations.no_cooperations') ?></p>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($legacyNews): ?>
+        <section id="connections" style="display: none;">
+            <h2 class="title"><?= t('activities.connections') ?></h2>
+            <?php foreach ($legacyNews as $news): ?>
+                <div class="module">
+                    <span class="badge news-badge"><i class="ph ph-newspaper"></i> <?= t('common.news') ?></span>
+                    <h5><a href="<?= ROOTPATH ?>/news/view/<?= e($news['_id']) ?>"><?= e(localized($news['title'] ?? '')) ?></a></h5>
+                    <p class="text-muted"><?= e(format_date($news['published'] ?? $news['created'] ?? '')) ?></p>
+                    <p><?= e(localized($news['teaser'] ?? '')) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </section>
+    <?php endif; ?>
+
     <section id="activities" style="display: none;">
         <h2 class="title">
-            <?= lang('Connected Activities', 'Verknüpfte Aktivitäten') ?>
+            <?= t('common.connected_activities') ?>
         </h2>
 
 
@@ -1424,7 +1468,7 @@ if ($edit_perm) {
                                 <form action="<?= ROOTPATH ?>/crud/activities/disconnect" method="post" class="d-inline-block ml-auto">
                                     <input type="hidden" name="connection_id" value="<?= $con['_id'] ?>">
                                     <input type="hidden" name="redirect" value="<?= ROOTPATH . "/activities/view/" . $id ?>#section-activities">
-                                    <button type="submit" class="btn small danger" data-toggle="tooltip" data-title="<?= lang('Disconnect activity', 'Aktivität trennen') ?>">
+                                    <button type="submit" class="btn small danger" data-toggle="tooltip" data-title="<?= t('common.disconnect_activity') ?>">
                                         <i class="ph ph-trash"></i>
                                     </button>
                                 </form>
@@ -1435,14 +1479,14 @@ if ($edit_perm) {
                 <?php } ?>
             </table>
         <?php } else { ?>
-            <?= lang('No connected activities.', 'Noch keine Aktivitäten verknüpft.') ?>
+            <?= t('activities.no_connected_activities') ?>
         <?php } ?>
 
         <?php if ($edit_perm) { ?>
 
             <div class="box padded">
                 <h3 class="title">
-                    <?= lang('Connect activities', 'Aktivitäten verknüpfen') ?>
+                    <?= t('common.connect_activities') ?>
                 </h3>
 
                 <form action="<?= ROOTPATH ?>/crud/activities/connect" method="post">
@@ -1450,7 +1494,7 @@ if ($edit_perm) {
                     <input type="hidden" name="redirect" value="<?= ROOTPATH . "/activities/view/" . $id ?>#section-activities">
                     <!-- relationship type -->
                     <div class="form-group">
-                        <label for="relationship-type"><?= lang('Relationship type', 'Beziehungsart') ?></label>
+                        <label for="relationship-type"><?= t('common.relationship_type') ?></label>
                         <div class="form-group">
                             <div class="input-group">
                                 <select name="relationship" id="relationship-type" class="form-control" required>
@@ -1469,7 +1513,7 @@ if ($edit_perm) {
                                         <div class="custom-switch">
                                             <input type="checkbox" id="swap-relationship-dir" name="reverse" value="1" onchange="swapRelationshipDirection()">
                                             <label for="swap-relationship-dir">
-                                                <?= lang('Swap direction', 'Richtung umdrehen') ?>
+                                                <?= t('common.swap_direction') ?>
                                             </label>
                                         </div>
                                     </div>
@@ -1480,21 +1524,21 @@ if ($edit_perm) {
                     </div>
                     <!-- input field with suggesting activities -->
                     <div class="form-group" id="activity-suggest">
-                        <label for="activity-suggested"><?= lang('Select an activity to connect', 'Wähle eine Aktivität zum Verknüpfen') ?></label>
-                        <input type="text" name="activity-suggested" id="activity-suggested" class="form-control" required placeholder="<?= lang('Start typing to search for activities', 'Beginne zu tippen, um Aktivitäten zu suchen') ?>">
+                        <label for="activity-suggested"><?= t('common.select_an_activity_to_connect') ?></label>
+                        <input type="text" name="activity-suggested" id="activity-suggested" class="form-control" required placeholder="<?= t('common.start_typing_to_search_for_activities') ?>">
 
                         <div class="form-group font-size-12">
                             <div class="custom-radio d-inline-block mr-20">
                                 <input type="radio" name="activity-search-limit" id="activity-suggest-author" value="user" checked="checked">
-                                <label for="activity-suggest-author"><?= lang('Only show my activities', 'Nur meine Aktivitäten anzeigen') ?></label>
+                                <label for="activity-suggest-author"><?= t('common.only_show_my_activities') ?></label>
                             </div>
                             <div class="custom-radio d-inline-block mr-20">
                                 <input type="radio" name="activity-search-limit" id="activity-suggest-unit" value="unit">
-                                <label for="activity-suggest-unit"><?= lang('Show activities from my unit(s)', 'Aktivitäten meiner Einheit(en) anzeigen') ?></label>
+                                <label for="activity-suggest-unit"><?= t('common.show_activities_from_my_unit_s') ?></label>
                             </div>
                             <div class="custom-radio d-inline-block mr-20">
                                 <input type="radio" name="activity-search-limit" id="activity-suggest-all" value="all">
-                                <label for="activity-suggest-all"><?= lang('Show all activities', 'Alle Aktivitäten anzeigen') ?></label>
+                                <label for="activity-suggest-all"><?= t('common.show_all_activities') ?></label>
                             </div>
                         </div>
 
@@ -1506,7 +1550,7 @@ if ($edit_perm) {
                     <input type="hidden" name="target_id" id="activity-selected" required value="">
 
                     <button type="submit" class="btn primary">
-                        <?= lang('Connect', 'Verknüpfen') ?>
+                        <?= t('common.connect') ?>
                     </button>
                 </form>
             </div>
@@ -1604,12 +1648,12 @@ if ($edit_perm) {
             <div class="btn-toolbar float-sm-right">
                 <a href="#projects" class="btn secondary mr-5">
                     <i class="ph ph-tree-structure"></i>
-                    <?= lang("Connect", "Verknüpfen") ?>
+                    <?= t('common.connect') ?>
                 </a>
             </div>
 
             <h2 class="title">
-                <?= lang('Projects', 'Projekte') ?>
+                <?= t('common.projects') ?>
             </h2>
 
             <?php if (!empty($projects)) {
@@ -1624,7 +1668,7 @@ if ($edit_perm) {
                 <?php } ?>
 
             <?php } else { ?>
-                <?= lang('No projects connected.', 'Noch keine Projekte verknüpft.') ?>
+                <?= t('activities.no_projects_connected') ?>
             <?php } ?>
 
         </section>
@@ -1641,7 +1685,7 @@ if ($edit_perm) {
                         <span aria-hidden="true">&times;</span>
                     </a>
                     <h5 class="title">
-                        <?= lang('Connect ' . $Settings->infrastructureLabel(), $Settings->infrastructureLabel() . ' verknüpfen') ?>
+                        <?= t('activities.connect_settings', replace: ['Settings' => $Settings->infrastructureLabel()]) ?>
                     </h5>
                     <div>
                         <?php
@@ -1656,7 +1700,7 @@ if ($edit_perm) {
             <div class="btn-toolbar float-sm-right">
                 <a href="#infrastructures" class="btn secondary mr-5">
                     <i class="ph ph-cube-transparent"></i>
-                    <?= lang("Connect", "Verknüpfen") ?>
+                    <?= t('common.connect') ?>
                 </a>
             </div>
 
@@ -1675,16 +1719,16 @@ if ($edit_perm) {
                                 <td>
                                     <h6 class="m-0">
                                         <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infra['_id'] ?>" class="link">
-                                            <?= lang($infra['name'], $infra['name_de'] ?? null) ?>
+                                            <?= e(localized($infra['name'])) ?>
                                         </a>
                                         <br>
                                     </h6>
 
                                     <div class="text-muted mb-5">
-                                        <?php if (!empty($infra['subtitle'])) { ?>
-                                            <?= lang($infra['subtitle'], $infra['subtitle_de'] ?? null) ?>
+                                        <?php if (!empty(localized($infra['subtitle'] ?? ''))) { ?>
+                                            <?= e(localized($infra['subtitle'] ?? '')) ?>
                                         <?php } else { ?>
-                                            <?= get_preview(lang($infra['description'], $infra['description_de'] ?? null), 300) ?>
+                                            <?= get_preview(localized($infra['description'] ?? ''), 300) ?>
                                         <?php } ?>
                                     </div>
                                     <div>
@@ -1696,7 +1740,7 @@ if ($edit_perm) {
                 </table>
 
             <?php } else { ?>
-                <?= lang('No infrastructures connected.', 'Noch keine Infrastrukturen verknüpft.') ?>
+                <?= t('common.no_infrastructures_connected') ?>
             <?php } ?>
 
         </section>
@@ -1707,7 +1751,7 @@ if ($edit_perm) {
     if ($upload_possible):
     ?>
         <section id="files" style="display: none; max-width: 60rem;">
-            <h2 class="title"><?= lang('Files', 'Dateien') ?></h2>
+            <h2 class="title"><?= t('common.files') ?></h2>
             <?php
             // check for legacy files
             $legacy_files = $doc['files'] ?? array();
@@ -1734,10 +1778,7 @@ if ($edit_perm) {
                     <!-- hint to migrate -->
                     <div class="alert signal mt-20">
                         <b>Info:</b>
-                        <?= lang(
-                            'These are legacy files. Please re-upload them using the new document upload below or have an admin migrate them to benefit from the new features.',
-                            'Dies sind alte Dateien. Bitte lade sie mit dem neuen Dokumenten-Upload unten erneut hoch oder lasse sie von einem Admin migrieren, um von den neuen Funktionen zu profitieren.'
-                        ) ?>
+                        <?= t('activities.these_are_legacy_files_please_re_upload_them_using_the_new_document_upload') ?>
                     </div>
                 </div>
             <?php endif; ?>
@@ -1747,7 +1788,7 @@ if ($edit_perm) {
                 <?php include_once BASEPATH . '/pages/activities/activity-modals.php'; ?>
                 <div class="mb-20">
                     <a href="#edit-files" class="btn mt-20 primary">
-                        <?= lang('Add files', 'Dateien hinzufügen') ?>
+                        <?= t('activities.add_files') ?>
                     </a>
                 </div>
             <?php } ?>
@@ -1756,7 +1797,7 @@ if ($edit_perm) {
                 <tbody>
                     <?php
                     if (empty($files)) {
-                        echo '<tr><td>' . lang('No documents available.', 'Keine Dokumente verfügbar.') . '</td></tr>';
+                        echo '<tr><td>' . t('common.no_documents_available') . '</td></tr>';
                     } else {
                         foreach ($files as $file) {
                             $file_url = ROOTPATH . '/uploads/' . $file['_id'] . '.' . $file['extension'];
@@ -1783,14 +1824,14 @@ if ($edit_perm) {
                                                                         <option value="<?= $v['id'] ?>" <?= ($file['name'] == $v['id'] ? 'selected' : '') ?>><?= lang($v['en'], $v['de'] ?? null) ?></option>
                                                                     <?php } ?>
                                                                 </select>
-                                                                <label for="name" class="required"><?= lang('Document type', 'Dokumenttyp') ?></label>
+                                                                <label for="name" class="required"><?= t('common.doc_type') ?></label>
                                                             </div>
                                                             <div class="form-group">
-                                                                <label for="description"><?= lang('Description', 'Beschreibung') ?></label>
-                                                                <textarea class="form-control" name="description" placeholder="<?= lang('Description', 'Beschreibung') ?>"><?= $file['description'] ?? '' ?></textarea>
+                                                                <label for="description"><?= t('common.description') ?></label>
+                                                                <textarea class="form-control" name="description" placeholder="<?= t('common.description') ?>"><?= $file['description'] ?? '' ?></textarea>
                                                             </div>
                                                             <input type="hidden" name="id" value="<?= $file['_id'] ?>">
-                                                            <button class="btn btn-block primary" type="submit"><?= lang('Save changes', 'Änderungen speichern') ?></button>
+                                                            <button class="btn btn-block primary" type="submit"><?= t('common.save_changes') ?></button>
                                                         </form>
                                                     </div>
                                                 </div>
@@ -1802,9 +1843,9 @@ if ($edit_perm) {
                                                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="delete-doc-<?= $file['_id'] ?>">
                                                     <div class="content">
                                                         <form action="<?= ROOTPATH ?>/data/delete" method="post">
-                                                            <span class="text-danger"><?= lang('Do you want to delete this document?', 'Möchtest du dieses Dokument wirklich löschen?') ?></span>
+                                                            <span class="text-danger"><?= t('common.do_you_want_to_delete_this_document') ?></span>
                                                             <input type="hidden" name="id" value="<?= $file['_id'] ?>">
-                                                            <button class="btn btn-block danger" type="submit"><?= lang('Delete', 'Löschen') ?></button>
+                                                            <button class="btn btn-block danger" type="submit"><?= t('action.delete') ?></button>
                                                         </form>
                                                     </div>
                                                 </div>
@@ -1813,7 +1854,7 @@ if ($edit_perm) {
                                     <?php endif; ?>
                                     <h6 class="m-0">
                                         <a href="<?= $file_url ?>" target="_blank" rel="noopener">
-                                            <?= $Vocabulary->getValue('activity-document-types', $file['name'] ?? '', lang('Other', 'Sonstiges')); ?>
+                                            <?= $Vocabulary->getValue('activity-document-types', $file['name'] ?? '', t('common.other')); ?>
                                             <i class="ph ph-download"></i>
                                         </a>
                                     </h6>
@@ -1823,8 +1864,8 @@ if ($edit_perm) {
                                         <div>
                                             <?= $file['filename'] ?> (<?= $file['size'] ?> Bytes)
                                             <br>
-                                            <?= lang('Uploaded by', 'Hochgeladen von') ?> <?= $DB->getNameFromId($file['uploaded_by']) ?>
-                                            <?= lang('on', 'am') ?> <?= date('d.m.Y', strtotime($file['uploaded'])) ?>
+                                            <?= t('common.uploaded_by') ?> <?= $DB->getNameFromId($file['uploaded_by']) ?>
+                                            <?= t('common.on') ?> <?= date('d.m.Y', strtotime($file['uploaded'])) ?>
                                         </div>
                                     </div>
                                 </td>
@@ -1835,6 +1876,50 @@ if ($edit_perm) {
                     ?>
                 </tbody>
             </table>
+
+            <?php if ($edit_perm) { ?>
+                <form action="<?= ROOTPATH ?>/data/upload" method="post" enctype="multipart/form-data" class="box padded">
+                    <h5 class="title font-size-16">
+                        <?= t('common.upload_document') ?>
+                    </h5>
+                    <div class="form-group">
+                        <div class="custom-file">
+                            <input type="file" id="upload-file" name="file" class="custom-file-input" maxsize="16777216" required>
+                            <label for="upload-file" class="custom-file-label"><?= t('common.choose_a_file') ?></label>
+                            <br><small class="text-danger">Max. 16 MB.</small>
+                        </div>
+                    </div>
+                    <input type="hidden" name="values[type]" value="activities">
+                    <input type="hidden" name="values[id]" value="<?= $id ?>">
+                    <div class="form-group floating-form">
+                        <select class="form-control" name="values[name]" placeholder="Name" required>
+                            <?php
+                            $vocab = $Vocabulary->getValues('activity-document-types');
+                            foreach ($vocab as $v) { ?>
+                                <option value="<?= $v['id'] ?>"><?= lang($v['en'], $v['de'] ?? null) ?></option>
+                            <?php } ?>
+                        </select>
+                        <label for="name" class="required"><?= t('common.doc_type') ?></label>
+                    </div>
+                    <div class="form-group floating-form">
+                        <input type="text" class="form-control" name="values[description]" placeholder="<?= t('common.description') ?>" value="">
+                        <label for="description"><?= t('common.description') ?></label>
+                    </div>
+                    <button class="btn primary" type="submit"><?= t('action.upload') ?></button>
+                </form>
+
+                <script>
+                    var uploadField = document.getElementById("upload-file");
+
+                    uploadField.onchange = function() {
+                        if (this.files[0].size > 16777216) {
+                            toastError(<?= je(t('common.file_is_too_large_max_16mb_is_supported')) ?>);
+                            this.value = "";
+                        };
+                    };
+                </script>
+            <?php } ?>
+
         </section>
 
     <?php endif; ?>
@@ -1847,16 +1932,16 @@ if ($edit_perm) {
                     <span aria-hidden="true">&times;</span>
                 </a>
                 <h5 class="title">
-                    <?= lang('Connect ' . $tagLabel, $tagLabel . ' verknüpfen') ?>
+                    <?= t('common.connect_taglabel', replace: ['tagLabel' => $tagLabel]) ?>
                 </h5>
                 <p>
-                    <?= lang('Currently connected ', 'Zurzeit ausgewählte ') . $tagLabel ?>:
+                    <?= t('common.currently_connected') . $tagLabel ?>:
                     <?php
                     $tags = $doc['tags'] ?? [];
                     if (count($tags)) {
                         echo $Settings->printTags($tags, 'all-activities');
                     } else {
-                        echo lang('No ' . $tagLabel . ' assigned yet.', 'Noch keine ' . $tagLabel . ' vergeben.');
+                        echo t('common.no_taglabel_assigned_yet', replace: ['tagLabel' => $tagLabel]);
                     }
                     ?>
                 </p>
@@ -1869,7 +1954,7 @@ if ($edit_perm) {
 
                         <button type="submit" class="btn success">
                             <i class="ph ph-floppy-disk"></i>
-                            <?= lang('Save', 'Speichern') ?>
+                            <?= t('action.save') ?>
                         </button>
                     </form>
                 <?php } ?>
@@ -1882,7 +1967,7 @@ if ($edit_perm) {
             <?php if ($edit_perm) { ?>
                 <a href="#spectrum-editor" class="btn mt-20">
                     <i class="ph ph-edit"></i>
-                    <?= lang('Edit Spectrum', 'Spektrum bearbeiten') ?>
+                    <?= t('common.edit_spectrum') ?>
                 </a>
             <?php } ?>
             <?php
@@ -1894,23 +1979,23 @@ if ($edit_perm) {
                 $fetched = $openalex['fetched_at'] ?? null;
             ?>
                 <p>
-                    <?= lang('No topics are assigned to this activity.', 'Zu dieser Aktivität sind keine Themen zugewiesen.') ?>
+                    <?= t('common.no_topics_are_assigned_to_this_activity') ?>
                 </p>
                 <?php if ($manually) : ?>
                     <small class="d-block mt-5 text-muted">
-                        <?= lang('Topic data was last updated manually on', 'Die Themen wurden zuletzt manuell aktualisiert am') ?> <?= date('d.m.Y', strtotime($manually)) ?>
+                        <?= t('common.topic_data_was_last_updated_manually_on') ?> <?= date('d.m.Y', strtotime($manually)) ?>
                     </small>
                 <?php
                 elseif ($fetched) : ?>
                     <small class="d-block mt-5 text-muted">
-                        <?= lang('Topic data was last updated on', 'Die Themen wurden zuletzt aktualisiert am') ?> <?= date('d.m.Y', strtotime($fetched)) ?>
+                        <?= t('common.topic_data_was_last_updated_on') ?> <?= date('d.m.Y', strtotime($fetched)) ?>
                     </small>
                 <?php endif; ?>
                 <!-- if fetched is longer ago, show a button to fetch new data -->
                 <?php if (!$fetched || strtotime($fetched) < strtotime('-30 days')) : ?>
                     <button class="btn primary small mt-5" id="openalex-refresh-button" onclick="fetchOpenAlex('<?= $doc['doi'] ?>')">
                         <i class="ph ph-arrows-clockwise"></i>
-                        <?= lang('Fetch latest topics', 'Neueste Themen abrufen') ?>
+                        <?= t('common.fetch_latest_topics') ?>
                     </button>
                 <?php endif; ?>
             <?php endif; ?>
@@ -1922,11 +2007,11 @@ if ($edit_perm) {
     <section id="coauthors" style="display:none">
         <h2>
             <i class="ph ph-graph" aria-hidden="true"></i>
-            <?= lang('Coauthors', 'Koautoren') ?>
+            <?= t('common.coauthors') ?>
         </h2>
         <a href="<?= ROOTPATH ?>/activities/edit/<?= $id ?>/authors" class="btn secondary">
             <i class="ph ph-pencil-simple-line"></i>
-            <?= lang('Edit', 'Bearbeiten') ?>
+            <?= t('action.edit') ?>
         </a>
         <div class="row row-eq-spacing">
             <div class="col-md-6 flex-grow-0" style="max-width: 40rem">
@@ -1945,15 +2030,15 @@ if ($edit_perm) {
     <!-- new section with history -->
     <section id="history" style="display: none;">
         <h2 class="title">
-            <?= lang('History', 'Historie') ?>
+            <?= t('common.history') ?>
         </h2>
         <p>
-            <?= lang('History of changes to this activity.', 'Historie der Änderungen an dieser Aktivität.') ?>
+            <?= t('common.history_of_changes_to_this_activity') ?>
         </p>
 
         <?php
         if (empty($doc['history'] ?? [])) {
-            echo lang('No history available.', 'Keine Historie verfügbar.');
+            echo t('common.no_history_available');
         } else {
             // require BASEPATH . "/php/TextDiff/TextDiff.php";
             // $latest = '';
@@ -1978,7 +2063,7 @@ if ($edit_perm) {
 
                         <?php
                         if (isset($h['source']) && !empty($h['source'])) {
-                            echo '<div><b>' . lang('Source:', 'Quelle:') . '</b>';
+                            echo '<div><b>' . t('common.source') . '</b>';
                             echo ' <code>' . $h['source'] . '</code></div>';
                         }
                         if (isset($h['comment']) && !empty($h['comment'])) { ?>
@@ -1987,7 +2072,7 @@ if ($edit_perm) {
                         }
                         if (isset($h['changes']) && !empty($h['changes'])) {
                             echo '<div class="font-weight-bold mt-10">' .
-                                lang('Changes to the activity:', 'Änderungen an der Aktivität:') .
+                                t('common.changes_to_the_activity') .
                                 '</div>';
                             echo '<table class="table w-auto small">';
                             foreach ($h['changes'] as $key => $change) {
@@ -2008,7 +2093,7 @@ if ($edit_perm) {
                             echo '</table>';
                         } else  if (isset($h['data']) && !empty($h['data'])) {
                             echo '<div class="font-weight-bold mt-10">' .
-                                lang('Status at this time point:', 'Status zu diesem Zeitpunkt:') .
+                                t('common.status_at_this_time_point') .
                                 '</div>';
 
                             echo '<table class="table w-auto small">';
@@ -2022,7 +2107,7 @@ if ($edit_perm) {
                             }
                             echo '</table>';
                         } else if ($h['type'] == 'edited') {
-                            echo lang('No changes tracked.', 'Es wurden keine Änderungen verfolgt.');
+                            echo t('common.no_changes_tracked');
                         }
                         ?>
                     </div>
@@ -2048,14 +2133,14 @@ if ($edit_perm) {
                             <span aria-hidden="true">&times;</span>
                         </a>
                         <h5 class="title">
-                            <?= lang('Add guests', 'Gäste hinzufügen') ?>
+                            <?= t('activities.add_guests') ?>
                         </h5>
                         <div>
                             <h3>
-                                <?= lang('Add guests to this activity', 'Füge Gäste zu dieser Aktivität hinzu') ?>
+                                <?= t('activities.add_guests_to_this_activity') ?>
                             </h3>
                             <p>
-                                <?= lang('You can add guests to this activity by entering their names and affiliations.', 'Du kannst Gäste zu dieser Aktivität hinzufügen, indem du ihre Namen und Zugehörigkeiten eingibst.') ?>
+                                <?= t('activities.you_can_add_guests_to_this_activity_by_entering_their_names_and_affiliation') ?>
                             </p>
 
                             <form action="<?= ROOTPATH ?>/crud/activities/guests" method="post">
@@ -2064,9 +2149,9 @@ if ($edit_perm) {
                                     <thead>
                                         <tr>
                                             <th>ID</th>
-                                            <th><?= lang('Last', 'Nachname') ?></th>
-                                            <th><?= lang('First', 'Vorname') ?></th>
-                                            <th><?= lang('Email') ?></th>
+                                            <th><?= t('activities.last') ?></th>
+                                            <th><?= t('activities.first') ?></th>
+                                            <th><?= t('common.email') ?></th>
                                             <th></th>
                                         </tr>
                                     </thead>
@@ -2098,7 +2183,7 @@ if ($edit_perm) {
                                             <td colspan="5">
                                                 <button type="button" class="btn small" id="add-guest" onclick="addGuestRow()">
                                                     <i class="ph ph-plus"></i>
-                                                    <?= lang('Add guest', 'Gast hinzufügen') ?>
+                                                    <?= t('activities.add_guest') ?>
                                                 </button>
                                             </td>
                                         </tr>
@@ -2107,7 +2192,7 @@ if ($edit_perm) {
 
                                 <button type="submit" class="btn primary">
                                     <i class="ph ph-save"></i>
-                                    <?= lang('Save guests', 'Gäste speichern') ?>
+                                    <?= t('activities.save_guests') ?>
                                 </button>
 
                             </form>
@@ -2115,17 +2200,17 @@ if ($edit_perm) {
                             <div class="box">
                                 <div class="content">
                                     <h3>
-                                        <?= lang('Import guests from CSV', 'Gäste aus CSV importieren') ?>
+                                        <?= t('activities.import_guests_from_csv') ?>
                                     </h3>
                                     <p>
-                                        <?= lang('You can import a list of guests from a CSV file.', 'Du kannst eine Liste von Gästen aus einer CSV-Datei importieren.') ?>
+                                        <?= t('activities.you_can_import_a_list_of_guests_from_a_csv_file') ?>
                                     </p>
                                     <div class="custom-file">
                                         <input type="file" id="guest-file">
-                                        <label for="guest-file"><?= lang('Select file', 'Datei auswählen') ?></label>
+                                        <label for="guest-file"><?= t('common.select_file') ?></label>
                                     </div>
                                     <small>
-                                        <?= lang('The file should contain columns for last name, first name and email address. A header row is required.', 'Die Datei sollte Spalten für Nachname, Vorname und E-Mail-Adresse enthalten. Eine Zeile mit Überschriften ist notwendig.') ?>
+                                        <?= t('activities.the_file_should_contain_columns_for_last_name_first_name_and_email_address') ?>
                                     </small>
                                 </div>
 
@@ -2227,7 +2312,7 @@ if ($edit_perm) {
         <section id="guests" style="display:none">
 
             <h2 class="title">
-                <?= lang('Guests', 'Gäste') ?>
+                <?= t('common.guests') ?>
             </h2>
 
             <?php if ($Settings->featureEnabled('guest-forms')) {
@@ -2235,13 +2320,13 @@ if ($edit_perm) {
             ?>
                 <a href="#add-guests" class="btn primary">
                     <i class="ph ph-plus" aria-hidden="true"></i>
-                    <?= lang('Add guests', 'Gäste hinzufügen') ?>
+                    <?= t('activities.add_guests') ?>
                 </a>
 
             <?php } ?>
 
             <p>
-                <?= lang('There are currently ' . count($guests) . ' guests involved in this activity.', 'Aktuell sind ' . count($guests) . ' Gäste an dieser Aktivität beteiligt.') ?>
+                <?= t('activities.there_are_currently_guests_guests_involved_in_this_activity', replace: ['guests' => count($guests)]) ?>
             </p>
 
             <?php if ($user_activity || $Settings->hasPermission('guests.view')) {
@@ -2251,10 +2336,10 @@ if ($edit_perm) {
                 <table class="table mb-20">
                     <thead>
                         <tr>
-                            <th><?= lang('Last', 'Nachname') ?></th>
-                            <th><?= lang('First', 'Vorname') ?></th>
-                            <th><?= lang('Email') ?></th>
-                            <th><?= lang('Status') ?></th>
+                            <th><?= t('activities.last') ?></th>
+                            <th><?= t('activities.first') ?></th>
+                            <th><?= t('common.email') ?></th>
+                            <th><?= t('common.status') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -2267,17 +2352,17 @@ if ($edit_perm) {
                                     <?php
                                     switch ($guest['status'] ?? 'new') {
                                         case 'pending':
-                                            echo '<span class="badge primary">' . lang('Pending', 'Ausstehend') . '</span>';
+                                            echo '<span class="badge primary">' . t('common.pending') . '</span>';
                                             break;
                                         case 'approved':
-                                            echo '<span class="badge success">' . lang('Approved', 'Bestätigt') . '</span>';
+                                            echo '<span class="badge success">' . t('common.approved') . '</span>';
                                             break;
                                         case 'new':
-                                            echo '<span class="badge signal">' . lang('New', 'Neu') . '</span>';
+                                            echo '<span class="badge signal">' . t('common.new') . '</span>';
                                             $new_guests = true;
                                             break;
                                         default:
-                                            echo '<span class="badge danger">' . lang('Unknown', 'Unbekannt') . '</span>';
+                                            echo '<span class="badge danger">' . t('common.unknown') . '</span>';
                                             break;
                                     }
                                     ?>
@@ -2289,7 +2374,7 @@ if ($edit_perm) {
                                             <input type="hidden" name="guest" value="<?= $guest['id'] ?>">
                                             <button type="submit" class="btn small">
                                                 <i class="ph ph-envelope" aria-hidden="true"></i>
-                                                <?= lang('Send email', 'E-Mail senden') ?>
+                                                <?= t('activities.send_email') ?>
                                             </button>
                                         </form>
                                     <?php } ?>
@@ -2297,7 +2382,7 @@ if ($edit_perm) {
                                     <!-- show qr code -->
                                     <button type="button" class="btn small" data-toggle="modal" data-target="qr-<?= $guest['id'] ?>">
                                         <i class="ph ph-qr-code" aria-hidden="true"></i>
-                                        <?= lang('QR code', 'QR-Code') ?>
+                                        <?= t('activities.qr_code') ?>
                                     </button>
 
                                 </td>
@@ -2326,7 +2411,7 @@ if ($edit_perm) {
                                     <span aria-hidden="true">&times;</span>
                                 </a>
                                 <h5 class="title">
-                                    <?= lang('QR code for ', 'QR-Code für ') . $guest['first'] . ' ' . $guest['last'] ?>
+                                    <?= t('activities.qr_code_for') . $guest['first'] . ' ' . $guest['last'] ?>
                                 </h5>
                                 <div>
                                     <div style="background-color: white; display: inline-block;">
@@ -2346,7 +2431,7 @@ if ($edit_perm) {
                     <form action="<?= ROOTPATH ?>/crud/activities/guest-mail/<?= $id ?>" method="post">
                         <button type="submit" class="btn primary">
                             <i class="ph ph-envelope" aria-hidden="true"></i>
-                            <?= lang('Send email to new guests', 'Sende E-Mail an neue Gäste') ?>
+                            <?= t('activities.send_email_to_new_guests') ?>
                         </button>
                     </form>
                 <?php } ?>
@@ -2354,7 +2439,7 @@ if ($edit_perm) {
 
             <?php } else { ?>
                 <p>
-                    <?= lang('You do not have permission to view the list of guests. Only authors of the activity and users with the `guests.view` permission can view the list.', 'Du hast keine Berechtigung, die Liste der Gäste einzusehen. Nur Autor:innen der Aktivität und Personen mit der `guests.view`-Berechtigung können die Liste sehen.') ?>
+                    <?= t('activities.you_do_not_have_permission_to_view_the_list_of_guests_only_authors_of_the_a') ?>
                 </p>
             <?php } ?>
 

@@ -37,7 +37,7 @@
 
     <p>
         <i class="ph ph-warning text-signal"></i>
-        <?= lang('Please be careful when editing vocabularies. As deleting values can have unintended consequences, it is only possible to inactivate them. The ID of a value that have been saved to the database cannot be changed.', 'Bitte sei bei der Bearbeitung von Vokabularen vorsichtig. Da das Löschen von Werten ungewollte Folgen haben kann, ist es nur möglich, sie zu inaktivieren. Die ID eines Wertes, der in der Datenbank gespeichert wurde, kann nicht geändert werden.') ?>
+        <?= t('admin.please_be_careful_when_editing_vocabularies_as_deleting_values_can_have_uni') ?>
     </p>
 
     <form action="<?= ROOTPATH ?>/crud/admin/vocabularies/<?= $vocab['id'] ?>" method="POST" id="vocabulary-<?= $vocab['id'] ?>">
@@ -50,16 +50,16 @@
                 <tr>
                     <th></th>
                     <th>
-                        <?= lang('ID') ?>
+                        <?= t('common.id') ?>
                     </th>
                     <th>
-                        <?= lang('Value', "Wert") ?> (EN)
+                        <?= t('common.value') ?> (EN)
                     </th>
                     <th>
-                        <?= lang('Value', "Wert") ?> (DE)
+                        <?= t('common.value') ?> (DE)
                     </th>
                     <th>
-                        <?= lang('Inactive', 'Inaktiv') ?>
+                        <?= t('common.inactive') ?>
                     </th>
                 </tr>
             </thead>
@@ -74,14 +74,14 @@
                             <i class="ph ph-dots-six-vertical text-muted handle"></i>
                         </td>
                         <td class="w-50">
-                            <input type="hidden" name="values[<?= $i ?>][id]" value="<?= $v['id'] ?>">
-                            <code class="code"><?= $v['id'] ?></code>
+                            <input type="hidden" name="values[<?= $i ?>][id]" value="<?= e($v['id']) ?>">
+                            <code class="code"><?= e($v['id']) ?></code>
                         </td>
                         <td>
-                            <input type="text" name="values[<?= $i ?>][en]" value="<?= $v['en'] ?>" class="form-control">
+                            <input type="text" name="values[<?= $i ?>][en]" value="<?= e($v['en'] ?? '') ?>" class="form-control">
                         </td>
                         <td>
-                            <input type="text" name="values[<?= $i ?>][de]" value="<?= $v['de'] ?>" class="form-control">
+                            <input type="text" name="values[<?= $i ?>][de]" value="<?= e($v['de'] ?? '') ?>" class="form-control">
                         </td>
                         <td>
                             <!-- checkbox to inactivate, because deleting is dangerous -->
@@ -102,7 +102,7 @@
                     <td colspan="4">
                         <button type="button" class="btn small" onclick="addRow(this)">
                             <i class="ph ph-plus"></i>
-                            <?= lang('Add Value', 'Wert hinzufügen') ?>
+                            <?= t('admin.add_value') ?>
                         </button>
                     </td>
                 </tr>
@@ -111,7 +111,7 @@
 
         <button type="submit" class="btn success mt-20">
             <i class="ph ph-floppy-disk"></i>
-            <?= lang('Save', 'Speichern') ?>
+            <?= t('action.save') ?>
         </button>
     </form>
 </div>
@@ -124,12 +124,12 @@
         let tbody = table.querySelector('tbody');
         let tr = document.createElement('tr');
 
-        // generate random id for the checkbox
-        let random_id = Math.random().toString(36).substring(7);
-
-        // get the index of the last row, make sure to consider meanwhile deleted rows
-        let last_row = tbody.querySelector('tr:last-child');
-        let i = last_row ? parseInt(last_row.querySelector('input').name.match(/\[(\d+)\]/)[1]) + 1 : 0;
+        // Rows can be reordered, so the last row may not have the highest index.
+        let i = 0;
+        for (const input of tbody.querySelectorAll('input[name$="[id]"]')) {
+            const index = Number(input.name.match(/\[(\d+)\]/)[1]);
+            i = Math.max(i, index + 1);
+        }
 
         tr.innerHTML = `
         <td class="w-50">
@@ -146,7 +146,7 @@
         </td>
         <td>
             <button type="button" class="btn small outline" onclick="this.closest('tr').remove()">
-                <i class="ph ph-trash" title="<?= lang('Remove', 'Entfernen') ?>"></i>
+                <i class="ph ph-trash" title="<?= t('action.remove') ?>"></i>
             </button>
         </td>
     `;

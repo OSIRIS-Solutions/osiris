@@ -30,18 +30,11 @@ $infrastructures  = $osiris->infrastructures->find(
 )->toArray();
 
 
-$data_fields = $Settings->get('infrastructure-data');
-if (!is_null($data_fields)) {
-    $data_fields = DB::doc2Arr($data_fields);
-} else {
-    $fields = file_get_contents(BASEPATH . '/data/infrastructure-fields.json');
-    $fields = json_decode($fields, true);
-
-    $data_fields = array_filter($fields, function ($field) {
-        return $field['default'] ?? false;
-    });
-    $data_fields = array_column($data_fields, 'id');
-}
+require_once BASEPATH . '/php/InfrastructureForms.php';
+$infrastructureFields = InfrastructureForms::visibleFields($osiris, $Settings);
+$data_fields = [];
+$config = InfrastructureForms::builder();
+foreach ($infrastructureFields as $field) $data_fields = array_merge($data_fields, $config->modules[$field['id'] ?? '']['fields'] ?? []);
 
 $active = function ($field) use ($data_fields) {
     return in_array($field, $data_fields);
@@ -85,12 +78,12 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
 <div class="btn-toolbar">
     <a href="<?= ROOTPATH ?>/infrastructures/statistics" class="btn">
         <i class="ph ph-chart-line-up"></i>
-        <?= lang('Statistics', 'Statistiken') ?>
+        <?= t('common.statistics') ?>
     </a>
     <?php if ($Settings->hasPermission('infrastructures.edit')) { ?>
         <a href="<?= ROOTPATH ?>/infrastructures/new">
             <i class="ph ph-plus"></i>
-            <?= lang('Add new infrastructure', 'Neue Infrastruktur anlegen') ?>
+            <?= t('infrastructures.add_new_infrastructure') ?>
         </a>
     <?php } ?>
 </div>
@@ -101,13 +94,13 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
         <table class="table" id="infrastructure-table">
             <thead>
                 <tr>
-                    <th><?= lang('Name', 'Name') ?></th>
-                    <th><?= lang('Name', 'Name') ?></th>
-                    <th><?= lang('Start Date', 'Startdatum') ?></th>
-                    <th><?= lang('End Date', 'Enddatum') ?></th>
-                    <th><?= lang('Category', 'Kategorie') ?></th>
-                    <th><?= lang('Type', 'Typ') ?></th>
-                    <th><?= lang('Access', 'Zugang') ?></th>
+                    <th><?= t('common.name') ?></th>
+                    <th><?= t('common.name') ?></th>
+                    <th><?= t('common.start_date') ?></th>
+                    <th><?= t('common.end_date') ?></th>
+                    <th><?= t('common.category') ?></th>
+                    <th><?= t('common.type') ?></th>
+                    <th><?= t('infrastructures.access') ?></th>
                     <th><?= $Settings->topicLabel() ?></th>
                 </tr>
             </thead>
@@ -116,20 +109,20 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
                     <tr>
                         <td class="d-flex align-items-center">
                             <?php
-                            $Infrastructure->printLogo($infra, "infrastructure-logo", lang('Logo of', 'Logo von') . ' ' . $infra['name']);
+                            $Infrastructure->printLogo($infra, "infrastructure-logo", t('infrastructures.logo_of') . ' ' . localized($infra['name']));
                             ?>
                             <div class="position-relative w-full">
                                 <h6 class="m-0">
                                     <a href="<?= ROOTPATH ?>/infrastructures/view/<?= $infra['_id'] ?>" class="link">
-                                        <?= lang($infra['name'], $infra['name_de'] ?? null) ?>
+                                        <?= e(localized($infra['name'])) ?>
                                     </a>
                                 </h6>
 
                                 <div class="text-muted mb-5">
-                                    <?php if (!empty($infra['subtitle'])) { ?>
-                                        <?= lang($infra['subtitle'], $infra['subtitle_de'] ?? null) ?>
+                                    <?php if (!empty(localized($infra['subtitle'] ?? ''))) { ?>
+                                        <?= e(localized($infra['subtitle'])) ?>
                                     <?php } else { ?>
-                                        <?= get_preview(lang($infra['description'], $infra['description_de'] ?? null), 300) ?>
+                                        <?= get_preview(localized($infra['description'] ?? ''), 300) ?>
                                     <?php } ?>
                                 </div>
                                 <div>
@@ -148,7 +141,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
                                 ?>
                             </div>
                         </td>
-                        <td><?= lang($infra['name'], $infra['name_de'] ?? null) ?></td>
+                        <td><?= e(localized($infra['name'])) ?></td>
                         <td><?= $infra['start_date'] ?></td>
                         <td><?= $infra['end_date'] ?? '' ?></td>
                         <td>
@@ -169,7 +162,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
         </table>
 
         <?php if (!$Settings->hasPermission('infrastructures.view') && !$Settings->hasPermission('infrastructures.edit')) {
-            echo '<p class="text-muted">' . lang('You only have permission to view your own infrastructures.', 'Du hast nur die Berechtigung, deine eigenen Infrastrukturen zu sehen.') . '</p>';
+            echo '<p class="text-muted">' . t('infrastructures.you_only_have_permission_to_view_your_own_infrastructures') . '</p>';
         } ?>
 
     </div>
@@ -184,7 +177,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
 
             <?php if ($active('type')) { ?>
                 <h6>
-                    <?= lang('By category', 'Nach Kategorie') ?>
+                    <?= t('common.by_category') ?>
                     <a class="float-right" onclick="filterInfra('#filter-category .active', null, 4)"><i class="ph ph-x"></i></a>
                 </h6>
                 <div class="filter">
@@ -208,7 +201,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
 
             <?php if ($active('infrastructure_type')) { ?>
                 <h6>
-                    <?= lang('By type', 'Nach Typ') ?>
+                    <?= t('common.by_type_list') ?>
                     <a class="float-right" onclick="filterInfra('#filter-type .active', null, 5)"><i class="ph ph-x"></i></a>
                 </h6>
                 <div class="filter">
@@ -232,7 +225,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
 
             <?php if ($active('access')) { ?>
                 <h6>
-                    <?= lang('By access', 'Nach Zugang') ?>
+                    <?= t('infrastructures.by_access') ?>
                     <a class="float-right" onclick="filterInfra('#filter-access .active', null, 6)"><i class="ph ph-x"></i></a>
                 </h6>
                 <div class="filter">

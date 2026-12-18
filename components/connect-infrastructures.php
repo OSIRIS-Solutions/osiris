@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Component to connect infrastructures to activities.
+ * Component to connect infrastructures to activities or cooperations.
  * 
  * This file is part of the OSIRIS package.
  * Copyright (c) 2026 Julia Koblitz, OSIRIS Solutions GmbH
@@ -16,23 +16,17 @@
  * @license     MIT
  */
 
- $permission = $Settings->hasPermission('infrastructures.edit');
-$filter = [];
-if (!$permission) {
-    $filter = ['persons.user' => $user];
-}
- $all_infrastructures = $osiris->infrastructures->find(
-     $filter,
-     ['sort' => ['end_date' => -1, 'start_date' => 1], 'projection' => ['id' => 1, 'name' => 1]]
- )->toArray();
+if (!class_exists('Infrastructure')) require_once BASEPATH . '/php/Infrastructure.php';
+$permission = $Settings->hasPermission('infrastructures.connect') || $Settings->hasPermission('infrastructures.edit');
+$all_infrastructures = Infrastructure::connectionOptions($osiris, $Settings);
 ?>
 
-<form action="<?= ROOTPATH ?>/crud/activities/update-infrastructure-data/<?= $id ?>" method="post">
+<form action="<?= e($infrastructureConnectionAction ?? ROOTPATH . '/crud/activities/update-infrastructure-data/' . $id) ?>" method="post">
 
     <table class="table simple">
         <thead>
             <tr>
-                <th><?= $Settings->infrastructureLabel() ?></th>
+                <th><?= e($Settings->infrastructureLabel()) ?></th>
                 <th></th>
             </tr>
         </thead>
@@ -45,10 +39,10 @@ if (!$permission) {
                 <tr>
                     <td class="w-full">
                         <select name="infrastructures[<?= $i ?>]" id="infrastructures-<?= $i ?>" class="form-control" required>
-                            <option value="" disabled <?= empty($con) ? 'selected' : '' ?>>-- <?= lang('Please select an infrastructure', 'Bitte wähle eine Infrastruktur aus') ?> --</option>
+                            <option value="" disabled <?= empty($con) ? 'selected' : '' ?>>-- <?= t('forms.select_infrastructure') ?> --</option>
                             <?php
                             foreach ($all_infrastructures as $s) { ?>
-                                <option <?= $con == $s['id'] ? 'selected' : '' ?> value="<?=$s['id']?>"><?= $s['name'] ?></option>
+                                <option <?= $con == $s['id'] ? 'selected' : '' ?> value="<?= e($s['id']) ?>"><?= e(localized($s['name'])) ?></option>
                             <?php } ?>
                         </select>
                     </td>
@@ -62,7 +56,7 @@ if (!$permission) {
         <tfoot>
             <tr id="last-row">
                 <td colspan="2">
-                    <button class="btn small" type="button" onclick="addInfrastructureRow()"><i class="ph ph-plus text-success"></i> <?= lang('Add row', 'Zeile hinzufügen') ?></button>
+                    <button class="btn small" type="button" onclick="addInfrastructureRow()"><i class="ph ph-plus text-success"></i> <?= t('infrastructures.add_row') ?></button>
                 </td>
             </tr>
         </tfoot>
@@ -71,14 +65,14 @@ if (!$permission) {
 <?php if (!$permission) { ?>
     
     <p>
-        <?= lang('Note: only infrastructures in which you participate are shown here.', 'Bemerkung: hier werden nur Infrastrukturen gezeigt, an denen du beteiligt bist.') ?>
-        <a href="<?= ROOTPATH ?>/infrastructures" class="link"><?= lang('See all', 'Zeige alle') ?></a>
+        <?= t('infrastructures.note_only_infrastructures_in_which_you_participate_are_shown_here') ?>
+        <a href="<?= ROOTPATH ?>/infrastructures" class="link"><?= t('infrastructures.see_all') ?></a>
     </p>
 <?php } ?>
 
     <button class="btn secondary">
         <i class="ph ph-check"></i>
-        <?= lang('Submit', 'Bestätigen') ?>
+        <?= t('action.submit') ?>
     </button>
 </form>
 
@@ -94,3 +88,4 @@ if (!$permission) {
         $('#infrastructure-list').append(row)
     }
 </script>
+<?php unset($infrastructureConnectionAction); ?>

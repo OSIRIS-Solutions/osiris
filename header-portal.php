@@ -38,7 +38,7 @@ $pageactive = function ($p) use ($page) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= e(currentLanguage()) ?>">
 
 <head>
     <!-- Meta tags -->
@@ -49,7 +49,7 @@ $pageactive = function ($p) use ($page) {
 
     <!-- Favicon and title -->
     <link rel="icon" href="img/favicon.png">
-    <title><?= $pagetitle ?? 'OSIRIS-App' ?></title>
+    <title><?= e(strip_tags($pagetitle ?? 'OSIRIS-App')) ?></title>
     <link rel="manifest" href="<?= ROOTPATH ?>/manifest.json">
 
     <!-- Open Graph / Facebook -->
@@ -72,7 +72,7 @@ $pageactive = function ($p) use ($page) {
 
     <!-- Favicon and title -->
     <link rel="icon" href="<?= ROOTPATH ?>/img/favicon.png">
-    <title><?= $pagetitle ?? 'OSIRIS' ?></title>
+    <title><?= e(strip_tags($pagetitle ?? 'OSIRIS')) ?></title>
 
     <!-- Icon font -->
     <link href="<?= ROOTPATH ?>/css/phosphoricons/regular/style.css?v=<?= OSIRIS_BUILD ?>" rel="stylesheet" />
@@ -128,8 +128,9 @@ $pageactive = function ($p) use ($page) {
             lengthMenu: [5, 10, 25, 50, 100],
         });
     </script>
-    <script src="<?= ROOTPATH ?>/js/osiris.js?<?= filemtime(BASEPATH . '/js/osiris.js') ?>"></script>
-    <script src="<?= ROOTPATH ?>/js/script.js?<?= filemtime(BASEPATH . '/js/script.js') ?>"></script>
+    <?php include BASEPATH . '/php/js_translations.php'; ?>
+    <script src="<?= ROOTPATH ?>/js/osiris.js?v=<?= OSIRIS_BUILD ?>"></script>
+    <script src="<?= ROOTPATH ?>/js/script.js?v=<?= OSIRIS_BUILD ?>"></script>
 
     <?php if (isset($additionalHead)) {
         echo $additionalHead;
@@ -185,9 +186,9 @@ $pageactive = function ($p) use ($page) {
                     <div class="maintenance-msg">
                         <div class="title">
                             <i class="ph ph-barricade"></i>
-                            <?= lang('System maintenance', 'Wartungsarbeiten') ?>.
+                            <?= t('header.maintenance') ?>.
                         </div>
-                        <?= lang('Please do not add, edit or remove data. Changes might be overwritten.', 'Bitte keine Daten hinzufügen, bearbeiten oder löschen. Änderungen werden evtl. überschrieben.') ?>
+                        <?= t('header.maintenance_message') ?>
                     </div>
                 <?php } else { ?>
                     <a href="<?= ROOTPATH ?>/portal/info" class="navbar-brand">
@@ -213,11 +214,11 @@ $pageactive = function ($p) use ($page) {
                             if (!empty($breadcrumb)) {
                                 echo '<li class=""><a href="' . ROOTPATH . '/"><i class="ph ph-house" aria-label="Home"></i> OSIRIS</a></li>';
                                 foreach ($breadcrumb as $crumb) {
-                                    $displayName = shortenName($crumb['name'] ?? '');
+                                    $displayName = e(shortenName($crumb['name'] ?? ''));
                                     if (!isset($crumb['path'])) {
                                         echo '<li class="active" aria-current="page"><a href="#">' . $displayName . '</a></li>';
                                     } else {
-                                        echo '<li class=""><a href="' . ROOTPATH . $crumb['path'] . '">' . $displayName . '</a></li>';
+                                        echo '<li class=""><a href="' . e(ROOTPATH . $crumb['path']) . '">' . $displayName . '</a></li>';
                                     }
                                 }
                             }
@@ -230,18 +231,18 @@ $pageactive = function ($p) use ($page) {
                 <div class="dropdown modal-sm">
                     <button class="btn primary mr-5" data-toggle="dropdown" type="button" id="change-language" aria-haspopup="true" aria-expanded="false">
                         <i class="ph ph-translate"></i>
-                        <span class="sr-only"><?= lang('Change language', 'Sprache ändern') ?></span>
+                        <span class="sr-only"><?= t('header.change_language') ?></span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-center w-200" aria-labelledby="change-language">
-                        <h6 class="header text-primary"><?= lang('Change language', 'Sprache ändern') ?></h6>
+                        <h6 class="header text-primary"><?= t('header.change_language') ?></h6>
 
                         <form action="<?= ROOTPATH ?>/set-preferences" method="get" class="content pt-0">
-                            <input type="hidden" name="language" value="<?= lang('de', 'en') ?>">
+                            <input type="hidden" name="language" value="<?= currentLanguage() === 'de' ? 'en' : 'de' ?>">
                             <input type="hidden" name="redirect" value="<?= $_SERVER['REQUEST_URI'] ?>">
                             <button type="submit" class="btn primary block ">
                                 <i class="ph ph-translate" aria-hidden="true"></i>
-                                <span class="sr-only"><?= lang('Change language', 'Sprache ändern') ?></span>
-                                <?= lang('Deutsch', 'English') ?>
+                                <span class="sr-only"><?= t('header.change_language') ?></span>
+                                <?= currentLanguage() === 'de' ? 'English' : 'Deutsch' ?>
                             </button>
                         </form>
                     </div>
@@ -251,7 +252,7 @@ $pageactive = function ($p) use ($page) {
                 <div class="dropdown modal-sm">
                     <button class="btn primary mr-5" data-toggle="dropdown" type="button" id="accessibility-menu" aria-haspopup="true" aria-expanded="false">
                         <i class="ph ph-person-arms-spread ph-person-simple-circle"></i>
-                        <span class="sr-only"><?= lang('Accessibility Options', 'Accessibility-Optionen') ?></span>
+                        <span class="sr-only"><?= t('header.accessibility_options') ?></span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-center w-300" aria-labelledby="accessibility-menu">
                         <h6 class="header text-primary">Accessibility</h6>
@@ -262,27 +263,27 @@ $pageactive = function ($p) use ($page) {
                             <div class="form-group">
                                 <div class="custom-checkbox">
                                     <input type="checkbox" id="set-contrast" name="accessibility[contrast]" value="high-contrast" <?= !empty($_COOKIE['D3-accessibility-contrast'] ?? '') ? 'checked' : '' ?>>
-                                    <label for="set-contrast"><?= lang('High contrast', 'Erhöhter Kontrast') ?></label><br>
+                                    <label for="set-contrast"><?= t('header.high_contrast') ?></label><br>
                                     <small class="text-muted">
-                                        <?= lang('Enhance the contrast of the web page for better readability.', 'Erhöht den Kontrast für bessere Lesbarkeit.') ?>
+                                        <?= t('header.high_contrast_description') ?>
                                     </small>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <div class="custom-checkbox">
                                     <input type="checkbox" id="set-transitions" name="accessibility[transitions]" value="without-transitions" <?= !empty($_COOKIE['D3-accessibility-transitions'] ?? '') ? 'checked' : '' ?>>
-                                    <label for="set-transitions"><?= lang('Reduce motion', 'Verringerte Bewegung') ?></label><br>
+                                    <label for="set-transitions"><?= t('header.reduce_motion') ?></label><br>
                                     <small class="text-muted">
-                                        <?= lang('Reduce motion and animations on the page.', 'Verringert Animationen und Bewegungen auf der Seite.') ?>
+                                        <?= t('header.reduce_motion_description') ?>
                                     </small>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <div class="custom-checkbox">
                                     <input type="checkbox" id="set-dyslexia" name="accessibility[dyslexia]" value="dyslexia" <?= !empty($_COOKIE['D3-accessibility-dyslexia'] ?? '') ? 'checked' : '' ?>>
-                                    <label for="set-dyslexia"><?= lang('Dyslexia mode', 'Dyslexie-Modus') ?></label><br>
+                                    <label for="set-dyslexia"><?= t('header.dyslexia_mode') ?></label><br>
                                     <small class="text-muted">
-                                        <?= lang('Use a special font to increase readability for users with dyslexia.', 'OSIRIS nutzt eine spezielle Schriftart, die von manchen Menschen mit Dyslexie besser gelesen werden kann.') ?>
+                                        <?= t('header.dyslexia_mode_description') ?>
                                     </small>
                                 </div>
                             </div>
@@ -295,7 +296,7 @@ $pageactive = function ($p) use ($page) {
                 <?php if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true || !isset($_SESSION['username'])) { ?>
                     <a href="<?= ROOTPATH ?>/" class="btn primary-5">
                         <i class="ph ph-sign-in" aria-hidden="true"></i>
-                        <?= lang('Log in', 'Anmelden') ?>
+                        <?= t('header.login') ?>
                     </a>
                 <?php } ?>
 

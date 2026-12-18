@@ -14,7 +14,7 @@ class EventFields extends Fields
             [
                 'id' => 'id',
                 'module_of' => ['general'],
-                'label' => lang('ID', 'ID'),
+                'label' => t('common.id'),
                 'type' => 'string',
                 'usage' => [
                     'filter',
@@ -24,7 +24,7 @@ class EventFields extends Fields
             [
                 "id" => "title",
                 "module_of" => ['general'],
-                "label" => lang("Title", "Titel"),
+                "label" => t('common.title'),
                 'type' => 'string',
                 'usage' => [
                     'aggregate',
@@ -35,7 +35,7 @@ class EventFields extends Fields
             [
                 "id" => "title_full",
                 "module_of" => ['general'],
-                "label" => lang("Full title", "Voller Titel"),
+                "label" => t('events.full_title'),
                 'type' => 'string',
                 'usage' => [
                     'aggregate',
@@ -46,7 +46,7 @@ class EventFields extends Fields
             [
                 "id" => "type",
                 "module_of" => ['general'],
-                "label" => lang("Type", "Typ"),
+                "label" => t('common.type'),
                 'type' => 'string',
                 'usage' => [
                     'aggregate',
@@ -59,7 +59,7 @@ class EventFields extends Fields
             [
                 "id" => "description",
                 "module_of" => ['general'],
-                "label" => lang("Description", "Beschreibung"),
+                "label" => t('common.description'),
                 'type' => 'string',
                 'usage' => [
                     'columns'
@@ -68,7 +68,7 @@ class EventFields extends Fields
             [
                 "id" => "start",
                 "module_of" => ['general'],
-                "label" => lang("Start date", "Anfangsdatum"),
+                "label" => t('common.start_date'),
                 'type' => 'date',
                 'usage' => [
                     'aggregate',
@@ -79,7 +79,7 @@ class EventFields extends Fields
             [
                 "id" => "end",
                 "module_of" => ['general'],
-                "label" => lang("End date", "Enddatum"),
+                "label" => t('common.end_date'),
                 'type' => 'date',
                 'usage' => [
                     'aggregate',
@@ -90,7 +90,7 @@ class EventFields extends Fields
             [
                 "id" => "location",
                 "module_of" => ['general'],
-                "label" => lang("Location", "Ort"),
+                "label" => t('common.location'),
                 'type' => 'string',
                 'usage' => [
                     'aggregate',
@@ -101,7 +101,7 @@ class EventFields extends Fields
             [
                 "id" => "country",
                 "module_of" => ['general'],
-                "label" => lang("Country (ISO Code)", "Land (ISO-Code)"),
+                "label" => t('events.country_iso_code'),
                 'type' => 'string',
                 'usage' => [
                     'aggregate',
@@ -112,13 +112,41 @@ class EventFields extends Fields
             [
                 "id" => "url",
                 "module_of" => ['general'],
-                "label" => lang("URL", "URL"),
+                "label" => t('common.url'),
                 'type' => 'string',
                 'usage' => [
                     'columns'
                 ],
             ],
         ];
+
+        if ($Settings->featureEnabled('initiatives')) {
+            $initiativeNames = [];
+            foreach ($osiris->initiatives->find() as $initiative) {
+                $initiativeNames[(string) $initiative['_id']] = trim(strip_tags(localized($initiative['name'] ?? '')));
+            }
+            $objectiveNames = [];
+            foreach ($osiris->objectives->find() as $objective) {
+                $name = trim(strip_tags(localized($objective['name'] ?? '')));
+                $code = trim((string) ($objective['code'] ?? ''));
+                $parent = $initiativeNames[(string) ($objective['initiative'] ?? '')] ?? '';
+                $objectiveNames[(string) $objective['_id']] = ($parent === '' ? '' : $parent . ' – ')
+                    . ($code === '' ? '' : $code . ': ') . $name;
+            }
+            foreach (['initiatives' => $initiativeNames, 'objectives' => $objectiveNames] as $id => $values) {
+                asort($values, SORT_NATURAL | SORT_FLAG_CASE);
+                $FIELDS[] = [
+                    'id' => $id,
+                    'module_of' => ['general'],
+                    'usage' => ['filter', 'columns', 'aggregate'],
+                    'label' => t($id === 'initiatives' ? 'common.initiatives' : 'initiatives.objectives'),
+                    'type' => 'list',
+                    'input' => 'select',
+                    'operators' => ['equal', 'not_equal', 'in', 'not_in', 'is_null', 'is_not_null', 'exists', 'not_exists'],
+                    'values' => $values,
+                ];
+            }
+        }
 
         if ($Settings->featureEnabled('topics')) {
             $topics = $osiris->topics->find()->toArray();
@@ -198,6 +226,7 @@ class EventFields extends Fields
         //         });
         //     }
         // }
+        $FIELDS = parent::addCustomFields($FIELDS, $osiris);
         $this->fields = array_values($FIELDS);
         // Sort fields by name
         usort($this->fields, function ($a, $b) {

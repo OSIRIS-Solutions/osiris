@@ -10,24 +10,24 @@ if ($action === 'view') {
 
     <h1>
         <i class="ph ph-users"></i>
-        <?= lang('User Management', 'Nutzerverwaltung') ?>
+        <?= t('people.user_management') ?>
     </h1>
 
-    <?= lang('Please find general settings on user data fields and LDAP attribute synchronization in the', 'Allgemeine Einstellungen zu Nutzerfeldern und LDAP-Attribut-Synchronisation findest du in den') ?> <a href="<?= ROOTPATH ?>/admin/persons"><?= lang('Person Settings', 'Nutzereinstellungen') ?></a>.
+    <?= t('people.please_find_general_settings_on_user_data_fields_and_ldap_attribute_synchro') ?> <a href="<?= ROOTPATH ?>/admin/persons"><?= t('people.person_settings') ?></a>.
 
     <div class="box">
         <div class="content">
             <h2 class="title">
                 <i class="ph-duotone ph-arrows-clockwise"></i>
-                <?= lang('Synchronize users', 'Nutzer:innen synchronisieren') ?>
+                <?= t('admin.synchronize_users') ?>
             </h2>
             <p>
-                <?= lang('Here you can synchronize your users with your LDAP directory. You can choose to add new users, reactivate inactive users, or inactivate users that are no longer present in the LDAP directory.', 'Hier kannst du deine Nutzer:innen mit deinem LDAP-Verzeichnis synchronisieren. Du kannst wählen, ob du neue Nutzer:innen hinzufügen, inaktive Nutzer:innen reaktivieren oder Nutzer:innen, die nicht mehr im LDAP-Verzeichnis vorhanden sind, inaktivieren möchtest.') ?>
+                <?= t('people.here_you_can_synchronize_your_users_with_your_ldap_directory_you_can_choose') ?>
             </p>
 
             <a href="?action=synchronize" class="btn primary">
                 <i class="ph ph-arrows-clockwise"></i>
-                <?= lang('Start synchronization', 'Synchronisierung starten') ?>
+                <?= t('people.start_synchronization') ?>
             </a>
         </div>
     </div>
@@ -36,20 +36,20 @@ if ($action === 'view') {
         <div class="content">
             <h2 class="title">
                 <i class="ph-duotone ph-user-list text-secondary"></i>
-                <?= lang('Attribute synchronization', 'Attribut-Synchronisation') ?>
+                <?= t('admin.attribute_synchronization') ?>
             </h2>
             <p>
-                <?= lang('You can synchronize user attributes from your LDAP directory to OSIRIS. This includes fields like email, telephone, and department.', 'Du kannst Nutzerattribute aus deinem LDAP-Verzeichnis mit OSIRIS synchronisieren. Dazu gehören Felder wie E-Mail, Telefon und Abteilung.') ?>
+                <?= t('people.you_can_synchronize_user_attributes_from_your_ldap_directory_to_osiris_this') ?>
             </p>
             <!-- <a href="<?= ROOTPATH ?>/admin/persons#section-auth" class="btn primary">
                 <i class="ph ph-user-list"></i>
-                <?= lang('Attribute preview', 'Vorschau der Attribute') ?>
+                <?= t('people.attribute_preview') ?>
             </a> -->
             <form action="<?= ROOTPATH ?>/synchronize-attributes" method="post">
                 <input type="hidden" name="preview" value="1">
                 <button type="submit" class="btn primary">
                     <i class="ph ph-user-list"></i>
-                    <?= lang('Attribute preview', 'Vorschau der Attribute') ?>
+                    <?= t('people.attribute_preview') ?>
                 </button>
             </form>
         </div>
@@ -59,14 +59,14 @@ if ($action === 'view') {
         <div class="content">
             <h2 class="title">
                 <i class="ph-duotone ph-user-plus text-secondary"></i>
-                <?= lang('Guest accounts', 'Gast-Accounts') ?>
+                <?= t('people.guest_accounts') ?>
             </h2>
             <p>
-                <?= lang('You can add a guest account that allows temporary access to OSIRIS for users who are not in your LDAP directory.', 'Du kannst einen Gast-Account hinzufügen, der temporären Zugang zu OSIRIS für Nutzer:innen ermöglicht, die nicht in deinem LDAP-Verzeichnis sind.') ?>
+                <?= t('people.you_can_add_a_guest_account_that_allows_temporary_access_to_osiris_for_user') ?>
             </p>
             <a href="<?= ROOTPATH ?>/admin/guest-account" class="btn primary">
                 <i class="ph ph-user-plus"></i>
-                <?= lang('Manage guest accounts', 'Gast-Accounts verwalten') ?>
+                <?= t('common.manage_guest_accounts') ?>
             </a>
         </div>
     </div>
@@ -74,7 +74,7 @@ if ($action === 'view') {
 <?php
 } elseif ($action === 'synchronize') {
 
-    echo "<h1><i class='ph-duotone ph-arrows-clockwise'></i>" . lang('Synchronize users', 'Synchronisiere Nutzer:innen') . "</h1>";
+    echo "<h1><i class='ph-duotone ph-arrows-clockwise'></i>" . t('common.synchronize_users') . "</h1>";
 
     // get all users from LDAP
     $blacklist = [];
@@ -107,6 +107,10 @@ if ($action === 'view') {
         $activeGuests[] = $ga['username'];
     }
 
+    // Release the session lock before the potentially slow LDAP query.
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     $users = getUsers();
     if (isset($users['msg'])) {
         echo "<div class='alert signal mb-10'>" . $users['msg'] . "</div>";
@@ -114,12 +118,15 @@ if ($action === 'view') {
     }
 
     if (empty($users)) {
-        echo "<p>" . lang('No users found', 'Keine Nutzer:innen gefunden') . "</p>";
+        echo "<p>" . t('people.no_users_found') . "</p>";
         return;
     }
 
     $usernames = array_column($users, 'username');
-    $uniqueids = array_column($users, 'uniqueid');
+    // Empty IDs do not identify a person, including when detecting removed accounts.
+    $uniqueids = array_values(array_filter(array_column($users, 'uniqueid'), static function ($id) {
+        return is_string($id) && trim($id) !== '';
+    }));
 
     $removed = $osiris->persons->find(
         ['username' => ['$nin' => $usernames], 'uniqueid' => ['$nin' => $uniqueids], 'is_active' => ['$in' => [1, true, '1']]],
@@ -154,21 +161,21 @@ if ($action === 'view') {
         $exists = false;
         $dbactive = false;
 
-        // first: check if user is in database
-        if (!empty($uniqueid)) {
-            $USER = $DB->getPersonByUniqueID($uniqueid);
+        // Keep the logged-in $USER intact and reset the match for every person.
+        $existingUser = null;
+        if (is_string($uniqueid) && trim($uniqueid) !== '') {
+            $existingUser = $DB->getPersonByUniqueID($uniqueid);
         }
-        if (empty($USER)) {
-            $USER = $DB->getPerson($username);
+        if (empty($existingUser)) {
+            $existingUser = $DB->getPerson($username);
         }
-        if (!empty($USER)) {
-            if ($USER['is_active'])
+        if (!empty($existingUser)) {
+            if ($existingUser['is_active'])
                 $dbactive = 'active';
             $exists = true;
-            $name = $USER['displayname'];
+            $name = $existingUser['displayname'];
         } else {
-            $USER = newUser($username);
-            $name = $USER['displayname'] ?? $username;
+            $name = $user['displayname'] ?? $username;
         }
 
         // check if username is on the blacklist
@@ -190,7 +197,7 @@ if ($action === 'view') {
 
 
         <?php if (!empty($inactiveGuests) || !empty($activeGuests)) { ?>
-            <h2><?= lang('Guest accounts', 'Gast-Accounts') ?></h2>
+            <h2><?= t('people.guest_accounts') ?></h2>
 
             <?php
             // inactive guest accounts
@@ -198,7 +205,7 @@ if ($action === 'view') {
             ?>
                 <!-- list of inactive guest accounts -->
                 <p>
-                    <?= lang('The following guest accounts are <b>inactive</b> (valid until date in the past) and will be treated like regular inactive users during synchronization.', 'Die folgenden Gast-Accounts sind <b>inaktiv</b> (Gültig-bis-Datum in der Vergangenheit) und werden bei der Synchronisation wie reguläre inaktive Nutzer behandelt.') ?>
+                    <?= t('people.the_following_guest_accounts_are_inactive_valid_until_date_in_the_past_and') ?>
                 </p>
                 <ul>
                     <?php
@@ -215,7 +222,7 @@ if ($action === 'view') {
             ?>
                 <!-- list of active guest accounts -->
                 <p>
-                    <?= lang('The following guest accounts are <b>active</b> and will be ignored during synchronization.', 'Die folgenden Gast-Accounts sind <b>aktiv</b> und werden bei der Synchronisation ignoriert.') ?>
+                    <?= t('people.the_following_guest_accounts_are_active_and_will_be_ignored_during_synchron') ?>
                 </p>
                 <ul>
                     <?php
@@ -236,7 +243,7 @@ if ($action === 'view') {
         if (!empty($actions['inactivate'])) {
             // interface to inactivate users
         ?>
-            <h2><?= lang('Inactivated users', 'Inaktivierte Nutzer') ?></h2>
+            <h2><?= t('people.inactivated_users') ?></h2>
             <!-- checkboxes -->
             <?php
             $inactivate = $actions['inactivate'];
@@ -254,7 +261,7 @@ if ($action === 'view') {
         if (!empty($actions['reactivate'])) {
             // interface to reactivate users
         ?>
-            <h2><?= lang('Reactivated users', ' Reaktivierte Nutzer') ?></h2>
+            <h2><?= t('people.reactivated_users') ?></h2>
             <!-- checkboxes -->
             <?php
             $reactivate = $actions['reactivate'];
@@ -274,7 +281,7 @@ if ($action === 'view') {
         if (!empty($actions['add'])) {
             // interface to add users
         ?>
-            <h2><?= lang('New users', 'Neue Nutzer:innen') ?></h2>
+            <h2><?= t('people.new_users') ?></h2>
             <!-- checkboxes -->
             <?php
             $add = $actions['add'];
@@ -286,7 +293,7 @@ if ($action === 'view') {
                     <label for="add-<?= $u ?>"><?= $n . ' (' . $u . ')' ?></label>
                     <!-- add option for blacklist -->
                     <input type="checkbox" name="blacklist[]" id="blacklist-<?= $u ?>" value="<?= $u ?>" onclick="$('#add-<?= $u ?>').attr('checked', !$('#add-<?= $u ?>').attr('checked'))">
-                    <label for="blacklist-<?= $u ?>"><?= lang('Blacklist', 'Blacklist') ?></label>
+                    <label for="blacklist-<?= $u ?>"><?= t('people.blacklist') ?></label>
                 </div>
             <?php } ?>
         <?php
@@ -296,13 +303,13 @@ if ($action === 'view') {
         // unchanged users (as collapsed list)
         if (!empty($actions['unchanged'])) {
         ?>
-            <h2><?= lang('Unchanged users', 'Unveränderte Nutzer') ?></h2>
+            <h2><?= t('people.unchanged_users') ?></h2>
             <p>
-                <?= lang('The following users are unchanged and will not be affected by the synchronization.', 'Die folgenden Nutzer:innen sind unverändert und werden von der Synchronisation nicht betroffen sein.') ?>
+                <?= t('people.the_following_users_are_unchanged_and_will_not_be_affected_by_the_synchroni') ?>
             </p>
             <details class="collapse-panel mb-20">
                 <summary class="collapse-header">
-                    <?= lang('Click here to view unchanged users', 'Unveränderte Nutzer anzeigen') ?>
+                    <?= t('people.click_here_to_view_unchanged_users') ?>
                 </summary>
                 <div class="collapse-content">
                     <ul>
@@ -320,7 +327,7 @@ if ($action === 'view') {
         ?>
             <details class="collapse-panel">
                 <summary class="collapse-header">
-                    <?= lang('Blacklisted users', 'Nutzer auf der Blacklist') ?>
+                    <?= t('people.blacklisted_users') ?>
                 </summary>
                 <div class="collapse-content">
                     <ul>
@@ -332,7 +339,7 @@ if ($action === 'view') {
             </details>
         <?php } ?>
 
-        <button type="submit" class="btn secondary"><?= lang('Synchronize', 'Synchronisieren') ?></button>
+        <button type="submit" class="btn secondary"><?= t('people.synchronize') ?></button>
     </form>
 <?php
 }

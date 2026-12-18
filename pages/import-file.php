@@ -38,13 +38,13 @@ use \LibRIS\RISReader;
 <div class="box box-signal">
     <div class="content">
         <h2 class="title">
-            <?= lang('Import activities from file', 'Importiere Aktivitäten aus einer Datei') ?>
+            <?= t('common.import_activities_from_file') ?>
         </h2>
         <form action="<?= ROOTPATH ?>/crud/import/file" method="post" enctype="multipart/form-data">
             <input type="hidden" class="hidden" name="redirect" value="<?= $_SERVER['REDIRECT_URL'] ?? $_SERVER['REQUEST_URI'] ?>">
             <div class="custom-file mb-20" id="file-input-div" >
-                <input type="file" id="file-input" name="file" data-default-value="<?= lang("No file chosen", "Keine Datei ausgewählt") ?>">
-                <label for="file-input"><?= lang('Upload a BibTeX file', 'Lade eine BibTeX-Datei hoch') ?></label>
+                <input type="file" id="file-input" name="file" data-default-value="<?= t('common.no_file_chosen') ?>">
+                <label for="file-input"><?= t('common.upload_a_bibtex_file') ?></label>
                 <br><small class="text-danger">Max. 16 MB.</small>
             </div>
 
@@ -102,14 +102,14 @@ if (isset($_FILES["file"])) {
 
     if ($_FILES['file']['error'] != UPLOAD_ERR_OK) {
         $errorMsg = match ($_FILES['file']['error']) {
-            1 => lang('The uploaded file exceeds the upload_max_filesize directive in php.ini', 'Die hochgeladene Datei überschreitet die Richtlinie upload_max_filesize in php.ini'),
-            2 => lang("File is too big: max 16 MB is allowed.", "Die Datei ist zu groß: maximal 16 MB sind erlaubt."),
-            3 => lang('The uploaded file was only partially uploaded.', 'Die hochgeladene Datei wurde nur teilweise hochgeladen.'),
-            4 => lang('No file was uploaded.', 'Es wurde keine Datei hochgeladen.'),
-            6 => lang('Missing a temporary folder.', 'Der temporäre Ordner fehlt.'),
-            7 => lang('Failed to write file to disk.', 'Datei konnte nicht auf die Festplatte geschrieben werden.'),
-            8 => lang('A PHP extension stopped the file upload.', 'Eine PHP-Erweiterung hat den Datei-Upload gestoppt.'),
-            default => lang('Something went wrong.', 'Etwas ist schiefgelaufen.') . " (" . $_FILES['file']['error'] . ")"
+            1 => t('error.file_upload_exceeds_limit'),
+            2 => t('error.file_upload_too_large', replace:['max' => '16 MB']),
+            3 => t('error.file_partially_uploaded'),
+            4 => t('error.no_file_uploaded'),
+            6 => t('error.file_upload_missing_temp'),
+            7 => t('error.file_upload_write_failed'),
+            8 => t('error.file_upload_stopped'),
+            default => t('error.something_went_wrong') . " (" . $_FILES['file']['error'] . ")"
         };
         printMsg($errorMsg, "error");
     }

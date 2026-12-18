@@ -9,12 +9,12 @@ Route::get('/(preview|portal)/(activity|person|profile|project|group|infrastruct
     include_once BASEPATH . "/php/init.php";
     include_once BASEPATH . "/php/Portfolio.php";
     if (! $Settings->featureEnabled('portal')) {
-        abortwith(500, lang('The Portfolio feature is not enabled.', 'Die Portfolio-Funktion ist nicht aktiviert.'), "/");
+        abortwith(500, t('portal.the_portfolio_feature_is_not_enabled'), "/");
     }
     $Portfolio = new Portfolio(true);
     if ($section == 'portal') {
         if (!$Settings->featureEnabled('portal-public')) {
-            abortwith(500, lang('Public portal is disabled.', 'Öffentliches Portal ist deaktiviert.'), "/");
+            abortwith(500, t('portal.public_portal_is_disabled'), "/");
         }
         $base = ROOTPATH . '/portal';
         $base = $_SERVER['REQUEST_SCHEME'] . '://' . $_SERVER['HTTP_HOST'] . $base;
@@ -30,7 +30,7 @@ Route::get('/(preview|portal)/(activity|person|profile|project|group|infrastruct
     }
 
     // Call Portfolio API to get entity details
-    $data = $Portfolio->fetch_entity($type, $id, '', lang('en', 'de'));
+    $data = $Portfolio->fetch_entity($type, $id, '', t('common.this_language'));
 
     // display correct breadcrumb
     $breadcrumb = $Portfolio->getBreadCrumb($type, $data, $base, $section);
@@ -44,8 +44,8 @@ Route::get('/(preview|portal)/(activity|person|profile|project|group|infrastruct
     if ($data === null) {
         echo "<div class='container w-400 mw-full'>";
         echo "<div class='alert danger'>";
-        echo "<h2 class='title'>" . lang("Error", "Fehler") . "</h2>";
-        echo lang("Error fetching data.", "Fehler beim Abrufen der Daten.");
+        echo "<h2 class='title'>" . t('common.error') . "</h2>";
+        echo t('portal.error_fetching_data');
         echo "<br>" . ($_SESSION['portfolio_error'] ?? 'Unknown error');
         echo "</div>";
         echo "</div>";
@@ -56,8 +56,8 @@ Route::get('/(preview|portal)/(activity|person|profile|project|group|infrastruct
     if (empty($data)) {
         echo "<div class='container w-400 mw-full'>";
         echo "<div class='alert danger'>";
-        echo "<h2 class='title'>" . lang("Error", "Fehler") . "</h2>";
-        echo lang("This dataset could not be found or is not publicly visible.", "Dieser Datensatz wurde nicht gefunden oder ist nicht öffentlich sichtbar.");
+        echo "<h2 class='title'>" . t('common.error') . "</h2>";
+        echo t('portal.this_dataset_could_not_be_found_or_is_not_publicly_visible');
         echo "</div>";
         echo "</div>";
         include BASEPATH . "/footer.php";
@@ -73,10 +73,10 @@ Route::get('/(preview|portal)/(activity|person|profile|project|group|infrastruct
 Route::get('/(preview|portal)/(info|activities|publications|persons|projects|groups|infrastructures|topics)', function ($section, $pagename) {
     include_once BASEPATH . "/php/init.php";
     if (! $Settings->featureEnabled('portal')) {
-        abortwith(500, lang('The Portfolio feature is not enabled.', 'Die Portfolio-Funktion ist nicht aktiviert.'), "/");
+        abortwith(500, t('portal.the_portfolio_feature_is_not_enabled'), "/");
     }
     if (!$Settings->featureEnabled('portal-public')) {
-        abortwith(500, lang('Public Portfolio is disabled.', 'Öffentliches Portfolio ist deaktiviert.'), "/");
+        abortwith(500, t('portal.public_portfolio_is_disabled'), "/");
     }
     include_once BASEPATH . "/php/Portfolio.php";
     $Portfolio = new Portfolio(true);
@@ -91,31 +91,31 @@ Route::get('/(preview|portal)/(info|activities|publications|persons|projects|gro
     // display correct breadcrumb
     global $breadcrumb;
     $breadcrumb = [
-        ['name' => lang('Portal', 'Portal'), 'path' => "/$section/info"],
+        ['name' => t('portal.portal'), 'path' => "/$section/info"],
     ];
     switch ($pagename) {
         case 'activities':
-            $breadcrumb[] = ['name' => lang('Activities', "Aktivitäten"), 'path' => "/$section/activities"];
+            $breadcrumb[] = ['name' => t('common.activities'), 'path' => "/$section/activities"];
             break;
 
         case 'publications':
-            $breadcrumb[] = ['name' => lang('Publications', 'Publikationen'), 'path' => "/$section/publications"];
+            $breadcrumb[] = ['name' => t('common.publications'), 'path' => "/$section/publications"];
             break;
 
         case 'persons':
-            $breadcrumb[] = ['name' => lang('User', 'Personen'), 'path' => "/$section/persons"];
+            $breadcrumb[] = ['name' => t('portal.user'), 'path' => "/$section/persons"];
             break;
 
         case 'projects':
-            $breadcrumb[] = ['name' => lang('Projects', 'Projekte'), 'path' => "/$section/projects"];
+            $breadcrumb[] = ['name' => t('common.projects'), 'path' => "/$section/projects"];
             break;
 
         case 'units':
-            $breadcrumb[] = ['name' => lang('Units', 'Einheiten'), 'path' => "/$section/groups"];
+            $breadcrumb[] = ['name' => t('common.units'), 'path' => "/$section/groups"];
             break;
 
         case 'infrastructures':
-            $breadcrumb[] = ['name' => lang('Infrastructures', 'Infrastrukturen'), 'path' => "/$section/infrastructures"];
+            $breadcrumb[] = ['name' => t('common.infrastructures'), 'path' => "/$section/infrastructures"];
             break;
     }
 
@@ -129,12 +129,12 @@ Route::get('/(preview|portal)/(info|activities|publications|persons|projects|gro
     // Call Portfolio API to get entity details
     $type = 'unit';
     $id = '0';
-    $data = $Portfolio->fetch_entity($type, $id, '', lang('de', 'de'));
+    $data = $Portfolio->fetch_entity($type, $id, '', t('portal.de'));
     if ($data === null) {
         echo "<div class='container w-400 mw-full'>";
         echo "<div class='alert danger'>";
-        echo "<h2 class='title'>" . lang("Error", "Fehler") . "</h2>";
-        echo lang("Error fetching data.", "Fehler beim Abrufen der Daten.");
+        echo "<h2 class='title'>" . t('common.error') . "</h2>";
+        echo t('portal.error_fetching_data');
         echo "</div>";
         echo "</div>";
         include BASEPATH . "/footer.php";
@@ -144,8 +144,8 @@ Route::get('/(preview|portal)/(info|activities|publications|persons|projects|gro
     if (empty($data)) {
         echo "<div class='container w-400 mw-full'>";
         echo "<div class='alert danger'>";
-        echo "<h2 class='title'>" . lang("Error", "Fehler") . "</h2>";
-        echo lang("This dataset could not be found or is not publicly visible.", "Dieser Datensatz wurde nicht gefunden oder ist nicht öffentlich sichtbar.");
+        echo "<h2 class='title'>" . t('common.error') . "</h2>";
+        echo t('portal.this_dataset_could_not_be_found_or_is_not_publicly_visible');
         echo "</div>";
         echo "</div>";
         include BASEPATH . "/footer.php";
@@ -308,7 +308,7 @@ Route::get('/portfolio-index', function () {
 //     switch ($type) {
 //         case 'activities':
 //             $breadcrumb = [
-//                 ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
+//                 ['name' => lang('common.activities'), 'path' => "/activities"],
 //             ];
 //             break;
 
@@ -320,20 +320,20 @@ Route::get('/portfolio-index', function () {
 
 //         case 'projects':
 //             $breadcrumb = [
-//                 ['name' => lang('Projects', 'Projekte'), 'path' => "/projects"],
+//                 ['name' => lang('common.projects'), 'path' => "/projects"],
 //             ];
 //             break;
 
 //         case 'groups':
 //             $breadcrumb = [
-//                 ['name' => lang('Units', 'Einheiten'), 'path' => "/groups"],
+//                 ['name' => lang('common.units'), 'path' => "/groups"],
 //             ];
 //             break;
 //         default:
 //             # code...
 //             break;
 //     }
-//     $breadcrumb[] = ['name' => lang("Preview", "Vorschau")];
+//     $breadcrumb[] = ['name' => lang('common.preview')];
 
 //     // important: NO database connection
 //     include BASEPATH . "/header.php";

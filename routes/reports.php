@@ -19,10 +19,10 @@ Route::get('/reports', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
         // ['name' => 'Export', 'path' => "/export"],
-        ['name' => lang("Reports", "Berichte")]
+        ['name' => t('common.reports')]
     ];
     if (!$Settings->hasPermission('report.generate')) {
-        abortwith(403, lang('You do not have permission to generate reports.', 'Du hast keine Berechtigung, Berichte zu erstellen.'), "/", lang('Go back', 'Zurück'));
+        abortwith(403, t('reports.you_do_not_have_permission_to_generate_reports'), "/", t('navigation.go_back'));
     }
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/reports.php";
@@ -33,11 +33,11 @@ Route::get('/reports', function () {
 Route::get('/admin/reports', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('Reports', 'Berichte'), 'path' => "/reports"],
-        ['name' => lang('Templates', 'Vorlagen')],
+        ['name' => t('common.reports'), 'path' => "/reports"],
+        ['name' => t('common.templates')],
     ];
     if (!$Settings->hasPermission('report.templates')) {
-        abortwith(403, lang('You do not have permission to manage report templates.', 'Du hast keine Berechtigung, Berichtsvorlagen zu verwalten.'), "/reports", lang('Go back', 'Zurück'));
+        abortwith(403, t('reports.you_do_not_have_permission_to_manage_report_templates'), "/reports", t('navigation.go_back'));
     }
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/reports-templates.php";
@@ -47,12 +47,12 @@ Route::get('/admin/reports', function () {
 Route::get('/admin/reports/builder/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('Reports', 'Berichte'), 'path' => "/reports"],
-        ['name' => lang('Templates', 'Vorlagen'), 'path' => "/admin/reports"],
-        ['name' => lang("Builder", "Editor")]
+        ['name' => t('common.reports'), 'path' => "/reports"],
+        ['name' => t('common.templates'), 'path' => "/admin/reports"],
+        ['name' => t('reports.builder')]
     ];
     if (!$Settings->hasPermission('report.templates')) {
-        abortwith(403, lang('You do not have permission to manage report templates.', 'Du hast keine Berechtigung, Berichtsvorlagen zu verwalten.'), "/", lang('Go back', 'Zurück'));
+        abortwith(403, t('reports.you_do_not_have_permission_to_manage_report_templates'), "/", t('navigation.go_back'));
     }
 
     $report = [];
@@ -74,17 +74,17 @@ Route::get('/admin/reports/builder/(.*)', function ($id) {
 Route::get('/admin/reports/preview/(.*)', function ($id) {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('Reports', 'Berichte'), 'path' => "/reports"],
-        ['name' => lang('Templates', 'Vorlagen'), 'path' => "/admin/reports"],
-        ['name' => lang('Builder', 'Editor'), 'path' => "/admin/reports/builder/$id"],
-        ['name' => lang("Preview", "Vorschau")]
+        ['name' => t('common.reports'), 'path' => "/reports"],
+        ['name' => t('common.templates'), 'path' => "/admin/reports"],
+        ['name' => t('reports.builder'), 'path' => "/admin/reports/builder/$id"],
+        ['name' => t('common.preview')]
     ];
     if (!$Settings->hasPermission('report.templates')) {
-        abortwith(403, lang('You do not have permission to manage report templates.', 'Du hast keine Berechtigung, Berichtsvorlagen zu verwalten.'), "/", lang('Go back', 'Zurück'));
+        abortwith(403, t('reports.you_do_not_have_permission_to_manage_report_templates'), "/", t('navigation.go_back'));
     }
     $report = $osiris->adminReports->findOne(['_id' => DB::to_ObjectID($id)]);
     if (empty($report)) {
-        abortwith(404, lang('Report', 'Bericht'), "/admin/reports");
+        abortwith(404, t('reports.report'), "/admin/reports");
     }
 
     include BASEPATH . "/header.php";
@@ -109,7 +109,7 @@ Route::post('/crud/reports/create', function () {
         'steps' => []
     ]);
     $id = $insertOneResult->getInsertedId();
-    $_SESSION['msg'] = lang("Report template has been created successfully.", "Berichtsvorlage wurde erfolgreich erstellt.");
+    $_SESSION['msg'] = t('reports.report_template_has_been_created_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/admin/reports/builder/$id");
 }, 'login');
@@ -123,7 +123,7 @@ Route::post('/crud/reports/delete', function () {
     $id = $_POST['id'];
     $osiris->adminReports->deleteOne(['_id' => DB::to_ObjectID($id)]);
 
-    $_SESSION['msg'] = lang("Report template has been deleted successfully.", "Berichtsvorlage wurde erfolgreich gelöscht.");
+    $_SESSION['msg'] = t('reports.report_template_has_been_deleted_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/admin/reports");
 }, 'login');
@@ -186,7 +186,7 @@ Route::post('/crud/reports/update', function () {
         ]
     );
 
-    $_SESSION['msg'] = lang("Report template has been updated successfully.", "Berichtsvorlage wurde erfolgreich aktualisiert.");
+    $_SESSION['msg'] = t('reports.report_template_has_been_updated_successfully');
     $_SESSION['msg_type'] = "success";
     header("Location: " . ROOTPATH . "/admin/reports/builder/$id");
 }, 'login');
@@ -203,7 +203,7 @@ Route::post('/crud/reports/update-order', function () {
         );
     }
 
-    $_SESSION['msg'] = lang("Order updated", "Reihenfolge aktualisiert");
+    $_SESSION['msg'] = t('common.order_updated');
     $_SESSION['msg_type'] = 'success';
     if (isset($_POST['redirect']) && !str_contains($_POST['redirect'], "//")) {
         header("Location: " . $_POST['redirect']);
@@ -224,12 +224,12 @@ Route::post('/reports', function () {
     try {
         require_once BASEPATH . '/php/init.php';
         if (!isset($_POST['id'])) {
-            abortwith(500, lang('No report ID provided.', 'Keine Bericht-ID angegeben.'), "/reports");
+            abortwith(500, t('reports.no_report_id_provided'), "/reports");
         }
         $id = $_POST['id'];
         $report = $osiris->adminReports->findOne(['_id' => DB::to_ObjectID($id)]);
         if (empty($report)) {
-            abortwith(404, lang('Report not found.', 'Bericht nicht gefunden.'), "/reports", lang('Go back to reports', 'Zurück zu den Berichten'));
+            abortwith(404, t('reports.report_not_found'), "/reports", t('reports.go_back_to_reports'));
         }
 
         require_once BASEPATH . '/php/ReportExport.php';
@@ -329,8 +329,8 @@ Route::post('/reports', function () {
                             // Only lists with additional columns contain a header row.
                             $hasHeader = !empty($list) && count($list[0]) > 1;
                             if (empty($list) || ($hasHeader && count($list) === 1)) {
-                                $name = $step['name'] ?? lang('List', 'Liste');
-                                $section->addText(lang('No data available for the selected criteria of ' . $name . '.', 'Keine Daten für die ausgewählten Kriterien von ' . $name . ' verfügbar.'), ['italic' => true]);
+                                $name = $step['name'] ?? t('reports.list');
+                                $section->addText(t('reports.no_data_available_for_the_selected_criteria_of_name', replace: ['name' => $name]), ['italic' => true]);
                                 break;
                             }
                             if ($hasHeader) {
@@ -424,8 +424,7 @@ Route::post('/reports', function () {
                 });
             } catch (Throwable $error) {
                 $export->issue($section,
-                    lang('This block could not be fully exported. Please check its results.',
-                        'Dieser Baustein konnte nicht vollständig exportiert werden. Bitte die Ergebnisse prüfen.'),
+                    t('reports.this_block_could_not_be_fully_exported_please_check_its_results'),
                     $error->getMessage());
             }
         }
@@ -447,10 +446,7 @@ Route::post('/reports', function () {
         }
 
         if ($export->getIssues()) {
-            $_SESSION['msg'] = lang(
-                'The report was exported with warnings. Please check the marked blocks in the document.',
-                'Der Bericht wurde mit Warnungen exportiert. Bitte die markierten Bausteine im Dokument prüfen.'
-            );
+            $_SESSION['msg'] = t('reports.the_report_was_exported_with_warnings_please_check_the_marked_blocks_in_the_document');
             $_SESSION['msg_type'] = 'warning';
         }
 
@@ -470,10 +466,7 @@ Route::post('/reports', function () {
     } catch (Throwable $error) {
         error_log('Report export failed: ' . $error->getMessage());
         while (ob_get_level() > $bufferLevel) ob_end_clean();
-        $_SESSION['msg'] = lang(
-            'The report could not be exported. Please check the template or contact support.',
-            'Der Bericht konnte nicht exportiert werden. Bitte die Vorlage prüfen oder den Support kontaktieren.'
-        );
+        $_SESSION['msg'] = t('reports.the_report_could_not_be_exported_please_check_the_template_or_contact_support');
         $_SESSION['msg_type'] = 'error';
         header('Location: ' . ROOTPATH . '/reports', true, 303);
     } finally {

@@ -14,176 +14,49 @@
  * @license     MIT
  */
 
+require_once BASEPATH . '/php/OAuth.php';
+require_once BASEPATH . '/routes/oauth-link.php';
+require_once BASEPATH . '/routes/oauth-register.php';
+
 Route::get('/user/login', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang('User login', 'Login')]
+        ['name' => t('auth.user_login')]
     ];
     if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true  && isset($_SESSION['username']) && !empty($_SESSION['username'])) {
-        header("Location: " . ROOTPATH . "/home");
+        header("Location: " . ROOTPATH . "/");
         die;
     }
-    include BASEPATH . "/header.php";
-    include BASEPATH . "/pages/userlogin.php";
-    include BASEPATH . "/footer.php";
+    if (!defined('USER_MANAGEMENT')) {
+        die('USER_MANAGEMENT not defined in CONFIG.php');
+    }
+    $userManagement = strtoupper(USER_MANAGEMENT);
+    $page = 'login';
+    $redirectTarget = $_GET['redirect'] ?? $_SERVER['REQUEST_URI'];
+    $authMessages = [];
+    if (isset($_GET['redirect']) && !isset($_SESSION['msg'])) {
+        $authMessages[] = [
+            'text' => t('auth.please_log_in_to_access_the_requested_page'),
+            'type' => 'error',
+        ];
+    }
+    include BASEPATH . "/pages/user/auth-page.php";
 });
 
 Route::get('/user/oauth', function () {
     include_once BASEPATH . "/php/init.php";
-
-    $provider = defined('OAUTH') ? OAUTH : 'microsoft';
-    $provider = strtolower($provider);
-    switch ($provider) {
-        case 'keycloak':
-        case 'generic':
-            $authorizationEndpoint = AUTHORITY . '/auth';
-            break;
-
-        case 'microsoft':
-        default:
-            $authorizationEndpoint = AUTHORITY . '/oauth2/v2.0/authorize';
-            break;
-    }
-
-    $params = [
-        'client_id' => CLIENT_ID,
-        'response_type' => 'code',
-        'redirect_uri' => REDIRECT_URI,
-        'scope' => SCOPES,
-    ];
-
-    if ($provider === 'microsoft') {
-        $params['response_mode'] = 'query';
-    }
-
-    $authorizationUrl = $authorizationEndpoint . '?' . http_build_query($params);
-
-    header("Location: $authorizationUrl");
-    exit();
+    osirisOAuthStart('login');
 });
 
 Route::get('/user/oauth-callback', function () {
     include_once BASEPATH . "/php/init.php";
-
-    $provider = defined('OAUTH') ? OAUTH : 'microsoft';
-    $provider = strtolower($provider);
-    if (!isset($_GET['code'])) {
-        die("No authorization code returned.");
-    }
-
-    $code = $_GET['code'];
-
-    switch ($provider) {
-        case 'keycloak':
-        case 'generic':
-            $tokenUrl = AUTHORITY . '/token';
-            $userInfoUrl = AUTHORITY . '/userinfo';
-            break;
-
-        case 'microsoft':
-        default:
-            $tokenUrl = AUTHORITY . '/oauth2/v2.0/token';
-            $userInfoUrl = 'https://graph.microsoft.com/v1.0/me';
-            break;
-    }
-
-    $postData = [
-        'client_id' => CLIENT_ID,
-        'scope' => SCOPES,
-        'code' => $code,
-        'redirect_uri' => REDIRECT_URI,
-        'grant_type' => 'authorization_code',
-        'client_secret' => CLIENT_SECRET
-    ];
-
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $tokenUrl);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($postData));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $response = curl_exec($ch);
-    curl_close($ch);
-
-    $data = json_decode($response, true);
-
-    if (!isset($data['access_token'])) {
-        dump($data);
-        die("Error getting access token.");
-    }
-
-    $accessToken = $data['access_token'];
-
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $userInfoUrl);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer $accessToken"]);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $userInfoResponse = curl_exec($ch);
-    curl_close($ch);
-
-    $user = json_decode($userInfoResponse, true);
-
-    if ($provider === 'microsoft') {
-        $mail = $user['mail'] ?? $user['userPrincipalName'] ?? '';
-        $username = explode('@', $mail)[0];
-
-        $new_user = [
-            'username' => $username,
-            'displayname' => $user['displayName'] ?? $username,
-            'first' => $user['givenName'] ?? '',
-            'last' => $user['surname'] ?? '',
-            'mail' => $mail,
-            'position' => $user['jobTitle'] ?? '',
-            'telephone' => $user['businessPhones'][0] ?? '',
-            'lastlogin' => date('d.m.Y'),
-            'created' => date('d.m.Y'),
-        ];
-    } else {
-        $mail = $user['email'] ?? '';
-        $preferred = $user['preferred_username'] ?? $mail;
-        $username = explode('@', $preferred)[0];
-
-        $new_user = [
-            'username' => $username,
-            'displayname' => $user['name'] ?? $user['preferred_username'] ?? $username,
-            'first' => $user['given_name'] ?? '',
-            'last' => $user['family_name'] ?? '',
-            'mail' => $mail,
-            'position' => '',
-            'telephone' => '',
-            'lastlogin' => date('d.m.Y'),
-            'created' => date('d.m.Y'),
-        ];
-    }
-
-    if (empty($username)) {
-        dump($user);
-        die("Could not determine username from OAuth provider.");
-    }
-
-    $USER = $DB->getPerson($username);
-
-    if (empty($USER)) {
-        $osiris->persons->insertOne($new_user);
-        $USER = $DB->getPerson($username);
-    } else {
-        $osiris->persons->updateOne(
-            ['username' => $USER['username']],
-            ['$set' => ["lastlogin" => date('d.m.Y')]]
-        );
-    }
-
-    $_SESSION['username'] = $USER['username'];
-    $_SESSION['name'] = $USER['displayname'];
-    $_SESSION['loggedin'] = true;
-
-    header("Location: " . ROOTPATH . "/");
-    exit();
+    osirisOAuthCallback();
 });
 
 Route::post('/user/login', function () {
     include_once BASEPATH . "/php/init.php";
     if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true && isset($_SESSION['username']) && !empty($_SESSION['username'])) {
-        header("Location: " . ROOTPATH . "/home");
+        header("Location: " . ROOTPATH . "/");
         die;
     }
 
@@ -203,14 +76,14 @@ Route::post('/user/login', function () {
                 $blacklist = array_filter(array_map('trim', $blacklist));
                 if (in_array($_POST['username'], $blacklist)) {
                     $_SESSION['loggedin'] = false;
-                    abortwith(500, lang("Your account is blocked. Please contact the administrator.", "Dein Konto ist gesperrt. Bitte kontaktiere den Administrator."), "/user/login");
+                    abortwith(500, t('auth.your_account_is_blocked_please_contact_the_administrator'), "/user/login");
                 }
             }
         }
         // check if user is allowed to login
         $auth = login($_POST['username'], $_POST['password']);
         if (isset($auth["success"]) && $auth["success"] == false) {
-            $_SESSION['msg'] = $auth["msg"];
+            $_SESSION['msg'] = t('auth.login_failed_please_check_your_username_and_password');
             $_SESSION['msg_type'] = 'error';
         } else if (isset($auth["success"]) && $auth["success"] == true) {
             // check if user exists in our database
@@ -234,12 +107,14 @@ Route::post('/user/login', function () {
                 // create user from LDAP
                 $new_user = newUser($username);
                 if (empty($new_user)) {
-                    $_SESSION['msg'] = lang("Sorry, the user does not exist. Please contact system administrator!", 'Leider existiert der Nutzer nicht. Bitte kontaktiere den Systemadministrator!');
+                    $_SESSION['msg'] = t('auth.sorry_the_user_does_not_exist_please_contact_system_administrator');
                     $_SESSION['loggedin'] = false;
                     die('Sorry, the user does not exist. Please contact system administrator!');
                 }
                 $osiris->persons->insertOne($new_user);
                 $user = $new_user['username'];
+                include_once BASEPATH . "/php/Render.php";
+                renderCurrentUnits(['username' => $user]);
                 $USER = $DB->getPerson($user);
             } else {
                 // user exists in our database
@@ -287,26 +162,24 @@ Route::post('/user/login', function () {
             die();
         }
     }
-    $breadcrumb = [
-        ['name' => lang('User Login', 'Login')]
-    ];
-    include BASEPATH . "/header.php";
-    include BASEPATH . "/pages/userlogin.php";
-    if (isset($auth)) {
-        printMsg($auth["msg"] ?? lang('Something went wrong', 'Etwas ist schief gelaufen'), "error", "");
-    }
+    $page = 'login';
+    $userManagement = strtoupper(USER_MANAGEMENT);
+    $redirectTarget = $_POST['redirect'] ?? $_SERVER['REQUEST_URI'];
+    $authMessages = [];
     if (empty($_POST['username'])) {
-        printMsg(lang("Username is required!", "Benutzername ist erforderlich!"), "error", "");
+        $authMessages[] = ['text' => t('auth.username_is_required'), 'type' => 'error'];
     }
     if (empty($_POST['password'])) {
-        printMsg(lang("Password is required!", "Passwort ist erforderlich!"), "error", "");
+        $authMessages[] = ['text' => t('auth.password_is_required'), 'type' => 'error'];
     }
-    include BASEPATH . "/footer.php";
+    include BASEPATH . "/pages/user/auth-page.php";
 });
 
 
 Route::get('/user/logout', function () {
     include_once BASEPATH . "/php/init.php";
+    osirisOAuthClearAttempt();
+    unset($_SESSION['oauth_link_csrf'], $_SESSION['auth_method']);
     unset($_SESSION["username"]);
     unset($_SESSION["name"]);
     unset($_SESSION["realuser"]);
@@ -351,116 +224,35 @@ Route::get('/user/logout', function () {
 
 
 
-// OAUTH
-Route::get('/user/oauth', function () {
-    include BASEPATH . "/php/init.php";
-    // league/oauth2-client
-    require BASEPATH . '/vendor/autoload.php';
-
-    $settings = require BASEPATH . '/config/oauth2.php';
-
-    $provider = new League\OAuth2\Client\Provider\GenericProvider($settings);
-
-
-    // If we don't have an authorization code then get one
-    if (!isset($_GET['code'])) {
-
-        // Fetch the authorization URL from the provider; this returns the
-        // urlAuthorize option and generates and applies any necessary parameters
-        // (e.g. state).
-        $authorizationUrl = $provider->getAuthorizationUrl();
-
-        // Get the state generated for you and store it to the session.
-        $_SESSION['oauth2state'] = $provider->getState();
-
-        // Optional, only required when PKCE is enabled.
-        // Get the PKCE code generated for you and store it to the session.
-        $_SESSION['oauth2pkceCode'] = $provider->getPkceCode();
-
-        // Redirect the user to the authorization URL.
-        header('Location: ' . $authorizationUrl);
-        exit;
-
-        // Check given state against previously stored one to mitigate CSRF attack
-    } elseif (empty($_GET['state']) || empty($_SESSION['oauth2state']) || $_GET['state'] !== $_SESSION['oauth2state']) {
-
-        if (isset($_SESSION['oauth2state'])) {
-            unset($_SESSION['oauth2state']);
-        }
-
-        exit('Invalid state');
-    } else {
-
-        try {
-
-            // Optional, only required when PKCE is enabled.
-            // Restore the PKCE code stored in the session.
-            $provider->setPkceCode($_SESSION['oauth2pkceCode']);
-
-            // Try to get an access token using the authorization code grant.
-            $accessToken = $provider->getAccessToken('authorization_code', [
-                'code' => $_GET['code']
-            ]);
-
-            // We have an access token, which we may use in authenticated
-            // requests against the service provider's API.
-            echo 'Access Token: ' . $accessToken->getToken() . "<br>";
-            echo 'Refresh Token: ' . $accessToken->getRefreshToken() . "<br>";
-            echo 'Expired in: ' . $accessToken->getExpires() . "<br>";
-            echo 'Already expired? ' . ($accessToken->hasExpired() ? 'expired' : 'not expired') . "<br>";
-
-            // Using the access token, we may look up details about the
-            // resource owner.
-            $resourceOwner = $provider->getResourceOwner($accessToken);
-
-            var_export($resourceOwner->toArray());
-
-            // The provider provides a way to get an authenticated API request for
-            // the service, using the access token; it returns an object conforming
-            // to Psr\Http\Message\RequestInterface.
-            $request = $provider->getAuthenticatedRequest(
-                'GET',
-                'https://service.example.com/resource',
-                $accessToken
-            );
-        } catch (\League\OAuth2\Client\Provider\Exception\IdentityProviderException $e) {
-
-            // Failed to get the access token or user details.
-            exit($e->getMessage());
-        }
-    }
-});
-
-
 Route::get('/reset-guest-password', function () {
     include_once BASEPATH . "/php/init.php";
     if (!isset($_GET['token'])) die("no token given");
     $token = $_GET['token'];
     $guest = $osiris->guestAccounts->findOne(['reset_token' => $token, 'reset_token_valid_until' => ['$gt' => date('Y-m-d H:i:s')]]);
     if (empty($guest)) {
-        $_SESSION['msg'] = lang("Invalid or expired token.", "Ungültiger oder abgelaufener Token.");
+        $_SESSION['msg'] = t('auth.invalid_or_expired_token');
         header("Location: " . ROOTPATH . "/");
         die();
     }
     include BASEPATH . "/header.php";
 ?>
     <div class="container">
-        <h1><?= lang("Reset password for guest account", "Passwort für Gastkonto zurücksetzen") ?></h1>
+        <h1><?= t('auth.reset_password_for_guest_account') ?></h1>
         <form action="<?= ROOTPATH ?>/reset-guest-password" method="post">
             <input type="hidden" name="token" value="<?= e($token) ?>">
             <div class="form-group">
-                <label for="password"><?= lang("New password", "Neues Passwort") ?></label>
+                <label for="password"><?= t('auth.password_new') ?></label>
                 <input type="password" class="form-control" id="password" name="password" required>
             </div>
 
             <div class="form-group">
-                <label for="password_confirm"><?= lang("Confirm new password", "Neues Passwort bestätigen") ?></label>
+                <label for="password_confirm"><?= t('auth.confirm_new_password') ?></label>
                 <input type="password" class="form-control" id="password_confirm" name="password_confirm" required>
             </div>
 
             <div id="feedback" class="mb-20"></div>
 
-            <button type="submit" class="btn btn-primary"><?= lang("Reset password", "Passwort zurücksetzen") ?></button>
+            <button type="submit" class="btn btn-primary"><?= t('auth.password_reset') ?></button>
         </form>
 
         <script>
@@ -475,10 +267,10 @@ Route::get('/reset-guest-password', function () {
                     return;
                 }
                 if (password.value === password_confirm.value) {
-                    feedback.textContent = "<?= lang("Passwords match", "Passwörter stimmen überein") ?>";
+                    feedback.textContent = "<?= t('auth.passwords_match') ?>";
                     feedback.className = "text-success";
                 } else {
-                    feedback.textContent = "<?= lang("Passwords do not match", "Passwörter stimmen nicht überein") ?>";
+                    feedback.textContent = "<?= t('auth.passwords_do_not_match') ?>";
                     feedback.className = "text-danger";
                 }
             }
@@ -497,18 +289,18 @@ Route::post('/reset-guest-password', function () {
     $token = $_POST['token'];
     $guest = $osiris->guestAccounts->findOne(['reset_token' => $token, 'reset_token_valid_until' => ['$gt' => date('Y-m-d H:i:s')]]);
     if (empty($guest)) {
-        $_SESSION['msg'] = lang("Invalid or expired token.", "Ungültiger oder abgelaufener Token.");
+        $_SESSION['msg'] = t('auth.invalid_or_expired_token');
         header("Location: " . ROOTPATH . "/");
         die();
     }
     if (!isset($_POST['password']) || empty($_POST['password'])) {
-        $_SESSION['msg'] = lang("Password cannot be empty.", "Passwort darf nicht leer sein.");
+        $_SESSION['msg'] = t('auth.password_cannot_be_empty');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/reset-guest-password?token=$token");
         die();
     }
     if (!isset($_POST['password_confirm']) || $_POST['password'] != $_POST['password_confirm']) {
-        $_SESSION['msg'] = lang("Passwords do not match.", "Passwörter stimmen nicht überein.");
+        $_SESSION['msg'] = t('common.passwords_do_not_match');
         $_SESSION['msg_type'] = 'error';
         header("Location: " . ROOTPATH . "/reset-guest-password?token=$token");
         die();
@@ -519,7 +311,7 @@ Route::post('/reset-guest-password', function () {
         ['$set' => ['password' => $password]],
         ['$unset' => ['reset_token' => "", 'reset_token_valid_until' => ""]]
     );
-    $_SESSION['msg'] = lang("Password successfully reset. You can now log in with your new password.", "Passwort erfolgreich zurückgesetzt. Du kannst dich jetzt mit deinem neuen Passwort einloggen.");
+    $_SESSION['msg'] = t('auth.password_successfully_reset_you_can_now_log_in_with_your_new_password');
     $_SESSION['msg_type'] = 'success';
     header("Location: " . ROOTPATH . "/");
     die();

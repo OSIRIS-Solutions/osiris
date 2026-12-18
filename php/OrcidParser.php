@@ -154,12 +154,13 @@ class OrcidParser
     // Copy pasted from OpenAlexParser, could be moved to a helper class
     {
         if ($orcid) {
-            $user = $this->osiris->persons->findOne(['orcid' => $orcid]);
+            $user = $this->osiris->persons->findOne(['is_functional' => ['$ne' => true], 'orcid' => $orcid]);
             if ($user) {
                 return $user->username;
             }
         }
         $user = $this->osiris->persons->findOne([
+            'is_functional' => ['$ne' => true],
             'last' => $name['lname'],
             'first' => ['$regex' => '^' . $name['fname'] . '.*']
         ]);
@@ -294,7 +295,7 @@ class OrcidParser
 
         // Check if cache exists and is still valid (within 2 hours)
         if ($cached_works && (time() - $cached_works['timestamp'] < 7200)) {
-            echo "<p class='text-muted font-size-12'>" . lang('Using cached ORCID works. Cache is valid for 2 hours.', 'Verwende zwischengespeicherte ORCID-Werke. Der Cache ist 2 Stunden gültig.') . "</p>";
+            echo "<p class='text-muted font-size-12'>" . t('common.using_cached_orcid_works_cache_is_valid_for_2_hours') . "</p>";
             $works = $cached_works['data'];
             // we still need to filter the works that are not in Osiris, 
             // because the cache might contain works that have been imported since the last cache

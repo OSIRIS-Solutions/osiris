@@ -21,24 +21,78 @@
 
     <h1>
         <i class="ph-duotone ph-gear"></i>
-        <?= lang('General Settings', 'Allgemeine Einstellungen') ?>
+        <?= t('admin.general_settings') ?>
     </h1>
 
 
     <form action="<?= ROOTPATH ?>/crud/admin/general" method="post">
+        <h5>
+            <?= t('admin.general_charts') ?>
+        </h5>
+
 
         <div class="form-group">
-            <label for="name" class="required "><?= lang('Start year', 'Startjahr') ?></label>
+            <label for="name" class="required "><?= t('admin.start_year') ?></label>
             <input type="year" class="form-control" name="general[startyear]" required value="<?= $Settings->get('startyear') ?? '2022' ?>">
             <span class="text-muted">
-                <?= lang(
-                    'The start year defines the beginning of many charts in OSIRIS. It is possible to add activities that occured befor that year though.',
-                    'Das Startjahr bestimmt den Anfang vieler Abbildungen in OSIRIS. Man kann jedoch auch Aktivitäten hinzufügen, die vor dem Startjahr geschehen sind.'
-                ) ?>
+                <?= t('admin.start_year_description') ?>
             </span>
         </div>
+
+        <hr>
+        <h5>
+            <?= t('admin.print_output_settings') ?>
+        </h5>
+        <div class="row row-eq-spacing mt-0">
+            <div class="col-sm-6">
+                <!-- affiliation formatting -->
+                <?php
+                $format = $Settings->get('affiliation_format', 'bold');
+                ?>
+
+                <label for="affiliation_format"><?= t('admin.affiliated_authors_formatting') ?></label>
+                <select class="form-control" name="general[affiliation_format]" id="affiliation_format">
+                    <option value="bold" <?= $format == 'bold' ? 'selected' : '' ?>><?= t('admin.bold_default') ?></option>
+                    <option value="italic" <?= $format == 'italic' ? 'selected' : '' ?>><?= t('admin.italic') ?></option>
+                    <option value="underline" <?= $format == 'underline' ? 'selected' : '' ?>><?= t('admin.underline') ?></option>
+                    <option value="bold-italic" <?= $format == 'bold-italic' ? 'selected' : '' ?>><?= t('admin.bold_and_italic') ?></option>
+                    <option value="bold-underline" <?= $format == 'bold-underline' ? 'selected' : '' ?>><?= t('admin.bold_and_underline') ?></option>
+                    <option value="italic-underline" <?= $format == 'italic-underline' ? 'selected' : '' ?>><?= t('admin.italic_and_underline') ?></option>
+                    <option value="none" <?= $format == 'none' ? 'selected' : '' ?>><?= t('common.none') ?></option>
+                </select>
+            </div>
+
+            <!-- render language -->
+            <div class="col-sm-6">
+                <?php
+                $renderLang = $Settings->get('render_language', 'en');
+                ?>
+                <label for="render_language"><?= t('admin.render_language') ?></label>
+                <select class="form-control" name="general[render_language]" id="render_language">
+                    <!-- <option value="both" <?= $renderLang == 'both' ? 'selected' : '' ?>><?= t('common.both_languages') ?></option> -->
+                    <option value="en" <?= $renderLang == 'en' ? 'selected' : '' ?>><?= t('admin.english_only') ?></option>
+                    <option value="de" <?= $renderLang == 'de' ? 'selected' : '' ?>><?= t('admin.german_only') ?></option>
+                </select>
+            </div>
+        </div>
+        <p class="mt-5">
+            <b>
+                <i class="ph ph-warning"></i>
+                <?= t('admin.hint') ?>
+            </b>
+            <?= t('admin.chages_require_rerender') ?>
+            <a href="<?= ROOTPATH ?>/rerender" class="">
+                <?= t('admin.render_all_activities') ?>.
+            </a><br>
+            <?= t('admin.please_be_patient') ?>
+        </p>
+
+        <hr>
+        <h5>
+            <?= t('admin.general_api') ?>
+        </h5>
         <div class="form-group">
-            <label for="apikey"><?= lang('API-Key') ?></label>
+            <label for="apikey" class="d-flex justify-content-between"><?= t('admin.api_key') ?> <?= badgeDeprecated() ?></label>
             <div class="input-group">
                 <input type="text" class="form-control" name="general[apikey]" id="apikey" value="<?= $Settings->get('apikey') ?>">
 
@@ -46,13 +100,9 @@
                     <button type="button" class="btn" onclick="generateAPIkey()"><i class="ph ph-arrows-clockwise"></i> Generate</button>
                 </div>
             </div>
-            <span class="text-danger">
-                <?= lang(
-                    'If you do not provide an API key, the REST-API will be open to anyone.',
-                    'Falls kein API-Key angegeben wird, ist die REST-API für jeden offen.'
-                ) ?>
+            <span class="text-muted">
+                <?= t('admin.legacy_api_key_description', replace: ['rootpath' => ROOTPATH]) ?>
             </span>
-
         </div>
 
         <script>
@@ -70,58 +120,11 @@
             }
         </script>
 
-        <hr>
-        <h5 class="mb-0">
-            <?= lang('Print output settings', 'Einstellungen für die Print-Ausgabe') ?>
-        </h5>
-        <div class="row row-eq-spacing mt-0">
-            <div class="col-sm-6">
-                <!-- affiliation formatting -->
-                <?php
-                $format = $Settings->get('affiliation_format', 'bold');
-                ?>
-
-                <label for="affiliation_format"><?= lang('Affiliated authors formatting', 'Formatierung der affiliierten Autor:innen') ?></label>
-                <select class="form-control" name="general[affiliation_format]" id="affiliation_format">
-                    <option value="bold" <?= $format == 'bold' ? 'selected' : '' ?>><?= lang('Bold (default)', 'Fett (Standard)') ?></option>
-                    <option value="italic" <?= $format == 'italic' ? 'selected' : '' ?>><?= lang('Italic', 'Kursiv') ?></option>
-                    <option value="underline" <?= $format == 'underline' ? 'selected' : '' ?>><?= lang('Underline', 'Unterstrichen') ?></option>
-                    <option value="bold-italic" <?= $format == 'bold-italic' ? 'selected' : '' ?>><?= lang('Bold and italic', 'Fett und kursiv') ?></option>
-                    <option value="bold-underline" <?= $format == 'bold-underline' ? 'selected' : '' ?>><?= lang('Bold and underline', 'Fett und unterstrichen') ?></option>
-                    <option value="italic-underline" <?= $format == 'italic-underline' ? 'selected' : '' ?>><?= lang('Italic and underline', 'Kursiv und unterstrichen') ?></option>
-                    <option value="none" <?= $format == 'none' ? 'selected' : '' ?>><?= lang('None', 'Keine') ?></option>
-                </select>
-            </div>
-
-            <!-- render language -->
-            <div class="col-sm-6">
-                <?php
-                $renderLang = $Settings->get('render_language', 'en');
-                ?>
-                <label for="render_language"><?= lang('Render language', 'Anzeigesprache') ?></label>
-                <select class="form-control" name="general[render_language]" id="render_language">
-                    <!-- <option value="both" <?= $renderLang == 'both' ? 'selected' : '' ?>><?= lang('Both languages', 'Beide Sprachen') ?></option> -->
-                    <option value="en" <?= $renderLang == 'en' ? 'selected' : '' ?>><?= lang('English only', 'Nur Englisch') ?></option>
-                    <option value="de" <?= $renderLang == 'de' ? 'selected' : '' ?>><?= lang('German only', 'Nur Deutsch') ?></option>
-                </select>
-            </div>
-        </div>
-        <p class="mt-5">
-            <b>
-                <i class="ph ph-warning"></i>
-                <?= lang('Hint:', 'Hinweis:') ?>
-            </b>
-            <?= lang('you have to rerender all activities to see the changes. You can do this here:', 'Du musst alle Aktivitäten neu rendern, um die Änderungen zu sehen. Du kannst dies hier tun:') ?>
-            <a href="<?= ROOTPATH ?>/rerender" class="">
-                <?= lang('Render all activities', 'Alle Aktivitäten rendern') ?>.
-            </a><br>
-            <?= lang('This might take a while. Please be patient and do not reload the page.', 'Das Neu-Rendern kann eine Weile dauern. Bitte sei geduldig und lade die Seite nicht neu.') ?>
-        </p>
 
 
         <button class="btn primary">
             <i class="ph ph-floppy-disk"></i>
-            <?= lang('Save', 'Speichern') ?>
+            <?= t('action.save') ?>
         </button>
 
     </form>

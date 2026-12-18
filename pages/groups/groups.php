@@ -21,25 +21,25 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
 ?>
 
 <?php if ($Settings->featureEnabled('portal')) { ?>
-    <a href="<?= ROOTPATH ?>/preview/groups" class="btn float-right"><i class="ph ph-eye"></i> <?= lang('Preview', 'Vorschau') ?></a>
+    <a href="<?= ROOTPATH ?>/preview/groups" class="btn float-right"><i class="ph ph-eye"></i> <?= t('common.preview') ?></a>
 <?php } ?>
 <h1>
     <i class="ph-duotone ph-users-three"></i>
-    <?= lang('Organisational Units', 'Organisationseinheiten') ?>
+    <?= t('common.organisational_units') ?>
 </h1>
 
 <div class="d-flex align-items-center mb-10">
 
     <?php if ($Settings->hasPermission('units.add')) { ?>
-        <a href="<?= ROOTPATH ?>/groups/new"><i class="ph ph-plus"></i> <?= lang('New unit', 'Neue Einheit') ?></a>
+        <a href="<?= ROOTPATH ?>/groups/new"><i class="ph ph-plus"></i> <?= t('groups.new_unit') ?></a>
     <?php } ?>
 
 
     <div class="pills small ml-auto">
-        <span class="badge text-muted"><?= lang('Show as', 'Zeige als') ?></span>
-        <a class="btn <?= $style == 'cards' ? 'active' : '' ?>" href="?style=cards"><?= lang('Cards', 'Karten') ?></a>
-        <a class="btn <?= $style == 'hierarchy' ? 'active' : '' ?>" href="?style=hierarchy"><?= lang('Hierarchy', 'Hierarchie') ?></a>
-        <a class="btn <?= $style == 'organigramm' ? 'active' : '' ?>" href="?style=organigramm"><?= lang('Organisation Chart', 'Organigramm') ?></a>
+        <span class="badge text-muted"><?= t('groups.show_as') ?></span>
+        <a class="btn <?= $style == 'cards' ? 'active' : '' ?>" href="?style=cards"><?= t('common.cards') ?></a>
+        <a class="btn <?= $style == 'hierarchy' ? 'active' : '' ?>" href="?style=hierarchy"><?= t('groups.hierarchy') ?></a>
+        <a class="btn <?= $style == 'organigramm' ? 'active' : '' ?>" href="?style=organigramm"><?= t('groups.organisation_chart') ?></a>
     </div>
 </div>
 
@@ -157,7 +157,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
                         } ?>
                         <h5>
                             <a href="<?= ROOTPATH ?>/groups/view/<?= $group['id'] ?>" class="title">
-                                <?= lang($group['name'], $group['name_de'] ?? null) ?>
+                                <?= e(localized($group['name'])) ?>
                             </a>
                         </h5>
 
@@ -165,18 +165,18 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
 
                             <div class="text-muted font-size-12">
                                 <?= $Groups->countAllPersons($group['id'], null, true) ?> 
-                                <?= lang('Coworkers', 'Mitarbeitende') ?>
+                                <?= t('common.coworkers') ?>
                             </div>
                             <?php if (isset($group['head'])) {
                             ?>
                                 <hr>
                                 <div class="mb-0">
                                     <?php
-                                    $heads = $group['head'];
+                                    $heads = DB::doc2Arr($group['head']);
                                     if (is_string($heads)) $heads = [$heads];
                                     $heads = array_map([$DB, 'getNameFromId'], $heads);
                                     ?>
-                                    <i class="ph ph-crown text-signal"></i>
+                                    <i class="ph ph-flag-banner text-signal"></i>
                                     <?= implode(', ', $heads) ?>
                                 </div>
                             <?php } ?>
@@ -191,7 +191,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
 
     <!-- download: download/user-groups -->
     <div class="mt-20">
-        <a href="<?= ROOTPATH ?>/download/user-groups" class="ml-20"><i class="ph ph-download"></i> <?= lang('Download list of users with units', 'Liste der Personen mit Einheiten herunterladen') ?></a>
+        <a href="<?= ROOTPATH ?>/download/user-groups" class="ml-20"><i class="ph ph-download"></i> <?= t('groups.download_list_of_users_with_units') ?></a>
     </div>
 
     <script>
@@ -260,7 +260,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
     $g = array_map(function ($a) {
         return [
             'id' => $a['id'],
-            'name' => lang($a['name'], $a['name_de'] ?? null),
+            'name' => localized($a['name']),
             'unit' => $a['unit'],
             'head' => $a['head'],
             'color' => $a['color'],
@@ -271,7 +271,7 @@ $topicsEnabled = $Settings->featureEnabled('topics') && $osiris->topics->count()
     ?>
 
     <script>
-        var tree = <?= json_encode($g) ?>;
+        var tree = <?= je($g) ?>;
 
         console.log(tree);
         var data = [];

@@ -51,7 +51,7 @@ class Fields
     public function addCustomFields($FIELDS, $osiris, $typeModules = [], $exclusive = false)
     {
         foreach ($osiris->adminFields->find() as $field) {
-            if (!isset($field['id']) || ($exclusive && in_array($field['id'], $typeModules) === false)) {
+            if (!isset($field['id']) || ($exclusive && !array_key_exists($field['id'], $typeModules) && !in_array($field['id'], $typeModules, true))) {
                 continue;
             }
             // make sure that id does not exist yet
@@ -91,7 +91,7 @@ class Fields
                         // Array: first value as key, language-dependent as value
                         try {
                             $key = $v[0];
-                            $langKey = lang(0, 1);
+                            $langKey = currentLanguage() === 'de' ? 1 : 0;
                             $newValues[$key] = $v[$langKey] ?? $key;
                         } catch (\Throwable $th) {
                             // log error and continue
@@ -110,6 +110,18 @@ class Fields
             }
 
             $FIELDS[] = $f;
+            if (!empty($field['conditional'])) {
+                $question = lang($field['condition_label'] ?? '', $field['condition_label_de'] ?? null);
+                if (trim($question) === '') $question = lang($field['name'], $field['name_de'] ?? null);
+                $FIELDS[] = [
+                    'id' => $field['id'] . '--confirmed',
+                    'module_of' => $f['module_of'],
+                    'usage' => ['filter'],
+                    'label' => $question . ' (' . $field['id'] . '--confirmed)',
+                    'type' => 'boolean',
+                    'custom' => true
+                ];
+            }
         }
         return $FIELDS;
     }

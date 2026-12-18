@@ -22,7 +22,7 @@ if (empty($persons)) {
         ['user' => '', 'role' => '']
     ];
 }
-$all_users = $osiris->persons->find(['username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
+$all_users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'username' => ['$ne' => null], 'last' => ['$ne' => null]], ['sort' => ['last' => 1]])->toArray();
 
 $start = $form['start_date'] ?? '';
 $end = $form['end_date'] ?? '';
@@ -30,7 +30,7 @@ $end = $form['end_date'] ?? '';
 
 
 <h2>
-    <?= lang('Operating personnel', 'Betriebspersonal') ?>
+    <?= t('common.operating_personnel') ?>
 </h2>
 <form action="<?= ROOTPATH ?>/crud/infrastructures/update-persons/<?= $id ?>" method="post">
 
@@ -38,37 +38,27 @@ $end = $form['end_date'] ?? '';
         <thead>
             <tr>
                 <th>
-                    <?= lang('Person', 'Person') ?><br>
-                    <span class="badge kdsf m-0">
-                        KDSF-B-13-16-A
-                    </span>
+                    <?= t('common.person') ?><br>
+
                 </th>
                 <th>
-                    <?= lang('Role', 'Rolle') ?>
-                    <span class="badge kdsf m-0">
-                        KDSF-B-13-16-E
-                    </span>
+                    <?= t('common.role') ?>
+
                 </th>
                 <th>
-                    <?= lang('Scope (FTE)', 'Umfang (VZÄ)') ?>
-                    <span class="badge kdsf m-0">
-                        KDSF-B-13-16-D
-                    </span>
+                    <?= t('infrastructures.scope_fte') ?>
+
                 </th>
                 <th>
-                    <?= lang('Start', 'Start') ?>
-                    <span class="badge kdsf m-0">
-                        KDSF-B-13-16-B
-                    </span>
+                    <?= t('common.start') ?>
+
                 </th>
                 <th>
-                    <?= lang('End', 'Ende') ?>
-                    <span class="badge kdsf m-0">
-                        KDSF-B-13-16-C
-                    </span>
+                    <?= t('common.end') ?>
+
                 </th>
                 <th>
-                    <?= lang('Reporter*') ?>
+                    <?= t('infrastructures.reporter_required') ?>
                 </th>
                 <th></th>
             </tr>
@@ -109,8 +99,8 @@ $end = $form['end_date'] ?? '';
                         $reporter = $con['reporter'] ?? 0;
                         ?>
                         <select name="persons[<?= $i ?>][reporter]" id="persons-<?= $i ?>-reporter" class="form-control" required>
-                            <option value="0" <?= ($reporter == 0 ? 'selected' : '') ?>><?= lang('No', 'Nein') ?></option>
-                            <option value="1" <?= ($reporter == 1 ? 'selected' : '') ?>><?= lang('Yes', 'Ja') ?></option>
+                            <option value="0" <?= ($reporter == 0 ? 'selected' : '') ?>><?= t('common.no') ?></option>
+                            <option value="1" <?= ($reporter == 1 ? 'selected' : '') ?>><?= t('common.yes') ?></option>
                         </select>
                     </td>
                     <td>
@@ -122,7 +112,7 @@ $end = $form['end_date'] ?? '';
         <tfoot>
             <tr id="last-row">
                 <td colspan="7">
-                    <button class="btn" type="button" onclick="addInfrastructureRow()"><i class="ph ph-plus"></i> <?= lang('Add row', 'Zeile hinzufügen') ?></button>
+                    <button class="btn" type="button" onclick="addInfrastructureRow()"><i class="ph ph-plus"></i> <?= t('infrastructures.add_row') ?></button>
                 </td>
             </tr>
         </tfoot>
@@ -130,12 +120,12 @@ $end = $form['end_date'] ?? '';
     </table>
 
     <small>
-        * <?= lang('Reporter are responsible for updating the statistics and will be asked by the system to do so once a year.', 'Die Berichterstatter sind für die Aktualisierung der Statistiken verantwortlich und werden vom System einmal im Jahr dazu aufgefordert.') ?>
+        * <?= t('infrastructures.reporter_are_responsible_for_updating_the_statistics_and_will_be_asked_by_t') ?>
     </small>
     <br>
     <button class="btn primary mt-20">
         <i class="ph ph-check"></i>
-        <?= lang('Submit', 'Bestätigen') ?>
+        <?= t('action.submit') ?>
     </button>
 </form>
 

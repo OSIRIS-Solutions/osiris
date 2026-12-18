@@ -1,7 +1,7 @@
 <?php
 
-require_once BASEPATH . '/php/DB.php';
-require_once BASEPATH . '/php/Settings.php';
+require_once __DIR__ . '/DB.php';
+require_once __DIR__ . '/Settings.php';
 
 class Portfolio extends Settings
 {
@@ -34,7 +34,7 @@ class Portfolio extends Settings
         // basepath for links depends on portfolio settings
         if ($this->preview) {
             $this->basepath = ROOTPATH . '/preview';
-            $this->lang = lang('en', 'de');
+            $this->lang = t('common.this_language');
         } else {
             $this->basepath = $this->get('portfolio_url', ROOTPATH . '/');
             if (substr($this->basepath, -1) === '/') {
@@ -62,7 +62,7 @@ class Portfolio extends Settings
             $userId = $user;
         }
         if (empty($userId)) return $default;
-        $user = $this->osiris->persons->findOne(['_id' => DB::to_ObjectID($userId)]);
+        $user = $this->osiris->persons->findOne(['is_functional' => ['$ne' => true], '_id' => DB::to_ObjectID($userId)]);
         if (empty($user)) return $default;
         if (!($user['public_image'] ?? false)) {
             return $default;
@@ -311,88 +311,90 @@ class Portfolio extends Settings
             $base = $this->getBasePath();
 
         $id = $data['id'] ?? '';
-        $name = lang($data['name'] ?? $id, $data['name_de'] ?? null);
+        $name = is_array($data['name'] ?? null) || ($data['name'] ?? null) instanceof Traversable
+            ? localized($data['name'], $usecase === 'portfolio' ? $this->lang : null)
+            : lang($data['name'] ?? $id, $data['name_de'] ?? null);
 
         // Home
         if ($usecase === 'portfolio') {
             $items[] = [
-                'name' => lang('Research', 'Forschung'),
+                'name' => t('common.research'),
                 'path' => $base . '/',
             ];
         } else if ($usecase === 'portal') {
             $items[] = [
-                'name' => lang('Portal', 'Portal'),
+                'name' => t('portal.portal'),
                 'path' => $base . '/info',
             ];
         } else {
             switch ($type) {
                 case 'activity':
                     $breadcrumb = [
-                        ['name' => lang('Activities', "Aktivitäten"), 'path' => "/activities"],
+                        ['name' => t('common.activities'), 'path' => "/activities"],
                         ['name' => $name, 'path' => "/activities/view/$id"],
                     ];
                     break;
 
                 case 'person':
                     $breadcrumb = [
-                        ['name' => lang('User', 'Personen'), 'path' => "/user/browse"],
+                        ['name' => t('portal.user'), 'path' => "/user/browse"],
                         ['name' => $name, 'path' => "/profile/$id"],
                     ];
                     break;
 
                 case 'project':
                     $breadcrumb = [
-                        ['name' => lang('Projects', 'Projekte'), 'path' => "/projects"],
+                        ['name' => t('common.projects'), 'path' => "/projects"],
                         ['name' => $name, 'path' => "/projects/view/$id"],
                     ];
                     break;
 
                 case 'unit':
                     $breadcrumb = [
-                        ['name' => lang('Units', 'Einheiten'), 'path' => "/groups"],
+                        ['name' => t('common.units'), 'path' => "/groups"],
                         ['name' => $name, 'path' => "/groups/view/$id"],
                     ];
                     break;
                 case 'infrastructure':
                     $breadcrumb = [
-                        ['name' => lang('Infrastructures', 'Infrastrukturen'), 'path' => "/infrastructures"],
+                        ['name' => t('common.infrastructures'), 'path' => "/infrastructures"],
                         ['name' => $name, 'path' => "/infrastructures/view/$id"],
                     ];
                     break;
                 default:
                     break;
             }
-            $breadcrumb[] = ['name' => lang("Preview", "Vorschau")];
+            $breadcrumb[] = ['name' => t('common.preview')];
             return $breadcrumb;
         }
         // Type-specific
         switch ($type) {
             case 'activity':
                 if ($data['type'] == 'publication') {
-                    $items[] = ['name' => lang('All Publications', "Alle Publikationen"), 'path' => $base . "/publications"];
+                    $items[] = ['name' => t('portal.all_publications'), 'path' => $base . "/publications"];
                 } else {
-                    $items[] = ['name' => lang('All Activities', "Alle Aktivitäten"), 'path' => $base . "/activities"];
+                    $items[] = ['name' => t('common.all_activities'), 'path' => $base . "/activities"];
                 }
                 $items[] = ['name' => $name, 'path' => $base . "/activities/view/$id"];
                 break;
 
             case 'person':
-                $items[] = ['name' => lang('All Staff', 'Alle Mitarbeitende'), 'path' => $base . "/persons"];
+                $items[] = ['name' => t('portal.all_staff'), 'path' => $base . "/persons"];
                 $items[] = ['name' => $data['displayname'] ?? $name, 'path' => $base . "/person/$id"];
                 break;
 
             case 'project':
-                $items[] = ['name' => lang('All Projects', 'Alle Projekte'), 'path' => $base . "/projects"];
+                $items[] = ['name' => t('portal.all_projects'), 'path' => $base . "/projects"];
                 $items[] = ['name' => $name, 'path' => $base . "/projects/view/$id"];
                 break;
 
             case 'unit':
-                // $items[] = ['name' => lang('Units', 'Einheiten'), 'path' => $base."/groups"];
+                // $items[] = ['name' => lang('common.units'), 'path' => $base."/groups"];
                 $items[] = ['name' => $name, 'path' => $base . "/groups/view/$id"];
                 break;
 
             case 'infrastructure':
-                $items[] = ['name' => lang('All Infrastructures', 'Alle Infrastrukturen'), 'path' => $base . "/infrastructures"];
+                $items[] = ['name' => t('portal.all_infrastructures'), 'path' => $base . "/infrastructures"];
                 $items[] = ['name' => $name, 'path' => $base . "/infrastructure/$id"];
                 break;
 
@@ -437,5 +439,74 @@ class Portfolio extends Settings
 </div>';
 
         return $html;
+    }
+
+    /** The database selection and public output use the same configured sources. */
+    public static function newsFilter(array $filter, array $configuration): array
+    {
+        $sources = [];
+        if ($configuration['original_portfolio']) {
+            $sources[] = ['publication_mode' => 'outlets'];
+            $sources[] = ['publication_mode' => ['$ne' => 'outlets'], 'visibility' => 'public'];
+        }
+        $outlets = array_column(array_filter($configuration['outlets'], static fn($outlet) => !empty($outlet['portfolio'])), 'id');
+        if ($outlets) {
+            $sources[] = ['outlet_requests' => ['$elemMatch' => ['outlet_id' => ['$in' => $outlets], 'status' => ['$in' => ['approved', 'released']]]]];
+        }
+        unset($filter['visibility']);
+        return ['$and' => [$filter, ['internal_only' => ['$ne' => true]],
+            $sources ? ['$or' => $sources] : ['_id' => ['$exists' => false]]]];
+    }
+
+    /** Public news output: drafts, feedback and history are never exposed. */
+    public static function newsProjection(bool $detail = false): array
+    {
+        $fields = ['title', 'title_de', 'teaser', 'teaser_de', 'date', 'publication_mode', 'visibility',
+            'internal_only', 'outlet_requests', 'editorial_contributions'];
+        if ($detail) $fields = array_merge($fields, ['content', 'content_de', 'image', 'activities', 'persons', 'projects', 'infrastructures', 'topics', 'events', 'featured']);
+        return ['_id' => 0, 'id' => ['$toString' => '$_id']] + array_fill_keys($fields, 1);
+    }
+
+    public static function newsOutput(array $news, array $configuration, bool $detail = false): ?array
+    {
+        require_once __DIR__ . '/NewsEditorial.php';
+        if (($news['internal_only'] ?? false) === true) return null;
+        $original = !empty($configuration['original_portfolio']) &&
+            (($news['publication_mode'] ?? '') === 'outlets' || ($news['visibility'] ?? '') === 'public');
+        $fields = ['id', 'date'];
+        if ($detail) $fields = array_merge($fields, ['image', 'activities', 'persons', 'projects', 'infrastructures', 'topics', 'events', 'featured']);
+        if ($original) {
+            $fields = array_merge($fields, ['title', 'title_de', 'teaser', 'teaser_de']);
+            if ($detail) $fields = array_merge($fields, ['content', 'content_de']);
+        }
+        $result = array_intersect_key($news, array_fill_keys($fields, true));
+        $result['outlets'] = [];
+        $requests = array_column(NewsEditorial::requests($news), null, 'outlet_id');
+        $contributions = NewsEditorial::contributions($news);
+        foreach ($configuration['outlets'] as $outlet) {
+            $id = $outlet['id'];
+            $request = $requests[$id] ?? [];
+            $contribution = $contributions[$id] ?? null;
+            if (empty($outlet['portfolio']) || $contribution === null || !NewsEditorial::isReleased($request)) continue;
+            $format = ($contribution['format'] ?? 'plain') === 'html' ? 'html' : 'plain';
+            $item = ['id' => $id, 'name' => ['en' => $outlet['name']['en'] ?? '', 'de' => $outlet['name']['de'] ?? ''], 'format' => $format];
+            foreach (NewsOutlets::fields($outlet) as $field) {
+                if ($field === 'content' && !$detail) continue;
+                $item[$field] = ['en' => $contribution[$field]['en'] ?? '', 'de' => $contribution[$field]['de'] ?? ''];
+                if ($field === 'content' && $format === 'html') $item[$field] = array_map('sanitize_rich_text', $item[$field]);
+            }
+            $result['outlets'][] = $item;
+        }
+        return $original || $result['outlets'] ? $result : null;
+    }
+
+    public static function newsListing(iterable $news, array $configuration): array
+    {
+        $result = [];
+        foreach ($news as $item) {
+            $item = self::newsOutput(DB::doc2Arr($item), $configuration);
+            if ($item !== null) $result[] = $item;
+        }
+        return $result;
     }
 }

@@ -24,7 +24,7 @@ if (!$full_permission) {
 }
 $project_list = $osiris->projects->find($filter, [
     'projection' => ['_id' => 1, 'name' => 1, 'acronym' => 1, 'title' => 1, 'title_de' => 1, 'internal_number' => 1],
-    'sort' => ['name' => 1]
+    'sort' => ['name.en' => 1]
 ])->toArray();
 ?>
 
@@ -33,7 +33,7 @@ $project_list = $osiris->projects->find($filter, [
     <table class="table">
         <thead>
             <tr>
-                <th><?= lang('Connected projects', 'Verknüpfte Projekte') ?>:</th>
+                <th><?= t('common.connected_projects') ?>:</th>
                 <th></th>
             </tr>
         </thead>
@@ -47,10 +47,10 @@ $project_list = $osiris->projects->find($filter, [
                 <tr id="project-<?= $con ?>">
                     <td class="w-full">
                         <input type="hidden" name="projects[]" value="<?= $p['_id'] ?>">
-                        <b><?= isset($p['acronym']) ? $p['acronym'] . ' – ' : '' ?><?= $p['name'] ?></b>
+                        <b><?= isset($p['acronym']) ? e($p['acronym']) . ' – ' : '' ?><?= e(localized($p['name'] ?? '')) ?></b>
                         <br>
                         <span class="text-muted">
-                            <?= $p['title'] ?? '' ?>
+                            <?= RichText::sanitize(localized($p['title'] ?? '')) ?>
                         </span>
                     </td>
                     <td>
@@ -61,34 +61,34 @@ $project_list = $osiris->projects->find($filter, [
         </tbody>
     </table>
 
-    <p class="font-weight-bold"><?= lang('Connect other project', 'Verknüpfe weiteres Projekt') ?>:</p>
+    <p class="font-weight-bold"><?= t('projects.connect_other_project') ?>:</p>
     <div class="input-group">
-        <select id="project-select" class="form-control" placeholder="<?= lang('Please select a project', 'Bitte wähle ein Projekt aus') ?>">
-            <option value=""><?= lang('Please select a project', 'Bitte wähle ein Projekt aus') ?></option>
+        <select id="project-select" class="form-control" placeholder="<?= t('forms.project_select') ?>">
+            <option value=""><?= t('forms.project_select') ?></option>
             <?php
             foreach ($project_list as $s) { ?>
-                <option value="<?= $s['_id'] ?>"><?= isset($s['acronym']) ? $s['acronym'] . ' – ' : '' ?><?= $s['name'] ?> <?= lang($s['title'], $s['title_de'] ?? null) ?> <?= isset($s['internal_number']) ? ('(ID ' . $s['internal_number'] . ')') : '' ?></option>
+                <option value="<?= $s['_id'] ?>"><?= isset($s['acronym']) ? e($s['acronym']) . ' – ' : '' ?><?= e(localized($s['name'] ?? '')) ?> <?= e(strip_tags(localized($s['title'] ?? ''))) ?> <?= isset($s['internal_number']) ? ('(ID ' . e($s['internal_number']) . ')') : '' ?></option>
             <?php } ?>
         </select>
         <div class="input-group-append">
-            <button class="btn" type="button" onclick="addProjectRow()"><i class="ph ph-plus text-success"></i> <?= lang('Add project', 'Projekt hinzuf.') ?></button>
+            <button class="btn" type="button" onclick="addProjectRow()"><i class="ph ph-plus text-success"></i> <?= t('projects.add_project') ?></button>
         </div>
     </div>
 
     <?php if ($full_permission) { ?>
         <p class="text-muted">
             <i class="ph ph-info"></i>
-            <?= lang('Note: only projects are shown here. You cannot connect proposals.', 'Bemerkung: nur Projekte werden hier gezeigt. Du kannst keine Anträge verknüpfen.') ?>
+            <?= t('common.note_only_projects_are_shown_here_you_cannot_connect_proposals') ?>
         </p>
     <?php } else { ?>
         <p class="text-muted">
             <i class="ph ph-info"></i>
-            <?= lang('Note: only your own projects are shown here. You cannot connect proposals.', 'Bemerkung: nur deine eigenen Projekte werden hier gezeigt. Du kannst keine Anträge verknüpfen.') ?>
+            <?= t('projects.note_only_your_own_projects_are_shown_here_you_cannot_connect_proposals') ?>
         </p>
     <?php } ?>
     <button class="btn secondary">
         <i class="ph ph-check"></i>
-        <?= lang('Submit', 'Bestätigen') ?>
+        <?= t('action.submit') ?>
     </button>
 </form>
 
@@ -99,12 +99,12 @@ $project_list = $osiris->projects->find($filter, [
         const projectId = $('#project-select').val();
         const projectName = $('#project-select option:selected').text();
         if (!projectId) {
-            alert('<?= lang('Please select a project', 'Bitte wähle ein Projekt aus') ?>');
+            alert('<?= t('forms.project_select') ?>');
             return;
         }
         // check if project already exists
         if ($('#project-list').find(`#project-${projectId}`).length > 0) {
-            toastError('<?= lang('This project is already connected', 'Dieses Projekt ist bereits verbunden') ?>');
+            toastError('<?= t('common.this_project_is_already_connected') ?>');
             return;
         }
         row.append(`<td class="w-full">

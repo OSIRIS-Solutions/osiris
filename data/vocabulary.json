@@ -933,5 +933,150 @@
         "de": "Sonstige Nachrichten"
       }
     ]
+  },
+  {
+    "id": "supervisor-role",
+    "category": "General",
+    "name": "Supervisor roles",
+    "name_de": "Betreuungsrollen",
+    "description": "Roles of supervisors and reviewers of a thesis.",
+    "description_de": "Rollen von Betreuenden und Gutachtenden einer Abschlussarbeit.",
+    "values": [
+      {
+        "id": "supervisor",
+        "en": "Supervisor",
+        "de": "Betreuer"
+      },
+      {
+        "id": "first-reviewer",
+        "en": "First reviewer",
+        "de": "Erster Gutachter"
+      },
+      {
+        "id": "second-reviewer",
+        "en": "Second reviewer",
+        "de": "Zweiter Gutachter"
+      },
+      {
+        "id": "third-reviewer",
+        "en": "Third reviewer",
+        "de": "Dritter Gutachter"
+      },
+      {
+        "id": "committee-member",
+        "en": "Committee member",
+        "de": "Ausschussmitglied"
+      },
+      {
+        "id": "chair",
+        "en": "Chair",
+        "de": "Vorsitzender"
+      },
+      {
+        "id": "mentor",
+        "en": "Mentor",
+        "de": "Mentor"
+      },
+      {
+        "id": "other",
+        "en": "Other",
+        "de": "Sonstiges"
+      }
+    ]
+  },
+  {
+    "id": "persons-role",
+    "category": "General",
+    "name": "Person roles",
+    "name_de": "Personenrollen",
+    "description": "Roles of persons associated with activities or initiatives.",
+    "description_de": "Rollen von Personen in Aktivitäten oder Initiativen.",
+    "values": [
+      {
+        "id": "member",
+        "en": "Member",
+        "de": "Mitglied"
+      },
+      {
+        "id": "lead",
+        "en": "Lead",
+        "de": "Leitung"
+      },
+      {
+        "id": "co-lead",
+        "en": "Co-Lead",
+        "de": "Co-Leitung"
+      }
+    ]
+  },
+  {
+    "id": "academic-title",
+    "category": "General",
+    "name": "Academic titles",
+    "name_de": "Akademische Titel",
+    "description": "Academic titles for person profiles. Enter the title as the ID (e.g. Dr.); the ID is stored and displayed in profiles, and the EN and DE labels are used in the dropdown.",
+    "description_de": "Akademische Titel für Personenprofile. Trage den Titel als ID ein (z. B. Dr.). Die ID wird gespeichert und in Profilen angezeigt, die Werte für EN und DE erscheinen im Auswahlfeld.",
+    "values": [
+      {
+        "id": "Dr.",
+        "en": "Dr.",
+        "de": "Dr."
+      },
+      {
+        "id": "Prof. Dr.",
+        "en": "Prof. Dr.",
+        "de": "Prof. Dr."
+      },
+      {
+        "id": "PD Dr.",
+        "en": "PD Dr.",
+        "de": "PD Dr."
+      },
+      {
+        "id": "Prof.",
+        "en": "Prof.",
+        "de": "Prof."
+      },
+      {
+        "id": "PD",
+        "en": "PD",
+        "de": "PD"
+      },
+      {
+        "id": "Dipl.-Ing.",
+        "en": "Dipl.-Ing.",
+        "de": "Dipl.-Ing."
+      }
+    ]
+  },
+  {
+    "id": "objective-type",
+    "category": "General",
+    "name": "Objective types",
+    "name_de": "Objective-Typen",
+    "description": "Types of objectives within initiatives.",
+    "description_de": "Typen von Objectives innerhalb von Initiativen.",
+    "values": [
+      {
+        "id": "objective",
+        "en": "Objective",
+        "de": "Objective"
+      }
+    ]
+  },
+  {
+    "id": "cooperation-type",
+    "category": "Cooperations",
+    "name": "Cooperation types",
+    "name_de": "Kooperationstypen",
+    "description": "Types of independently managed cooperations with external organisations.",
+    "description_de": "Typen eigenständig gepflegter Kooperationen mit externen Organisationen.",
+    "values": [
+      {
+        "id": "cooperation",
+        "en": "Cooperation",
+        "de": "Kooperation"
+      }
+    ]
   }
 ]

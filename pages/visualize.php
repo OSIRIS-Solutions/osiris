@@ -16,7 +16,7 @@
  * @license     MIT
  */
 
-$users = $osiris->persons->find(['roles' => 'scientist'], ['sort' => ['is_active' => -1, 'last' => 1]]);
+$users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'roles' => 'scientist'], ['sort' => ['is_active' => -1, 'last' => 1]]);
 
 $scientist = $_GET['scientist'] ?? $_SESSION['username'];
 $selectedUser = $osiris->persons->findone(['user' => $scientist]);
@@ -27,39 +27,33 @@ $selectedUser = $osiris->persons->findone(['user' => $scientist]);
 
     <h1>
         <i class="ph-duotone ph-graph" aria-hidden="true"></i>
-        <?= lang('Visualisations', 'Visualisierungen') ?>
+        <?= t('search.visualisations') ?>
     </h1>
 
 
     <div class="tiles">
         <a href="<?= ROOTPATH ?>/visualize/coauthors" class="tile">
             <h5 class="title">
-                <?= lang('Coauthor network', 'Koautoren-Netzwerk') ?>
+                <?= t('common.coauthor_network') ?>
             </h5>
             <img src="<?= ROOTPATH ?>/img/charts/chord.svg" alt="" class="w-full">
         </a>
-        <a href="<?= ROOTPATH ?>/visualize/sunburst" class="tile">
-            <h5 class="title">
-                <?= lang('Department overview', 'Abteilungs-Übersicht') ?>
-            </h5>
-            <img src="<?= ROOTPATH ?>/img/charts/sunburst.svg" alt="" class="w-full">
-        </a>
         <a href="<?= ROOTPATH ?>/visualize/departments" class="tile">
             <h5 class="title">
-                <?= lang('Activity network', 'Aktivitäten-Netzwerk') ?>
+                <?= t('common.activity_network') ?>
             </h5>
             <img src="<?= ROOTPATH ?>/img/charts/departments.svg" alt="" class="w-full">
         </a>
         <a href="<?= ROOTPATH ?>/visualize/openaccess" class="tile">
             <h5 class="title">
-                <?= lang('Open Access') ?>
+                <?= t('journals.open_access') ?>
             </h5>
             <img src="<?= ROOTPATH ?>/img/charts/open-access.png" alt="" class="w-full">
         </a>
         <?php if ($Settings->featureEnabled('projects')) { ?>
             <a href="<?= ROOTPATH ?>/visualize/map" class="tile">
                 <h5 class="title">
-                    <?= lang('Collaborator-Map', 'Kooperations-Karte') ?>
+                    <?= t('search.collaborator_map') ?>
                 </h5>
                 <img src="<?= ROOTPATH ?>/img/charts/map.png" alt="" class="w-full">
             </a>

@@ -111,10 +111,43 @@ class Document extends Settings
         "pages-pp" => ["pages"],
         "pages" => ["pages"],
         "peer-reviewed" => ["peer-reviewed"],
+        "title-loc" => ["title"],
+        "name-loc" => ["name"],
+        "subtitle-loc" => ["subtitle"],
+        "abstract-loc" => ["abstract"],
+        "description-loc" => ["description"],
+        "persons-project" => ["persons"],
+        "institute-role" => ["role"],
+        "project-date" => ["start", "end"],
+        "project-date-proposed" => ["start_proposed", "end_proposed"],
+        "website" => ["website"],
+        "persons" => ["persons"],
+        "persons-role" => ["persons"],
         "person" => ["name", "affiliation", "academic_title"],
         "person-only" => ["name"],
         "person-organization" => ["name", "organization"],
         "political_consultation" => ["political_consultation"],
+        "infrastructure-id" => ["id"],
+        "infrastructure-date" => ["start_date", "end_date"],
+        "infrastructure-category" => ["type"],
+        "infrastructure-type" => ["infrastructure_type"],
+        "infrastructure-access" => ["access"],
+        "infrastructure-link" => ["link"],
+        "contact-email" => ["contact_email"],
+        "infrastructure-collaborative" => ["collaborative", "collaborators", "coordinator"],
+        "deadline-title" => ["title"],
+        "deadline-description" => ["description"],
+        "deadline-type" => ["type"],
+        "deadline-date" => ["date"],
+        "event-title" => ["title"],
+        "event-description" => ["description"],
+        "event-public" => ["public"],
+        "event-type" => ["type"],
+        "title_full" => ["title_full"],
+        "url" => ["url"],
+        "initiatives" => ["initiatives"],
+        "objectives" => ["objectives"],
+        "initiatives-objectives" => ["initiatives", "objectives"],
         "projects" => ["projects"],
         "pub-language" => ["pub-language"],
         "publisher" => ["publisher"],
@@ -134,6 +167,7 @@ class Document extends Settings
         "student-category" => ["category"],
         "subtitle" => ["subtitle"],
         "subtype" => ["subtype"],
+        "supervisor-thesis-details" => ["supervisors"],
         "supervisor-thesis" => ["supervisors"],
         "supervisor" => ["supervisors"],
         "tags" => ["tags"],
@@ -166,7 +200,7 @@ class Document extends Settings
         $this->custom_fields = array_column($fields, null, 'id');
         $this->custom_field_values = array_column($fields, 'values', 'id');
 
-        $this->lang = lang('en', 'de');
+        $this->lang = lang('common.this_language');
 
         $this->field_ids = array_keys($this->templates);
         foreach ($this->custom_fields as $field) {
@@ -188,10 +222,17 @@ class Document extends Settings
         $this->getActivityType();
         $this->initSchema();
 
-        $this->modules = [];
-        foreach (($this->subtypeArr['modules'] ?? array()) as $m) {
-            $this->modules[] = str_replace('*', '', $m);
-        }
+        $this->modules = self::getFieldIds($this->subtypeArr['fields'] ?? []);
+    }
+
+    /** Input field IDs in configured order, optionally including custom fields. */
+    public static function getFieldIds($fields, bool $includeCustom = false): array
+    {
+        return array_column(array_filter(
+            DB::doc2Arr($fields),
+            fn($field) => ($field['type'] ?? 'field') === 'field'
+                || ($includeCustom && ($field['type'] ?? '') === 'custom')
+        ), 'id');
     }
 
     public function getRelationships()
@@ -212,11 +253,24 @@ class Document extends Settings
         return ['en' => $rel_id, 'de' => $rel_id];
     }
 
+    /** Translate a key in the selected document language, including institutional overrides. */
+    private function t(string $key): string
+    {
+        global $Translations;
+        $Translations ??= new Language(BASEPATH . '/lang');
+        return $Translations->resolve($key, $this->lang, OSIRIS_BASE_LANGUAGE);
+    }
+
     private function lang($en, $de = null)
     {
         if ($de === null) return $en;
         if ($this->lang == "de") return $de;
         return $en;
+    }
+
+    public function setLanguage($lang)
+    {
+        $this->lang = $lang;
     }
 
 
@@ -260,8 +314,9 @@ class Document extends Settings
     public static function author_role_from_field(string $field_id): ?string
     {
         return match ($field_id) {
-            'supervisor', 'supervisor-thesis' => 'supervisors',
+            'supervisor', 'supervisor-thesis', 'supervisor-thesis-details' => 'supervisors',
             'editor' => 'editors',
+            'persons', 'persons-role' => 'persons',
             'authors', 'author-table', 'scientist' => 'authors',
             default => null,
         };
@@ -464,7 +519,7 @@ class Document extends Settings
 
     function activity_subtype()
     {
-        $name = $this->lang("Other", "Sonstiges");
+        $name = $this->t('common.other');
         if (!empty($this->subtypeArr) && isset($this->subtypeArr['name'])) {
             $name = $this->lang(
                 $this->subtypeArr['name'],
@@ -482,7 +537,7 @@ class Document extends Settings
     }
     function activity_type()
     {
-        $name = $this->lang("Other", "Sonstiges");
+        $name = $this->t('common.other');
         if (!empty($this->typeArr) && isset($this->typeArr['name'])) {
             $name = $this->lang(
                 $this->typeArr['name'],
@@ -510,12 +565,12 @@ class Document extends Settings
     public function getUsers($affiliatedOnly = false)
     {
         $users = [];
-        foreach (['authors', 'editors', 'supervisors'] as $role) {
+        foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
             if (isset($this->doc[$role]) && !empty($this->doc[$role])) {
                 $persons = DB::doc2Arr($this->doc[$role]);
                 foreach ($persons as $p) {
                     if (isset($p['user']) && !empty($p['user'])) {
-                        if ($affiliatedOnly && !($p['aoi'] ?? false)) continue;
+                        if ($affiliatedOnly && !($p['aoi'] ?? ($role === 'persons'))) continue;
                         $users[] = $p['user'];
                     }
                 }
@@ -783,6 +838,8 @@ class Document extends Settings
                     break;
             }
 
+            if ($this->usecase === 'list') $author = e($author);
+
             // markup of affiliated authors
             if ($aoi_format == 'none') {
                 // do nothing
@@ -946,10 +1003,10 @@ class Document extends Settings
     public static function getPosition($position)
     {
         $positions = [
-            'first' => lang('First author', 'Erstautor'),
-            'last' => lang('Last author', 'Letztautor'),
-            'middle' => lang('Middle author', 'Mittelautor'),
-            'corresponding' => lang('Corresponding author', 'Korrespondierender Autor'),
+            'first' => lang('documents.first_author'),
+            'last' => lang('documents.last_author'),
+            'middle' => lang('documents.middle_author'),
+            'corresponding' => lang('documents.corresponding_author'),
         ];
         return $positions[$position] ?? ucfirst($position) . ' author';
     }
@@ -1020,6 +1077,7 @@ class Document extends Settings
 
     public function getAuthors($key = 'authors')
     {
+        if ($key === 'persons') return $this->get_field('persons');
         if (empty($this->doc[$key])) return '';
         $full = $this->full;
         $this->full = true;
@@ -1220,7 +1278,7 @@ class Document extends Settings
             case 'seminar':
                 return $this->lang('Seminar');
             case 'other':
-                return $this->lang('Other', 'Sonstiges');
+                return $this->t('common.other');
             case "doctoral student":
                 return $this->lang('Doctoral Student', 'Doktorand:in');
             case "master student":
@@ -1236,32 +1294,129 @@ class Document extends Settings
 
     public function getSupervisorRole($role)
     {
-        $roles = [
-            'supervisor' => $this->lang('Supervisor', 'Betreuer'),
-            'first-reviewer' => $this->lang('First reviewer', 'Erster Gutachter'),
-            'second-reviewer' => $this->lang('Second reviewer', 'Zweiter Gutachter'),
-            'third-reviewer' => $this->lang('Third reviewer', 'Dritter Gutachter'),
-            'committee-member' => $this->lang('Committee member', 'Ausschussmitglied'),
-            'chair' => $this->lang('Chair', 'Vorsitzender'),
-            'mentor' => $this->lang('Mentor', 'Mentor'),
-            'other' => $this->lang('Other', 'Sonstiges')
-        ];
-        if (isset($roles[$role])) {
-            return $roles[$role];
-        }
-        return $role;
+        $option = (new Vocabulary())->getValuesByKey('supervisor-role', $role);
+        return $option ? (localized($option, $this->lang) ?: $role) : $role;
     }
 
     private function getVal($field, $default = '')
     {
         if ($default === '' && $this->usecase == 'list') $default = '-';
         if (!array_key_exists($field, $this->doc)) return $default;
-        return ($this->doc[$field] ?? '');
+        $value = $this->doc[$field] ?? '';
+        if (in_array($field, ['title', 'name', 'subtitle', 'abstract', 'description'], true) && (is_array($value) || $value instanceof Traversable)) {
+            return localized($value, $this->lang);
+        }
+        return $value;
     }
 
-    public function get_field($module, $default = '')
+    /** Render configured infrastructure metadata without activity initialization. */
+    public function getInfrastructureField(array $infrastructure, string $module)
+    {
+        $this->doc = $infrastructure;
+        $vocabulary = new Vocabulary();
+        $vocabularies = ['infrastructure-category' => ['infrastructure-category', 'type'], 'infrastructure-type' => ['infrastructure-type', 'infrastructure_type'], 'infrastructure-access' => ['infrastructure-access', 'access']];
+        if (isset($vocabularies[$module])) {
+            [$vocab, $key] = $vocabularies[$module];
+            return e($vocabulary->getValue($vocab, $infrastructure[$key] ?? ''));
+        }
+        if ($module === 'infrastructure-id') return e($infrastructure['id'] ?? '');
+        if ($module === 'infrastructure-date') return fromToDate($infrastructure['start_date'] ?? null, $infrastructure['end_date'] ?? null, true);
+        if ($module === 'infrastructure-collaborative') return '<span class="badge">' . e($this->t(!empty($infrastructure['collaborative']) ? 'common.yes' : 'common.no')) . '</span>';
+        if ($module === 'infrastructure-link') {
+            $url = $infrastructure['link'] ?? '';
+            return preg_match('~^https?://~i', $url) ? '<a href="' . e($url) . '" target="_blank" rel="noopener noreferrer">' . e($url) . '</a>' : e($url);
+        }
+        if ($module === 'contact-email') return empty($infrastructure['contact_email']) ? '' : '<a href="mailto:' . e($infrastructure['contact_email']) . '">' . e($infrastructure['contact_email']) . '</a>';
+        return $this->getEventField($infrastructure, $module, 'infrastructures');
+    }
+
+    /** Deadline modules and custom fields use the same field formatting as events. */
+    public function getDeadlineField(array $deadline, string $module)
+    {
+        return $this->getEventField($deadline, $module, 'deadlines');
+    }
+
+    /** Render event fields without activity-specific initialization. */
+    public function getEventField(array $event, string $module, string $entity = 'events')
+    {
+        $this->doc = $event;
+        if ($module === 'topics') return $this->printTopics($event['topics'] ?? [], '', false);
+        if ($module === 'tags') return $this->printTags($event['tags'] ?? [], 'conferences');
+        $value = $this->get_field($module, '', $entity);
+        $customFormat = $this->custom_fields[$module]['format'] ?? null;
+        if (($customFormat !== null && !in_array($customFormat, ['url', 'text-format'], true))
+            || in_array($module, ['title', 'title_full', 'name', 'subtitle', 'subtitle-loc', 'location', 'country', 'event-type'], true)
+        ) return nl2br(e($value));
+        return $value;
+    }
+
+    /** Format project modules without initializing an activity type or schema. */
+    public function getProjectField(Project $project, string $module)
+    {
+        $this->doc = DB::doc2Arr($project->project);
+        // These fields have project-specific meanings or established widgets.
+        if (in_array($module, [
+            'submission_date',
+            'approval_date',
+            'rejection_date',
+            'joint_project',
+            'countries',
+            'research-countries',
+            'purpose',
+            'funder',
+            'funding_number',
+            'funding_type',
+            'funding_program_select',
+            'kdsf-ffk',
+            'public',
+            'image',
+            'nagoya',
+            'grant_sum',
+            'grant_income',
+            'grant_sum_proposed',
+            'grant_income_proposed',
+            'topics',
+            'tags',
+            'ressources',
+            'funding_organization',
+            'scholarship',
+            'university',
+        ], true)) {
+            return $project->printField($module, $this->doc[$module] ?? null);
+        }
+        $value = $this->get_field($module, '', 'projects');
+        $customFormat = $this->custom_fields[$module]['format'] ?? null;
+        if (($customFormat !== null && !in_array($customFormat, ['url', 'text-format'], true))
+            || in_array($module, [
+                'name',
+                'name-loc',
+                'subtitle',
+                'details',
+                'acronym',
+                'internal_number',
+                'funding_program',
+                'coordinator',
+                'project_type',
+                'grant_sum',
+                'grant_income',
+                'grant_subproject',
+                'grant_sum_proposed',
+                'grant_income_proposed',
+                'grant_subproject_proposed',
+                'comment',
+                'personnel',
+                'in-kind'
+            ], true)
+        ) {
+            return nl2br(e($value));
+        }
+        return $value;
+    }
+
+    public function get_field($module, $default = '', string $entity = 'activities')
     {
         if ($this->usecase == 'list') $default = '-';
+        if (in_array($module, ['title-loc', 'name-loc', 'subtitle-loc', 'abstract-loc', 'description-loc'], true)) $module = substr($module, 0, -4);
         if (str_starts_with($module, 'authors-') || str_starts_with($module, 'editors-') || str_starts_with($module, 'supervisors-')) {
             return $this->formatAuthorsNew($module);
         }
@@ -1275,9 +1430,130 @@ class Document extends Settings
             return $this->formatDate($field, $format);
         }
         $Vocabulary = new Vocabulary();
-        switch ($module) {
+        if (!class_exists('Modules')) require_once __DIR__ . '/Modules.php';
+        $definition = get_class_vars(Modules::class)['all_modules'][$module] ?? null;
+        // A system module belonging to another entity must not capture a custom field.
+        $systemModule = $definition === null || Modules::isModuleAllowed($module, $entity);
+        switch ($systemModule ? $module : null) {
+            case 'departments':
+            case 'units':
+                if (!class_exists('Groups')) require_once __DIR__ . '/Groups.php';
+                $groups = new Groups();
+                $parts = [];
+                foreach (DB::doc2Arr($this->doc['units'] ?? []) as $id) {
+                    if (!is_string($id)) continue;
+                    $group = $groups->groups[$id] ?? null;
+                    $name = $group ? localized($group['name'], $this->lang) : $id;
+                    if ($name === '') $name = $id;
+                    if (in_array($this->usecase, ['print', 'word', 'portal'], true)) {
+                        $parts[] = e($name);
+                    } else {
+                        $parts[] = '<a class="badge" href="' . ROOTPATH . '/groups/view/' . rawurlencode($id)
+                            . '" style="border-left: .3rem solid ' . e($groups->selectionColor($id)) . '">' . e($name) . '</a>';
+                    }
+                }
+                return implode(', ', $parts);
             case "affiliation": // ["book"],
                 return $this->getVal('affiliation');
+            case 'initiatives-objectives':
+            case 'initiatives':
+            case 'objectives':
+                if (!class_exists('Initiatives')) require_once __DIR__ . '/Initiatives.php';
+                if ($this->usecase === 'portal') return '';
+                $plain = in_array($this->usecase, ['print', 'word'], true);
+                $combined = !$plain || $module === 'initiatives-objectives';
+                $parts = [];
+                foreach ($combined ? ['initiatives', 'objectives'] : [$module] as $entity) {
+                    $ids = Initiatives::normalizeLinks($this->doc[$entity] ?? []);
+                    if (empty($ids)) continue;
+                    $isObjective = $entity === 'objectives';
+                    $links = [];
+                    foreach ($this->DB->db->$entity->find(['_id' => ['$in' => array_map([DB::class, 'to_ObjectID'], $ids)]]) as $record) {
+                        $name = trim(strip_tags(localized($record['name'] ?? '', $this->lang)));
+                        $code = $isObjective ? trim((string) ($record['code'] ?? '')) : '';
+                        $name = e(($code === '' ? '' : $code . ': ') . $name);
+                        if ($plain) {
+                            $links[] = $name;
+                            continue;
+                        }
+                        $tooltip = trim(strip_tags(localized($record[$isObjective ? 'description' : 'title'] ?? '', $this->lang)));
+                        $tooltip = $tooltip === '' ? '' : ' title="' . e($tooltip) . '"';
+                        $url = ROOTPATH . ($isObjective ? '/initiatives/objectives/view/' : '/initiatives/view/') . e($record['_id']);
+                        $icon = $isObjective ? 'target' : 'compass';
+                        $link = '<a class="' . ($combined ? 'initiative-relation-link' : 'badge') . '" href="' . $url . '"' . $tooltip . '><i class="ph ph-' . $icon . '" aria-hidden="true"></i> <span>' . $name . '</span></a>';
+                        $links[] = $combined && $isObjective ? '<li>' . $link . '</li>' : $link;
+                    }
+                    if (empty($links)) continue;
+                    if (!$combined || $plain) {
+                        $parts[] = implode(', ', $links);
+                    } elseif ($isObjective) {
+                        $parts[] = '<ul class="initiative-relation-objectives">' . implode('', $links) . '</ul>';
+                    } else {
+                        $parts[] = '<div class="initiative-relation-heading">' . implode('', $links) . '</div>';
+                    }
+                }
+                if (!$combined) return implode(', ', $parts);
+                if ($plain) return implode('; ', $parts);
+                return empty($parts) ? '' : '<div class="initiative-relation">' . implode('', $parts) . '</div>';
+            case 'funding_organization':
+            case 'scholarship':
+                $links = !in_array($this->usecase, ['print', 'word', 'portal'], true);
+                $value = Organization::formatLinks($this->DB->db, $this->doc['funding_organization'] ?? [], $links);
+                return $links ? $value : e($value);
+            case 'institute-role':
+                $role = $this->getVal('role');
+                return e($Vocabulary->getValue('project-institute-role', $role, $role));
+            case 'project-date':
+            case 'project-date-proposed':
+                $startKey = $module === 'project-date-proposed' ? 'start_proposed' : 'start';
+                $endKey = $module === 'project-date-proposed' ? 'end_proposed' : 'end';
+                $start = $this->doc[$startKey] ?? $this->doc[$startKey . '_date'] ?? null;
+                $end = $this->doc[$endKey] ?? $this->doc[$endKey . '_date'] ?? null;
+                return implode(' – ', array_filter([empty($start) ? '' : self::format_date($start), empty($end) ? '' : self::format_date($end)]));
+            case 'deadline-title':
+            case 'event-title':
+                return e($this->getVal('title'));
+            case 'deadline-description':
+            case 'event-description':
+                return $this->getVal('description');
+            case 'event-public':
+                return '<span class="badge ' . (!empty($this->doc['public']) ? 'success' : 'signal') . '">' . e($this->t(!empty($this->doc['public']) ? 'common.shown' : 'common.not_shown')) . '</span>';
+            case 'deadline-date':
+                return empty($this->doc['date']) ? '' : self::format_date($this->doc['date']);
+            case 'deadline-type':
+                return e($Vocabulary->getValue('deadline-type', $this->doc['type'] ?? ''));
+            case 'event-type':
+                return $Vocabulary->getValue('event-type', $this->doc['type'] ?? '');
+            case 'url':
+            case 'website':
+                $website = (string) ($this->doc[$module] ?? '');
+                if ($website === '') return '';
+                if ($this->usecase === 'print' || !preg_match('~^https?://~i', $website)) return e($website);
+                return '<a href="' . e($website) . '" target="_blank" rel="noopener noreferrer">' . e($website) . '</a>';
+            case 'persons-project':
+                $names = [];
+                foreach ($this->doc['persons'] ?? [] as $person) {
+                    $user = $person['user'] ?? '';
+                    $name = e($person['name'] ?? $user);
+                    if ($user !== '' && !in_array($this->usecase, ['print', 'portal'], true)) $name = '<a href="' . ROOTPATH . '/profile/' . rawurlencode($user) . '">' . $name . '</a>';
+                    $role = $person['role'] ?? '';
+                    if ($role !== '') $name .= ' (' . e($Vocabulary->getValue('project-person-role', $role, $role)) . ')';
+                    $names[] = $name;
+                }
+                return implode(', ', $names);
+            case 'persons':
+            case 'persons-role':
+                $persons = [];
+                foreach (DB::doc2Arr($this->doc['persons'] ?? []) as $person) {
+                    $name = e(trim(($person['first'] ?? '') . ' ' . ($person['last'] ?? '')));
+                    if (!empty($person['user'])) $name = '<a href="' . ROOTPATH . '/profile/' . rawurlencode($person['user']) . '">' . $name . '</a>';
+                    if ($module === 'persons-role') {
+                        $role = $person['role'] ?? 'member';
+                        $name .= ' (' . e($Vocabulary->getValue('persons-role', $role, $role)) . ')';
+                    }
+                    $persons[] = $name;
+                }
+                return implode(', ', $persons);
             case "authors": // ["authors"],
             case "scientist": // ["authors"],
             case "author-table": // ["authors"],
@@ -1285,6 +1561,7 @@ class Document extends Settings
             case "supervisor": // ["authors"],
             case "supervisors": // ["authors"],
             case "supervisor-thesis": // ["authors"],
+            case "supervisor-thesis-details": // ["authors"],
                 return $this->formatAuthorsNew('supervisors-last-f.');
             case "book-series": // ["series"],
                 return $this->getVal('series');
@@ -1299,7 +1576,7 @@ class Document extends Settings
             case "correction": // ["correction"],
                 $val = $this->getVal('correction', false);
                 if ($this->usecase == 'list')
-                    return $val ? lang('Yes', 'Ja') : lang('No', 'Nein');
+                    return $val ? lang('common.yes') : lang('common.no');
                 if ($val)
                     return "<span style='color:#B61F29;'>[Correction]</span>";
                 else return '';
@@ -1310,6 +1587,8 @@ class Document extends Settings
                 return $this->formatDate('end-compact', 'd.m.Y');
             case "date": // ["year", "month", "day"],
                 return Document::format_date($this->doc);
+            case "patent-published":
+                return Document::format_date($this->getVal($module, null));
             case "date-range": // ["start", "end"],
                 return $this->fromToDate($this->getVal('start', $this->doc), $this->getVal('end', null));
             case "date-range-ongoing":
@@ -1340,10 +1619,10 @@ class Document extends Settings
             case "doi-prefix": // ["doi"],
                 $val = $this->getVal('doi');
                 if ($val == $default || empty($val)) return $default;
+                if ($module === 'doi-text') return $val;
+                $val = e($val);
                 if ($module == 'doi-link') {
                     return "<a target='_blank' href='https://doi.org/$val'>https://doi.org/$val</a>";
-                } elseif ($module == 'doi-text') {
-                    return $val;
                 } elseif ($module == 'doi-prefix') {
                     return "DOI: <a target='_blank' href='https://doi.org/$val'>$val</a>";
                 }
@@ -1431,6 +1710,7 @@ class Document extends Settings
             case "software-link": // ["link"],
                 $val = $this->getVal('link');
                 if (empty($val) || $val == $default) return $default;
+                if ($this->usecase === 'list' && !preg_match('~^(?:https?://[^/]+|mailto:|/(?!/)|\#)~i', $val)) return e($val);
                 $val = e($val);
                 if ($this->usecase == 'list') {
                     return '<a target="_blank" rel="noopener noreferrer" href="' . $val . '" class="short-link" >' . $val . '</a>';
@@ -1449,57 +1729,42 @@ class Document extends Settings
                 return $this->getVal('magazine');
             case "online-ahead-of-print": // ["epub"],
                 if ($this->usecase == 'list')
-                    return $this->getVal('epub', false) ? lang('Yes', 'Ja') : lang('No', 'Nein');
+                    return $this->getVal('epub', false) ? lang('common.yes') : lang('common.no');
                 if ($this->getVal('epub', false))
                     return "<span style='color:#B61F29;'>[Online ahead of print]</span>";
                 else return '';
             case "openaccess": // ["open_access"],
             case "open_access": // ["open_access"],
-                $status = $this->getVal('oa_status', 'Unknown Status');
+            case "oa_status": // ["oa_status"],
+            case "openaccess-status": // ["oa_status"],
+                $value = e($this->getVal('oa_status', 'Unknown Status'));
                 if (!empty($this->getVal('open_access', false))) {
-                    $status = 'Open Access (' . $status . ')';
-                    $oa = '<i class="icon-open-access" title="' . $status . '"></i>';
+                    $status = 'Open Access (' . $value . ')';
+                    $oa = '<i class="icon-open-access ' . $value . '" title="' . $status . '"></i>';
                 } else {
                     $status = 'Closed Access';
-                    $oa = '<i class="icon-closed-access" title="' . $status . '"></i>';
+                    $oa = '<i class="icon-closed-access ' . $value . '" title="' . $status . '"></i>';
                 }
-                if ($this->usecase == 'list') return $status;
+                if ($this->usecase == 'list') {
+                    if ($module == 'openaccess' || $module == 'open_access') return $oa . ' ' . $status;
+                    return $status;
+                }
                 return $oa;
             case "openaccess-text": // ["open_access"],
                 if ($this->getVal('open_access', false)) {
                     return 'Open Access';
                 }
                 return '';
-            case "oa_status": // ["oa_status"],
-            case "openaccess-status": // ["oa_status"],
-                $status = $this->getVal('oa_status', 'Unknown Status');
-                if (!empty($this->getVal('open_access', false))) {
-                    $status = 'Open Access (' . $status . ')';
-                    $oa = '<i class="icon-open-access" title="' . $status . '"></i>';
-                } else {
-                    $status = 'Closed Access';
-                    $oa = '<i class="icon-closed-access" title="' . $status . '"></i>';
-                }
-                if ($this->usecase == 'list') return $oa . ' ' . $status;
-                return $status;
-
             case "organization": // ["organization"],
                 $value = $this->getVal('organization');
                 if (empty($value)) return $default;
                 $org = $this->DB->db->organizations->findOne(['_id' => DB::to_ObjectID($value)]);
-                if (empty($org)) return $value;
+                if (empty($org)) return $this->usecase === 'list' ? e($value) : $value;
                 if ($this->usecase == 'web') {
                     return '<a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '">' . $org['name'] . '</a>';
                 }
                 if ($this->usecase == 'list') {
-                    return '
-                        <a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '" class="module ">
-                            <h6 class="m-0">' . e($org['name']) . '</h6>
-                            <ul class="horizontal mb-0">
-                                <li> <i class="ph ph-map-pin-area"></i> ' . e($org['location']) . '</li>
-                                <li>' . Organization::getIcon($org['type'] ?? '') .  ' ' . ($org['type'] ?? '') . '</li>
-                            </ul>
-                        </a>';
+                    return Organization::renderCard($org);
                 }
                 return $org['name'];
             case "organization-location":
@@ -1516,14 +1781,7 @@ class Document extends Settings
                     $org = $this->DB->db->organizations->findOne(['_id' => DB::to_ObjectID($org_id)]);
                     if (empty($org)) continue;
                     if ($this->usecase == 'list') {
-                        $orgs[] = '
-                            <a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '" class="module ">
-                                <h6 class="m-0">' . e($org['name']) . '</h6>
-                                <ul class="horizontal mb-0">
-                                    <li> <i class="ph ph-map-pin-area"></i> ' . e($org['location']) . '</li>
-                                    <li>' . Organization::getIcon($org['type'] ?? '') .  ' ' . ($org['type'] ?? '') . '</li>
-                                </ul>
-                            </a>';
+                        $orgs[] = Organization::renderCard($org);
                     } elseif ($this->usecase == 'web') {
                         $orgs[] = '<a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '">' . e($org['name']) . '</a>';
                     } else {
@@ -1568,11 +1826,12 @@ class Document extends Settings
             case "person-organization": // ["name", "organization"],
                 $person = $this->getVal('name');
                 $aff = $this->getVal('organization');
+                if ($this->usecase === 'list') $person = e($person);
                 if (empty($aff)) return $person;
                 $org = $this->DB->db->organizations->findOne(['_id' => DB::to_ObjectID($aff)]);
-                if (empty($org)) return $person . ', ' . $aff;
+                if (empty($org)) return $person . ', ' . ($this->usecase === 'list' ? e($aff) : $aff);
                 if ($this->usecase == 'web' || $this->usecase == 'list') {
-                    return $person . ', <a href="' . ROOTPATH . '/organizations/view/' . $org['_id'] . '">' . $org['name'] . '</a>';
+                    return $person . ', <a href="' . ROOTPATH . '/organizations/view/' . e($org['_id']) . '">' . e($org['name']) . '</a>';
                 }
                 return $person . ', ' . $org['name'];
             case "publisher":; // ["publisher"],
@@ -1580,6 +1839,7 @@ class Document extends Settings
             case "pubmed": // ["pubmed"],
                 $val = $this->getVal('pubmed');
                 if ($val == $default || empty($val)) return $val;
+                $val = e($val);
                 return "<a target='_blank' href='https://pubmed.ncbi.nlm.nih.gov/$val'>$val</a>";
             case "pubtype": // ["pubtype"],
                 switch ($this->getVal('pubtype')) {
@@ -1674,7 +1934,7 @@ class Document extends Settings
                 }
                 return $default;
             case "title": // ["title"],
-                return $this->getVal('title');
+                return RichText::sanitize((string) $this->getVal('title'));
             case "topics": // ["topic"],
                 $topics = DB::doc2Arr($this->getVal('topics', []));
                 if (empty($topics)) return '';
@@ -1703,13 +1963,13 @@ class Document extends Settings
             case "gender":
                 switch ($this->getVal('gender')) {
                     case 'f':
-                        return $this->lang('female', 'weiblich');
+                        return $this->t('common.gender_female');
                     case 'm':
-                        return $this->lang('male', 'männlich');
+                        return $this->t('common.gender_male');
                     case 'd':
-                        return $this->lang('non-binary', 'divers');
+                        return $this->t('common.gender_non_binary');
                     case '-':
-                        return $this->lang('not specified', 'keine Angabe');
+                        return $this->t('common.gender_not_specified');
                     default:
                         return '';
                 }
@@ -1759,13 +2019,13 @@ class Document extends Settings
                         return implode(", ", $values);
                     } else {
                         foreach ($this->custom_field_values[$module] as $field) {
-                            if (in_array($val, DB::doc2Arr($field))) return $this->lang(...$field);
+                            if (in_array($val, DB::doc2Arr($field), true)) return $this->lang(...$field);
                         }
                     }
                 }
 
                 if ($val === true || $val === false) {
-                    if ($this->usecase == 'list') return $val ? lang('Yes', 'Ja') : lang('No', 'Nein');
+                    if ($this->usecase == 'list') return $val ? lang('common.yes') : lang('common.no');
                     $field = $this->custom_fields[$module];
                     if (!isset($field['name'])) {
                         $field['name'] = $module;
@@ -1782,21 +2042,25 @@ class Document extends Settings
 
     public function customVal($field)
     {
+        if (!empty($field['conditional']) && ConditionalFields::answer($field, $this->doc) !== true) return '';
         $format = $field['format'] ?? '';
         $default = $field['default'] ?? '';
         if (!array_key_exists($field['id'], $this->doc)) return $default;
 
         $val = ($this->doc[$field['id']] ?? '');
+        if (!empty($field['localized']) && in_array($format, ['string', 'text', 'text-format'], true)) $val = localized($val, $this->lang);
         if ($format == 'date') {
             return Document::format_date($val);
         }
         if ($format == 'url' && !empty($val) && $val != '-') {
-            return "<a href='$val' target='_blank' class='link'>$val</a>";
+            $url = e($val);
+            if (!preg_match('~^(?:https?://[^/]+|mailto:|/(?!/)|\#)~i', $val)) return $url;
+            return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer" class="link">' . $url . '</a>';
         }
         return $val;
     }
 
-    public function format($lang = null)
+    public function format($lang = null, $usecase = null)
     {
         $this->full = true;
         $this->appendix = '';
@@ -1805,6 +2069,9 @@ class Document extends Settings
         }
         $template = $this->subtypeArr['template']['print'] ?? '{title}';
 
+        if ($usecase !== null) {
+            $this->usecase = $usecase;
+        }
         if ($lang !== null) {
             $this->lang = $lang;
         }
@@ -1813,17 +2080,20 @@ class Document extends Settings
             $line .= "<br><small style='color:#878787;'>" . $this->appendix . "</small>";
         }
         if ($lang !== null) {
-            $this->lang = lang('en', 'de');
+            $this->lang = lang('common.this_language');
         }
         return $line;
     }
 
-    public function formatShort($link = true, $lang = null)
+    public function formatShort($link = true, $lang = null, $usecase = null)
     {
         $this->full = false;
         $this->appendix = '';
         if (empty($this->usecase)) {
             $this->usecase = 'web';
+        }
+        if ($usecase !== null) {
+            $this->usecase = $usecase;
         }
         if ($lang !== null) {
             $this->lang = $lang;
@@ -1851,16 +2121,19 @@ class Document extends Settings
         $line .= $this->get_field('file-icons');
         $line .= "</small>";
         if ($lang !== null) {
-            $this->lang = lang('en', 'de');
+            $this->lang = lang('common.this_language');
         }
         return $line;
     }
 
-    public function formatPortfolio($lang = null)
+    public function formatPortfolio($lang = null, $usecase = null)
     {
         $this->full = false;
         $this->appendix = '';
         $this->usecase = 'portal';
+        if ($usecase !== null) {
+            $this->usecase = $usecase;
+        }
         if ($lang !== null) {
             $this->lang = $lang;
         }
@@ -1880,7 +2153,7 @@ class Document extends Settings
         $line .= $this->getSubtitle();
         $line .= "</small>";
         if ($lang !== null) {
-            $this->lang = lang('en', 'de');
+            $this->lang = lang('common.this_language');
         }
         return $line;
     }
@@ -1898,6 +2171,9 @@ class Document extends Settings
         ];
         $ids = [];
         $doc = $this->doc;
+        foreach (['title', 'abstract'] as $field) {
+            if (isset($doc[$field])) $doc[$field] = localized($doc[$field], $this->lang);
+        }
         // generate a unique ID 
         $id = $doc['authors'][0]['last'] ?? $doc['supervisors'][0]['last'] ?? 'unknown';
         $id .= $doc['year'];
@@ -1958,6 +2234,9 @@ class Document extends Settings
     {
         $ris = '';
         $doc = $this->doc;
+        foreach (['title', 'abstract'] as $field) {
+            if (isset($doc[$field])) $doc[$field] = localized($doc[$field], $this->lang);
+        }
         $types = [
             'article' => 'JOUR',
             'book' => 'BOOK',

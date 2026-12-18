@@ -380,7 +380,8 @@ table.author-table tr.show-more-row td a:hover {
 .badge.activity-badge,
 .badge.news-badge,
 .badge.event-badge,
-.badge.person-badge {
+.badge.person-badge,
+.badge.cooperation-badge {
     font-size: 1rem;
     font-weight: bold;
     text-transform: uppercase;
@@ -395,7 +396,8 @@ table.author-table tr.show-more-row td a:hover {
 .badge.activity-badge b,
 .badge.news-badge b,
 .badge.event-badge b,
-.badge.person-badge b {
+.badge.person-badge b,
+.badge.cooperation-badge b {
     background-color: rgba(255, 255, 255, 0.8);
     color: inherit;
     border-radius: 50%;
@@ -435,6 +437,10 @@ table.author-table tr.show-more-row td a:hover {
 .badge.person-badge {
     color: #8e81d0;
     background-color: #8e81d033;
+}
+.badge.cooperation-badge {
+    color: #caa309;
+    background-color: #caa30933;
 }
 
 .connection a.colorless {

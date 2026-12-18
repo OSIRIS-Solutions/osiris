@@ -18,7 +18,7 @@
 Route::get('/spectrum', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang("Research Spectrum", "Forschungs-Spektrum"), 'path' => "/spectrum"]
+        ['name' => t('common.research_spectrum'), 'path' => "/spectrum"]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/spectrum/list.php";
@@ -28,8 +28,8 @@ Route::get('/spectrum', function () {
 Route::get('/spectrum/visualize', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang("Research Spectrum", "Forschungs-Spektrum"), 'path' => "/spectrum"],
-        ['name' => lang("Visualize", "Visualisieren")]
+        ['name' => t('common.research_spectrum'), 'path' => "/spectrum"],
+        ['name' => t('spectrum.visualize')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/spectrum/visualize.php";
@@ -40,8 +40,8 @@ Route::get('/spectrum/visualize', function () {
 Route::get('/spectrum/evolution', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang("Research Spectrum", "Forschungs-Spektrum"), 'path' => "/spectrum"],
-        ['name' => lang("Evolution", "Entwicklung")]
+        ['name' => t('common.research_spectrum'), 'path' => "/spectrum"],
+        ['name' => t('spectrum.evolution')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/spectrum/evolution.php";
@@ -51,8 +51,8 @@ Route::get('/spectrum/evolution', function () {
 Route::get('/spectrum/visualize', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
-        ['name' => lang("Research Spectrum", "Forschungs-Spektrum"), 'path' => "/spectrum"],
-        ['name' => lang("Visualize", "Visualisieren")]
+        ['name' => t('common.research_spectrum'), 'path' => "/spectrum"],
+        ['name' => t('spectrum.visualize')]
     ];
     include BASEPATH . "/header.php";
     include BASEPATH . "/pages/spectrum/visualize.php";
@@ -90,7 +90,7 @@ Route::get('/spectrum/(domain|field|subfield|topic)/(.*)', function ($level, $id
         'projection' => ['openalex.topics' => 1]
     ]);
     if (!$topicMeta || !isset($topicMeta['openalex']['topics']) || count($topicMeta['openalex']['topics']) == 0) {
-        abortwith(404, lang("Research Spectrum", "Forschungs-Spektrum"), "/spectrum", lang("Back to spectrum overview", "Zurück zur Spektrum Übersicht"));
+        abortwith(404, t('common.research_spectrum'), "/spectrum", t('spectrum.back_to_spectrum_overview'));
     }
     $spectrum = null;
     $name = '';
@@ -103,7 +103,7 @@ Route::get('/spectrum/(domain|field|subfield|topic)/(.*)', function ($level, $id
     }
 
     if (!$spectrum) {
-        abortwith(404, lang("Research Spectrum", "Forschungs-Spektrum"), "/spectrum", lang("Back to spectrum overview", "Zurück zur Spektrum Übersicht"));
+        abortwith(404, t('common.research_spectrum'), "/spectrum", t('spectrum.back_to_spectrum_overview'));
     }
 
     $totalPublications = $osiris->activities->count($match);
@@ -116,7 +116,7 @@ Route::get('/spectrum/(domain|field|subfield|topic)/(.*)', function ($level, $id
     $share = $instituteTotal > 0 ? $totalPublications / $instituteTotal : 0;
 
     $breadcrumb = [
-        ['name' => lang("Research Spectrum", "Forschungs-Spektrum"), 'path' => "/spectrum"],
+        ['name' => t('common.research_spectrum'), 'path' => "/spectrum"],
         ['name' => $name]
     ];
     include BASEPATH . "/header.php";
@@ -132,14 +132,14 @@ Route::post('/crud/activities/update-spectrum/([a-zA-Z0-9]*)', function ($id) {
     $mongo_id = DB::to_ObjectID($id);
     $doc = $osiris->activities->findOne(['_id' => $mongo_id]);
     if (!$doc) {
-        abortwith(404, lang("Activity not found", "Aktivität nicht gefunden"), "/activities", lang("Back to activities", "Zurück zu Aktivitäten"));
+        abortwith(404, t('spectrum.activity_not_found'), "/activities", t('spectrum.back_to_activities'));
     }
 
     // check if user has permission to update spectrum
     $user_activity = $DB->isUserActivity($doc, $_SESSION['username']);
     $edit_perm = ($user_activity || $Settings->hasPermission('activities.edit'));
     if (!$edit_perm) {
-        abortwith(403, lang('You do not have permission to edit this activity.', 'Du hast keine Berechtigung, diese Aktivität zu bearbeiten.'), '/activities/view/' . $id, lang('Go back to activity', 'Zurück zur Aktivität'));
+        abortwith(403, t('common.you_do_not_have_permission_to_edit_this_activity'), '/activities/view/' . $id, t('navigation.go_back_to_activity'));
     }
 
     $openalex = DB::doc2Arr($doc['openalex'] ?? []);
@@ -233,22 +233,19 @@ Route::post('/crud/activities/update-spectrum/([a-zA-Z0-9]*)', function ($id) {
     $topics = [];
 
     foreach ($selectedIds as $topicId) {
+        if (!isset($catalogById[$topicId])) {
+            return JSON::error(t('error.spectrum_topic_unavailable'), 400);
+        }
         $topic = $catalogById[$topicId];
         if (isset($automaticById[$topicId])) {
             // Preserve the original OpenAlex score.
             $topic['score'] = $automaticById[$topicId]['score'] ?? 1;
             $topic['manual'] = false;
-        } elseif (isset($catalogById[$topicId])) {
+        } else {
             // Add metadata from the local topic catalog.
-
             unset($topic['search']);
-
             $topic['score'] = 1;
             $topic['manual'] = true;
-        } else {
-            throw new RuntimeException(
-                "Unknown OpenAlex topic: $topicId"
-            );
         }
 
         $topics[] = $topic;

@@ -29,7 +29,7 @@ class Achievement
         foreach ($achievements as $ac) {
             $this->achievements[$ac['id']] = $ac;
         }
-        $this->lang = lang('en', 'de');
+        $this->lang = t('common.this_language');
         $this->lang_g = $this->lang;
     }
 
@@ -106,9 +106,14 @@ class Achievement
     function checkAchievements()
     {
         if ($this->username === null) return false;
-        $activities = $this->osiris->activities->find(
-            ['authors' => ['$elemMatch' => ['user' => $this->username, 'approved' => ['$in' => [true, 1, '1']]]]]
-        )->toArray();
+        $approvedRoles = [];
+        foreach (['authors', 'editors', 'supervisors', 'persons'] as $role) {
+            $approvedRoles[] = [$role => ['$elemMatch' => ['user' => $this->username, 'approved' => ['$in' => [true, 1, '1']]]]];
+        }
+        $activities = $this->osiris->activities->find([
+            'rendered.users' => $this->username,
+            '$or' => $approvedRoles,
+        ])->toArray();
 
         if (empty($activities)) $types = [];
         else {
@@ -370,12 +375,12 @@ class Achievement
                         echo $lvl;
                         ?>
                     </h5>
-                    <small class="text-muted"><?= lang('achieved at', 'erlangt am') ?> <?= $uac['achieved'] ?? '-' ?></small>
+                    <small class="text-muted"><?= t('activities.achieved_at') ?> <?= $uac['achieved'] ?? '-' ?></small>
                     <p class="m-0">
                         <?php
                         $descr = $ac['levels'][$uac['level'] - 1][$this->lang];
                         if ($this->self) {
-                            $descr = str_replace(lang('have', 'hat'), lang('has', 'hast'), $descr);
+                            $descr = str_replace(t('activities.have'), t('activities.has'), $descr);
                             echo str_replace('*', 'Du', $descr);
                         } else {
                             echo str_replace('*', $this->userdata['first'], $descr);

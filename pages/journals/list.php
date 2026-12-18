@@ -37,16 +37,16 @@ if (empty($fields)) {
     <?php if ($Settings->hasPermission('journals.edit')) { ?>
         <a href="<?= ROOTPATH ?>/journal/add" class="btn primary">
             <i class="ph ph-stack-plus"></i>
-            <?= lang("Add $label", "$label hinzufügen") ?>
+            <?= t('common.add_label', replace: ['label' => $label]) ?>
         </a>
         <a href="<?= ROOTPATH ?>/journals/statistics" class="btn">
             <i class="ph ph-chart-line-up"></i>
-            <?= lang('Statistics', 'Statistiken') ?>
+            <?= t('common.statistics') ?>
         </a>
         <?php if (!$Settings->featureEnabled('no-journal-metrics')) { ?>
             <a href="<?= ROOTPATH ?>/journal/metrics">
                 <i class="ph ph-ranking"></i>
-                <?= lang('Check metrics', 'Metriken prüfen') ?>
+                <?= t('common.check_metrics') ?>
             </a>
         <?php } ?>
     <?php } ?>
@@ -60,7 +60,7 @@ if (empty($fields)) {
         <th>ISSN</th>
         <th>OA</th>
         <th><span data-toggle="tooltip" data-title="Latest <?= $Settings->impactLabel() ?> if available"><?= $Settings->impactLabel() ?></span></th>
-        <th><span data-toggle="tooltip" data-title="Publications, Reviews and Editorials"><?= lang('Activities', 'Aktivitäten') ?></span></th>
+        <th><span data-toggle="tooltip" data-title="Publications, Reviews and Editorials"><?= t('common.activities') ?></span></th>
         <?php foreach ($fields as $f) {
             echo "<th>$f</th>";
         } ?>
@@ -74,7 +74,7 @@ if (empty($fields)) {
 <script>
     var dataTable;
     $(document).ready(function() {
-        columns = <?= json_encode(range(0, 5 + count($fields))) ?>;
+        columns = <?= je(range(0, 5 + count($fields))) ?>;
         dataTable = $('#result-table').DataTable({
             ajax: ROOTPATH + '/api/journals',
             buttons: downloadTableButtons('<?= $label ?>', columns, true),
@@ -127,9 +127,9 @@ if (empty($fields)) {
                             return data;
                         }
                         if (data === 'Nein' || data == 'No' || data === 'false' || data === false)
-                            return `<span class="text-danger">${lang('No', 'Nein')}</span>`;
+                            return `<span class="text-danger">${lang('common.no')}</span>`;
                         if (data === 'Ja' || data == 'Yes' || data === 'true' || data === true)
-                            return `<span class="text-success">${lang('Yes', 'Ja')}</span>`;
+                            return `<span class="text-success">${lang('common.yes')}</span>`;
                         return data;
                     },
                     className: 'unbreakable'

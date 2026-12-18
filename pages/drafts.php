@@ -18,15 +18,15 @@
 
 <h1>
     <i class="ph-duotone ph-file-text"></i>
-    <?= lang('Drafts', 'Entwürfe') ?>
+    <?= t('common.drafts') ?>
 </h1>
 
 <table class="table" id="draft-table">
     <thead>
         <tr>
-            <th><?= lang('Title', 'Titel') ?></th>
-            <th><?= lang('Created', 'Erstellt') ?></th>
-            <th><?= lang('Actions', 'Aktionen') ?></th>
+            <th><?= t('common.title') ?></th>
+            <th><?= t('common.created') ?></th>
+            <th><?= t('common.actions') ?></th>
         </tr>
     </thead>
     <tbody>
@@ -37,9 +37,9 @@
                 <td>
                     <a href="<?= ROOTPATH ?>/add-activity?draft=<?= $draft['_id'] ?>" class="btn text-primary mr-10">
                         <i class="ph ph-pencil"></i>
-                        <?= lang('Continue editing', 'Weiter bearbeiten') ?>
+                        <?= t('activities.continue_editing') ?>
                     </a>
-                    <a href="<?= ROOTPATH ?>/activities/drafts/<?= $draft['_id'] ?>" target="_blank" class="link"><?= lang('View', 'Anzeigen') ?></a>
+                    <a href="<?= ROOTPATH ?>/activities/drafts/<?= $draft['_id'] ?>" target="_blank" class="link"><?= t('common.view') ?></a>
                 </td>
             </tr>
         <?php endforeach; ?>

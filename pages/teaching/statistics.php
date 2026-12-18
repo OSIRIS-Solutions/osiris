@@ -87,13 +87,13 @@ $all = $osiris->activities->count(
 
 <h1>
     <i class="ph-duotone ph-chart-line-up"></i>
-    <?= lang("Teaching statistics", "Statistiken zu Lehrveranstaltungen") ?>
+    <?= t('teaching.teaching_statistics') ?>
 </h1>
 
 <div class="btn-toolbar">
     <a href="<?= ROOTPATH ?>/teaching">
         <i class="ph ph-arrow-left"></i>
-        <?= lang('Back to Teaching modules', 'Zurück zu Lehrveranstaltungen') ?>
+        <?= t('teaching.back_to_teaching_modules') ?>
     </a>
 </div>
 
@@ -101,17 +101,17 @@ $all = $osiris->activities->count(
 <!-- UI-Änderung -->
 <div class="alert signal">
     <i class="ph ph-warning text-signal"></i>
-    <?= lang('All of the following statistics are based on the selected semester.', 'Alle unten aufgeführten Statistiken basieren auf dem ausgewählten Semester.') ?>
+    <?= t('teaching.all_of_the_following_statistics_are_based_on_the_selected_semester') ?>
 
 
     <form method="get" class="d-flex align-items-baseline mt-10" style="grid-gap: 1rem;">
-        <h6 class="mb-0 mt-5"><?= lang('Select semester', 'Semester auswählen') ?>:</h6>
+        <h6 class="mb-0 mt-5"><?= t('teaching.select_semester') ?>:</h6>
         <select name="semester" class="form-control w-auto">
             <?php foreach ($semesters as $s): ?>
                 <option value="<?= $s ?>" <?= $s === $selectedSemester ? 'selected' : '' ?>><?= $s ?></option>
             <?php endforeach ?>
         </select>
-        <button class="btn signal filled" type="submit"><?= lang('Update', 'Ändern') ?></button>
+        <button class="btn signal filled" type="submit"><?= t('action.update') ?></button>
     </form>
 </div>
 
@@ -121,28 +121,28 @@ $all = $osiris->activities->count(
 
 <div id="statistics">
     <p class="lead">
-        <?= lang('Number of courses in the selected semester', 'Anzahl der Lehrveranstaltungen im gewählten Semester') ?>:
+        <?= t('teaching.number_of_courses_in_the_selected_semester') ?>:
         <b class="badge signal"><?= count($teaching) ?></b>
-        <span class="text-muted">(<?= $all ?> <?= lang('total', 'gesamt') ?>)</span>
+        <span class="text-muted">(<?= $all ?> <?= t('common.total') ?>)</span>
     </p>
 
 
     <h2>
         <i class="ph ph-table"></i>
-        <?= lang('Teaching modules', 'Lehrveranstaltungen') ?>
+        <?= t('common.teaching_modules') ?>
     </h2>
 
     <table class="table" id="teaching-modules-table">
         <thead>
             <tr>
                 <th>Modul</th>
-                <th><?= lang('Affiliation', 'Affiliation') ?></th>
-                <th><?= lang('Type', 'Art') ?></th>
-                <th><?= lang('Start date', 'Beginn') ?></th>
-                <th><?= lang('End date', 'Ende') ?></th>
-                <th><?= lang('Affiliated', 'Affiliiert') ?></th>
-                <th><?= lang('SWS (total)', 'SWS (gesamt)') ?></th>
-                <th><?= lang('SWS', 'SWS') ?> (<?= $Settings->get('affiliation') ?>)</th>
+                <th><?= t('common.affiliation') ?></th>
+                <th><?= t('common.type_statistics') ?></th>
+                <th><?= t('common.start_date') ?></th>
+                <th><?= t('common.end_date') ?></th>
+                <th><?= t('common.affiliated') ?></th>
+                <th><?= t('teaching.sws_total') ?></th>
+                <th><?= t('teaching.sws') ?> (<?= $Settings->get('affiliation') ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -212,7 +212,7 @@ $all = $osiris->activities->count(
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="6" class="text-end"><?= lang('Total', 'Gesamt') ?>:</th>
+                <th colspan="6" class="text-end"><?= t('common.total') ?>:</th>
                 <th><?= $counts['total'] ?></th>
                 <th><?= $counts['affiliation'] ?></th>
             </tr>
@@ -256,7 +256,7 @@ $unique_number = count($uniques);
         initDownloadTable('#teaching-modules-table', 'Teaching Modules <?= $selectedSemester ?>');
     });
 
-    const data = <?= json_encode($timelineData) ?>;
+    const data = <?= je($timelineData) ?>;
     const unique_number = <?= $unique_number ?? 1 ?>;
     const divSelector = '#gantt-container';
 
@@ -343,9 +343,9 @@ $unique_number = count($uniques);
             content: function() {
                 return `<b>${d.title ?? 'No title available'}:</b> <b class="text-primary">${d.cat}</b><br>
                 ${d.name ?? 'No name available'}<br>
-                <b>${lang('Start date', 'Beginn')}: </b>${d.start}<br>
-                <b>${lang('End date', 'Ende')}: </b>${d.end}<br>
-                <b>${lang('Affiliated', 'Affiliiert')}: </b>
+                <b>${lang('common.start_date')}: </b>${d.start}<br>
+                <b>${lang('common.end_date')}: </b>${d.end}<br>
+                <b>${lang('common.affiliated')}: </b>
                 ${d.hasAoi ? '<i class="ph ph-check-circle text-primary"></i>' : '<i class="ph ph-x-circle text-secondary"></i>'}
                 `
             }

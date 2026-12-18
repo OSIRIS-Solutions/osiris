@@ -17,7 +17,7 @@
  */
 ?>
 
-<h2><?= lang('Overview on the past four quarters', 'Überblick über die letzten vier Quartale') ?></h2>
+<h2><?= t('dashboard.overview_on_the_past_four_quarters') ?></h2>
 
 
 <div class="row row-eq-spacing mb-0">
@@ -44,16 +44,16 @@
 
                     <script>
                         var ctx = document.getElementById('overview-<?= $q ?>')
-                        var raw_data = JSON.parse('<?= json_encode($d_activities) ?>')
+                        var raw_data = <?= je($d_activities) ?>
                         console.log(raw_data);
                         var myChart = new Chart(ctx, {
                             type: 'bar',
                             data: {
-                                // labels: ['<?= lang("Approved", "Bestätigt") ?>', '<?= lang("Approval missing", "Bestätigung fehlt") ?>'],
-                                labels: <?= json_encode($d_labels) ?>,
+                                // labels: ['<?= t('common.approved') ?>', '<?= t('dashboard.approval_missing') ?>'],
+                                labels: <?= je($d_labels) ?>,
                                 datasets: [{
                                     data: Object.values(raw_data),
-                                    backgroundColor: <?= json_encode($d_colors) ?>,
+                                    backgroundColor: <?= je($d_colors) ?>,
                                     borderColor: '#464646', //'',
                                     borderWidth: 1,
                                     borderRadius: 4
@@ -99,8 +99,8 @@
 if ($Settings->featureEnabled('quarterly-reporting', true))
     foreach ($quarters as $q => $d) {
 
-        $n_scientists = $osiris->persons->count(["roles" => 'scientist', "is_active" => true]);
-        $n_approved = $osiris->persons->count(["roles" => 'scientist', "is_active" => true, "approved" => $d['year'] . "Q" . $d['quarter']]);
+        $n_scientists = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true]);
+        $n_approved = $osiris->persons->count(['is_functional' => ['$ne' => true], "roles" => 'scientist', "is_active" => true, "approved" => $d['year'] . "Q" . $d['quarter']]);
     ?>
         <div class="col-md-3">
             <div class="box">
@@ -110,7 +110,7 @@ if ($Settings->featureEnabled('quarterly-reporting', true))
                     <canvas id="approved-<?= $q ?>"></canvas>
                     <div class="text-right mt-5">
                         <button class="btn small" onclick="loadModal('components/controlling-approved', {q: '<?= $d['quarter'] ?>', y: '<?= $d['year'] ?>'})">
-                            <i class="ph ph-magnifying-glass-plus"></i> <?= lang('Details') ?>
+                            <i class="ph ph-magnifying-glass-plus"></i> <?= t('common.details') ?>
                         </button>
                     </div>
 
@@ -119,7 +119,7 @@ if ($Settings->featureEnabled('quarterly-reporting', true))
                         var myChart = new Chart(ctx, {
                             type: 'doughnut',
                             data: {
-                                labels: ['<?= lang("Approved", "Bestätigt") ?>', '<?= lang("Approval missing", "Bestätigung fehlt") ?>'],
+                                labels: ['<?= t('common.approved') ?>', '<?= t('dashboard.approval_missing') ?>'],
                                 datasets: [{
                                     label: '# of Scientists',
                                     data: [<?= $n_approved ?>, <?= $n_scientists - $n_approved ?>],
@@ -170,16 +170,16 @@ if ($Settings->featureEnabled('quarterly-reporting', true))
 $Format = new Document(true);
 ?>
 
-<h2><?= lang('Newly added activities', 'Zuletzt hinzugefügte Aktivitäten') ?></h2>
+<h2><?= t('dashboard.newly_added_activities') ?></h2>
 <div class="mt-20">
 
     <table class="table dataTable" id="activity-table">
         <thead>
             <tr>
-                <th><?= lang('Added', 'Hinzugefügt') ?></th>
-                <th><?= lang('By', 'Von') ?></th>
-                <th><?= lang('Type', 'Typ') ?></th>
-                <th><?= lang('Activity', 'Aktivität') ?></th>
+                <th><?= t('dashboard.added') ?></th>
+                <th><?= t('dashboard.by') ?></th>
+                <th><?= t('common.type') ?></th>
+                <th><?= t('common.activity') ?></th>
                 <th></th>
             </tr>
         </thead>
@@ -190,7 +190,7 @@ $Format = new Document(true);
             $cursor = $osiris->activities->find($filter, $options);
 
             if (empty($cursor)) {
-                echo "<tr class='row-danger'><td colspan='3'>" . lang('No activities found.', 'Keine Publikationen gefunden.') . "</td></tr>";
+                echo "<tr class='row-danger'><td colspan='3'>" . t('dashboard.no_activities_found') . "</td></tr>";
             } else foreach ($cursor as $i => $doc) {
                 $id = $doc['_id'];
                 if ($i >= 30) break;

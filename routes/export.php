@@ -19,7 +19,7 @@ Route::get('/download', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
         // ['name' => 'Export', 'path' => "/export"], 
-        ['name' => lang("Download")]
+        ['name' => t('common.download')]
     ];
 
     include BASEPATH . "/header.php";
@@ -31,12 +31,12 @@ Route::get('/cart', function () {
     include_once BASEPATH . "/php/init.php";
     $breadcrumb = [
         // ['name' => 'Export', 'path' => "/export"], 
-        ['name' => lang("Collection", "Sammlung")]
+        ['name' => t('reports.collection')]
     ];
     if (isset($_GET['empty']) && $_GET['empty'] == 1) {
         // empty cart
         emptyCart();
-        $_SESSION['msg'] = lang("Collection emptied.", "Sammlung geleert.");
+        $_SESSION['msg'] = t('reports.collection_emptied');
         header("Location: " . ROOTPATH . "/cart");
         exit();
     }
@@ -150,7 +150,7 @@ Route::get('/download/user-groups', function () {
 
     require_once BASEPATH . '/php/init.php';
 
-    $users = $osiris->persons->find(['is_active' => ['$ne' => false]], ['projection' => ['username' => 1, 'formalname' => 1, 'units' => 1], 'sort' => ['formalname' => 1]]);
+    $users = $osiris->persons->find(['is_functional' => ['$ne' => true], 'is_active' => ['$ne' => false]], ['projection' => ['username' => 1, 'formalname' => 1, 'units' => 1], 'sort' => ['formalname' => 1]]);
 
     header("Content-Type: text/plain; charset=utf-8");
     header('Content-Disposition: attachment; filename="user-groups.csv"');
@@ -268,7 +268,7 @@ Route::post('/download', function () {
 
     if (isset($params['project']) && !empty($params['project'])) {
         if (!DB::is_ObjectID($params['project'])) {
-            return abortwith(400, lang("Invalid project ID:", "Ungültige Projekt-ID") . ' <q>' . $params['project'] . '</q>');
+            return abortwith(400, t('reports.invalid_project_id') . ' <q>' . $params['project'] . '</q>');
         }
         $filter['$and'][] = array('projects' => DB::to_ObjectID($params['project']));
         $filename .= "_" . trim($params['project']);
@@ -277,6 +277,16 @@ Route::post('/download', function () {
     if (isset($params['topic']) && !empty($params['topic'])) {
         $filter['$and'][] = array('topics' => trim($params['topic']));
         $filename .= "_" . trim($params['topic']);
+    }
+
+    foreach (['initiative' => 'initiatives', 'objective' => 'objectives'] as $parameter => $field) {
+        if (!isset($params[$parameter]) || $params[$parameter] === '') continue;
+        if (!is_string($params[$parameter]) || !DB::is_ObjectID($params[$parameter])) {
+            return abortwith(400, t('error.no_values'));
+        }
+        $id = strtolower($params[$parameter]);
+        $filter['$and'][] = [$field => $id];
+        $filename .= '_' . $parameter . '_' . $id;
     }
 
     if (isset($params['workflow']) && !empty($params['workflow'])) {
@@ -386,10 +396,10 @@ Route::post('/download', function () {
 
             $scientist = $DB->getPerson($params['user']);
 
-            $ReportTemplate->addReportFooter($section, lang('Curriculum Vitae of ', 'Lebenslauf von ') . $scientist['displayname'] . " – " . date('d.m.Y'));
+            $ReportTemplate->addReportFooter($section, t('reports.curriculum_vitae_of') . $scientist['displayname'] . " – " . date('d.m.Y'));
 
             $section->addTitle($scientist['displayname'], 1);
-            $section->addTitle(lang($scientist['position'] ?? '', $scientist['position_de'] ?? null), 3);
+            $section->addTitle(localized($scientist['position'] ?? ''), 3);
 
             // add break
             $section->addTextBreak(1, $styleParagraphCenter);
@@ -397,16 +407,16 @@ Route::post('/download', function () {
             $filename = "CV_" . str_replace(' ', '', $scientist['last']);
 
             if (isset($scientist['research']) && !empty($scientist['research'])) {
-                $section->addTitle(lang('Research interest', 'Forschungsinteressen'), 2);
+                $section->addTitle(t('common.research_interests'), 2);
                 foreach ($scientist['research'] as $key) {
                     $paragraph = $section->addListItemRun(0);
-                    $line = clean_comment_export($key, false);
+                    $line = clean_comment_export(localized($key), false);
                     \PhpOffice\PhpWord\Shared\Html::addHtml($paragraph, $line);
                 }
             }
 
             if (isset($scientist['cv']) && !empty($scientist['cv'])) {
-                $section->addTitle(lang('Curriculum Vitae'), 2);
+                $section->addTitle(t('common.curriculum_vitae'), 2);
 
                 $table = $section->addTable($table_style);
 
@@ -434,24 +444,24 @@ Route::post('/download', function () {
                 }
             }
 
-            if (isset($scientist['research_profile']) && !empty($scientist['research_profile'])) {
-                $section->addTitle(lang('Research profile', 'Forschungsprofil'), 2);
+            if (!empty(localized($scientist['research_profile'] ?? []))) {
+                $section->addTitle(t('people.research_profile'), 2);
                 $paragraph = $section->addTextRun($styleParagraph);
-                $line = clean_comment_export(lang($scientist['research_profile'], $scientist['research_profile_de'] ?? null), false);
+                $line = clean_comment_export(localized($scientist['research_profile']), false);
                 \PhpOffice\PhpWord\Shared\Html::addHtml($paragraph, $line, false, false);
             }
 
-            if (isset($scientist['biography']) && !empty($scientist['biography'])) {
-                $section->addTitle(lang('Biography', 'Biografie'), 2);
+            if (!empty(localized($scientist['biography'] ?? []))) {
+                $section->addTitle(t('common.biography'), 2);
                 $paragraph = $section->addTextRun($styleParagraph);
-                $line = clean_comment_export(lang($scientist['biography'], $scientist['biography_de'] ?? null), false);
+                $line = clean_comment_export(localized($scientist['biography']), false);
                 \PhpOffice\PhpWord\Shared\Html::addHtml($paragraph, $line, false, false);
             }
 
-            if (isset($scientist['education']) && !empty($scientist['education'])) {
-                $section->addTitle(lang('Education', 'Ausbildung'), 2);
+            if (!empty(localized($scientist['education'] ?? []))) {
+                $section->addTitle(t('common.education_profile'), 2);
                 $paragraph = $section->addTextRun($styleParagraph);
-                $line = clean_comment_export(lang($scientist['education'], $scientist['education_de'] ?? null), false);
+                $line = clean_comment_export(localized($scientist['education']), false);
                 \PhpOffice\PhpWord\Shared\Html::addHtml($paragraph, $line, false, false);
             }
         }
@@ -543,7 +553,7 @@ Route::post('/download', function () {
 
 
             if (isset($doc['title']) and ($doc['title'] != '')) {
-                echo '  Title = {' . strip_tags($doc['title']) . '},' . PHP_EOL;
+                echo '  Title = {' . strip_tags(localized($doc['title'])) . '},' . PHP_EOL;
             }
             if (isset($doc['authors']) and ($doc['authors'] != '')) {
                 $authors = [];
@@ -573,7 +583,7 @@ Route::post('/download', function () {
             if (isset($doc['publisher']) and ($doc['publisher'] != '')) echo '  Publisher = {' . $doc['publisher'] . '},' . PHP_EOL;
             if (isset($doc['book']) and ($doc['book'] != '')) echo '  Booktitle = {' . $doc['book'] . '},' . PHP_EOL;
             // if (isset($doc['chapter']) and ($doc['chapter'] != '')) echo '  Chapter = {' . $doc['chapter'] . '},' . PHP_EOL;
-            if (isset($doc['abstract']) and ($doc['abstract'] != '')) echo '  Abstract = {' . $doc['abstract'] . '},' . PHP_EOL;
+            if (isset($doc['abstract']) and ($doc['abstract'] != '')) echo '  Abstract = {' . localized($doc['abstract']) . '},' . PHP_EOL;
             if (isset($doc['keywords']) and ($doc['keywords'] != '')) {
                 echo '  Keywords = {';
                 foreach ($doc['keywords'] as $keyword) echo $keyword . PHP_EOL;
@@ -675,7 +685,7 @@ Route::post('/reports/old', function () {
     $Format->full = true;
 
     // prepare user dict with all departments
-    $users_cursor = $osiris->persons->find([], ['projection' => ['username' => 1, 'dept' => 1]]);
+    $users_cursor = $osiris->persons->find(['is_functional' => ['$ne' => true]], ['projection' => ['username' => 1, 'dept' => 1]]);
     $users = array();
     foreach ($users_cursor as $u) {
         $users[$u['username']] = $u['dept'];
@@ -1154,7 +1164,7 @@ Route::post('/reports/old', function () {
                     if (!empty($journal))
                         $departmentwise[$dept][$type][$journal][] = $DB->getTitleLastname($doc['authors'][0]['user'] ?? '');
                 } else {
-                    $title = $doc['title'];
+                    $title = localized($doc['title']);
                     $departmentwise[$dept][$type][$title][] = $DB->getTitleLastname($doc['authors'][0]['user'] ?? '');
                 }
             } else {

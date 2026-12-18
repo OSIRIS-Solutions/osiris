@@ -30,11 +30,8 @@ if (!function_exists('ensureIndex')) {
 }
 
 echo '<div class="migration-card">';
-echo '<h3>' . lang('Creating or confirming indexes for fast journal table', 'Erstellen oder Bestätigen von Indizes für eine schnellere Journal-Tabelle') . '</h3>';
-echo '<p class="migration-muted">' . lang(
-    'OSIRIS is creating or confirming the indexes required for fast journal table.',
-    'OSIRIS erstellt oder bestätigt die Indizes, die für eine schnellere Journal-Tabelle erforderlich sind.'
-) . '</p>';
+echo '<h3>' . 'Creating or confirming indexes for fast journal table' . '</h3>';
+echo '<p class="migration-muted">' . 'OSIRIS is creating or confirming the indexes required for fast journal table.' . '</p>';
 echo '<ul class="migration-index-list">';
 ensureIndex($osiris->activities, ['journal_id' => 1]);
 echo '</ul>';

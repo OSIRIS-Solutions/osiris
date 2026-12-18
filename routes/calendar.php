@@ -17,7 +17,7 @@
 Route::get('/calendar', function () {
 
     $breadcrumb = [
-        ['name' => lang('Calendar', 'Kalender')]
+        ['name' => t('dashboard.calendar')]
     ];
 
     include_once BASEPATH . "/php/init.php";

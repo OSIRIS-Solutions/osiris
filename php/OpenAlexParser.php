@@ -76,12 +76,13 @@ class OpenAlexParser
     private function getUserId($name, $orcid = null)
     {
         if ($orcid) {
-            $user = $this->osiris->persons->findOne(['orcid' => $orcid]);
+            $user = $this->osiris->persons->findOne(['is_functional' => ['$ne' => true], 'orcid' => $orcid]);
             if ($user) {
                 return $user->_id;
             }
         }
         $user = $this->osiris->persons->findOne([
+            'is_functional' => ['$ne' => true],
             'last' => $name['lname'],
             'first' => ['$regex' => '^' . $name['fname'] . '.*']
         ]);

@@ -1,12 +1,12 @@
 <?php
 
-$pagetitle = lang('Guests', 'Gäste');
+$pagetitle = t('common.guests');
 $filter = [];
 if (!$Settings->hasPermission('guests.view')) {
     $filter = [
         'supervisor.user' => $_SESSION['username']
     ];
-    $pagetitle = lang('My guests', 'Meine Gäste');
+    $pagetitle = t('guests.my_guests');
 }
 
 ?>
@@ -21,7 +21,7 @@ if (!$Settings->hasPermission('guests.view')) {
 <?php if ($Settings->hasPermission('guests.add')) { ?>
     <a href="<?= ROOTPATH ?>/guests/new" class="btn link px-0 mb-10">
         <i class="ph ph-plus"></i>
-        <?= lang('Add new guest', 'Neuen Gast anmelden') ?>
+        <?= t('guests.add_new_guest') ?>
     </a>
 <?php } ?>
 
@@ -36,13 +36,13 @@ $guest_forms = $Settings->featureEnabled('guest-forms');
     <thead>
         <tr>
             <th>ID</th>
-            <th><?= lang('Name of guest', 'Name des Gastes') ?></th>
-            <th><?= lang('Affiliation', 'Affiliation') ?></th>
+            <th><?= t('guests.name_of_guest') ?></th>
+            <th><?= t('common.affiliation') ?></th>
             <th>Status</th>
-            <th><?= lang('Time of stay', 'Zeitraum des Aufenthalts') ?></th>
-            <th><?= lang('Supervisor', 'Betreuer:in') ?></th>
+            <th><?= t('guests.time_of_stay') ?></th>
+            <th><?= t('guests.supervisor') ?></th>
             <?php if ($guest_forms) { ?>
-                <th><?= lang('Complete', 'Vollständig') ?></th>
+                <th><?= t('guests.complete') ?></th>
             <?php } ?>
         </tr>
     </thead>
@@ -82,7 +82,7 @@ $guest_forms = $Settings->featureEnabled('guest-forms');
                     </span>
 
                     <!-- <?php if ($status == 'cancelled') { ?>
-                        <span class="badge danger"><?= lang('Cancelled', 'Abgesagt') ?></span>
+                        <span class="badge danger"><?= t('guests.cancelled') ?></span>
                     <?php } else {
                                 // check if date is current
                                 if ($status == 'current') {
@@ -107,7 +107,7 @@ $guest_forms = $Settings->featureEnabled('guest-forms');
         <?php } ?>
         <?php if ($i == 0) { ?>
             <tr>
-                <td colspan="3"><?= lang('No data found.', 'Keine Daten gefunden.') ?></td>
+                <td colspan="3"><?= t('guests.no_data_found') ?></td>
             </tr>
         <?php } ?>
 
@@ -137,13 +137,13 @@ $guest_forms = $Settings->featureEnabled('guest-forms');
                 "render": function(data, type, full, meta) {
                     switch (data) {
                         case 'current':
-                            return "<span class='badge success'>" + lang('Current', 'Aktuell') + "</span>";
+                            return "<span class='badge success'>" + <?= je(t('guests.current')) ?> + "</span>";
                         case 'future':
-                            return "<span class='badge signal'>" + lang('Future', 'Zukünftig') + "</span>";
+                            return "<span class='badge signal'>" + <?= je(t('projects.future')) ?> + "</span>";
                         case 'past':
-                            return "<span class='badge muted'>" + lang('Past', 'Vergangen') + "</span>";
+                            return "<span class='badge muted'>" + <?= je(t('guests.past')) ?> + "</span>";
                         case 'cancelled':
-                            return "<span class='badge danger'>" + lang('Cancelled', 'Cancelled') + "</span>";
+                            return "<span class='badge danger'>" + <?= je(t('guests.cancelled_list')) ?> + "</span>";
                         default:
                             return '';
                     }

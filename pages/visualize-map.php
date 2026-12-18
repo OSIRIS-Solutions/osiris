@@ -20,11 +20,11 @@ if (!$Settings->featureEnabled('projects')) {
 ?>
     <div class="alert danger">
         <h3 class="title">
-            <?= lang('The collaborator map is not available.', 'Die Kooperations-Karte ist nicht verfügbar.') ?>
+            <?= t('search.the_collaborator_map_is_not_available') ?>
         </h3>
 
         <p>
-            <?= lang('The collaborator map is based on project collaborations and thus requires the projects module to be enabled. Please contact your administrator.', 'Die Kooperations-Karte basiert auf Projekt-Kooperationen und benötigt daher das Projekte-Modul. Bitte kontaktiere deinen Administrator.') ?>
+            <?= t('search.the_collaborator_map_is_based_on_project_collaborations_and_thus_requires_t') ?>
         </p>
     </div>
 <?php
@@ -83,7 +83,7 @@ if (empty($lat) || empty($lng)) {
 
     <h1>
         <i class="ph-duotone ph-map-pin"></i>
-        <?= lang('Project Map', 'Projekt-Karte') ?>
+        <?= t('search.project_map') ?>
     </h1>
 
     <div class="row row-eq-spacing">
@@ -96,7 +96,7 @@ if (empty($lat) || empty($lng)) {
             <?= $Project->widgetSmall() ?>
 
             <h2>
-                <?= lang('Collaborators', 'Kooperationspartner') ?>
+                <?= t('common.collaborators') ?>
             </h2>
 
             <table class="table">
@@ -106,7 +106,7 @@ if (empty($lat) || empty($lng)) {
                     ?>
                         <tr>
                             <td>
-                                <?= lang('No collaborators connected.', 'Keine Partner verknüpft.') ?>
+                                <?= t('common.no_collaborators_connected') ?>
                             </td>
                         </tr>
                     <?php
@@ -189,12 +189,12 @@ if (empty($lat) || empty($lng)) {
     <div class="btn-toolbar float-right">
         <a href="<?= ROOTPATH ?>/projects" class="btn secondary">
             <i class="ph ph-tree-structure"></i>
-            <?= lang('Go to all projects', 'Gehe zu allen Projekten') ?>
+            <?= t('search.go_to_all_projects') ?>
         </a>
     </div>
     <h1>
         <i class="ph-duotone ph-map-pin"></i>
-        <?= lang('Collaboration map', 'Kooperations-Karte') ?>
+        <?= t('search.collaboration_map') ?>
     </h1>
 
     <div id="map" class=""></div>
@@ -224,7 +224,7 @@ if (empty($lat) || empty($lng)) {
                     data.marker.color.push(item.color ?? 'rgba(0, 128, 131, 0.7)')
                     data.lon.push(item.data.lng)
                     data.lat.push(item.data.lat)
-                    data.text.push(`<b>${item.data.name}</b><br>${item.data.location}<br>${item.count} <?= lang('Projects', 'Projekte') ?>`)
+                    data.text.push(`<b>${item.data.name}</b><br>${item.data.location}<br>${item.count} <?= t('common.projects') ?>`)
 
                 });
                 console.log(data);

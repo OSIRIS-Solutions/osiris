@@ -20,7 +20,7 @@
 <?php include_once BASEPATH . '/header-editor.php'; ?>
 
 <h1>
-    <small class="font-weight-normal"><?= lang('Organisational units of', 'Organisationseinheiten von') ?></small>
+    <small class="font-weight-normal"><?= t('people.organisational_units_of') ?></small>
     <br>
     <div class="text-primary"><?= $data['displayname'] ?></div>
 </h1>
@@ -33,19 +33,19 @@ $units = DB::doc2Arr($data['units'] ?? []);
     <thead>
         <tr>
             <th>
-                <?= lang('Unit', 'Einheit') ?>
+                <?= t('common.unit') ?>
             </th>
             <th>
-                <?= lang('Start', 'Start') ?>
+                <?= t('common.start') ?>
             </th>
             <th>
-                <?= lang('End', 'Ende') ?>
+                <?= t('common.end') ?>
             </th>
             <th>
-                <?= lang('Scientific', 'Wissenschaftlich') ?>
+                <?= t('common.scientific') ?>
             </th>
             <th class="text-center">
-                <?= lang('Actions', 'Aktionen') ?>
+                <?= t('common.actions') ?>
             </th>
         </tr>
     </thead>
@@ -78,7 +78,7 @@ $units = DB::doc2Arr($data['units'] ?? []);
                         }
                         echo '</small> > ';
                     }
-                    echo '<strong>' . $name . '</strong>';
+                    echo '<strong><a href="' . ROOTPATH . '/groups/view/' . $unit['unit'] . '">' . $name . '</a></strong>';
                     ?>
                     <br>
                 </td>
@@ -86,7 +86,7 @@ $units = DB::doc2Arr($data['units'] ?? []);
                     if (isset($unit['start'])) {
                         echo format_date($unit['start']);
                     } else {
-                        echo '<em class="text-danger">' . lang('unknown', 'unbekannt') . '</em>';
+                        echo '<em class="text-danger">' . t('common.unknown') . '</em>';
                     }
                     ?>
                 </td>
@@ -94,7 +94,7 @@ $units = DB::doc2Arr($data['units'] ?? []);
                     if (isset($unit['end'])) {
                         echo format_date($unit['end']);
                     } else {
-                        echo '<b class="text-success">' . lang('current', 'laufend') . '</b>';
+                        echo '<b class="text-success">' . t('common.current') . '</b>';
                     }
                     ?>
                 </td>
@@ -102,12 +102,12 @@ $units = DB::doc2Arr($data['units'] ?? []);
                     <?php if ($unit['scientific']) { ?>
                         <span class="badge primary">
                             <i class="ph ph-lightning"></i>
-                            <?= lang('yes', 'ja') ?>
+                            <?= t('common.yes') ?>
                         </span>
                     <?php } else { ?>
                         <span class="badge secondary">
                             <i class="ph ph-lightning-slash"></i>
-                            <?= lang('no', 'nein') ?>
+                            <?= t('common.no') ?>
                         </span>
                     <?php } ?>
                 </td>
@@ -123,24 +123,24 @@ $units = DB::doc2Arr($data['units'] ?? []);
                                 <input type="hidden" name="values[unit]" value="<?= $unit['unit'] ?>">
 
                                 <div class="form-group">
-                                    <label for="start"><?= lang('Start', 'Start') ?></label>
+                                    <label for="start"><?= t('common.start') ?></label>
                                     <input type="date" class="form-control" id="start" name="values[start]" value="<?= $unit['start'] ?? '' ?>">
                                 </div>
                                 <div class="form-group">
-                                    <label for="end"><?= lang('End', 'Ende') ?></label>
+                                    <label for="end"><?= t('common.end') ?></label>
                                     <input type="date" class="form-control" id="end" name="values[end]" value="<?= $unit['end'] ?? '' ?>">
                                     <small class="text-muted">
-                                        <?= lang('Leave empty if still active', 'Leer lassen, wenn noch aktiv') ?>
+                                        <?= t('people.leave_empty_if_still_active') ?>
                                     </small>
                                 </div>
                                 <div class="form-group">
-                                    <label for="scientific"><?= lang('Scientific', 'Wissenschaftlich') ?></label>
+                                    <label for="scientific"><?= t('common.scientific') ?></label>
                                     <select class="form-control" id="scientific" name="values[scientific]">
-                                        <option value="1" <?= $unit['scientific'] ? 'selected' : '' ?>><?= lang('yes', 'ja') ?></option>
-                                        <option value="0" <?= !$unit['scientific'] ? 'selected' : '' ?>><?= lang('no', 'nein') ?></option>
+                                        <option value="1" <?= $unit['scientific'] ? 'selected' : '' ?>><?= t('common.yes') ?></option>
+                                        <option value="0" <?= !$unit['scientific'] ? 'selected' : '' ?>><?= t('common.no') ?></option>
                                     </select>
                                 </div>
-                                <button class="btn block primary" type="submit"><?= lang('Save', 'Speichern') ?></button>
+                                <button class="btn block primary" type="submit"><?= t('action.save') ?></button>
                             </form>
                         </div>
                     </div>
@@ -152,10 +152,10 @@ $units = DB::doc2Arr($data['units'] ?? []);
                         <div class="dropdown-menu dropdown-menu-right w-400 border-danger" aria-labelledby="remove-unit-<?= $unit['id'] ?>">
                             <form action="<?= ROOTPATH ?>/crud/users/units/<?= $user ?>" method="POST" class="content">
                                 <i class="ph ph-warning text-danger"></i>
-                                <?= lang('You are in the process of deleting the unit from the person profile. If the unit has changed, it can often be better to end the period instead in order to continue to show former participation.', 'Du bist dabei die Einheit aus dem Personenprofil zu löschen. Wenn sich die Einheit geändert hat, kann es oftmals besser sein stattdessen den Zeitraum zu beenden, um ehemalige Beteiligung weiterhin abzubilden.') ?>
+                                <?= t('people.you_are_in_the_process_of_deleting_the_unit_from_the_person_profile_if_the') ?>
                                 <input type="hidden" name="id" value="<?= $unit['id'] ?>">
                                 <input type="hidden" name="redirect" value="<?= ROOTPATH ?>/user/units/<?= $user ?>">
-                                <button class="btn block danger" type="submit"><i class="ph ph-trash"></i> <?= lang('Remove unit', 'Einheit löschen') ?></button>
+                                <button class="btn block danger" type="submit"><i class="ph ph-trash"></i> <?= t('people.remove_unit') ?></button>
                             </form>
                         </div>
                     </div>
@@ -168,7 +168,7 @@ $units = DB::doc2Arr($data['units'] ?? []);
             <td colspan="5">
                 <a href="#add-unit" class="btn primary">
                     <i class="ph ph-plus"></i>
-                    <?= lang('Add unit', 'Einheit hinzufügen') ?>
+                    <?= t('people.add_unit') ?>
                 </a>
             </td>
         </tr>
@@ -178,7 +178,7 @@ $units = DB::doc2Arr($data['units'] ?? []);
 <!-- explain scientific -->
 <p class="font-size-12">
     <i class="ph ph-lightning text-primary"></i>
-    <?= lang('Scientific units will be added to all research activities that have happened within the time of affiliation.', 'Wissenschaftliche Einheiten werden zu allen Forschungsaktivitäten hinzugefügt, die während der Zeit der Zugehörigkeit stattgefunden haben.') ?>
+    <?= t('people.scientific_units_will_be_added_to_all_research_activities_that_have_happene') ?>
 </p>
 
 
@@ -206,39 +206,39 @@ function printTree($tree, $level = 0)
                 <span aria-hidden="true">&times;</span>
             </a>
             <h5 class="title">
-                <?= lang('Add new unit', 'Einheit hinzufügen') ?>
+                <?= t('people.add_new_unit') ?>
             </h5>
             <p>
-                <?= lang('Please select the unit you want to add.', 'Bitte wählen Sie die Einheit aus, die Sie hinzufügen möchten.') ?>
+                <?= t('people.please_select_the_unit_you_want_to_add') ?>
             </p>
             <form action="<?= ROOTPATH ?>/crud/users/units/<?= $user ?>" method="POST" class="content">
                 <input type="hidden" name="redirect" value="<?= ROOTPATH ?>/user/units/<?= $user ?>">
                 <div class="form-group">
-                    <label for="unit"><?= lang('Unit', 'Einheit') ?></label>
+                    <label for="unit"><?= t('common.unit') ?></label>
                     <select class="form-control" id="unit" name="values[unit]">
-                        <option value=""><?= lang('Select unit', 'Einheit auswählen') ?></option>
+                        <option value=""><?= t('people.select_unit') ?></option>
                         <?php printTree($tree) ?>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="start"><?= lang('Start', 'Start') ?></label>
+                    <label for="start"><?= t('common.start') ?></label>
                     <input type="date" class="form-control" id="start" name="values[start]">
                 </div>
                 <div class="form-group">
-                    <label for="end"><?= lang('End', 'Ende') ?></label>
+                    <label for="end"><?= t('common.end') ?></label>
                     <input type="date" class="form-control" id="end" name="values[end]">
                     <small class="text-muted">
-                        <?= lang('Leave empty if still active', 'Leer lassen, wenn noch aktiv') ?>
+                        <?= t('people.leave_empty_if_still_active') ?>
                     </small>
                 </div>
                 <div class="form-group">
-                    <label for="scientific"><?= lang('Scientific', 'Wissenschaftlich') ?></label>
+                    <label for="scientific"><?= t('common.scientific') ?></label>
                     <select class="form-control" id="scientific" name="values[scientific]">
-                        <option value="1"><?= lang('yes', 'ja') ?></option>
-                        <option value="0"><?= lang('no', 'nein') ?></option>
+                        <option value="1"><?= t('common.yes') ?></option>
+                        <option value="0"><?= t('common.no') ?></option>
                     </select>
                 </div>
-                <button class="btn primary" type="submit"><?= lang('Save', 'Speichern') ?></button>
+                <button class="btn primary" type="submit"><?= t('action.save') ?></button>
             </form>
             <script>
 
@@ -280,7 +280,7 @@ function printTree($tree, $level = 0)
 <div class="box" id="unitTimeline"></div>
 <script>
     // Deine Daten
-    const units = <?= json_encode($units) ?>;
+    const units = <?= je($units) ?>;
 
     // Parsing der Datumswerte
     const parseDate = d3.timeParse("%Y-%m-%d");

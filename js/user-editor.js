@@ -25,23 +25,38 @@ function addName(evt, el) {
 }
 
 function addResearchInterest(evt) {
-    if ($('.research-interest').length >= 5) {
-        toastError(lang('Max. 5 research interests.', 'Maximal 5 Forschungsinteressen können angegeben werden.'));
+    const list = document.getElementById('research-interests');
+    const template = document.getElementById('research-interest-template');
+    if (!list || !template) return;
+
+    if (list.querySelectorAll(':scope > .research-interest').length >= 5) {
+        toastError(lang('people.max_5_research_interests'));
         return;
     }
 
-    var tr = `
-            <tr class="research-interest">
-                <td>
-                    <input type="text" name="values[research][]" list="research-list" required class="form-control">
-                </td>
-                <td>
-                    <input type="text" name="values[research_de][]" list="research-list-de" class="form-control">
-                </td>
-                <td><a class="btn text-danger" onclick="$(this).closest('.research-interest').remove();"><i class="ph ph-trash"></i></a></td>
-            </tr>
-            `;
-    $('#research-interests').append(tr);
+    const activeLanguage = list.querySelector('.localized-language-tab.active')?.dataset.language;
+    const index = Number(list.dataset.nextIndex || 0);
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = template.innerHTML.replaceAll('__INDEX__', String(index)).trim();
+    const row = wrapper.firstElementChild;
+    list.appendChild(row);
+    list.dataset.nextIndex = String(index + 1);
+
+    const tab = activeLanguage
+        ? Array.from(row.querySelectorAll('.localized-language-tab'))
+            .find(item => item.dataset.language === activeLanguage)
+        : row.querySelector('.localized-language-tab.active');
+    if (tab) selectLocalizedLanguage(tab, false);
+    row.querySelectorAll('.localized-value').forEach(updateLocalizedLanguageStatus);
+
+    const input = row.querySelector('.localized-language-panel:not([hidden]) .localized-value');
+    input?.focus();
+}
+
+function removeResearchInterest(button) {
+    const list = button.closest('#research-interests');
+    button.closest('.research-interest')?.remove();
+    list?.querySelectorAll('.localized-value').forEach(updateLocalizedLanguageStatus);
 }
 
 $(document).ready(function () {
@@ -222,7 +237,7 @@ function validateEmail(element) {
     } else if (!regex.test(email)) {
         $(element).addClass('is-invalid');
         $(element).removeClass('is-valid');
-        return [false, lang('Please enter a valid email address.', 'Bitte geben Sie eine gültige E-Mail-Adresse ein.')];
+        return [false, lang('people.please_enter_a_valid_email_address')];
     } else {
         $(element).removeClass('is-invalid');
         $(element).addClass('is-valid');
@@ -240,7 +255,7 @@ function validateTelephone(element) {
     } else if (!regex.test(telephone)) {
         $(element).addClass('is-invalid');
         $(element).removeClass('is-valid');
-        return [false, lang('Please enter a valid telephone number.', 'Bitte geben Sie eine gültige Telefonnummer ein.')];
+        return [false, lang('people.please_enter_a_valid_telephone_number')];
     } else {
         $(element).removeClass('is-invalid');
         $(element).addClass('is-valid');
@@ -307,7 +322,7 @@ function validatePassword(element){
         $(element).addClass('is-invalid');
         $(element).removeClass('is-valid');
     }
-    return [valid, lang('Password does not meet the requirements.', 'Das Passwort erfüllt nicht die Anforderungen.')];
+    return [valid, lang('people.password_does_not_meet_the_requirements')];
 }
 
 function validatePassword2(element){
@@ -321,13 +336,13 @@ function validatePassword2(element){
             return [true, ''];
         }
         else {
-            return [false, lang('Please repeat the password.', 'Bitte wiederholen Sie das Passwort.')];
+            return [false, lang('people.please_repeat_the_password')];
         }
     } else if (password !== password2) {
         $(element).addClass('is-invalid');
         $(element).removeClass('is-valid');
         $('#password2-wrong').show();
-        return [false, lang('Passwords do not match.', 'Die Passwörter stimmen nicht überein.')];
+        return [false, lang('people.passwords_do_not_match')];
     } else {
         $(element).removeClass('is-invalid');
         $(element).addClass('is-valid');
@@ -350,7 +365,7 @@ function validateGoogleScholar(element){
         $(element).addClass('is-invalid');
         $(element).removeClass('is-valid');
         $('#google-scholar-wrong').show();
-        return [false, lang('Google Scholar ID must be 12 characters long and can only contain letters and numbers.', 'Die Google Scholar ID muss 12 Zeichen lang sein und darf nur Buchstaben und Zahlen enthalten.')];
+        return [false, lang('people.google_scholar_id_must_be_12_characters_long_and_can_only_contain_letters_a')];
     } else {
         $(element).removeClass('is-invalid');
         $(element).addClass('is-valid');
@@ -375,7 +390,7 @@ function validateORCID(element) {
         $(element).addClass('is-invalid');
         $(element).removeClass('is-valid');
         $('#orcid-wrong').show();
-        return [false, lang('ORCID must be in the format 0000-0000-0000-0000', 'Die ORCID muss im Format 0000-0000-0000-0000 angegeben werden')];
+        return [false, lang('people.orcid_must_be_in_the_format_0000_0000_0000_0000')];
     } else {
         $(element).removeClass('is-invalid');
         $(element).addClass('is-valid');
@@ -442,6 +457,41 @@ function validateSocial(element) {
     return [false, msg];
 }
 
+// Keep the preference list in sync with the profile fields, including unsaved changes.
+function updateContactMethods() {
+    if (typeof allowedContactMethods === 'undefined') return;
+    const select = $('#contact-button-type');
+    const preferred = select.val();
+    select.empty();
+    Object.keys(contactMethodLabels).forEach(type => {
+        if (![true, 1, '1'].includes(allowedContactMethods[type])) return;
+        const input = type === 'mail' ? $('#mail') : $(`#socials input[name="values[socials][${type}]"]`);
+        const value = String(input.val() || '').trim();
+        if (!value) return;
+        if (type === 'mail') {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return;
+        } else {
+            const social = socialMedia[type];
+            if (!social) return;
+            const pattern = social.validator;
+            if (!pattern) return;
+            const regex = new RegExp(pattern);
+            if (!regex.test(value)) return;
+        }
+        select.append($('<option>').val(type).text(contactMethodLabels[type]));
+    });
+    const types = select.find('option').map((_, option) => option.value).get();
+    select.val(types.includes(preferred) ? preferred : types[0]);
+    select.prop('disabled', !types.length);
+    $('#contact-methods-empty').prop('hidden', !!types.length);
+}
+
+$(document).ready(function () {
+    $('input[name="values[contact-button]"]').on('change', function () {
+        $('#contact-button-settings').prop('hidden', !$('#contact-button-true').is(':checked'));
+    });
+    $(document).on('input change', '#mail, #socials input', updateContactMethods);
+});
 
 function cleanEmptySocials() {
     $('#socials input').each(function() {
@@ -462,7 +512,7 @@ function checkNewPassword() {
         return true;
     }
     else if (oldPassword.val() === '') {
-        toastError(lang('Please enter your old password to change your password.', 'Bitte geben Sie Ihr altes Passwort ein, um Ihr Passwort zu ändern.'));
+        toastError(lang('people.please_enter_your_old_password_to_change_your_password'));
         oldPassword.focus();
         oldPassword.addClass('is-invalid');
         return false;
@@ -483,6 +533,7 @@ const validators = {
 
 
 function validateUserForm(event) {
+    const form = event.currentTarget;
     let valid = true;
     let firstInvalidElement = null;
     
@@ -515,6 +566,19 @@ function validateUserForm(event) {
         valid = false;
     }
 
+    // Check native constraints before the browser tries to focus a hidden tab.
+    Array.from(form.elements).forEach(element => {
+        if (!element.willValidate) return;
+        const isInvalid = !element.validity.valid;
+        if (isInvalid) {
+            valid = false;
+            element.classList.add('is-invalid');
+            if (!firstInvalidElement) firstInvalidElement = element;
+        } else if (!element.classList.contains('need-validation')) {
+            element.classList.remove('is-invalid');
+        }
+    });
+
     if (!valid) {
         event.preventDefault();
         if (firstInvalidElement) {
@@ -523,6 +587,8 @@ function validateUserForm(event) {
                 navigate(tabName);
             }
             firstInvalidElement.focus();
+            firstInvalidElement.reportValidity();
         }
     }
+    return valid;
 }

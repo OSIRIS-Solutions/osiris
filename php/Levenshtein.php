@@ -13,7 +13,7 @@ class Levenshtein
         $this->osiris = $osiris;
         $docs = $osiris->activities->find(['type'=>'publication'], ['projection' => ['title'=>1]])->toArray();
         foreach ($docs as $doc) {
-            $this->docs[strval($doc['_id'])] = strtolower(strip_tags( $doc['title']));
+            $this->docs[strval($doc['_id'])] = strtolower(strip_tags(localized($doc['title'] ?? '', OSIRIS_BASE_LANGUAGE)));
         }
     }
 

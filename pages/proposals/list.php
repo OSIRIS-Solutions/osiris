@@ -76,7 +76,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
 
 <h1 class="mt-0">
     <i class="ph-duotone ph-tree-structure"></i>
-    <?= lang('Project proposals', 'Projektanträge') ?>
+    <?= t('common.project_proposals') ?>
 </h1>
 
 <button class="btn primary float-right" onclick="$('.filter-wrapper').slideToggle()">Filter <i class="ph ph-caret-down"></i></button>
@@ -85,31 +85,31 @@ $tagsEnabled = $Settings->featureEnabled('tags');
 <div class="btn-toolbar">
     <a href="<?= ROOTPATH ?>/proposals/statistics" class="btn">
         <i class="ph ph-chart-line-up"></i>
-        <?= lang('Statistics', 'Statistiken') ?>
+        <?= t('common.statistics') ?>
     </a>
     <?php if ($Settings->hasPermission('proposals.finance')) { ?>
     <a href="<?= ROOTPATH ?>/proposals/finances" class="btn">
         <i class="ph ph-chart-bar"></i>
-        <?= lang('Financial overview', 'Finanzübersicht') ?>
+        <?= t('projects.financial_overview') ?>
     </a>
     <?php } ?>
 
     
     <a href="<?= ROOTPATH ?>/proposals/search" class="btn">
         <i class="ph ph-magnifying-glass-plus"></i>
-        <?= lang('Advanced search', 'Erweiterte Suche') ?>
+        <?= t('navigation.advanced_search') ?>
     </a>
     
 
     <?php if ($Settings->canProposalsBeCreated()) { ?>
         <a href="<?= ROOTPATH ?>/proposals/new" class="">
             <i class="ph ph-plus"></i>
-            <?= lang('Add new proposal', 'Neuen Antrag anlegen') ?>
+            <?= t('projects.add_new_proposal') ?>
         </a>
     <?php } else { ?>
-        <a href="#" class="btn link disabled p-0" onclick="toastError('<?= lang('You are not authorized to add new proposals.', 'Du hast keine Berechtigung, neue Anträge zu erstellen.') ?>')">
+        <a href="#" class="btn link disabled p-0" onclick="toastError('<?= t('projects.you_are_not_authorized_to_add_new_proposals') ?>')">
             <i class="ph ph-plus"></i>
-            <?= lang('Add new proposal', 'Neuen Antrag anlegen') ?>
+            <?= t('projects.add_new_proposal') ?>
         </a>
     <?php } ?>
 </div>
@@ -121,7 +121,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
         <div class="dropdown float-right">
             <button class="btn small" data-toggle="dropdown" type="button" id="dropdown-1" aria-haspopup="true" aria-expanded="false">
                 <i class="ph ph-sort-ascending"></i>
-                <?= lang('Sort', 'Sortieren') ?> <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
+                <?= t('common.sort') ?> <i class="ph ph-caret-down ml-5" aria-hidden="true"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-1">
                 <a class="item" onclick="sortTable(this, 3, 'asc')">Start date (ASC)</a>
@@ -141,14 +141,14 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                 <tr>
                     <td class="text-center">
                         <i class="ph ph-spinner-third text-muted"></i>
-                        <?= lang('Loading proposals', 'Lade Projektanträge') ?>
+                        <?= t('projects.loading_proposals') ?>
                     </td>
                 </tr>
             </tbody>
         </table>
         <?php if (!$Settings->hasPermission('proposals.view')) { ?>
             <p class="text-muted">
-                <?= lang('Only your own proposals are shown, since you are not authorized to view all proposals.', 'Es werden nur deine eigenen Anträge angezeigt, da du nicht berechtigt bist, alle Anträge zu sehen.') ?>
+                <?= t('projects.only_your_own_proposals_are_shown_since_you_are_not_authorized_to_view_all') ?>
             </p>
         <?php } ?>
     </div>
@@ -164,7 +164,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
             <div id="active-filters"></div>
 
             <h6>
-                <?= lang('By type', 'Nach Projekttyp') ?>
+                <?= t('common.by_type') ?>
                 <a class="float-right" onclick="filterProjects('#filter-type .active', null, 1)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -190,29 +190,29 @@ $tagsEnabled = $Settings->featureEnabled('tags');
 
 
             <h6>
-                <?= lang('By status', 'Nach Status') ?>
+                <?= t('projects.by_status') ?>
                 <a class="float-right" onclick="filterProjects('#filter-status .active', null, 7)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
                 <table id="filter-status" class="table small simple">
                     <tr style="--highlight-color: var(--success-color)">
                         <td>
-                            <a data-type="approved" onclick="filterProjects(this, 'approved', 7)" class="item text-success"><?= lang('approved', 'bewilligt') ?></a>
+                            <a data-type="approved" onclick="filterProjects(this, 'approved', 7)" class="item text-success"><?= t('projects.approved') ?></a>
                         </td>
                     </tr>
                     <tr style="--highlight-color: var(--signal-color)">
                         <td>
-                            <a data-type="proposed" onclick="filterProjects(this, 'proposed', 7)" class="item text-signal"><?= lang('applied', 'beantragt') ?></a>
+                            <a data-type="proposed" onclick="filterProjects(this, 'proposed', 7)" class="item text-signal"><?= t('projects.applied') ?></a>
                         </td>
                     </tr>
                     <tr style="--highlight-color: var(--danger-color)">
                         <td>
-                            <a data-type="rejected" onclick="filterProjects(this, 'rejected', 7)" class="item text-danger"><?= lang('rejected', 'abgelehnt') ?></a>
+                            <a data-type="rejected" onclick="filterProjects(this, 'rejected', 7)" class="item text-danger"><?= t('projects.rejected') ?></a>
                         </td>
                     </tr>
                     <tr style="--highlight-color: var(--muted-color)">
                         <td>
-                            <a data-type="withdrawn" onclick="filterProjects(this, 'withdrawn', 7)" class="item text-muted"><?= lang('withdrawn', 'zurückgezogen') ?></a>
+                            <a data-type="withdrawn" onclick="filterProjects(this, 'withdrawn', 7)" class="item text-muted"><?= t('projects.withdrawn') ?></a>
                         </td>
                     </tr>
                 </table>
@@ -220,7 +220,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
 
 
             <h6>
-                <?= lang('By funder', 'Nach Zuwendungsgeber') ?>
+                <?= t('common.by_funder') ?>
                 <a class="float-right" onclick="filterProjects('#filter-funder .active', null, 2)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -265,7 +265,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
             <?php } ?>
 
             <h6>
-                <?= lang('By organisational unit', 'Nach Organisationseinheit') ?>
+                <?= t('common.by_organisational_unit') ?>
                 <a class="float-right" onclick="filterProjects('#filter-units .active', null, 8)"><i class="ph ph-x"></i></a>
             </h6>
             <div class="filter">
@@ -283,19 +283,19 @@ $tagsEnabled = $Settings->featureEnabled('tags');
             </div>
 
             <!-- <h6>
-                <?= lang('By time', 'Nach Zeitraum') ?>
+                <?= t('common.by_time') ?>
                 <a class="float-right" onclick="resetTime()"><i class="ph ph-x"></i></a>
             </h6>
 
             <div class="input-group">
                 <div class="input-group-prepend">
-                    <label for="filter-from" class="input-group-text w-50"><?= lang('From', 'Von') ?></label>
+                    <label for="filter-from" class="input-group-text w-50"><?= t('common.from') ?></label>
                 </div>
                 <input type="date" name="from" id="filter-from" class="form-control">
             </div>
             <div class="input-group mt-10">
                 <div class="input-group-prepend">
-                    <label for="filter-from" class="input-group-text w-50"><?= lang('To', 'Bis') ?></label>
+                    <label for="filter-from" class="input-group-text w-50"><?= t('common.to_list') ?></label>
                 </div>
                 <input type="date" name="to" id="filter-to" class="form-control">
             </div> -->
@@ -340,55 +340,55 @@ $tagsEnabled = $Settings->featureEnabled('tags');
 
     const activeFilters = $('#active-filters')
     const headers = [{
-            title: lang('Project', 'Projekt'),
+            title: lang('common.project'),
             key: 'name'
         },
         {
-            title: lang('Type', 'Typ'),
+            title: lang('common.type'),
             key: 'type'
         },
         {
-            title: lang('Funder', 'Mittelgeber'),
+            title: <?= je(t('common.funder_list')) ?>,
             key: 'funder'
         },
         {
-            title: lang('Start date', 'Startdatum'),
+            title: lang('common.start_date'),
             key: 'start_date'
         },
         {
-            title: lang('End date', 'Enddatum'),
+            title: lang('common.end_date'),
             key: 'end_date'
         },
         {
-            title: lang('Role', 'Rolle'),
+            title: lang('common.role'),
             key: 'role'
         },
         {
-            title: lang('Applicant', 'Antragsteller'),
+            title: <?= je(t('common.applicant')) ?>,
             key: 'applicant'
         },
         {
-            title: lang('Status', 'Status'),
+            title: lang('common.status'),
             key: 'status'
         },
         {
-            title: lang('Units', 'Einheiten'),
+            title: lang('common.units'),
             key: 'units'
         },
         {
-            title: lang('Topics', 'Themen'),
+            title: <?= je(t('projects.topics')) ?>,
             key: 'topics'
         },
         {
-            title: lang('Funding organization', 'Förderorganisation'),
+            title: lang('common.funding_organizations'),
             key: 'funding_organization'
         },
         {
-            title: lang('Project', 'Projekt'),
+            title: lang('common.project'),
             key: 'name'
         },
         {
-            title: lang('Title', 'Titel'),
+            title: lang('common.title'),
             key: 'title'
         },
         {
@@ -411,22 +411,22 @@ $tagsEnabled = $Settings->featureEnabled('tags');
         // Legacy types
         if (data == 'Eigenfinanziert' || data == 'self-funded') {
             return `<span class="badge text-signal">
-                        <i class="ph ph-piggy-bank"></i>&nbsp;${lang('Self-funded', 'Eigenfinanziert')}
+                        <i class="ph ph-piggy-bank"></i>&nbsp;${<?= je(t('common.self_funded')) ?>}
                         </span>`
         }
         if (data == 'Stipendium' || data == 'stipendiate') {
             return `<span class="badge text-success no-wrap">
-                        <i class="ph ph-tip-jar"></i>&nbsp;${lang('Stipendiate', 'Stipendium')}
+                        <i class="ph ph-tip-jar"></i>&nbsp;${<?= je(t('common.stipendiate')) ?>}
                         </span>`
         }
         if (data == 'Drittmittel' || data == 'third-party') {
             return `<span class="badge text-danger">
-                        <i class="ph ph-hand-coins"></i>&nbsp;${lang('Third-party funded', 'Drittmittel')}
+                        <i class="ph ph-hand-coins"></i>&nbsp;${<?= je(t('common.third_party_funded')) ?>}
                         </span>`
         }
         if (data == 'Teilprojekt' || data == 'subproject') {
             return `<span class="badge text-danger">
-                        <i class="ph ph-hand-coins"></i>&nbsp;${lang('Subproject', 'Teilprojekt')}
+                        <i class="ph ph-hand-coins"></i>&nbsp;${lang('common.subproject')}
                         </span>`
         }
         return data;
@@ -440,19 +440,19 @@ $tagsEnabled = $Settings->featureEnabled('tags');
     function renderRole(data) {
         if (data == 'coordinator') {
             return `<span class="badge text-signal">
-        <i class="ph ph-crown"></i>
-        ${lang('Coordinator', 'Koordinator')}
+        <i class="ph ph-crown-simple text-signal"></i>
+        ${<?= je(t('common.coordinator')) ?>}
         </span>`
         }
         if (data == 'associated') {
             return `<span class="badge text-success">
         <i class="ph ph-address-book"></i>
-        ${lang('Associated', 'Beteiligt')}
+        ${<?= je(t('projects.associated')) ?>}
         </span>`
         }
         return `<span class="badge text-muted">
         <i class="ph ph-handshake"></i>
-        ${lang('Partner')}
+        ${lang('common.partner')}
         </span>`
     }
 
@@ -467,18 +467,18 @@ $tagsEnabled = $Settings->featureEnabled('tags');
     function renderStatus(data) {
         switch (data) {
             case 'approved':
-                return `<span class='badge success'>${lang('approved', 'bewilligt')}</span>`;
+                return `<span class='badge success'><?= t('projects.approved') ?></span>`;
             case 'finished':
-                return `<span class='badge success filled'>${lang('finished', 'abgeschlossen')}</span>`;
+                return `<span class='badge success filled'><?= t('projects.finished') ?></span>`;
             case 'applied':
             case 'proposed':
-                return `<span class='badge signal'>${lang('proposed', 'beantragt')}</span>`;
+                return `<span class='badge signal'><?= t('projects.proposed') ?></span>`;
             case 'rejected':
-                return `<span class='badge danger'>${lang('rejected', 'abgelehnt')}</span>`;
+                return `<span class='badge danger'><?= t('projects.rejected') ?></span>`;
             case 'withdrawn':
-                return `<span class='badge muted'>${lang('withdrawn', 'zurückgezogen')}</span>`;
+                return `<span class='badge muted'><?= t('projects.withdrawn') ?></span>`;
             case 'expired':
-                return `<span class='badge dark'>${lang('expired', 'abgelaufen')}</span>`;
+                return `<span class='badge dark'><?= t('projects.expired') ?></span>`;
         }
     }
 
@@ -521,7 +521,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                 url: '<?= ROOTPATH ?>/api/proposals',
                 // add data to the request
                 data: {
-                    json: '<?= json_encode($filter) ?>',
+                    json: JSON.stringify(<?= je($filter) ?>),
                     // formatted: true
                     table: true,
                     raw: true
@@ -589,7 +589,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     data: 'type',
                     searchable: true,
                     visible: false,
-                    header: lang('Type', 'Typ')
+                    header: lang('common.type')
                 },
                 {
                     target: 2,
@@ -597,7 +597,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Funder', 'Drittmmittelgeber'),
+                    header: <?= je(t('common.funder_42a12979')) ?>,
                     render: (data, type, row) => renderFunder(row)
                 },
                 {
@@ -606,7 +606,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Start date', 'Startdatum')
+                    header: lang('common.start_date')
                 },
                 {
                     target: 4,
@@ -614,7 +614,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('End date', 'Enddatum')
+                    header: lang('common.end_date')
                 },
                 {
                     target: 5,
@@ -622,7 +622,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Role', 'Rolle')
+                    header: lang('common.role')
                 },
                 {
                     target: 6,
@@ -630,14 +630,14 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Applicant', 'Antragsteller')
+                    header: <?= je(t('common.applicant')) ?>
                 },
                 {
                     target: 7,
                     data: 'status',
                     searchable: true,
                     visible: false,
-                    header: lang('Status', 'Status'),
+                    header: lang('common.status'),
                     defaultContent: 'proposed'
                 },
                 {
@@ -646,7 +646,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Units', 'Einheiten')
+                    header: lang('common.units')
                 },
                 {
                     target: 9,
@@ -654,7 +654,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Topics', 'Forschungsbereiche'),
+                    header: <?= je(t('common.topics')) ?>,
                     render: (data, type, row) => {
                         if (Array.isArray(data)) {
                             return data.join(', ')
@@ -667,7 +667,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Funding organization', 'Förderorganisation')
+                    header: lang('common.funding_organizations')
                 },
                 {
                     target: 11,
@@ -675,7 +675,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: true,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Project', 'Projekt')
+                    header: lang('common.project')
                 },
                 {
                     target: 12,
@@ -683,7 +683,7 @@ $tagsEnabled = $Settings->featureEnabled('tags');
                     searchable: false,
                     visible: false,
                     defaultContent: '',
-                    header: lang('Title', 'Titel')
+                    header: lang('common.title')
                 },
                 {
                     target: 13,
