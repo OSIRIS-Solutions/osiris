@@ -406,12 +406,12 @@ global $Settings, $osiris;
 
                 <div class="box padded">
                     <h4 class="title" id="patents">
-                        <?= lang('Patents', 'Patente') ?>
+                        <?= t('admin.patents') ?>
                     </h4>
                     <?php badgeBeta(); ?>
                     <div class="form-group">
                         <label for="" class="label">
-                            <?= lang('Enable a module for analysing patents', 'Aktiviere ein Modul, das Patente analysieren kann') ?>
+                            <?= t('admin.enable_a_module_for_analysing_patents') ?>
                         </label>
 
                         <p class="text-muted">
@@ -436,17 +436,17 @@ global $Settings, $osiris;
                         <?php } else { ?>
                             <p>
                                 <i class="ph ph-seal-check text-success"></i>
-                                <?= lang('The module is available and can be activated here.', 'Das Modul ist verfügbar und kann hier aktiviert werden.') ?>
+                                <?= t('admin.the_module_is_available_and_can_be_activated_here') ?>
                             </p>
 
                             <div class="custom-radio">
                                 <input type="radio" id="patents-true" value="1" name="features[patents]" <?= $patent ? 'checked' : '' ?>>
-                                <label for="patents-true"><?= lang('enabled', 'aktiviert') ?></label>
+                                <label for="patents-true"><?= t('admin.enabled') ?></label>
                             </div>
 
                             <div class="custom-radio">
                                 <input type="radio" id="patents-false" value="0" name="features[patents]" <?= $patent ? '' : 'checked' ?>>
-                                <label for="patents-false"><?= lang('disabled', 'deaktiviert') ?></label>
+                                <label for="patents-false"><?= t('admin.disabled') ?></label>
                             </div>
                         <?php } ?>
                     </div>

@@ -883,4 +883,7 @@ return [
     'use_either_units_or_departments' => 'Use either Organisational units or Departments; both store the same selection.',
     'cooperations' => 'Cooperations',
     'cooperations_feature_description' => 'Manage cooperations with external organisations and view them alongside project and infrastructure partnerships.',
+    'patents' => 'Patents',
+    'enable_a_module_for_analysing_patents' => 'Enable a module for analysing patents',
+    
 ];
